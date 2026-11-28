@@ -1,20 +1,20 @@
 {
-  "ts": "2026-11-28T04:42:23.913Z",
+  "ts": "2026-11-28T21:40:06.577Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-11-26f",
   "triggered_by": "schedule",
   "relayReachable": true,
-  "relayLiveMatches": 3,
-  "relayLiveMatchesAllTiers": 99,
+  "relayLiveMatches": 6,
+  "relayLiveMatchesAllTiers": 111,
   "tiersSeen": [
     "challenger",
     "other",
     "utr",
     "wta_250"
   ],
-  "startedCards": 0,
-  "dayFeedCount": 99,
+  "startedCards": 4,
+  "dayFeedCount": 111,
   "dayFeedTruncated": false,
   "expectedTournaments": [
     "Buenos Aires, Argentina",
@@ -22,9 +22,9 @@
   ],
   "pageLoaded": true,
   "tennisSectionPresent": true,
-  "tennisCardCount": 3,
-  "cardsWithSetScore": 0,
-  "cardsWithOpponent": 3,
+  "tennisCardCount": 6,
+  "cardsWithSetScore": 4,
+  "cardsWithOpponent": 6,
   "cardsMissingScore": [],
   "cardsMissingOpponent": [],
   "chips": [
@@ -33,12 +33,24 @@
       "chip": "(no chip)"
     },
     {
-      "home": "G. Maristany v V. Lepchenko",
+      "home": "C. Norrie v R. Jódar",
+      "chip": "2-6 5-7"
+    },
+    {
+      "home": "A. Fery v C. Alcaraz",
+      "chip": "2-6 1-6"
+    },
+    {
+      "home": "Patten H / Skupski N v Granollers-Pujol M / Martinez Portero P",
       "chip": "(no chip)"
     },
     {
+      "home": "G. Maristany v V. Lepchenko",
+      "chip": "6-0 6-2"
+    },
+    {
       "home": "V. Erjavec v J. Riera",
-      "chip": "(no chip)"
+      "chip": "7-6(4) 6-1"
     }
   ],
   "consoleErrors": [
@@ -49,18 +61,22 @@
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
-    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
-    "error: Failed to load resource: the server responded with a status of 403 ()",
-    "error: Failed to load resource: the server responded with a status of 403 ()",
-    "error: Failed to load resource: the server responded with a status of 403 ()"
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()"
   ],
   "failedRequests": [
     "GET https://field-relay-nba.jeffunglesbee.workers.dev/bsd/coverage?sport=football — net::ERR_ABORTED",
     "GET https://field-relay-nba.jeffunglesbee.workers.dev/cfl/odds-probs — net::ERR_ABORTED",
-    "GET https://field-relay-nba.jeffunglesbee.workers.dev/analytics/newspaper/2026-11-27 — net::ERR_ABORTED",
+    "GET https://field-relay-nba.jeffunglesbee.workers.dev/analytics/newspaper/2026-11-28 — net::ERR_ABORTED",
     "GET https://field-relay-nba.jeffunglesbee.workers.dev/archive/drama-missing?limit=20 — net::ERR_ABORTED",
-    "GET https://field-relay-nba.jeffunglesbee.workers.dev/cfl/odds-probs — net::ERR_ABORTED"
+    "GET https://field-relay-nba.jeffunglesbee.workers.dev/cfl/odds-probs — net::ERR_ABORTED",
+    "POST https://field-relay-nba.jeffunglesbee.workers.dev/signal/crunch/ligue%201/401876390 — net::ERR_FAILED",
+    "POST https://field-relay-nba.jeffunglesbee.workers.dev/signal/crunch/la%20liga/401882789 — net::ERR_FAILED",
+    "POST https://field-relay-nba.jeffunglesbee.workers.dev/signal/crunch/la%20liga/401882789 — net::ERR_FAILED",
+    "POST https://field-relay-nba.jeffunglesbee.workers.dev/signal/crunch/ligue%201/401876390 — net::ERR_FAILED"
   ],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
@@ -74,22 +90,22 @@
   ],
   "missingTournaments": [],
   "diagRan": true,
-  "feedLiveOutcome": "ok:8",
-  "feedByDateOutcome": "ok:99",
-  "rowsBeforeTier": 99,
-  "rowsAfterTier": 3,
-  "sectionReturned": 3,
+  "feedLiveOutcome": "ok:2",
+  "feedByDateOutcome": "ok:111",
+  "rowsBeforeTier": 111,
+  "rowsAfterTier": 6,
+  "sectionReturned": 6,
   "sectionInAllData": true,
   "producerThrew": null,
   "renderPipeline": {
     "absent": false,
-    "scheduled": 4,
-    "structuralRenders": 2,
+    "scheduled": 5,
+    "structuralRenders": 3,
     "skippedStructuralRenders": 0
   },
   "tennisSectionCount": 1,
   "tennisSectionParent": "main#main.main",
-  "tennisSectionHtmlLength": 19075,
+  "tennisSectionHtmlLength": 26579,
   "sectionsInModel": [
     "Bundesliga",
     "College Football",
@@ -123,7 +139,7 @@
     "Serie A",
     "Tennis"
   ],
-  "tennisGamesInModel": 3,
+  "tennisGamesInModel": 6,
   "tennisSectionAnatomy": {
     "tag": "div",
     "className": "sport-section",
@@ -133,52 +149,52 @@
       "div.section-head",
       "div.games-list"
     ],
-    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">3 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-preview scout-pick-card\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"Great Britain v Spain\" data-awa"
+    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">6 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-late scout-pick-card\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"Great Britain v Spain\" data-away=\""
   },
   "domSectionCardCounts": [
     {
       "sport": "College Football",
-      "cards": 20
+      "cards": 15
     },
     {
       "sport": "NFL",
-      "cards": 11
-    },
-    {
-      "sport": "NHL",
-      "cards": 30
-    },
-    {
-      "sport": "NBA",
-      "cards": 26
-    },
-    {
-      "sport": "MLS Soccer",
-      "cards": 8
-    },
-    {
-      "sport": "Premier League",
       "cards": 10
     },
     {
-      "sport": "La Liga",
+      "sport": "NHL",
+      "cards": 15
+    },
+    {
+      "sport": "NBA",
+      "cards": 15
+    },
+    {
+      "sport": "MLS Soccer",
+      "cards": 6
+    },
+    {
+      "sport": "Premier League",
       "cards": 9
     },
     {
-      "sport": "Serie A",
+      "sport": "La Liga",
       "cards": 8
     },
     {
+      "sport": "Serie A",
+      "cards": 7
+    },
+    {
       "sport": "Bundesliga",
-      "cards": 9
+      "cards": 8
     },
     {
       "sport": "Ligue 1",
-      "cards": 9
+      "cards": 8
     },
     {
       "sport": "EFL Championship",
-      "cards": 12
+      "cards": 11
     },
     {
       "sport": "EFL League One",
@@ -190,10 +206,10 @@
     },
     {
       "sport": "Tennis",
-      "cards": 3
+      "cards": 6
     }
   ],
-  "sampleCardText": "📌★ Great Britain v Spain Davis Cup · Semifinals + Multiview Davis Cup ALONE ON SCREEN Scout's Pick $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › Scout's Pick 6:00 AM Tennis ChannelT",
+  "sampleCardText": "📌★ Great Britain v Spain Davis Cup · Semifinals + Multiview Davis Cup Scout's Pick $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › Scout's Pick 6:00 AM Tennis ChannelTV loginCable/sat",
   "verdict": "PASS",
-  "reason": "relay 3 live, page 3 card(s), 0 of 0 STARTED with a set score (3 not yet under way, correctly chipless), 3 with an opponent; tournaments proven on the page: Buenos Aires, Argentina, Davis Cup"
+  "reason": "relay 6 live, page 6 card(s), 4 of 4 STARTED with a set score (2 not yet under way, correctly chipless), 6 with an opponent; tournaments proven on the page: Buenos Aires, Argentina, Davis Cup"
 }
