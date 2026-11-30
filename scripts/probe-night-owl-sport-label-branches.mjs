@@ -9,7 +9,7 @@
 //   node scripts/probe-night-owl-sport-label-branches.mjs [--write | --write-after]
 import fs from 'node:fs';
 
-const DATE = '2026-11-26';
+const DATE = (process.argv.find(a => a.startsWith('--stamp=')) ?? '').slice('--stamp='.length) || '2026-11-26'   // --stamp=<date> names the artifact of a later reading, so an earlier one is never overwritten
 const html = fs.readFileSync(new URL('../src/legacy/field.js', import.meta.url), 'utf8');
 const die = (m) => { console.error('PROBE BROKEN: ' + m); process.exit(2); };
 
@@ -29,7 +29,7 @@ const unitOf = (label) => new Function('_sp', 'isSoccerSportLabel', 'isNonSoccer
 const vStart = html.indexOf('function getFieldVoice(sport) {'), vEnd = html.indexOf('\n}\n', vStart);
 if (vStart < 0) die('getFieldVoice not found');
 const voiceSrc = html.slice(vStart, vEnd + 2);
-const voiceOf = (label) => new Function('FIELD_BASEBALL_VOICE', 'FIELD_HOCKEY_VOICE', 'FIELD_SOCCER_VOICE', 'isNonSoccerFootballLabel', voiceSrc + '\n return getFieldVoice(' + JSON.stringify(label) + ');')('@BASEBALL', '@HOCKEY', '@SOCCER', isNonSoccerFootballLabel);
+const voiceOf = (label) => new Function('FIELD_BASEBALL_VOICE', 'FIELD_HOCKEY_VOICE', 'FIELD_SOCCER_VOICE', 'isNonSoccerFootballLabel', 'isSoccerSportLabel', voiceSrc + '\n return getFieldVoice(' + JSON.stringify(label) + ');')('@BASEBALL', '@HOCKEY', '@SOCCER', isNonSoccerFootballLabel, isSoccerSportLabel);
 
 const classOfTerms = (t) => t.startsWith('SPORT=BASEBALL') ? 'baseball' : t.startsWith('Sport: Ice Hockey') ? 'hockey' : t.startsWith('Sport: American Football') ? 'american-football'
   : t.startsWith('Sport: Australian') ? 'afl' : t.startsWith('Sport: Canadian') ? 'cfl' : t.startsWith('Sport: WNBA') ? 'wnba' : t.startsWith('Sport: Football (soccer)') ? 'soccer'

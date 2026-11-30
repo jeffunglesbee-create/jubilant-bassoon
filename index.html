@@ -28577,7 +28577,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-11-26f';
+  const SW_VERSION = '2026-11-30a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -30379,6 +30379,9 @@ function getFieldVoice(sport) {
   if (sp.includes('nfl') || (sp.includes('football') && !sp.includes('afl') && !sp.includes('cfl') && !sp.includes('soccer') && !sp.includes('canadian'))) return 'American Football (NFL): yards, touchdowns, field goals, first downs, red zone. Score in points. Avoid: basket, inning, goal, penalty kick.';
   if (sp.includes('wnba')) return 'WNBA Basketball: use WNBA team/player names, not NBA equivalents. Score in points. Same vocabulary as NBA.';
   if (sp.includes('wc26') || sp.includes('world cup')) return 'Football (soccer) — FIFA World Cup: goals (never points), extra time (never overtime), group stage, knockout round.';
+  // The soccer labels no clause above names: "Premier League", "UEFA Champions League", "UEFA Europa League", "UEFA Conference League" and the three Qualifying labels carry none of the codes (epl, ucl, uel,
+  // uecl) the first soccer clause tests, so they reached no voice at all (docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md, Task 2). AFTER the World Cup line so that label keeps its own voice.
+  if (isSoccerSportLabel(sp)) return FIELD_SOCCER_VOICE;
   if (sp.includes('tennis') || sp.includes('atp') || sp.includes('wta')) return 'Tennis: sets and games (not points except tiebreaks). Break point, ace, double fault, hold, break. Avoid: score, goal, touchdown.';
   if (sp.includes('golf') || sp.includes('pga')) return 'Golf: strokes under/over par, birdies, eagles, bogeys. Leaderboard position, back nine, round score.';
   if (sp.includes('cricket') || sp.includes('ipl')) return 'Cricket: runs, wickets, overs, innings, run rate. Score format X/Y (runs/wickets). Avoid: goal, touchdown, period.';

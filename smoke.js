@@ -8644,7 +8644,7 @@ assert('A747 — the Night Owl soccer prompts no longer ask for or invite figure
 // The Night Owl fallback prompt chooses a sport's vocabulary three times from the game's _sport label with substring tests: the `_terms` line, the margin unit and getFieldVoice. The soccer
 // branches tested includes('football'), so "College Football" got the soccer vocabulary line, `MARGIN: N-goals` and the soccer voice, and "Australian Football (AFL)" the soccer voice: 12 of
 // the 13 College Football Night Owl briefs (2026-11-14) said "goal", 4 "clean sheet", 6 "xG", 0 "touchdown". The three real expressions are cut out of the source and run.
-assert('A748 — College Football and Australian Football reach their own vocabulary line, margin unit and voice (not soccer\'s), the soccer labels still reach theirs, and the helper copies are identical',
+assert('A748 — College Football and Australian Football reach their own vocabulary line, margin unit and voice (not soccer\'s), every soccer label reaches a soccer voice (the World Cup its own), and the helper copies are identical',
   (() => {
     const fs = require('fs');
     const { isSoccerSportLabel, isNonSoccerFootballLabel } = require('./field_utils.js');
@@ -8653,7 +8653,7 @@ assert('A748 — College Football and Australian Football reach their own vocabu
     if (!termsM || !unitM || vStart < 0) return false;
     const terms = (l) => new Function('_sp', 'return ' + termsM[1])(l.toLowerCase());
     const unit = (l) => new Function('_sp', 'isSoccerSportLabel', 'isNonSoccerFootballLabel', "const _isAFLsport = _sp.includes('afl') || (_sp.includes('australian') && _sp.includes('football'));\n const _marginUnit = " + unitM[1] + '\n return _marginUnit;')(l.toLowerCase(), isSoccerSportLabel, isNonSoccerFootballLabel);
-    const voice = (l) => new Function('FIELD_BASEBALL_VOICE', 'FIELD_HOCKEY_VOICE', 'FIELD_SOCCER_VOICE', 'isNonSoccerFootballLabel', html.slice(vStart, vEnd + 2) + '\n return getFieldVoice(' + JSON.stringify(l) + ');')('@BASEBALL', '@HOCKEY', '@SOCCER', isNonSoccerFootballLabel);
+    const voice = (l) => new Function('FIELD_BASEBALL_VOICE', 'FIELD_HOCKEY_VOICE', 'FIELD_SOCCER_VOICE', 'isNonSoccerFootballLabel', 'isSoccerSportLabel', html.slice(vStart, vEnd + 2) + '\n return getFieldVoice(' + JSON.stringify(l) + ');')('@BASEBALL', '@HOCKEY', '@SOCCER', isNonSoccerFootballLabel, isSoccerSportLabel);
     // College Football (and the other strings for it) is American football in all three
     for (const l of ['College Football', 'NCAA Football', 'CFB']) if (!/^Sport: American Football/.test(terms(l)) || unit(l) !== 'point') return false;
     if (!/^American Football/.test(voice('College Football')) || !/^American Football/.test(voice('NCAA Football'))) return false;
@@ -8663,6 +8663,18 @@ assert('A748 — College Football and Australian Football reach their own vocabu
     // the soccer labels keep the soccer line, `goal`, and (those that had one) the soccer voice
     for (const l of ['La Liga', 'Bundesliga', 'Serie A', 'Ligue 1', 'EFL Championship', 'EFL League One', 'FA Cup', 'MLS Soccer']) if (!/^Sport: Football \(soccer\)/.test(terms(l)) || unit(l) !== 'goal' || voice(l) !== '@SOCCER') return false;
     if (!/^Sport: Football \(soccer\)/.test(terms('Premier League')) || unit('Premier League') !== 'goal') return false;
+    // every soccer label the client builds reaches a soccer voice (Task 2): the 7 labels that reached none (Premier League, the UEFA competitions and their Qualifying rounds) get FIELD_SOCCER_VOICE,
+    // and the World Cup keeps its own line. The labels are the census (V2_SECTION_LABEL's soccer keys plus the SOCCER_LEAGUES sections), read from the source.
+    const tblm = /const V2_SECTION_LABEL = \{([\s\S]*?)\n\};/.exec(html)
+    if (!tblm) return false
+    const v2 = Object.fromEntries([...tblm[1].matchAll(/(\w+):\s*'([^']+)'/g)].map((m) => [m[1], m[2]]))
+    const sc = new Set(['mls', 'epl', 'laliga', 'seriea', 'ligue1', 'eflchamp', 'eflone', 'efltwo', 'ucl', 'europa', 'conference', 'uclqual', 'europaqual', 'conferencequal', 'bundesliga', 'wc26'].map((k) => v2[k]))
+    const slm = /const SOCCER_LEAGUES = \[([\s\S]*?)\n\];/.exec(html)
+    if (!slm) return false
+    for (const m of slm[1].matchAll(/section:\s*'([^']+)'/g)) sc.add(m[1])
+    if (sc.size < 18) return false
+    for (const l of sc) { const v = voice(l); if (/world cup/i.test(l) ? !/^Football \(soccer\) — FIFA World Cup/.test(v) : v !== '@SOCCER') return false }
+    for (const l of ['Premier League', 'UEFA Champions League', 'UEFA Europa League', 'UEFA Conference League', 'UEFA Champions League Qualifying', 'UEFA Europa League Qualifying', 'UEFA Conference League Qualifying']) if (voice(l) !== '@SOCCER') return false
     // the other sports are as they were
     if (unit('NFL') !== 'point' || unit('NBA') !== 'point' || unit('NHL') !== 'goal' || unit('Baseball (MLB)') !== 'run' || voice('NFL').indexOf('American Football') !== 0) return false;
     // the inline helper is the field_utils.js function, byte for byte
