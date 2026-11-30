@@ -1,0 +1,43 @@
+{
+  "what": "A second, independent read of the 2026-11-30 Night Owl done conditions (the 12:15Z follow-up), run 2026-11-30 about 15:00-16:00Z with fresh SQL (not the follow-up's queries) and no copied brief text. Counts only. `briefs` table of field-archive (D1 cc49101c-0569-4d41-8e7a-be139cde4f26), brief_type = 'night_owl', read-only.",
+  "reread_after_counts": {
+    "margin_unit": { "created_at_from": "2026-11-26 17:15:00", "soccer_briefs_all_11_labels_plus_mls": 175, "with_points_margin": 0, "positive_control": "NBA 9 briefs in the same window, 9 say 'points margin' (the predicate can fire)", "follow_up_read_at_12_15Z": 174, "verdict": "PASS, 1 new EPL brief since, still 0" },
+    "series_wording": { "created_at_from": "2026-11-26 21:16:00", "soccer_briefs": 166, "with_series_wording": 0, "positive_control": "NHL 28 briefs, 9 carry series wording; NBA 9 briefs, 2 (the predicate can fire)", "follow_up_read_at_12_15Z": 165, "verdict": "PASS, 1 new EPL brief since, still 0" },
+    "invented_numbers": { "created_at_from": "2026-11-26 22:39:00", "briefs_in_11_labels_not_mls": 141, "with_xg_or_possession_pct": 0, "with_the_word_possession_at_all": 0, "pooled_avg_quality_score": 165.29, "before_pooled_avg_quality_score_artifact": 165.64, "diff": -0.35, "avg_words_after": 90.1, "avg_words_before_window": 90.4, "source_all_rows": "client", "follow_up_read_at_12_15Z": 140, "verdict": "PASS" },
+    "college_football": { "created_at_from": "2026-11-26 22:46:00", "briefs_since_deploy": 0, "all_time_briefs": 20, "latest_created_at": "2026-11-14 23:17:31", "verdict": "NOT READ, 0 rows (unchanged)" },
+    "task2_live_effect": { "created_at_from": "2026-11-30 12:22:00", "briefs": 1, "label": "EPL", "created_at": "2026-11-30 14:29:38", "xg_or_possession_pct": 0, "verdict": "NO VERDICT: one brief" }
+  },
+  "first_write_only_check": {
+    "what": "the same invented-numbers window split by whether the row was ever rewritten (updated_at <> created_at)",
+    "after_first_write_only": { "n": 52, "with_xg_or_possession_pct": 0 },
+    "after_rewritten": { "n": 89, "with_xg_or_possession_pct": 0 },
+    "reading": "The 0 does not depend on rewrites: the 52 rows written once carry 0 as well."
+  },
+  "before_baseline_cannot_be_re_read": {
+    "what": "The committed 2026-11-26 'before' counts (252 of 410, 104 of 444, 270 of 439) were read that day and stand as contemporaneous measurements. They do NOT reproduce from the live table today: re-derived over the same labels and windows the table gives 261 of 428 (margin), 108 of 471 (series), 262 of 456 (invented numbers, 11 labels).",
+    "cause": "Rows are rewritten after creation. 28 rows created before the numbers deploy (22:39Z) and rewritten after it (updated_at 2026-11-26 23:53:19-20Z, 1.3 to 6.5 hours after creation; other nights show lags of 1 to 4 hours) carry 0 xG-or-possession-percent, against 262 of 428 (61%) for the pre-deploy rows never rewritten after it: the rewrite replaced their text with post-fix text. By hour, the Europa League and Conference League rows of 2026-11-26 account for the difference in the artifact's per-label rows (Europa 42 rows / 23 hits then; 18 hits from the 2026-11-05/06 rows now; Conference 21 / 11 then, 8 now).",
+    "consequence": "Only the pre-fix BASELINE is affected, and only if re-read later. The 'after' windows (created_at after the deploy) hold post-fix text whether or not a row was rewritten, so no after count is inflated by the rewrite. A later session must use the committed artifacts for 'before', never the live table."
+  },
+  "predicate_false_positive_found": {
+    "what": "'goal' as a plain substring matches 'field goal' and 'goal line', normal American and Canadian football prose, so the College Football done condition as first written could fail a correct brief.",
+    "evidence": { "CFL": { "n": 25, "goal_raw": 8, "goal_after_removing_field_goal_and_goal_line": 1 }, "NFL": { "n": 2, "goal_raw": 2, "goal_after_removing": 0 }, "College_Football_all_time": { "n": 20, "goal_raw": 15, "goal_after_removing": 15, "clean_sheet": 4, "xg": 8, "touchdown": 0 } },
+    "fix": "The follow-up's College Football query counts 'goal' after removing 'field goal', 'goal line' and 'goal-line', plus xG and 'clean sheet', plus 'touchdown' as a positive control, and needs n >= 3 (the pre-fix rate was 15 of 20 briefs with a stray soccer word, 75%; zero of 3 by chance is 0.25^3, about 2%)."
+  },
+  "floors_set_for_the_12_07_read": {
+    "college_football": "n >= 3",
+    "task2_live_effect": "pooled n >= 20 on EPL + the three UEFA labels with 0 xG and 0 possession-percent; below 20, counts are reported with no verdict. Reason: with the soccer voice now reaching these labels (it says to cite xG when available), a 15% reintroduction rate is missed 4% of the time at n = 20 and 20% of the time at n = 10; at n = 1 the read can say nothing."
+  },
+  "checks_run_locally": {
+    "smoke": "node smoke.js index.html: 1123 passed, 0 failed",
+    "unit": "node field_unit.js: 103 passed, 0 failed",
+    "probe": "node scripts/probe-night-owl-sport-label-branches.mjs: \"mismatches\": 0 over 26 labels",
+    "mutation": "node scripts/mutate-night-owl-sport-label-predicates.mjs: 22 mutants of 3 suites, caught 22, not caught 0, harness errors 0",
+    "callers_of_getFieldVoice": "src/legacy/field.js lines 27880 (the playoff Series Brief prompt) and 40775 (the Night Owl fallback prompt); FIELD_SOCCER_VOICE is used directly at 31916 (the EPL preview), unchanged"
+  },
+  "deploys": {
+    "9e60640": "Deploy gate run 46417485050, success, 12:21:11Z; the 'Deploy to Cloudflare Workers' and live-confirm steps completed 12:21:08Z. The confirm step runs on the runner; this sandbox cannot reach the workers.dev host (HTTP 403 from the egress proxy), so the live version was not fetched here.",
+    "boundaries_vs_deploy_completion": { "5be829f": "run ended 17:14:17Z, boundary 17:15:00", "b8be893": "21:15:47Z, 21:16:00", "287b368": "22:38:56Z, 22:39:00", "cc708b3": "22:44:44Z, 22:46:00", "9e60640": "12:21:11Z, 12:22:00" },
+    "later_commits_touching_the_app": "none: commits after 5996e6e change outbox files, FIELD-CURRENT-STATE.md and GOVERNANCE.json only"
+  },
+  "scheduled_follow_up": { "trigger": "trig_01ANWDiVocMsfZnNDDeRbdsG", "fires": "2026-12-07T12:15:00Z", "enabled": true }
+}

@@ -29,7 +29,8 @@ Commit `9e60640` (`SW_VERSION 2026-11-30a`; deploy gate run `46417485050`, live 
 
 **Read (the scheduled follow-up, 2026-11-30 12:15Z, counts only):** margin unit 174 briefs, 0 "points margin" (was 252 of 410); series wording 165 briefs, 0 (was 104 of 444); invented numbers 140 briefs, 0 with an xG mention or a possession percentage (was 270 of 439), mean `quality_score` 165.3 against 165.6; College Football 0 briefs since the deploy (NOT READ). Artifacts `outbox/night-owl-*-after-2026-11-30.json`.
 **Built:** `getFieldVoice` returns `FIELD_SOCCER_VOICE` for `isSoccerSportLabel` labels after the World Cup line; smoke A748 requires every soccer label to reach a soccer voice, shown red on three breaks (22 of 22 mutants caught); probe `"mismatches": 0`.
-**Open (STAGED):** the College Football count and Task 2's live effect (EPL and UEFA briefs after 12:22:00Z with an xG mention or possession percentage: expected 0), re-armed 2026-12-07.
+**Open (STAGED):** the College Football count (n >= 3; `goal` counted after removing `field goal`/`goal line`) and Task 2's live effect (EPL and UEFA briefs after 12:22:00Z with an xG mention or possession percentage: expected 0, needs pooled n >= 20; one brief so far), re-armed 2026-12-07.
+**Re-check the same day (`outbox/night-owl-recheck-2026-11-30.json`, fresh SQL):** all four PASS reads reproduced; the 11-26 "before" counts cannot be re-read from the live table (rows are rewritten after creation, `updated_at`), so the 11-26 artifacts are the baseline.
 
 ## 2026-11-26 (part 3) — soccer Night Owl prompts stop inviting figures they do not carry; College and Australian Football stop getting soccer's vocabulary
 
