@@ -23,6 +23,14 @@
 (4) `CONTRACTS.md` got a tennis `round_name` section in this repo's copy only; field-relay-nba's copy must receive the same section (Rule 86).
 (5) The Monday 2026-11-30 scheduled run of `tennis-tier-ladders.yml` is the first that can clear the dead-cron watch.
 
+## 2026-11-30 — the Night Owl done conditions read (three PASS, one not yet readable); Premier League and the UEFA labels reach the soccer voice
+
+Commit `9e60640` (`SW_VERSION 2026-11-30a`; deploy gate run `46417485050`, live 12:21:08Z). Session doc: `outbox/cc-session-2026-11-26-night-owl-margin-unit.md` (Part 4). CC-CMDs `docs/CC-CMD-2026-11-26-night-owl-soccer-margin-unit.md` (DONE), `...-invented-numbers.md` (DONE), `...-sport-label-predicates.md` (PARTIAL: Task 2 built, Task 1's College Football count not yet readable).
+
+**Read (the scheduled follow-up, 2026-11-30 12:15Z, counts only):** margin unit 174 briefs, 0 "points margin" (was 252 of 410); series wording 165 briefs, 0 (was 104 of 444); invented numbers 140 briefs, 0 with an xG mention or a possession percentage (was 270 of 439), mean `quality_score` 165.3 against 165.6; College Football 0 briefs since the deploy (NOT READ). Artifacts `outbox/night-owl-*-after-2026-11-30.json`.
+**Built:** `getFieldVoice` returns `FIELD_SOCCER_VOICE` for `isSoccerSportLabel` labels after the World Cup line; smoke A748 requires every soccer label to reach a soccer voice, shown red on three breaks (22 of 22 mutants caught); probe `"mismatches": 0`.
+**Open (STAGED):** the College Football count and Task 2's live effect (EPL and UEFA briefs after 12:22:00Z with an xG mention or possession percentage: expected 0), re-armed 2026-12-07.
+
 ## 2026-11-26 (part 3) — soccer Night Owl prompts stop inviting figures they do not carry; College and Australian Football stop getting soccer's vocabulary
 
 Commits `5d98ffb`, `287b368` (invented numbers; `SW_VERSION` 2026-11-26c, d) and `cc708b3` (label predicates; 2026-11-26e). Session doc: `outbox/cc-session-2026-11-26-night-owl-margin-unit.md` (Part 3). CC-CMDs `docs/CC-CMD-2026-11-26-night-owl-soccer-invented-numbers.md` (the owner's "Fix the invented numbers") and `docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md` (filed and built the same day, Rule 87.4 and BUILD-ON-A).

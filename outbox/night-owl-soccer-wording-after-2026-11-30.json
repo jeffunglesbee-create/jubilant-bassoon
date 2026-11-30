@@ -1,0 +1,136 @@
+{
+ "what": "Counts only, no brief text. `briefs` table of field-archive (D1 cc49101c-0569-4d41-8e7a-be139cde4f26), brief_type='night_owl', read-only, 2026-11-30T12:15Z by the scheduled follow-up trig_01PKRXiSwVeFoWU2ABsPcNqg. The briefs table stores the Premier League as 'EPL' and MLS Soccer as 'MLS'.",
+ "query1_margin_unit": {
+  "created_at_from": "2026-11-26 17:15:00",
+  "deploy": "5be829f, live 17:14Z",
+  "predicate": "brief_text LIKE '%-point margin%' OR '%-points margin%'",
+  "before": "252 of 410 non-MLS soccer briefs (MLS 0 of 34)",
+  "rows": [
+   {
+    "sport": "UEFA Europa League",
+    "n": 36,
+    "points_margin": 0
+   },
+   {
+    "sport": "EFL League One",
+    "n": 24,
+    "points_margin": 0
+   },
+   {
+    "sport": "EFL Championship",
+    "n": 20,
+    "points_margin": 0
+   },
+   {
+    "sport": "UEFA Conference League",
+    "n": 18,
+    "points_margin": 0
+   },
+   {
+    "sport": "EPL",
+    "n": 18,
+    "points_margin": 0
+   },
+   {
+    "sport": "La Liga",
+    "n": 16,
+    "points_margin": 0
+   },
+   {
+    "sport": "Serie A",
+    "n": 10,
+    "points_margin": 0
+   },
+   {
+    "sport": "Ligue 1",
+    "n": 10,
+    "points_margin": 0
+   },
+   {
+    "sport": "Bundesliga",
+    "n": 10,
+    "points_margin": 0
+   },
+   {
+    "sport": "MLS",
+    "n": 6,
+    "points_margin": 0
+   },
+   {
+    "sport": "EFL League Two",
+    "n": 6,
+    "points_margin": 0
+   }
+  ],
+  "total_n": 174,
+  "total_points_margin": 0,
+  "verdict": "PASS: non-zero briefs, 0 in every label"
+ },
+ "query2_series_wording": {
+  "created_at_from": "2026-11-26 21:16:00",
+  "deploy": "b8be893, live 21:15:44Z",
+  "predicate": "brief_text LIKE '%series record%' OR '%series matchup%' OR '%aggregate series%'",
+  "before": "104 of 444 soccer briefs (MLS 14 of 34)",
+  "rows": [
+   {
+    "sport": "UEFA Europa League",
+    "n": 28,
+    "series_wording": 0
+   },
+   {
+    "sport": "EFL League One",
+    "n": 24,
+    "series_wording": 0
+   },
+   {
+    "sport": "EFL Championship",
+    "n": 20,
+    "series_wording": 0
+   },
+   {
+    "sport": "EPL",
+    "n": 18,
+    "series_wording": 0
+   },
+   {
+    "sport": "UEFA Conference League",
+    "n": 17,
+    "series_wording": 0
+   },
+   {
+    "sport": "La Liga",
+    "n": 16,
+    "series_wording": 0
+   },
+   {
+    "sport": "Serie A",
+    "n": 10,
+    "series_wording": 0
+   },
+   {
+    "sport": "Ligue 1",
+    "n": 10,
+    "series_wording": 0
+   },
+   {
+    "sport": "Bundesliga",
+    "n": 10,
+    "series_wording": 0
+   },
+   {
+    "sport": "MLS",
+    "n": 6,
+    "series_wording": 0
+   },
+   {
+    "sport": "EFL League Two",
+    "n": 6,
+    "series_wording": 0
+   }
+  ],
+  "total_n": 165,
+  "total_series_wording": 0,
+  "verdict": "PASS: non-zero briefs, 0 in every label"
+ },
+ "caveat": "A brief is written when someone has the page open as a game goes final, so the counts say what the prompts produced for the games that were seen, not for every game. No UEFA Champions League brief was written in either window."
+}

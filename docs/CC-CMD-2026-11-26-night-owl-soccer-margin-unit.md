@@ -2,7 +2,7 @@
 
 **Repo:** jubilant-bassoon (the client). The symptom is read from the relay's archive (field-relay-nba `GET /archive/query`), the cause is in `src/legacy/field.js`.
 **Branch:** main — commit directly, no feature branch, no PR. Edit target for JS is `src/legacy/field.js` only (the pre-commit hook syncs `index.html`).
-**Status:** PARTIAL — Tasks 0, 1, 2 and 3 landed 2026-11-26 (the margin unit in `5be829f`, the series wording in `b8be893`, on the owner's "Fix the Night Owl soccer margin unit" and "Fix the series wording"); both done conditions are counts in the briefs table after the deploys and are read by an armed follow-up (2026-11-30).
+**Status:** DONE 2026-11-30 — Tasks 0, 1, 2 and 3 landed 2026-11-26 (the margin unit in `5be829f`, the series wording in `b8be893`); **both done conditions read 2026-11-30 12:15Z by the armed follow-up and PASS**: 174 soccer Night Owl briefs written since the margin-unit deploy and 0 say "N-points margin" in any of the 11 labels (before: 252 of 410 non-MLS); 165 written since the series-wording deploy and 0 carry series wording (before: 104 of 444). Artifact `outbox/night-owl-soccer-wording-after-2026-11-30.json`.
 **Filed by:** CC, as the second CC-CMD of field-relay-nba's `docs/CC-CMD-2026-10-27-bsd-event-id-on-game-rows.md`, "Addendum 2026-11-26, part 2" (Rule 87.4: out-of-scope work gets its own CC-CMD before the first is closed). Found while probing which briefs the product already writes for the EFL League One and League Two.
 
 One-liner:
@@ -51,6 +51,13 @@ The client already has the classifier: `detectSportClass(sport)` (~L25957) retur
 **Deploy:** Deploy gate run `45865688146` on `5be829f`, success; its steps "Deploy to Cloudflare Workers" (17:14:13Z) and "Confirm — assert the LIVE site actually serves this deploy" (17:14:14Z) both passed. So `<deploy time>` below is `2026-11-26 17:15:00`.
 
 **Done condition, still to read** (Rule 89): after the deploy and soccer finals, the count of soccer `night_owl` briefs created after the deploy that match `-points? margin` must be **0** with a non-zero number of briefs read. Query (read-only, counts only): `SELECT COUNT(*) n, SUM(brief_text LIKE '%-point margin%' OR brief_text LIKE '%-points margin%') points_margin FROM briefs WHERE brief_type='night_owl' AND created_at >= '2026-11-26 17:15:00' AND sport IN (<the soccer labels>)`. A brief is written once per game (`night_owl_<date>_espn:<id>`), so only games that go final after the deploy can show the fix.
+
+## Result 2026-11-30 (the done conditions, Rule 89, read by the scheduled follow-up)
+
+Read-only counts on the `briefs` table (ARCHIVE_DB), `brief_type = 'night_owl'`, `outbox/night-owl-soccer-wording-after-2026-11-30.json`:
+- **Margin unit** (`created_at >= '2026-11-26 17:15:00'`): **174 briefs, 0 with "-point margin" or "-points margin"**, in every label (Europa League 36, League One 24, Championship 20, Conference League 18, EPL 18, La Liga 16, Serie A, Ligue 1 and Bundesliga 10 each, MLS 6, League Two 6). **PASS.**
+- **Series wording** (`created_at >= '2026-11-26 21:16:00'`): **165 briefs, 0** with "series record", "series matchup" or "aggregate series". **PASS.**
+- **Not claimed:** coverage of every game. A brief is written when someone has the page open as a game goes final, so these are the games that were seen; no Champions League brief falls in either window.
 
 ## Task 0 — Probe first (Rule 68, Rule 100). Write nothing until both artifacts exist (done for the unit, see Result)
 

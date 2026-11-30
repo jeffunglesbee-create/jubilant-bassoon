@@ -35,6 +35,13 @@
 - **Not claimed:** that the rule alone suffices. The relay's quality chain retries below its threshold and may re-introduce figures, or score the shorter-on-numbers briefs lower; the count and the mean `quality_score` say which.
 - **Not in scope, recorded:** `FIELD_SOCCER_VOICE` still says "If xG is available, cite it" (shared with the journalism briefs where the FBref xG context IS injected); the rule that follows it says none is available. `/archive/game` unauthenticated (ruled to be gated, blocked on secret rotation). Widening the P6B gate so real possession and shots reach the other 17 soccer labels needs a probe of the relay's `situation` fields for non-MLS leagues first; that is the data-side alternative to barring the figures.
 
+## Part 4 — the scheduled read of 2026-11-30 12:15Z, and the soccer voice (`9e60640`)
+
+- **Read (the follow-up, D1, counts only; `outbox/night-owl-soccer-wording-after-2026-11-30.json`, `outbox/night-owl-soccer-numbers-after-2026-11-30.json`, `outbox/night-owl-college-football-after-2026-11-30.json`):** margin unit 174 briefs, 0 "points margin" (was 252 of 410): PASS; series wording 165 briefs, 0 (was 104 of 444): PASS; invented numbers 140 briefs in 10 labels, 0 with an xG mention or a possession percentage (was 270 of 439), pooled mean `quality_score` 165.28 against 165.64: PASS; College Football **0 briefs** since the deploy: NOT READ (never called passed on zero rows).
+- **Built on the unblock (Task 2 of the label-predicates CC-CMD):** `getFieldVoice` reaches `FIELD_SOCCER_VOICE` for Premier League and the six UEFA labels (`9e60640`); A748 extended and shown red on three breaks; probe `"mismatches": 0`; deploy gate run `46417485050` success, live at 12:21:08Z.
+- **Re-armed:** the College Football read and the Task 2 live-effect read, 2026-12-07.
+- **Tooling note:** the GitHub MCP server was retired this session; GitHub reads and workflow state now go through `gh api` (REST), git pushes are unchanged.
+
 ## Not done, each with its unblock
 
 - **`College Football` gives `goal` in the fallback chain** (its `includes('football')` test): fixed in Part 3 (`cc708b3`, A748).

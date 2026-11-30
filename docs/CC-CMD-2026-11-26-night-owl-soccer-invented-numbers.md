@@ -2,7 +2,7 @@
 
 **Repo:** jubilant-bassoon (the client). Symptom read from the relay's archive (`briefs` table), cause to be measured in `src/legacy/field.js`.
 **Branch:** main — commit directly, no feature branch, no PR. Edit target for JS is `src/legacy/field.js` only.
-**Status:** PARTIAL — Task 0 done and Task 1 built and deployed 2026-11-26 (`5d98ffb`, then `287b368`; the owner's "Fix the invented numbers"); the done condition is a count in the briefs table after the deploys, read by the follow-up armed for 2026-11-30 12:13Z. Task 2 (a soccer voice for the labels that reach none) is in `docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md`, blocked on this done condition.
+**Status:** DONE 2026-11-30 — Task 0 done and Task 1 built and deployed 2026-11-26 (`5d98ffb`, then `287b368`); **the done condition was read 2026-11-30 12:15Z and PASSES: 140 soccer Night Owl briefs written after the 22:39Z deploy in 10 labels, 0 with an xG mention or a possession percentage** (before: 270 of 439 in those labels); pooled mean `quality_score` 165.3 against 165.6 before (-0.4), no label down by more than the ~10-point finding line (League Two -9.6 on 6 briefs). Artifact `outbox/night-owl-soccer-numbers-after-2026-11-30.json`. Task 2 (a soccer voice for the labels that reach none), blocked on this, was built 2026-11-30 in `docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md`.
 **Filed by:** CC, as the second CC-CMD of `docs/CC-CMD-2026-11-26-night-owl-soccer-margin-unit.md` (Rule 87.4), the open item its Task 2 recorded: fixing the "series" wording left a neighbouring defect in the same prompt untouched.
 
 One-liner:
@@ -40,6 +40,11 @@ The fallback prompt's terms line for soccer ends "Use: shots, possession, xG, cl
 **Deploy.** Deploy gate run `45905479701` (`5d98ffb`), success, "Deploy to Cloudflare Workers" 22:34:13Z to 22:34:30Z, live-site confirm 22:34:31Z. Run `45905977465` (`287b368`), success, deploy step from 22:38:38Z, run complete 22:38:56Z. The boundary for the done condition below is `2026-11-26 22:39:00`, after both.
 
 **What is not claimed.** That the briefs are fixed. Nothing has been written since the deploy (a brief is written when someone has the page open as a game goes final). Whether the rule alone is enough, or the quality chain's own retries re-introduce figures, is what the count below answers. The relay's quality chain scores stat depth and retries below its threshold; a soccer prompt that no longer demands numbers may now score lower there, so the mean `quality_score` is read beside the count (before: 163.7 EFL Championship, 166 League One, 168.1 EPL, 164.6 La Liga, 165.5 Serie A, 165.6 Bundesliga, per the counts file).
+
+## Result 2026-11-30 (the done condition, Rule 89)
+
+`outbox/night-owl-soccer-numbers-after-2026-11-30.json`, `created_at >= '2026-11-26 22:39:00'`, the labels with no `[MATCH STATS]` line: **n 140; invented 0, xG 0, possession percentage 0 in every label** (League One 23, Championship 20, Europa League 18, EPL 18, La Liga 16, Serie A 10, Ligue 1 10, Bundesliga 10, Conference League 9, League Two 6). **PASS.** `quality_score`: pooled 165.28 against 165.64 before the fix; per label the largest moves are Serie A +4.2, League Two -9.6 (n 6), Championship -3.3. The relay's quality chain and threshold were not touched; no regression is claimed or found.
+**What it says about the mechanism:** 95 of the 140 briefs are from labels that already carried `FIELD_SOCCER_VOICE` ("If xG is available, cite it"; "72% possession" as its example), and they carry 0: `owlSoccerNumbersRule`, placed after the voice block, held against it. **Not claimed:** which of the three changes (the rule, the vocabulary lists, the dropped quality coaching) did the work; they shipped together. No Champions League brief is in the window.
 
 ## Task 0 — Probe first (Rule 68, Rule 100). Write nothing until the artifact exists (done, see Result)
 

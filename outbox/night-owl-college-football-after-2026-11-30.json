@@ -1,0 +1,15 @@
+{
+ "what": "Counts only. Same table and reader. The College Football done condition of docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md.",
+ "query4_college_football": {
+  "created_at_from": "2026-11-26 22:46:00",
+  "deploy": "cc708b3, run 45906535731, complete 22:44:44Z",
+  "predicate": "goal, clean sheet, xG, touchdown mentions",
+  "before": "13 briefs (all 2026-11-14): goal 12, clean sheet 4, xG 6, touchdown 0",
+  "n": 0,
+  "goal": null,
+  "clean_sheet": null,
+  "xg": null,
+  "touchdown": null,
+  "verdict": "NOT READ: 0 briefs since the deploy. The rule is never to call this passed on zero rows; it is re-armed (7 days)."
+ }
+}

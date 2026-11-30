@@ -1,0 +1,119 @@
+{
+ "what": "Counts only, no brief text. Same table, window and reader as night-owl-soccer-wording-after-2026-11-30.json.",
+ "query3_invented_numbers": {
+  "created_at_from": "2026-11-26 22:39:00",
+  "deploy": "5d98ffb + 287b368, live by 22:38:56Z",
+  "predicate": "brief_text LIKE '%xG%' OR (brief_text LIKE '%possession%' AND brief_text LIKE '%\\%%' ESCAPE '\\')",
+  "before": "270 of 439 briefs in those labels (xG alone 227); mean quality_score before: outbox/night-owl-brief-counts-by-sport-2026-11-26.json",
+  "rows": [
+   {
+    "sport": "EFL League One",
+    "n": 23,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 165.3,
+    "avg_q_before": 166.0,
+    "diff": -0.7
+   },
+   {
+    "sport": "EFL Championship",
+    "n": 20,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 160.4,
+    "avg_q_before": 163.7,
+    "diff": -3.3
+   },
+   {
+    "sport": "UEFA Europa League",
+    "n": 18,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 165.4,
+    "avg_q_before": 166.1,
+    "diff": -0.7
+   },
+   {
+    "sport": "EPL",
+    "n": 18,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 170.7,
+    "avg_q_before": 168.1,
+    "diff": 2.6
+   },
+   {
+    "sport": "La Liga",
+    "n": 16,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 165.0,
+    "avg_q_before": 164.6,
+    "diff": 0.4
+   },
+   {
+    "sport": "Serie A",
+    "n": 10,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 169.7,
+    "avg_q_before": 165.5,
+    "diff": 4.2
+   },
+   {
+    "sport": "Ligue 1",
+    "n": 10,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 165.5,
+    "avg_q_before": 168.7,
+    "diff": -3.2
+   },
+   {
+    "sport": "Bundesliga",
+    "n": 10,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 164.8,
+    "avg_q_before": 165.6,
+    "diff": -0.8
+   },
+   {
+    "sport": "UEFA Conference League",
+    "n": 9,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 167.9,
+    "avg_q_before": 166.6,
+    "diff": 1.3
+   },
+   {
+    "sport": "EFL League Two",
+    "n": 6,
+    "invented": 0,
+    "xg": 0,
+    "possession_pct": 0,
+    "avg_q_after": 154.7,
+    "avg_q_before": 164.3,
+    "diff": -9.6
+   }
+  ],
+  "total_n": 140,
+  "total_invented": 0,
+  "pooled_avg_q_after": 165.28,
+  "pooled_avg_q_before_same_labels": 165.64,
+  "pooled_diff": -0.36,
+  "quality_finding": "none: no label fell by more than the ~10-point finding line; the largest is EFL League Two at -9.6 on 6 briefs (small n). The relay's quality chain was not touched.",
+  "verdict": "PASS: 140 briefs, 0 with an xG mention or a possession percentage, in every label"
+ },
+ "caveat": "No UEFA Champions League brief was written in the window (its matchday fell before the deploy). Briefs of the labels that already had FIELD_SOCCER_VOICE (La Liga, Serie A, Bundesliga, Ligue 1, the EFL) number 95 and carry 0, so the numbers rule held against the voice line that says to cite xG when available."
+}
