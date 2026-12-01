@@ -1,5 +1,5 @@
 {
-  "updated": "20261123T221645Z",
+  "updated": "20261201T000511Z",
   "leagueAvg": 27.0,
   "data": {
     "cauley": {
@@ -128,6 +128,13 @@
       "team": "TOR",
       "bolts": 39
     },
+    "buxton": {
+      "sprintSpeed": 29.7,
+      "pctile": 99,
+      "tier": "elite",
+      "team": "MIN",
+      "bolts": 36
+    },
     "nu\u00f1ez": {
       "sprintSpeed": 29.7,
       "pctile": 99,
@@ -141,13 +148,6 @@
       "tier": "elite",
       "team": "AZ",
       "bolts": 62
-    },
-    "buxton": {
-      "sprintSpeed": 29.7,
-      "pctile": 99,
-      "tier": "elite",
-      "team": "MIN",
-      "bolts": 36
     },
     "eaton": {
       "sprintSpeed": 29.6,
@@ -163,19 +163,19 @@
       "team": "SEA",
       "bolts": 0
     },
-    "bowen": {
-      "sprintSpeed": 29.6,
-      "pctile": 99,
-      "tier": "elite",
-      "team": "SD",
-      "bolts": 10
-    },
     "dunn": {
       "sprintSpeed": 29.6,
       "pctile": 99,
       "tier": "elite",
       "team": "CIN",
       "bolts": 27
+    },
+    "bowen": {
+      "sprintSpeed": 29.6,
+      "pctile": 99,
+      "tier": "elite",
+      "team": "SD",
+      "bolts": 10
     },
     "mangum": {
       "sprintSpeed": 29.6,
@@ -268,19 +268,19 @@
       "team": "HOU",
       "bolts": 33
     },
-    "crews": {
-      "sprintSpeed": 29.3,
-      "pctile": 99,
-      "tier": "above_avg",
-      "team": "WSH",
-      "bolts": 8
-    },
     "teodosio": {
       "sprintSpeed": 29.3,
       "pctile": 99,
       "tier": "above_avg",
       "team": "LAA",
       "bolts": 4
+    },
+    "crews": {
+      "sprintSpeed": 29.3,
+      "pctile": 99,
+      "tier": "above_avg",
+      "team": "WSH",
+      "bolts": 8
     },
     "doyle": {
       "sprintSpeed": 29.3,
@@ -338,13 +338,6 @@
       "team": "HOU",
       "bolts": 0
     },
-    "young": {
-      "sprintSpeed": 27.5,
-      "pctile": 65,
-      "tier": "average",
-      "team": "NYM",
-      "bolts": 0
-    },
     "thomas": {
       "sprintSpeed": 27.8,
       "pctile": 74,
@@ -352,11 +345,11 @@
       "team": "LAD",
       "bolts": 0
     },
-    "ortiz": {
-      "sprintSpeed": 25.3,
-      "pctile": 1,
-      "tier": "below_avg",
-      "team": "WSH",
+    "young": {
+      "sprintSpeed": 27.5,
+      "pctile": 65,
+      "tier": "average",
+      "team": "NYM",
       "bolts": 0
     },
     "marte": {
@@ -364,6 +357,13 @@
       "pctile": 6,
       "tier": "below_avg",
       "team": "KC",
+      "bolts": 0
+    },
+    "ortiz": {
+      "sprintSpeed": 25.3,
+      "pctile": 1,
+      "tier": "below_avg",
+      "team": "WSH",
       "bolts": 0
     },
     "waldschmidt": {
@@ -429,6 +429,13 @@
       "team": "SF",
       "bolts": 3
     },
+    "harris": {
+      "sprintSpeed": 26.9,
+      "pctile": 46,
+      "tier": "average",
+      "team": "SF",
+      "bolts": 0
+    },
     "rafaela": {
       "sprintSpeed": 29.0,
       "pctile": 99,
@@ -441,13 +448,6 @@
       "pctile": 96,
       "tier": "above_avg",
       "team": "BOS",
-      "bolts": 0
-    },
-    "harris": {
-      "sprintSpeed": 26.9,
-      "pctile": 46,
-      "tier": "average",
-      "team": "SF",
       "bolts": 0
     },
     "malgeri": {
@@ -548,12 +548,12 @@
       "team": "MIL",
       "bolts": 24
     },
-    "benson": {
+    "hinds": {
       "sprintSpeed": 28.8,
       "pctile": 99,
       "tier": "above_avg",
-      "team": "CIN",
-      "bolts": 6
+      "team": "BAL",
+      "bolts": 0
     },
     "gelof": {
       "sprintSpeed": 28.8,
@@ -562,12 +562,12 @@
       "team": "ATH",
       "bolts": 12
     },
-    "hinds": {
+    "benson": {
       "sprintSpeed": 28.8,
       "pctile": 99,
       "tier": "above_avg",
-      "team": "BAL",
-      "bolts": 0
+      "team": "CIN",
+      "bolts": 6
     },
     "keaschall": {
       "sprintSpeed": 28.8,
@@ -604,18 +604,18 @@
       "team": "WSH",
       "bolts": 0
     },
-    "serna": {
-      "sprintSpeed": 28.7,
-      "pctile": 99,
-      "tier": "above_avg",
-      "team": "MIA",
-      "bolts": 0
-    },
     "rodr\u00edguez": {
       "sprintSpeed": 27.0,
       "pctile": 50,
       "tier": "average",
       "team": "PIT",
+      "bolts": 0
+    },
+    "serna": {
+      "sprintSpeed": 28.7,
+      "pctile": 99,
+      "tier": "above_avg",
+      "team": "MIA",
       "bolts": 0
     },
     "mclain": {
@@ -632,13 +632,6 @@
       "team": "MIL",
       "bolts": 3
     },
-    "carrigg": {
-      "sprintSpeed": 28.7,
-      "pctile": 99,
-      "tier": "above_avg",
-      "team": "COL",
-      "bolts": 7
-    },
     "simon": {
       "sprintSpeed": 28.7,
       "pctile": 99,
@@ -646,12 +639,12 @@
       "team": "PIT",
       "bolts": 2
     },
-    "lawlar": {
+    "carrigg": {
       "sprintSpeed": 28.7,
       "pctile": 99,
       "tier": "above_avg",
-      "team": "AZ",
-      "bolts": 8
+      "team": "COL",
+      "bolts": 7
     },
     "sosa": {
       "sprintSpeed": 26.7,
@@ -659,6 +652,13 @@
       "tier": "average",
       "team": "TOR",
       "bolts": 0
+    },
+    "lawlar": {
+      "sprintSpeed": 28.7,
+      "pctile": 99,
+      "tier": "above_avg",
+      "team": "AZ",
+      "bolts": 8
     },
     "peters": {
       "sprintSpeed": 28.7,
@@ -688,12 +688,12 @@
       "team": "HOU",
       "bolts": 1
     },
-    "clark": {
+    "raley": {
       "sprintSpeed": 28.6,
       "pctile": 99,
       "tier": "above_avg",
-      "team": "DET",
-      "bolts": 2
+      "team": "SEA",
+      "bolts": 0
     },
     "sanoja": {
       "sprintSpeed": 28.6,
@@ -702,12 +702,12 @@
       "team": "MIA",
       "bolts": 27
     },
-    "raley": {
+    "clark": {
       "sprintSpeed": 28.6,
       "pctile": 99,
       "tier": "above_avg",
-      "team": "SEA",
-      "bolts": 0
+      "team": "DET",
+      "bolts": 2
     },
     "benge": {
       "sprintSpeed": 28.6,
@@ -723,12 +723,12 @@
       "team": "LAA",
       "bolts": 0
     },
-    "halpin": {
+    "turang": {
       "sprintSpeed": 28.6,
       "pctile": 99,
       "tier": "above_avg",
-      "team": "CLE",
-      "bolts": 1
+      "team": "MIL",
+      "bolts": 5
     },
     "rodden": {
       "sprintSpeed": 28.6,
@@ -737,18 +737,11 @@
       "team": "SEA",
       "bolts": 0
     },
-    "turang": {
+    "halpin": {
       "sprintSpeed": 28.6,
       "pctile": 99,
       "tier": "above_avg",
-      "team": "MIL",
-      "bolts": 5
-    },
-    "vargas": {
-      "sprintSpeed": 27.1,
-      "pctile": 53,
-      "tier": "average",
-      "team": "AZ",
+      "team": "CLE",
       "bolts": 1
     },
     "fulford": {
@@ -756,6 +749,13 @@
       "pctile": 99,
       "tier": "above_avg",
       "team": "COL",
+      "bolts": 1
+    },
+    "vargas": {
+      "sprintSpeed": 27.1,
+      "pctile": 53,
+      "tier": "average",
+      "team": "AZ",
       "bolts": 1
     },
     "rosario": {
@@ -870,18 +870,18 @@
       "team": "ATH",
       "bolts": 0
     },
-    "ram\u00edrez": {
-      "sprintSpeed": 27.2,
-      "pctile": 56,
-      "tier": "average",
-      "team": "MIA",
-      "bolts": 0
-    },
     "de_la_cruz": {
       "sprintSpeed": 27.8,
       "pctile": 74,
       "tier": "average",
       "team": "PHI",
+      "bolts": 0
+    },
+    "ram\u00edrez": {
+      "sprintSpeed": 27.2,
+      "pctile": 56,
+      "tier": "average",
+      "team": "MIA",
       "bolts": 0
     },
     "veen": {
@@ -891,19 +891,19 @@
       "team": "COL",
       "bolts": 1
     },
-    "hern\u00e1ndez": {
-      "sprintSpeed": 26.7,
-      "pctile": 40,
-      "tier": "average",
-      "team": "LAD",
-      "bolts": 0
-    },
     "alexander": {
       "sprintSpeed": 28.4,
       "pctile": 93,
       "tier": "average",
       "team": "BAL",
       "bolts": 4
+    },
+    "hern\u00e1ndez": {
+      "sprintSpeed": 26.7,
+      "pctile": 40,
+      "tier": "average",
+      "team": "LAD",
+      "bolts": 0
     },
     "triolo": {
       "sprintSpeed": 28.3,
@@ -912,11 +912,11 @@
       "team": "PIT",
       "bolts": 0
     },
-    "rodriguez": {
-      "sprintSpeed": 28.0,
-      "pctile": 80,
+    "de_los_santos": {
+      "sprintSpeed": 28.3,
+      "pctile": 90,
       "tier": "average",
-      "team": "MIN",
+      "team": "MIA",
       "bolts": 0
     },
     "loperfido": {
@@ -926,18 +926,11 @@
       "team": "HOU",
       "bolts": 1
     },
-    "de_los_santos": {
-      "sprintSpeed": 28.3,
-      "pctile": 90,
+    "rodriguez": {
+      "sprintSpeed": 28.0,
+      "pctile": 80,
       "tier": "average",
-      "team": "MIA",
-      "bolts": 0
-    },
-    "volpe": {
-      "sprintSpeed": 28.3,
-      "pctile": 90,
-      "tier": "average",
-      "team": "NYY",
+      "team": "MIN",
       "bolts": 0
     },
     "reyes": {
@@ -945,6 +938,13 @@
       "pctile": 90,
       "tier": "average",
       "team": "PHI",
+      "bolts": 0
+    },
+    "volpe": {
+      "sprintSpeed": 28.3,
+      "pctile": 90,
+      "tier": "average",
+      "team": "NYY",
       "bolts": 0
     },
     "hoerner": {
@@ -968,13 +968,6 @@
       "team": "MIA",
       "bolts": 8
     },
-    "genao": {
-      "sprintSpeed": 28.3,
-      "pctile": 90,
-      "tier": "average",
-      "team": "CLE",
-      "bolts": 0
-    },
     "vierling": {
       "sprintSpeed": 28.3,
       "pctile": 90,
@@ -982,7 +975,7 @@
       "team": "DET",
       "bolts": 1
     },
-    "adell": {
+    "genao": {
       "sprintSpeed": 28.3,
       "pctile": 90,
       "tier": "average",
@@ -996,26 +989,19 @@
       "team": "NYY",
       "bolts": 9
     },
+    "adell": {
+      "sprintSpeed": 28.3,
+      "pctile": 90,
+      "tier": "average",
+      "team": "CLE",
+      "bolts": 0
+    },
     "stott": {
       "sprintSpeed": 28.3,
       "pctile": 90,
       "tier": "average",
       "team": "PHI",
       "bolts": 5
-    },
-    "semien": {
-      "sprintSpeed": 28.3,
-      "pctile": 90,
-      "tier": "average",
-      "team": "NYM",
-      "bolts": 0
-    },
-    "swanson": {
-      "sprintSpeed": 28.3,
-      "pctile": 90,
-      "tier": "average",
-      "team": "CHC",
-      "bolts": 1
     },
     "pages": {
       "sprintSpeed": 28.3,
@@ -1031,21 +1017,21 @@
       "team": "MIA",
       "bolts": 0
     },
+    "swanson": {
+      "sprintSpeed": 28.3,
+      "pctile": 90,
+      "tier": "average",
+      "team": "CHC",
+      "bolts": 1
+    },
+    "semien": {
+      "sprintSpeed": 28.3,
+      "pctile": 90,
+      "tier": "average",
+      "team": "NYM",
+      "bolts": 0
+    },
     "haase": {
-      "sprintSpeed": 28.3,
-      "pctile": 90,
-      "tier": "average",
-      "team": "SF",
-      "bolts": 0
-    },
-    "meadows": {
-      "sprintSpeed": 28.3,
-      "pctile": 90,
-      "tier": "average",
-      "team": "DET",
-      "bolts": 0
-    },
-    "davidson": {
       "sprintSpeed": 28.3,
       "pctile": 90,
       "tier": "average",
@@ -1058,6 +1044,20 @@
       "tier": "average",
       "team": "TB",
       "bolts": 1
+    },
+    "davidson": {
+      "sprintSpeed": 28.3,
+      "pctile": 90,
+      "tier": "average",
+      "team": "SF",
+      "bolts": 0
+    },
+    "meadows": {
+      "sprintSpeed": 28.3,
+      "pctile": 90,
+      "tier": "average",
+      "team": "DET",
+      "bolts": 0
     },
     "watson": {
       "sprintSpeed": 28.3,
@@ -1136,19 +1136,19 @@
       "team": "CWS",
       "bolts": 0
     },
-    "house": {
-      "sprintSpeed": 28.2,
-      "pctile": 87,
-      "tier": "average",
-      "team": "WSH",
-      "bolts": 0
-    },
     "langford": {
       "sprintSpeed": 28.2,
       "pctile": 87,
       "tier": "average",
       "team": "TEX",
       "bolts": 2
+    },
+    "house": {
+      "sprintSpeed": 28.2,
+      "pctile": 87,
+      "tier": "average",
+      "team": "WSH",
+      "bolts": 0
     },
     "reynolds": {
       "sprintSpeed": 28.2,
@@ -1178,6 +1178,13 @@
       "team": "COL",
       "bolts": 1
     },
+    "keith": {
+      "sprintSpeed": 28.1,
+      "pctile": 84,
+      "tier": "average",
+      "team": "DET",
+      "bolts": 1
+    },
     "davis": {
       "sprintSpeed": 28.1,
       "pctile": 84,
@@ -1192,21 +1199,7 @@
       "team": "TOR",
       "bolts": 4
     },
-    "keith": {
-      "sprintSpeed": 28.1,
-      "pctile": 84,
-      "tier": "average",
-      "team": "DET",
-      "bolts": 1
-    },
     "realmuto": {
-      "sprintSpeed": 28.1,
-      "pctile": 84,
-      "tier": "average",
-      "team": "PHI",
-      "bolts": 0
-    },
-    "marsh": {
       "sprintSpeed": 28.1,
       "pctile": 84,
       "tier": "average",
@@ -1220,12 +1213,26 @@
       "team": "TB",
       "bolts": 0
     },
+    "marsh": {
+      "sprintSpeed": 28.1,
+      "pctile": 84,
+      "tier": "average",
+      "team": "PHI",
+      "bolts": 0
+    },
     "cronenworth": {
       "sprintSpeed": 28.1,
       "pctile": 84,
       "tier": "average",
       "team": "SD",
       "bolts": 1
+    },
+    "chapman": {
+      "sprintSpeed": 28.1,
+      "pctile": 84,
+      "tier": "average",
+      "team": "SF",
+      "bolts": 0
     },
     "sullivan": {
       "sprintSpeed": 28.1,
@@ -1241,20 +1248,6 @@
       "team": "PIT",
       "bolts": 0
     },
-    "chapman": {
-      "sprintSpeed": 28.1,
-      "pctile": 84,
-      "tier": "average",
-      "team": "SF",
-      "bolts": 0
-    },
-    "abreu": {
-      "sprintSpeed": 28.0,
-      "pctile": 80,
-      "tier": "average",
-      "team": "BOS",
-      "bolts": 4
-    },
     "lowe": {
       "sprintSpeed": 25.6,
       "pctile": 6,
@@ -1268,6 +1261,13 @@
       "tier": "average",
       "team": "COL",
       "bolts": 0
+    },
+    "abreu": {
+      "sprintSpeed": 28.0,
+      "pctile": 80,
+      "tier": "average",
+      "team": "BOS",
+      "bolts": 4
     },
     "cowser": {
       "sprintSpeed": 28.1,
@@ -1290,13 +1290,6 @@
       "team": "KC",
       "bolts": 0
     },
-    "caballero": {
-      "sprintSpeed": 28.0,
-      "pctile": 80,
-      "tier": "average",
-      "team": "NYY",
-      "bolts": 0
-    },
     "black": {
       "sprintSpeed": 28.0,
       "pctile": 80,
@@ -1304,11 +1297,11 @@
       "team": "MIL",
       "bolts": 0
     },
-    "o'neill": {
+    "caballero": {
       "sprintSpeed": 28.0,
       "pctile": 80,
       "tier": "average",
-      "team": "BAL",
+      "team": "NYY",
       "bolts": 0
     },
     "nishida": {
@@ -1317,6 +1310,13 @@
       "tier": "average",
       "team": "CWS",
       "bolts": 2
+    },
+    "o'neill": {
+      "sprintSpeed": 28.0,
+      "pctile": 80,
+      "tier": "average",
+      "team": "BAL",
+      "bolts": 0
     },
     "edman": {
       "sprintSpeed": 28.0,
@@ -1332,6 +1332,13 @@
       "team": "COL",
       "bolts": 0
     },
+    "schmitt": {
+      "sprintSpeed": 28.0,
+      "pctile": 80,
+      "tier": "average",
+      "team": "SF",
+      "bolts": 0
+    },
     "nimmo": {
       "sprintSpeed": 28.0,
       "pctile": 80,
@@ -1339,11 +1346,11 @@
       "team": "TEX",
       "bolts": 8
     },
-    "schmitt": {
+    "mesa": {
       "sprintSpeed": 28.0,
       "pctile": 80,
       "tier": "average",
-      "team": "SF",
+      "team": "TB",
       "bolts": 0
     },
     "beck": {
@@ -1353,11 +1360,11 @@
       "team": "COL",
       "bolts": 0
     },
-    "mesa": {
-      "sprintSpeed": 28.0,
-      "pctile": 80,
-      "tier": "average",
-      "team": "TB",
+    "jim\u00e9nez": {
+      "sprintSpeed": 26.0,
+      "pctile": 19,
+      "tier": "below_avg",
+      "team": "TOR",
       "bolts": 0
     },
     "outman": {
@@ -1367,12 +1374,12 @@
       "team": "DET",
       "bolts": 1
     },
-    "jim\u00e9nez": {
-      "sprintSpeed": 26.0,
-      "pctile": 19,
-      "tier": "below_avg",
-      "team": "TOR",
-      "bolts": 0
+    "clemens": {
+      "sprintSpeed": 28.0,
+      "pctile": 80,
+      "tier": "average",
+      "team": "MIN",
+      "bolts": 2
     },
     "cole": {
       "sprintSpeed": 28.0,
@@ -1388,25 +1395,18 @@
       "team": "PIT",
       "bolts": 0
     },
-    "clemens": {
+    "laureano": {
       "sprintSpeed": 28.0,
       "pctile": 80,
       "tier": "average",
-      "team": "MIN",
-      "bolts": 2
+      "team": "SD",
+      "bolts": 0
     },
     "happ": {
       "sprintSpeed": 28.0,
       "pctile": 80,
       "tier": "average",
       "team": "CHC",
-      "bolts": 0
-    },
-    "laureano": {
-      "sprintSpeed": 28.0,
-      "pctile": 80,
-      "tier": "average",
-      "team": "SD",
       "bolts": 0
     },
     "riley": {
@@ -1416,18 +1416,18 @@
       "team": "ATL",
       "bolts": 0
     },
-    "suzuki": {
-      "sprintSpeed": 28.0,
-      "pctile": 80,
-      "tier": "average",
-      "team": "CHC",
-      "bolts": 0
-    },
     "myers": {
       "sprintSpeed": 28.0,
       "pctile": 80,
       "tier": "average",
       "team": "CIN",
+      "bolts": 0
+    },
+    "suzuki": {
+      "sprintSpeed": 28.0,
+      "pctile": 80,
+      "tier": "average",
+      "team": "CHC",
       "bolts": 0
     },
     "slater": {
@@ -1437,11 +1437,11 @@
       "team": "TB",
       "bolts": 0
     },
-    "jarvis": {
+    "marsee": {
       "sprintSpeed": 27.9,
       "pctile": 77,
       "tier": "average",
-      "team": "ATL",
+      "team": "MIA",
       "bolts": 0
     },
     "meyers": {
@@ -1451,18 +1451,11 @@
       "team": "HOU",
       "bolts": 0
     },
-    "marsee": {
+    "jarvis": {
       "sprintSpeed": 27.9,
       "pctile": 77,
       "tier": "average",
-      "team": "MIA",
-      "bolts": 0
-    },
-    "mckinstry": {
-      "sprintSpeed": 27.9,
-      "pctile": 77,
-      "tier": "average",
-      "team": "DET",
+      "team": "ATL",
       "bolts": 0
     },
     "walls": {
@@ -1472,11 +1465,11 @@
       "team": "TB",
       "bolts": 0
     },
-    "durbin": {
+    "mckinstry": {
       "sprintSpeed": 27.9,
       "pctile": 77,
       "tier": "average",
-      "team": "BOS",
+      "team": "DET",
       "bolts": 0
     },
     "neto": {
@@ -1484,6 +1477,13 @@
       "pctile": 77,
       "tier": "average",
       "team": "LAA",
+      "bolts": 0
+    },
+    "durbin": {
+      "sprintSpeed": 27.9,
+      "pctile": 77,
+      "tier": "average",
+      "team": "BOS",
       "bolts": 0
     },
     "mullins": {
@@ -1507,6 +1507,13 @@
       "team": "HOU",
       "bolts": 0
     },
+    "franklin": {
+      "sprintSpeed": 27.8,
+      "pctile": 74,
+      "tier": "average",
+      "team": "BAL",
+      "bolts": 0
+    },
     "tena": {
       "sprintSpeed": 27.8,
       "pctile": 74,
@@ -1514,11 +1521,11 @@
       "team": "WSH",
       "bolts": 2
     },
-    "franklin": {
+    "martin": {
       "sprintSpeed": 27.8,
       "pctile": 74,
       "tier": "average",
-      "team": "BAL",
+      "team": "MIN",
       "bolts": 0
     },
     "kreidler": {
@@ -1535,18 +1542,18 @@
       "team": "MIN",
       "bolts": 0
     },
-    "martin": {
-      "sprintSpeed": 27.8,
-      "pctile": 74,
-      "tier": "average",
-      "team": "MIN",
-      "bolts": 0
-    },
     "call": {
       "sprintSpeed": 27.8,
       "pctile": 74,
       "tier": "average",
       "team": "LAD",
+      "bolts": 0
+    },
+    "jensen": {
+      "sprintSpeed": 27.8,
+      "pctile": 74,
+      "tier": "average",
+      "team": "KC",
       "bolts": 0
     },
     "wilson": {
@@ -1563,13 +1570,6 @@
       "team": "ATH",
       "bolts": 0
     },
-    "jensen": {
-      "sprintSpeed": 27.8,
-      "pctile": 74,
-      "tier": "average",
-      "team": "KC",
-      "bolts": 0
-    },
     "kuroda_grauer": {
       "sprintSpeed": 27.8,
       "pctile": 74,
@@ -1584,6 +1584,13 @@
       "team": "SF",
       "bolts": 0
     },
+    "jackson": {
+      "sprintSpeed": 27.2,
+      "pctile": 56,
+      "tier": "average",
+      "team": "BAL",
+      "bolts": 0
+    },
     "story": {
       "sprintSpeed": 27.8,
       "pctile": 74,
@@ -1596,13 +1603,6 @@
       "pctile": 68,
       "tier": "average",
       "team": "KC",
-      "bolts": 0
-    },
-    "jackson": {
-      "sprintSpeed": 27.2,
-      "pctile": 56,
-      "tier": "average",
-      "team": "BAL",
       "bolts": 0
     },
     "yorke": {
@@ -1626,6 +1626,13 @@
       "team": "NYM",
       "bolts": 0
     },
+    "schuemann": {
+      "sprintSpeed": 27.7,
+      "pctile": 71,
+      "tier": "average",
+      "team": "NYY",
+      "bolts": 0
+    },
     "india": {
       "sprintSpeed": 27.7,
       "pctile": 71,
@@ -1633,11 +1640,11 @@
       "team": "KC",
       "bolts": 0
     },
-    "schuemann": {
+    "jenkins": {
       "sprintSpeed": 27.7,
       "pctile": 71,
       "tier": "average",
-      "team": "NYY",
+      "team": "MIN",
       "bolts": 0
     },
     "gim\u00e9nez": {
@@ -1646,13 +1653,6 @@
       "tier": "average",
       "team": "TOR",
       "bolts": 1
-    },
-    "jenkins": {
-      "sprintSpeed": 27.7,
-      "pctile": 71,
-      "tier": "average",
-      "team": "MIN",
-      "bolts": 0
     },
     "freeman": {
       "sprintSpeed": 25.3,
@@ -1682,13 +1682,6 @@
       "team": "LAD",
       "bolts": 0
     },
-    "wetherholt": {
-      "sprintSpeed": 27.6,
-      "pctile": 68,
-      "tier": "average",
-      "team": "STL",
-      "bolts": 0
-    },
     "wong": {
       "sprintSpeed": 27.6,
       "pctile": 68,
@@ -1710,11 +1703,25 @@
       "team": "LAA",
       "bolts": 0
     },
+    "wetherholt": {
+      "sprintSpeed": 27.6,
+      "pctile": 68,
+      "tier": "average",
+      "team": "STL",
+      "bolts": 0
+    },
     "mart\u00ednez": {
       "sprintSpeed": 27.6,
       "pctile": 68,
       "tier": "average",
       "team": "CLE",
+      "bolts": 0
+    },
+    "vel\u00e1zquez": {
+      "sprintSpeed": 27.6,
+      "pctile": 68,
+      "tier": "average",
+      "team": "HOU",
       "bolts": 0
     },
     "schneemann": {
@@ -1738,11 +1745,11 @@
       "team": "COL",
       "bolts": 0
     },
-    "vel\u00e1zquez": {
+    "tawa": {
       "sprintSpeed": 27.6,
       "pctile": 68,
       "tier": "average",
-      "team": "HOU",
+      "team": "AZ",
       "bolts": 0
     },
     "foscue": {
@@ -1750,13 +1757,6 @@
       "pctile": 68,
       "tier": "average",
       "team": "TEX",
-      "bolts": 0
-    },
-    "tawa": {
-      "sprintSpeed": 27.6,
-      "pctile": 68,
-      "tier": "average",
-      "team": "AZ",
       "bolts": 0
     },
     "altuve": {
@@ -1780,6 +1780,13 @@
       "team": "CLE",
       "bolts": 1
     },
+    "millas": {
+      "sprintSpeed": 27.6,
+      "pctile": 68,
+      "tier": "average",
+      "team": "WSH",
+      "bolts": 0
+    },
     "sogard": {
       "sprintSpeed": 27.6,
       "pctile": 68,
@@ -1794,18 +1801,18 @@
       "team": "BOS",
       "bolts": 0
     },
-    "millas": {
-      "sprintSpeed": 27.6,
-      "pctile": 68,
-      "tier": "average",
-      "team": "WSH",
-      "bolts": 0
-    },
     "pereira": {
       "sprintSpeed": 27.6,
       "pctile": 68,
       "tier": "average",
       "team": "STL",
+      "bolts": 0
+    },
+    "rivas": {
+      "sprintSpeed": 27.5,
+      "pctile": 65,
+      "tier": "average",
+      "team": "SEA",
       "bolts": 0
     },
     "yelich": {
@@ -1820,13 +1827,6 @@
       "pctile": 65,
       "tier": "average",
       "team": "SF",
-      "bolts": 0
-    },
-    "rivas": {
-      "sprintSpeed": 27.5,
-      "pctile": 65,
-      "tier": "average",
-      "team": "SEA",
       "bolts": 0
     },
     "gilbert": {
@@ -1857,13 +1857,6 @@
       "team": "SD",
       "bolts": 0
     },
-    "bader": {
-      "sprintSpeed": 27.5,
-      "pctile": 65,
-      "tier": "average",
-      "team": "SF",
-      "bolts": 0
-    },
     "salas": {
       "sprintSpeed": 27.5,
       "pctile": 65,
@@ -1871,11 +1864,11 @@
       "team": "SD",
       "bolts": 0
     },
-    "nootbaar": {
+    "bader": {
       "sprintSpeed": 27.5,
       "pctile": 65,
       "tier": "average",
-      "team": "AZ",
+      "team": "SF",
       "bolts": 0
     },
     "bleday": {
@@ -1883,6 +1876,13 @@
       "pctile": 65,
       "tier": "average",
       "team": "CIN",
+      "bolts": 0
+    },
+    "nootbaar": {
+      "sprintSpeed": 27.5,
+      "pctile": 65,
+      "tier": "average",
+      "team": "AZ",
       "bolts": 0
     },
     "dur\u00e1n": {
@@ -1913,18 +1913,18 @@
       "team": "HOU",
       "bolts": 0
     },
-    "stubbs": {
-      "sprintSpeed": 27.4,
-      "pctile": 62,
-      "tier": "average",
-      "team": "PHI",
-      "bolts": 0
-    },
     "andujar": {
       "sprintSpeed": 27.4,
       "pctile": 62,
       "tier": "average",
       "team": "SD",
+      "bolts": 0
+    },
+    "stubbs": {
+      "sprintSpeed": 27.4,
+      "pctile": 62,
+      "tier": "average",
+      "team": "PHI",
       "bolts": 0
     },
     "rocchio": {
@@ -1934,11 +1934,11 @@
       "team": "CLE",
       "bolts": 0
     },
-    "burger": {
-      "sprintSpeed": 27.3,
-      "pctile": 59,
+    "brito": {
+      "sprintSpeed": 27.4,
+      "pctile": 62,
       "tier": "average",
-      "team": "TEX",
+      "team": "CIN",
       "bolts": 0
     },
     "rushing": {
@@ -1955,6 +1955,13 @@
       "team": "CWS",
       "bolts": 0
     },
+    "burger": {
+      "sprintSpeed": 27.3,
+      "pctile": 59,
+      "tier": "average",
+      "team": "TEX",
+      "bolts": 0
+    },
     "mayer": {
       "sprintSpeed": 27.3,
       "pctile": 59,
@@ -1962,18 +1969,25 @@
       "team": "SF",
       "bolts": 0
     },
-    "brito": {
-      "sprintSpeed": 27.4,
-      "pctile": 62,
-      "tier": "average",
-      "team": "CIN",
-      "bolts": 0
-    },
     "grichuk": {
       "sprintSpeed": 27.3,
       "pctile": 59,
       "tier": "average",
       "team": "CWS",
+      "bolts": 0
+    },
+    "dingler": {
+      "sprintSpeed": 27.3,
+      "pctile": 59,
+      "tier": "average",
+      "team": "DET",
+      "bolts": 0
+    },
+    "rincones": {
+      "sprintSpeed": 27.3,
+      "pctile": 59,
+      "tier": "average",
+      "team": "PHI",
       "bolts": 0
     },
     "contreras": {
@@ -1988,20 +2002,6 @@
       "pctile": 59,
       "tier": "average",
       "team": "SF",
-      "bolts": 0
-    },
-    "rincones": {
-      "sprintSpeed": 27.3,
-      "pctile": 59,
-      "tier": "average",
-      "team": "PHI",
-      "bolts": 0
-    },
-    "dingler": {
-      "sprintSpeed": 27.3,
-      "pctile": 59,
-      "tier": "average",
-      "team": "DET",
       "bolts": 0
     },
     "isbel": {
@@ -2025,13 +2025,6 @@
       "team": "NYY",
       "bolts": 0
     },
-    "teel": {
-      "sprintSpeed": 27.2,
-      "pctile": 56,
-      "tier": "average",
-      "team": "CWS",
-      "bolts": 0
-    },
     "short": {
       "sprintSpeed": 27.2,
       "pctile": 56,
@@ -2046,18 +2039,18 @@
       "team": "TEX",
       "bolts": 0
     },
+    "teel": {
+      "sprintSpeed": 27.2,
+      "pctile": 56,
+      "tier": "average",
+      "team": "CWS",
+      "bolts": 0
+    },
     "castellanos": {
       "sprintSpeed": 27.2,
       "pctile": 56,
       "tier": "average",
       "team": "SD",
-      "bolts": 0
-    },
-    "torres": {
-      "sprintSpeed": 25.3,
-      "pctile": 1,
-      "tier": "below_avg",
-      "team": "DET",
       "bolts": 0
     },
     "ramos": {
@@ -2074,11 +2067,11 @@
       "team": "TOR",
       "bolts": 0
     },
-    "monasterio": {
-      "sprintSpeed": 27.2,
-      "pctile": 56,
-      "tier": "average",
-      "team": "BOS",
+    "torres": {
+      "sprintSpeed": 25.3,
+      "pctile": 1,
+      "tier": "below_avg",
+      "team": "DET",
       "bolts": 0
     },
     "kepler": {
@@ -2086,6 +2079,13 @@
       "pctile": 56,
       "tier": "average",
       "team": "AZ",
+      "bolts": 0
+    },
+    "monasterio": {
+      "sprintSpeed": 27.2,
+      "pctile": 56,
+      "tier": "average",
+      "team": "BOS",
       "bolts": 0
     },
     "ford": {
@@ -2116,18 +2116,18 @@
       "team": "HOU",
       "bolts": 0
     },
-    "correa": {
-      "sprintSpeed": 27.2,
-      "pctile": 56,
-      "tier": "average",
-      "team": "HOU",
-      "bolts": 0
-    },
     "melendez": {
       "sprintSpeed": 27.2,
       "pctile": 56,
       "tier": "average",
       "team": "NYM",
+      "bolts": 0
+    },
+    "correa": {
+      "sprintSpeed": 27.2,
+      "pctile": 56,
+      "tier": "average",
+      "team": "HOU",
       "bolts": 0
     },
     "wood": {
@@ -2158,18 +2158,18 @@
       "team": "SD",
       "bolts": 0
     },
-    "albies": {
-      "sprintSpeed": 27.1,
-      "pctile": 53,
-      "tier": "average",
-      "team": "ATL",
-      "bolts": 0
-    },
     "bericoto": {
       "sprintSpeed": 27.1,
       "pctile": 53,
       "tier": "average",
       "team": "SF",
+      "bolts": 0
+    },
+    "albies": {
+      "sprintSpeed": 27.1,
+      "pctile": 53,
+      "tier": "average",
+      "team": "ATL",
       "bolts": 0
     },
     "ferm\u00edn": {
@@ -2179,13 +2179,6 @@
       "team": "STL",
       "bolts": 0
     },
-    "bogaerts": {
-      "sprintSpeed": 27.1,
-      "pctile": 53,
-      "tier": "average",
-      "team": "SD",
-      "bolts": 0
-    },
     "vivas": {
       "sprintSpeed": 27.1,
       "pctile": 53,
@@ -2193,11 +2186,11 @@
       "team": "WSH",
       "bolts": 0
     },
-    "roden": {
+    "bogaerts": {
       "sprintSpeed": 27.1,
       "pctile": 53,
       "tier": "average",
-      "team": "MIN",
+      "team": "SD",
       "bolts": 0
     },
     "cabrera": {
@@ -2205,6 +2198,13 @@
       "pctile": 53,
       "tier": "average",
       "team": "CIN",
+      "bolts": 0
+    },
+    "roden": {
+      "sprintSpeed": 27.1,
+      "pctile": 53,
+      "tier": "average",
+      "team": "MIN",
       "bolts": 0
     },
     "arozarena": {
@@ -2242,18 +2242,18 @@
       "team": "TEX",
       "bolts": 0
     },
-    "caglianone": {
-      "sprintSpeed": 27.0,
-      "pctile": 50,
-      "tier": "average",
-      "team": "KC",
-      "bolts": 0
-    },
     "emerson": {
       "sprintSpeed": 27.0,
       "pctile": 50,
       "tier": "average",
       "team": "SEA",
+      "bolts": 0
+    },
+    "caglianone": {
+      "sprintSpeed": 27.0,
+      "pctile": 50,
+      "tier": "average",
+      "team": "KC",
       "bolts": 0
     },
     "joe": {
@@ -2277,13 +2277,6 @@
       "team": "SEA",
       "bolts": 0
     },
-    "lukes": {
-      "sprintSpeed": 27.0,
-      "pctile": 50,
-      "tier": "average",
-      "team": "TOR",
-      "bolts": 0
-    },
     "mead": {
       "sprintSpeed": 27.0,
       "pctile": 50,
@@ -2292,6 +2285,13 @@
       "bolts": 0
     },
     "keys": {
+      "sprintSpeed": 27.0,
+      "pctile": 50,
+      "tier": "average",
+      "team": "TOR",
+      "bolts": 0
+    },
+    "lukes": {
       "sprintSpeed": 27.0,
       "pctile": 50,
       "tier": "average",
@@ -2312,18 +2312,18 @@
       "team": "COL",
       "bolts": 0
     },
+    "freeland": {
+      "sprintSpeed": 26.9,
+      "pctile": 46,
+      "tier": "average",
+      "team": "LAD",
+      "bolts": 0
+    },
     "fortes": {
       "sprintSpeed": 26.9,
       "pctile": 46,
       "tier": "average",
       "team": "TB",
-      "bolts": 0
-    },
-    "hayes": {
-      "sprintSpeed": 26.9,
-      "pctile": 46,
-      "tier": "average",
-      "team": "CIN",
       "bolts": 0
     },
     "crooks": {
@@ -2340,18 +2340,11 @@
       "team": "CWS",
       "bolts": 0
     },
-    "freeland": {
+    "hayes": {
       "sprintSpeed": 26.9,
       "pctile": 46,
       "tier": "average",
-      "team": "LAD",
-      "bolts": 0
-    },
-    "allen": {
-      "sprintSpeed": 26.9,
-      "pctile": 46,
-      "tier": "average",
-      "team": "HOU",
+      "team": "CIN",
       "bolts": 0
     },
     "susac": {
@@ -2361,18 +2354,18 @@
       "team": "SF",
       "bolts": 0
     },
+    "allen": {
+      "sprintSpeed": 26.9,
+      "pctile": 46,
+      "tier": "average",
+      "team": "HOU",
+      "bolts": 0
+    },
     "grissom": {
       "sprintSpeed": 26.9,
       "pctile": 46,
       "tier": "average",
       "team": "LAA",
-      "bolts": 0
-    },
-    "feduccia": {
-      "sprintSpeed": 26.9,
-      "pctile": 46,
-      "tier": "average",
-      "team": "LAD",
       "bolts": 0
     },
     "schneider": {
@@ -2389,11 +2382,11 @@
       "team": "TOR",
       "bolts": 0
     },
-    "carpenter": {
+    "feduccia": {
       "sprintSpeed": 26.9,
       "pctile": 46,
       "tier": "average",
-      "team": "DET",
+      "team": "LAD",
       "bolts": 0
     },
     "gonzalez": {
@@ -2408,6 +2401,13 @@
       "pctile": 46,
       "tier": "average",
       "team": "TB",
+      "bolts": 0
+    },
+    "carpenter": {
+      "sprintSpeed": 26.9,
+      "pctile": 46,
+      "tier": "average",
+      "team": "DET",
       "bolts": 0
     },
     "bauers": {
@@ -2459,6 +2459,13 @@
       "team": "CLE",
       "bolts": 0
     },
+    "arraez": {
+      "sprintSpeed": 26.8,
+      "pctile": 43,
+      "tier": "average",
+      "team": "PHI",
+      "bolts": 0
+    },
     "murakami": {
       "sprintSpeed": 26.8,
       "pctile": 43,
@@ -2473,18 +2480,11 @@
       "team": "TOR",
       "bolts": 0
     },
-    "arraez": {
+    "encarnacion_strand": {
       "sprintSpeed": 26.8,
       "pctile": 43,
       "tier": "average",
-      "team": "PHI",
-      "bolts": 0
-    },
-    "conine": {
-      "sprintSpeed": 26.8,
-      "pctile": 43,
-      "tier": "average",
-      "team": "MIA",
+      "team": "BAL",
       "bolts": 0
     },
     "arias": {
@@ -2501,11 +2501,11 @@
       "team": "COL",
       "bolts": 0
     },
-    "encarnacion_strand": {
+    "conine": {
       "sprintSpeed": 26.8,
       "pctile": 43,
       "tier": "average",
-      "team": "BAL",
+      "team": "MIA",
       "bolts": 0
     },
     "caminero": {
@@ -2515,18 +2515,18 @@
       "team": "TB",
       "bolts": 1
     },
-    "jansen": {
-      "sprintSpeed": 26.7,
-      "pctile": 40,
-      "tier": "average",
-      "team": "TEX",
-      "bolts": 0
-    },
     "massey": {
       "sprintSpeed": 26.7,
       "pctile": 40,
       "tier": "average",
       "team": "KC",
+      "bolts": 0
+    },
+    "jansen": {
+      "sprintSpeed": 26.7,
+      "pctile": 40,
+      "tier": "average",
+      "team": "TEX",
       "bolts": 0
     },
     "gasper": {
@@ -2536,13 +2536,6 @@
       "team": "BOS",
       "bolts": 0
     },
-    "friedl": {
-      "sprintSpeed": 26.7,
-      "pctile": 40,
-      "tier": "average",
-      "team": "CIN",
-      "bolts": 0
-    },
     "betts": {
       "sprintSpeed": 26.7,
       "pctile": 40,
@@ -2550,11 +2543,11 @@
       "team": "LAD",
       "bolts": 0
     },
-    "judge": {
+    "friedl": {
       "sprintSpeed": 26.7,
       "pctile": 40,
       "tier": "average",
-      "team": "NYY",
+      "team": "CIN",
       "bolts": 0
     },
     "o'hearn": {
@@ -2564,6 +2557,13 @@
       "team": "PIT",
       "bolts": 0
     },
+    "judge": {
+      "sprintSpeed": 26.7,
+      "pctile": 40,
+      "tier": "average",
+      "team": "NYY",
+      "bolts": 0
+    },
     "palacios": {
       "sprintSpeed": 26.7,
       "pctile": 40,
@@ -2571,18 +2571,18 @@
       "team": "TB",
       "bolts": 0
     },
-    "butler": {
-      "sprintSpeed": 26.7,
-      "pctile": 40,
-      "tier": "average",
-      "team": "ATH",
-      "bolts": 0
-    },
     "larnach": {
       "sprintSpeed": 26.7,
       "pctile": 40,
       "tier": "average",
       "team": "MIN",
+      "bolts": 0
+    },
+    "butler": {
+      "sprintSpeed": 26.7,
+      "pctile": 40,
+      "tier": "average",
+      "team": "ATH",
       "bolts": 0
     },
     "julien": {
@@ -2641,19 +2641,19 @@
       "team": "NYM",
       "bolts": 0
     },
-    "wagaman": {
-      "sprintSpeed": 26.6,
-      "pctile": 37,
-      "tier": "average",
-      "team": "NYM",
-      "bolts": 1
-    },
     "stewart": {
       "sprintSpeed": 26.6,
       "pctile": 37,
       "tier": "average",
       "team": "CIN",
       "bolts": 0
+    },
+    "wagaman": {
+      "sprintSpeed": 26.6,
+      "pctile": 37,
+      "tier": "average",
+      "team": "NYM",
+      "bolts": 1
     },
     "sheets": {
       "sprintSpeed": 26.6,
@@ -2732,13 +2732,6 @@
       "team": "SF",
       "bolts": 0
     },
-    "canzone": {
-      "sprintSpeed": 26.4,
-      "pctile": 31,
-      "tier": "below_avg",
-      "team": "SEA",
-      "bolts": 0
-    },
     "moncada": {
       "sprintSpeed": 26.4,
       "pctile": 31,
@@ -2746,11 +2739,11 @@
       "team": "LAA",
       "bolts": 0
     },
-    "romo": {
+    "canzone": {
       "sprintSpeed": 26.4,
       "pctile": 31,
       "tier": "below_avg",
-      "team": "CWS",
+      "team": "SEA",
       "bolts": 0
     },
     "walton": {
@@ -2761,6 +2754,13 @@
       "bolts": 0
     },
     "rogers": {
+      "sprintSpeed": 26.4,
+      "pctile": 31,
+      "tier": "below_avg",
+      "team": "CWS",
+      "bolts": 0
+    },
+    "romo": {
       "sprintSpeed": 26.4,
       "pctile": 31,
       "tier": "below_avg",
@@ -2788,13 +2788,6 @@
       "team": "CLE",
       "bolts": 0
     },
-    "stowers": {
-      "sprintSpeed": 26.3,
-      "pctile": 28,
-      "tier": "below_avg",
-      "team": "MIA",
-      "bolts": 0
-    },
     "locklear": {
       "sprintSpeed": 26.3,
       "pctile": 28,
@@ -2807,6 +2800,13 @@
       "pctile": 28,
       "tier": "below_avg",
       "team": "MIN",
+      "bolts": 0
+    },
+    "stowers": {
+      "sprintSpeed": 26.3,
+      "pctile": 28,
+      "tier": "below_avg",
+      "team": "MIA",
       "bolts": 0
     },
     "mcneil": {
@@ -2823,18 +2823,18 @@
       "team": "AZ",
       "bolts": 0
     },
-    "march\u00e1n": {
-      "sprintSpeed": 26.2,
-      "pctile": 25,
-      "tier": "below_avg",
-      "team": "PHI",
-      "bolts": 0
-    },
     "montes": {
       "sprintSpeed": 26.3,
       "pctile": 28,
       "tier": "below_avg",
       "team": "SEA",
+      "bolts": 0
+    },
+    "march\u00e1n": {
+      "sprintSpeed": 26.2,
+      "pctile": 25,
+      "tier": "below_avg",
+      "team": "PHI",
       "bolts": 0
     },
     "bregman": {
@@ -2900,18 +2900,18 @@
       "team": "BOS",
       "bolts": 0
     },
-    "frazier": {
-      "sprintSpeed": 26.1,
-      "pctile": 22,
-      "tier": "below_avg",
-      "team": "LAA",
-      "bolts": 0
-    },
     "herrera": {
       "sprintSpeed": 26.1,
       "pctile": 22,
       "tier": "below_avg",
       "team": "STL",
+      "bolts": 0
+    },
+    "frazier": {
+      "sprintSpeed": 26.1,
+      "pctile": 22,
+      "tier": "below_avg",
+      "team": "LAA",
       "bolts": 0
     },
     "wagner": {
@@ -2921,13 +2921,6 @@
       "team": "SD",
       "bolts": 0
     },
-    "navarreto": {
-      "sprintSpeed": 26.1,
-      "pctile": 22,
-      "tier": "below_avg",
-      "team": "MIA",
-      "bolts": 0
-    },
     "gurriel": {
       "sprintSpeed": 26.1,
       "pctile": 22,
@@ -2935,11 +2928,25 @@
       "team": "AZ",
       "bolts": 0
     },
-    "d\u00edaz": {
+    "navarreto": {
       "sprintSpeed": 26.1,
       "pctile": 22,
       "tier": "below_avg",
-      "team": "TB",
+      "team": "MIA",
+      "bolts": 0
+    },
+    "devers": {
+      "sprintSpeed": 26.1,
+      "pctile": 22,
+      "tier": "below_avg",
+      "team": "SF",
+      "bolts": 0
+    },
+    "cortes": {
+      "sprintSpeed": 26.1,
+      "pctile": 22,
+      "tier": "below_avg",
+      "team": "ATH",
       "bolts": 0
     },
     "wells": {
@@ -2956,25 +2963,11 @@
       "team": "NYM",
       "bolts": 0
     },
-    "cortes": {
+    "d\u00edaz": {
       "sprintSpeed": 26.1,
       "pctile": 22,
       "tier": "below_avg",
-      "team": "ATH",
-      "bolts": 0
-    },
-    "devers": {
-      "sprintSpeed": 26.1,
-      "pctile": 22,
-      "tier": "below_avg",
-      "team": "SF",
-      "bolts": 0
-    },
-    "alfonzo": {
-      "sprintSpeed": 26.1,
-      "pctile": 22,
-      "tier": "below_avg",
-      "team": "LAD",
+      "team": "TB",
       "bolts": 0
     },
     "mack": {
@@ -2982,6 +2975,13 @@
       "pctile": 22,
       "tier": "below_avg",
       "team": "MIA",
+      "bolts": 0
+    },
+    "alfonzo": {
+      "sprintSpeed": 26.1,
+      "pctile": 22,
+      "tier": "below_avg",
+      "team": "LAD",
       "bolts": 0
     },
     "polanco": {
@@ -3103,18 +3103,18 @@
       "team": "STL",
       "bolts": 0
     },
-    "pasquantino": {
-      "sprintSpeed": 25.8,
-      "pctile": 12,
-      "tier": "below_avg",
-      "team": "KC",
-      "bolts": 0
-    },
     "vaughn": {
       "sprintSpeed": 25.8,
       "pctile": 12,
       "tier": "below_avg",
       "team": "MIL",
+      "bolts": 0
+    },
+    "pasquantino": {
+      "sprintSpeed": 25.8,
+      "pctile": 12,
+      "tier": "below_avg",
+      "team": "KC",
       "bolts": 0
     },
     "jung": {
@@ -3145,18 +3145,18 @@
       "team": "HOU",
       "bolts": 0
     },
-    "murphy": {
-      "sprintSpeed": 25.7,
-      "pctile": 9,
-      "tier": "below_avg",
-      "team": "ATL",
-      "bolts": 0
-    },
     "aranda": {
       "sprintSpeed": 25.7,
       "pctile": 9,
       "tier": "below_avg",
       "team": "TB",
+      "bolts": 0
+    },
+    "murphy": {
+      "sprintSpeed": 25.7,
+      "pctile": 9,
+      "tier": "below_avg",
+      "team": "ATL",
       "bolts": 0
     },
     "hicks": {
@@ -3180,18 +3180,18 @@
       "team": "STL",
       "bolts": 0
     },
-    "seigler": {
-      "sprintSpeed": 25.6,
-      "pctile": 6,
-      "tier": "below_avg",
-      "team": "BOS",
-      "bolts": 0
-    },
     "stefanic": {
       "sprintSpeed": 25.6,
       "pctile": 6,
       "tier": "below_avg",
       "team": "ATH",
+      "bolts": 0
+    },
+    "seigler": {
+      "sprintSpeed": 25.6,
+      "pctile": 6,
+      "tier": "below_avg",
+      "team": "BOS",
       "bolts": 0
     },
     "schwarber": {
@@ -3327,13 +3327,6 @@
       "team": "TEX",
       "bolts": 0
     },
-    "paredes": {
-      "sprintSpeed": 25.1,
-      "pctile": 1,
-      "tier": "below_avg",
-      "team": "HOU",
-      "bolts": 0
-    },
     "garver": {
       "sprintSpeed": 25.1,
       "pctile": 1,
@@ -3341,11 +3334,11 @@
       "team": "SEA",
       "bolts": 0
     },
-    "chaparro": {
+    "paredes": {
       "sprintSpeed": 25.1,
       "pctile": 1,
       "tier": "below_avg",
-      "team": "WSH",
+      "team": "HOU",
       "bolts": 0
     },
     "seager": {
@@ -3353,6 +3346,13 @@
       "pctile": 1,
       "tier": "below_avg",
       "team": "TEX",
+      "bolts": 0
+    },
+    "chaparro": {
+      "sprintSpeed": 25.1,
+      "pctile": 1,
+      "tier": "below_avg",
+      "team": "WSH",
       "bolts": 0
     },
     "ballesteros": {

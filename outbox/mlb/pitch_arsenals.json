@@ -1,5 +1,5 @@
 {
-  "updated": "20261123T221645Z",
+  "updated": "20261201T000511Z",
   "data": {
     "gausman": {
       "team": "CHC",
@@ -478,6 +478,35 @@
         }
       ]
     },
+    "bradish": {
+      "team": "BAL",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.366,
+          "whiffRate": 0.107,
+          "runValuePer100": 0.2
+        },
+        {
+          "type": "Slider",
+          "usage": 0.242,
+          "whiffRate": 0.36,
+          "runValuePer100": -1.6
+        },
+        {
+          "type": "Curveball",
+          "usage": 0.218,
+          "whiffRate": 0.356,
+          "runValuePer100": -0.6
+        },
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.17,
+          "whiffRate": 0.144,
+          "runValuePer100": -0.2
+        }
+      ]
+    },
     "rodriguez": {
       "team": "AZ",
       "pitches": [
@@ -509,35 +538,6 @@
           "type": "Changeup",
           "usage": 0.264,
           "whiffRate": 0.339,
-          "runValuePer100": -0.2
-        }
-      ]
-    },
-    "bradish": {
-      "team": "BAL",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.366,
-          "whiffRate": 0.107,
-          "runValuePer100": 0.2
-        },
-        {
-          "type": "Slider",
-          "usage": 0.242,
-          "whiffRate": 0.36,
-          "runValuePer100": -1.6
-        },
-        {
-          "type": "Curveball",
-          "usage": 0.218,
-          "whiffRate": 0.356,
-          "runValuePer100": -0.6
-        },
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.17,
-          "whiffRate": 0.144,
           "runValuePer100": -0.2
         }
       ]
@@ -611,6 +611,23 @@
         }
       ]
     },
+    "wrobleski": {
+      "team": "LAD",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.491,
+          "whiffRate": 0.238,
+          "runValuePer100": 1.1
+        },
+        {
+          "type": "Slider",
+          "usage": 0.281,
+          "whiffRate": 0.219,
+          "runValuePer100": -0.3
+        }
+      ]
+    },
     "baz": {
       "team": "BAL",
       "pitches": [
@@ -631,23 +648,6 @@
           "usage": 0.149,
           "whiffRate": 0.225,
           "runValuePer100": 1.0
-        }
-      ]
-    },
-    "wrobleski": {
-      "team": "LAD",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.491,
-          "whiffRate": 0.238,
-          "runValuePer100": 1.1
-        },
-        {
-          "type": "Slider",
-          "usage": 0.281,
-          "whiffRate": 0.219,
-          "runValuePer100": -0.3
         }
       ]
     },
@@ -817,35 +817,6 @@
         }
       ]
     },
-    "young": {
-      "team": "BAL",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.401,
-          "whiffRate": 0.213,
-          "runValuePer100": 0.9
-        },
-        {
-          "type": "Split-Finger",
-          "usage": 0.189,
-          "whiffRate": 0.282,
-          "runValuePer100": -1.1
-        },
-        {
-          "type": "Slider",
-          "usage": 0.155,
-          "whiffRate": 0.416,
-          "runValuePer100": 0.0
-        },
-        {
-          "type": "Sinker",
-          "usage": 0.138,
-          "whiffRate": 0.09,
-          "runValuePer100": -0.9
-        }
-      ]
-    },
     "luzardo": {
       "team": "PHI",
       "pitches": [
@@ -872,6 +843,35 @@
           "usage": 0.175,
           "whiffRate": 0.11,
           "runValuePer100": 2.3
+        }
+      ]
+    },
+    "young": {
+      "team": "BAL",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.401,
+          "whiffRate": 0.213,
+          "runValuePer100": 0.9
+        },
+        {
+          "type": "Split-Finger",
+          "usage": 0.189,
+          "whiffRate": 0.282,
+          "runValuePer100": -1.1
+        },
+        {
+          "type": "Slider",
+          "usage": 0.155,
+          "whiffRate": 0.416,
+          "runValuePer100": 0.0
+        },
+        {
+          "type": "Sinker",
+          "usage": 0.138,
+          "whiffRate": 0.09,
+          "runValuePer100": -0.9
         }
       ]
     },
@@ -984,29 +984,6 @@
         }
       ]
     },
-    "griffin": {
-      "team": "CLE",
-      "pitches": [
-        {
-          "type": "Cutter",
-          "usage": 0.325,
-          "whiffRate": 0.197,
-          "runValuePer100": 1.2
-        },
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.161,
-          "whiffRate": 0.194,
-          "runValuePer100": -0.1
-        },
-        {
-          "type": "Sweeper",
-          "usage": 0.15,
-          "whiffRate": 0.325,
-          "runValuePer100": -0.2
-        }
-      ]
-    },
     "king": {
       "team": "SD",
       "pitches": [
@@ -1039,6 +1016,29 @@
           "usage": 0.188,
           "whiffRate": 0.277,
           "runValuePer100": 0.5
+        }
+      ]
+    },
+    "griffin": {
+      "team": "CLE",
+      "pitches": [
+        {
+          "type": "Cutter",
+          "usage": 0.325,
+          "whiffRate": 0.197,
+          "runValuePer100": 1.2
+        },
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.161,
+          "whiffRate": 0.194,
+          "runValuePer100": -0.1
+        },
+        {
+          "type": "Sweeper",
+          "usage": 0.15,
+          "whiffRate": 0.325,
+          "runValuePer100": -0.2
         }
       ]
     },
@@ -1076,7 +1076,7 @@
         },
         {
           "type": "Sinker",
-          "usage": 0.299,
+          "usage": 0.3,
           "whiffRate": 0.182,
           "runValuePer100": -0.1
         },
@@ -1094,26 +1094,9 @@
         },
         {
           "type": "Split-Finger",
-          "usage": 0.188,
+          "usage": 0.187,
           "whiffRate": 0.341,
           "runValuePer100": 1.5
-        }
-      ]
-    },
-    "mahle": {
-      "team": "ATL",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.483,
-          "whiffRate": 0.224,
-          "runValuePer100": 0.8
-        },
-        {
-          "type": "Split-Finger",
-          "usage": 0.297,
-          "whiffRate": 0.262,
-          "runValuePer100": -0.1
         }
       ]
     },
@@ -1131,6 +1114,23 @@
           "usage": 0.234,
           "whiffRate": 0.118,
           "runValuePer100": 0.8
+        }
+      ]
+    },
+    "mahle": {
+      "team": "ATL",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.483,
+          "whiffRate": 0.224,
+          "runValuePer100": 0.8
+        },
+        {
+          "type": "Split-Finger",
+          "usage": 0.297,
+          "whiffRate": 0.262,
+          "runValuePer100": -0.1
         }
       ]
     },
@@ -1243,6 +1243,23 @@
         }
       ]
     },
+    "ginn": {
+      "team": "ATH",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.368,
+          "whiffRate": 0.218,
+          "runValuePer100": 1.1
+        },
+        {
+          "type": "Changeup",
+          "usage": 0.2,
+          "whiffRate": 0.35,
+          "runValuePer100": 2.6
+        }
+      ]
+    },
     "wacha": {
       "team": "KC",
       "pitches": [
@@ -1269,23 +1286,6 @@
           "usage": 0.136,
           "whiffRate": 0.129,
           "runValuePer100": -0.2
-        }
-      ]
-    },
-    "ginn": {
-      "team": "ATH",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.368,
-          "whiffRate": 0.218,
-          "runValuePer100": 1.1
-        },
-        {
-          "type": "Changeup",
-          "usage": 0.2,
-          "whiffRate": 0.35,
-          "runValuePer100": 2.6
         }
       ]
     },
@@ -1380,6 +1380,17 @@
         }
       ]
     },
+    "nelson": {
+      "team": "AZ",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.571,
+          "whiffRate": 0.201,
+          "runValuePer100": 0.2
+        }
+      ]
+    },
     "roupp": {
       "team": "SF",
       "pitches": [
@@ -1400,17 +1411,6 @@
           "usage": 0.204,
           "whiffRate": 0.291,
           "runValuePer100": 1.0
-        }
-      ]
-    },
-    "nelson": {
-      "team": "AZ",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.571,
-          "whiffRate": 0.201,
-          "runValuePer100": 0.2
         }
       ]
     },
@@ -1575,35 +1575,6 @@
         }
       ]
     },
-    "williams": {
-      "team": "CLE",
-      "pitches": [
-        {
-          "type": "Sweeper",
-          "usage": 0.288,
-          "whiffRate": 0.44,
-          "runValuePer100": 1.0
-        },
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.273,
-          "whiffRate": 0.318,
-          "runValuePer100": 0.7
-        },
-        {
-          "type": "Curveball",
-          "usage": 0.224,
-          "whiffRate": 0.313,
-          "runValuePer100": -0.3
-        },
-        {
-          "type": "Sinker",
-          "usage": 0.156,
-          "whiffRate": 0.161,
-          "runValuePer100": -0.8
-        }
-      ]
-    },
     "cavalli": {
       "team": "WSH",
       "pitches": [
@@ -1658,6 +1629,35 @@
           "usage": 0.514,
           "whiffRate": 0.234,
           "runValuePer100": 0.4
+        }
+      ]
+    },
+    "williams": {
+      "team": "CLE",
+      "pitches": [
+        {
+          "type": "Sweeper",
+          "usage": 0.288,
+          "whiffRate": 0.44,
+          "runValuePer100": 1.0
+        },
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.273,
+          "whiffRate": 0.318,
+          "runValuePer100": 0.7
+        },
+        {
+          "type": "Curveball",
+          "usage": 0.224,
+          "whiffRate": 0.313,
+          "runValuePer100": -0.3
+        },
+        {
+          "type": "Sinker",
+          "usage": 0.156,
+          "whiffRate": 0.161,
+          "runValuePer100": -0.8
         }
       ]
     },
@@ -1741,6 +1741,23 @@
         }
       ]
     },
+    "lambert": {
+      "team": "HOU",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.315,
+          "whiffRate": 0.26,
+          "runValuePer100": -0.5
+        },
+        {
+          "type": "Changeup",
+          "usage": 0.237,
+          "whiffRate": 0.333,
+          "runValuePer100": -0.5
+        }
+      ]
+    },
     "lowder": {
       "team": "CIN",
       "pitches": [
@@ -1793,23 +1810,6 @@
         }
       ]
     },
-    "lambert": {
-      "team": "HOU",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.315,
-          "whiffRate": 0.26,
-          "runValuePer100": -0.5
-        },
-        {
-          "type": "Changeup",
-          "usage": 0.237,
-          "whiffRate": 0.333,
-          "runValuePer100": -0.5
-        }
-      ]
-    },
     "ferrer": {
       "team": "SEA",
       "pitches": [
@@ -1849,23 +1849,6 @@
         }
       ]
     },
-    "yesavage": {
-      "team": "TOR",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.468,
-          "whiffRate": 0.203,
-          "runValuePer100": 0.6
-        },
-        {
-          "type": "Split-Finger",
-          "usage": 0.29,
-          "whiffRate": 0.388,
-          "runValuePer100": 0.5
-        }
-      ]
-    },
     "rasmussen": {
       "team": "TB",
       "pitches": [
@@ -1886,6 +1869,23 @@
           "usage": 0.238,
           "whiffRate": 0.172,
           "runValuePer100": 2.4
+        }
+      ]
+    },
+    "yesavage": {
+      "team": "TOR",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.468,
+          "whiffRate": 0.203,
+          "runValuePer100": 0.6
+        },
+        {
+          "type": "Split-Finger",
+          "usage": 0.29,
+          "whiffRate": 0.388,
+          "runValuePer100": 0.5
         }
       ]
     },
@@ -2014,6 +2014,17 @@
         }
       ]
     },
+    "harris": {
+      "team": "ATH",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.617,
+          "whiffRate": 0.232,
+          "runValuePer100": 1.4
+        }
+      ]
+    },
     "anderson": {
       "team": "DET",
       "pitches": [
@@ -2028,17 +2039,6 @@
           "usage": 0.311,
           "whiffRate": 0.361,
           "runValuePer100": -0.4
-        }
-      ]
-    },
-    "harris": {
-      "team": "ATH",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.617,
-          "whiffRate": 0.232,
-          "runValuePer100": 1.4
         }
       ]
     },
@@ -2093,23 +2093,6 @@
         }
       ]
     },
-    "lauer": {
-      "team": "LAD",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.421,
-          "whiffRate": 0.198,
-          "runValuePer100": -0.9
-        },
-        {
-          "type": "Cutter",
-          "usage": 0.227,
-          "whiffRate": 0.202,
-          "runValuePer100": -0.1
-        }
-      ]
-    },
     "elder": {
       "team": "ATL",
       "pitches": [
@@ -2133,6 +2116,23 @@
         }
       ]
     },
+    "lauer": {
+      "team": "LAD",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.421,
+          "whiffRate": 0.198,
+          "runValuePer100": -0.9
+        },
+        {
+          "type": "Cutter",
+          "usage": 0.227,
+          "whiffRate": 0.202,
+          "runValuePer100": -0.1
+        }
+      ]
+    },
     "mcdonald": {
       "team": "SF",
       "pitches": [
@@ -2152,6 +2152,23 @@
           "usage": 0.615,
           "whiffRate": 0.153,
           "runValuePer100": -0.3
+        }
+      ]
+    },
+    "junk": {
+      "team": "MIA",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.355,
+          "whiffRate": 0.142,
+          "runValuePer100": 0.9
+        },
+        {
+          "type": "Slider",
+          "usage": 0.192,
+          "whiffRate": 0.164,
+          "runValuePer100": -0.2
         }
       ]
     },
@@ -2181,23 +2198,6 @@
           "usage": 0.166,
           "whiffRate": 0.176,
           "runValuePer100": 3.1
-        }
-      ]
-    },
-    "junk": {
-      "team": "MIA",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.355,
-          "whiffRate": 0.142,
-          "runValuePer100": 0.9
-        },
-        {
-          "type": "Slider",
-          "usage": 0.192,
-          "whiffRate": 0.164,
-          "runValuePer100": -0.2
         }
       ]
     },
@@ -2315,23 +2315,6 @@
         }
       ]
     },
-    "imai": {
-      "team": "HOU",
-      "pitches": [
-        {
-          "type": "Slider",
-          "usage": 0.455,
-          "whiffRate": 0.397,
-          "runValuePer100": 1.0
-        },
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.443,
-          "whiffRate": 0.213,
-          "runValuePer100": 0.1
-        }
-      ]
-    },
     "matthews": {
       "team": "MIN",
       "pitches": [
@@ -2349,20 +2332,20 @@
         }
       ]
     },
-    "mejia": {
-      "team": "COL",
+    "imai": {
+      "team": "HOU",
       "pitches": [
         {
-          "type": "4-Seam Fastball",
-          "usage": 0.538,
-          "whiffRate": 0.179,
-          "runValuePer100": -1.0
+          "type": "Slider",
+          "usage": 0.455,
+          "whiffRate": 0.397,
+          "runValuePer100": 1.0
         },
         {
-          "type": "Sweeper",
-          "usage": 0.376,
-          "whiffRate": 0.327,
-          "runValuePer100": 1.1
+          "type": "4-Seam Fastball",
+          "usage": 0.443,
+          "whiffRate": 0.213,
+          "runValuePer100": 0.1
         }
       ]
     },
@@ -2389,26 +2372,31 @@
         }
       ]
     },
-    "montero": {
-      "team": "DET",
+    "mejia": {
+      "team": "COL",
       "pitches": [
         {
           "type": "4-Seam Fastball",
-          "usage": 0.3,
-          "whiffRate": 0.136,
-          "runValuePer100": 1.6
+          "usage": 0.538,
+          "whiffRate": 0.179,
+          "runValuePer100": -1.0
         },
         {
-          "type": "Sinker",
-          "usage": 0.23,
-          "whiffRate": 0.1,
-          "runValuePer100": 1.0
-        },
+          "type": "Sweeper",
+          "usage": 0.376,
+          "whiffRate": 0.327,
+          "runValuePer100": 1.1
+        }
+      ]
+    },
+    "okert": {
+      "team": "HOU",
+      "pitches": [
         {
           "type": "Slider",
-          "usage": 0.196,
-          "whiffRate": 0.281,
-          "runValuePer100": 1.7
+          "usage": 0.669,
+          "whiffRate": 0.352,
+          "runValuePer100": 1.6
         }
       ]
     },
@@ -2435,14 +2423,26 @@
         }
       ]
     },
-    "okert": {
-      "team": "HOU",
+    "montero": {
+      "team": "DET",
       "pitches": [
         {
-          "type": "Slider",
-          "usage": 0.669,
-          "whiffRate": 0.352,
+          "type": "4-Seam Fastball",
+          "usage": 0.3,
+          "whiffRate": 0.136,
           "runValuePer100": 1.6
+        },
+        {
+          "type": "Sinker",
+          "usage": 0.23,
+          "whiffRate": 0.1,
+          "runValuePer100": 1.0
+        },
+        {
+          "type": "Slider",
+          "usage": 0.196,
+          "whiffRate": 0.281,
+          "runValuePer100": 1.7
         }
       ]
     },
@@ -2526,46 +2526,6 @@
         }
       ]
     },
-    "civale": {
-      "team": "CHC",
-      "pitches": [
-        {
-          "type": "Cutter",
-          "usage": 0.378,
-          "whiffRate": 0.247,
-          "runValuePer100": 1.3
-        },
-        {
-          "type": "Curveball",
-          "usage": 0.255,
-          "whiffRate": 0.23,
-          "runValuePer100": 0.9
-        }
-      ]
-    },
-    "mcgreevy": {
-      "team": "STL",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.246,
-          "whiffRate": 0.148,
-          "runValuePer100": -0.7
-        },
-        {
-          "type": "Changeup",
-          "usage": 0.204,
-          "whiffRate": 0.26,
-          "runValuePer100": 1.1
-        },
-        {
-          "type": "Sinker",
-          "usage": 0.162,
-          "whiffRate": 0.127,
-          "runValuePer100": 1.9
-        }
-      ]
-    },
     "johnson": {
       "team": "LAA",
       "pitches": [
@@ -2606,20 +2566,65 @@
         }
       ]
     },
-    "sheehan": {
-      "team": "LAD",
+    "civale": {
+      "team": "CHC",
+      "pitches": [
+        {
+          "type": "Cutter",
+          "usage": 0.378,
+          "whiffRate": 0.247,
+          "runValuePer100": 1.3
+        },
+        {
+          "type": "Curveball",
+          "usage": 0.255,
+          "whiffRate": 0.23,
+          "runValuePer100": 0.9
+        }
+      ]
+    },
+    "mcgreevy": {
+      "team": "STL",
       "pitches": [
         {
           "type": "4-Seam Fastball",
-          "usage": 0.428,
-          "whiffRate": 0.306,
-          "runValuePer100": -0.8
+          "usage": 0.246,
+          "whiffRate": 0.148,
+          "runValuePer100": -0.7
         },
         {
-          "type": "Slider",
-          "usage": 0.293,
-          "whiffRate": 0.372,
-          "runValuePer100": 1.2
+          "type": "Changeup",
+          "usage": 0.204,
+          "whiffRate": 0.26,
+          "runValuePer100": 1.1
+        },
+        {
+          "type": "Sinker",
+          "usage": 0.162,
+          "whiffRate": 0.127,
+          "runValuePer100": 1.9
+        }
+      ]
+    },
+    "headrick": {
+      "team": "NYY",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.486,
+          "whiffRate": 0.211,
+          "runValuePer100": 1.1
+        }
+      ]
+    },
+    "petersen": {
+      "team": "MIA",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.615,
+          "whiffRate": 0.271,
+          "runValuePer100": 1.5
         }
       ]
     },
@@ -2658,25 +2663,20 @@
         }
       ]
     },
-    "headrick": {
-      "team": "NYY",
+    "sheehan": {
+      "team": "LAD",
       "pitches": [
         {
           "type": "4-Seam Fastball",
-          "usage": 0.486,
-          "whiffRate": 0.211,
-          "runValuePer100": 1.1
-        }
-      ]
-    },
-    "petersen": {
-      "team": "MIA",
-      "pitches": [
+          "usage": 0.428,
+          "whiffRate": 0.306,
+          "runValuePer100": -0.8
+        },
         {
-          "type": "4-Seam Fastball",
-          "usage": 0.615,
-          "whiffRate": 0.271,
-          "runValuePer100": 1.5
+          "type": "Slider",
+          "usage": 0.293,
+          "whiffRate": 0.372,
+          "runValuePer100": 1.2
         }
       ]
     },
@@ -2694,6 +2694,34 @@
           "usage": 0.591,
           "whiffRate": 0.329,
           "runValuePer100": 0.7
+        }
+      ]
+    },
+    "o'brien": {
+      "team": "STL",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.583,
+          "whiffRate": 0.167,
+          "runValuePer100": 0.2
+        }
+      ]
+    },
+    "arrighetti": {
+      "team": "TOR",
+      "pitches": [
+        {
+          "type": "Curveball",
+          "usage": 0.342,
+          "whiffRate": 0.403,
+          "runValuePer100": 0.3
+        },
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.281,
+          "whiffRate": 0.189,
+          "runValuePer100": -0.4
         }
       ]
     },
@@ -2723,34 +2751,6 @@
           "usage": 0.159,
           "whiffRate": 0.245,
           "runValuePer100": 0.2
-        }
-      ]
-    },
-    "o'brien": {
-      "team": "STL",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.583,
-          "whiffRate": 0.167,
-          "runValuePer100": 0.2
-        }
-      ]
-    },
-    "arrighetti": {
-      "team": "TOR",
-      "pitches": [
-        {
-          "type": "Curveball",
-          "usage": 0.342,
-          "whiffRate": 0.403,
-          "runValuePer100": 0.3
-        },
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.281,
-          "whiffRate": 0.189,
-          "runValuePer100": -0.4
         }
       ]
     },
@@ -2828,6 +2828,17 @@
         }
       ]
     },
+    "fisher": {
+      "team": "TOR",
+      "pitches": [
+        {
+          "type": "Slider",
+          "usage": 0.482,
+          "whiffRate": 0.316,
+          "runValuePer100": -0.1
+        }
+      ]
+    },
     "soroka": {
       "team": "AZ",
       "pitches": [
@@ -2842,17 +2853,6 @@
           "usage": 0.324,
           "whiffRate": 0.355,
           "runValuePer100": 1.3
-        }
-      ]
-    },
-    "fisher": {
-      "team": "TOR",
-      "pitches": [
-        {
-          "type": "Slider",
-          "usage": 0.482,
-          "whiffRate": 0.316,
-          "runValuePer100": -0.1
         }
       ]
     },
@@ -2898,17 +2898,6 @@
           "usage": 0.285,
           "whiffRate": 0.227,
           "runValuePer100": -0.3
-        }
-      ]
-    },
-    "latz": {
-      "team": "TEX",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.556,
-          "whiffRate": 0.225,
-          "runValuePer100": 2.1
         }
       ]
     },
@@ -2970,6 +2959,28 @@
         }
       ]
     },
+    "latz": {
+      "team": "TEX",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.556,
+          "whiffRate": 0.225,
+          "runValuePer100": 2.1
+        }
+      ]
+    },
+    "kinley": {
+      "team": "DET",
+      "pitches": [
+        {
+          "type": "Slider",
+          "usage": 0.669,
+          "whiffRate": 0.286,
+          "runValuePer100": 0.6
+        }
+      ]
+    },
     "prielipp": {
       "team": "MIN",
       "pitches": [
@@ -2984,17 +2995,6 @@
           "usage": 0.264,
           "whiffRate": 0.156,
           "runValuePer100": -1.1
-        }
-      ]
-    },
-    "kinley": {
-      "team": "DET",
-      "pitches": [
-        {
-          "type": "Slider",
-          "usage": 0.669,
-          "whiffRate": 0.286,
-          "runValuePer100": 0.6
         }
       ]
     },
@@ -3021,14 +3021,26 @@
         }
       ]
     },
-    "taylor": {
-      "team": "CWS",
+    "bennett": {
+      "team": "BOS",
       "pitches": [
         {
           "type": "4-Seam Fastball",
-          "usage": 0.437,
-          "whiffRate": 0.28,
-          "runValuePer100": 0.6
+          "usage": 0.352,
+          "whiffRate": 0.204,
+          "runValuePer100": 0.4
+        },
+        {
+          "type": "Changeup",
+          "usage": 0.271,
+          "whiffRate": 0.327,
+          "runValuePer100": 0.9
+        },
+        {
+          "type": "Sinker",
+          "usage": 0.24,
+          "whiffRate": 0.124,
+          "runValuePer100": 2.2
         }
       ]
     },
@@ -3061,29 +3073,6 @@
         }
       ]
     },
-    "bennett": {
-      "team": "BOS",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.352,
-          "whiffRate": 0.204,
-          "runValuePer100": 0.4
-        },
-        {
-          "type": "Changeup",
-          "usage": 0.271,
-          "whiffRate": 0.327,
-          "runValuePer100": 0.9
-        },
-        {
-          "type": "Sinker",
-          "usage": 0.24,
-          "whiffRate": 0.124,
-          "runValuePer100": 2.2
-        }
-      ]
-    },
     "bruihl": {
       "team": "STL",
       "pitches": [
@@ -3101,26 +3090,25 @@
         }
       ]
     },
-    "perkins": {
-      "team": "ATH",
+    "taylor": {
+      "team": "CWS",
       "pitches": [
         {
           "type": "4-Seam Fastball",
-          "usage": 0.294,
-          "whiffRate": 0.168,
-          "runValuePer100": -1.6
-        },
+          "usage": 0.437,
+          "whiffRate": 0.28,
+          "runValuePer100": 0.6
+        }
+      ]
+    },
+    "scherzer": {
+      "team": "TOR",
+      "pitches": [
         {
-          "type": "Sweeper",
-          "usage": 0.284,
-          "whiffRate": 0.379,
-          "runValuePer100": 0.7
-        },
-        {
-          "type": "Changeup",
-          "usage": 0.188,
-          "whiffRate": 0.375,
-          "runValuePer100": 1.1
+          "type": "4-Seam Fastball",
+          "usage": 0.472,
+          "whiffRate": 0.188,
+          "runValuePer100": 0.8
         }
       ]
     },
@@ -3158,6 +3146,29 @@
         }
       ]
     },
+    "perkins": {
+      "team": "ATH",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.294,
+          "whiffRate": 0.168,
+          "runValuePer100": -1.6
+        },
+        {
+          "type": "Sweeper",
+          "usage": 0.284,
+          "whiffRate": 0.379,
+          "runValuePer100": 0.7
+        },
+        {
+          "type": "Changeup",
+          "usage": 0.188,
+          "whiffRate": 0.375,
+          "runValuePer100": 1.1
+        }
+      ]
+    },
     "martin": {
       "team": "CWS",
       "pitches": [
@@ -3178,17 +3189,6 @@
           "usage": 0.148,
           "whiffRate": 0.14,
           "runValuePer100": 0.6
-        }
-      ]
-    },
-    "scherzer": {
-      "team": "TOR",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.472,
-          "whiffRate": 0.188,
-          "runValuePer100": 0.8
         }
       ]
     },
@@ -3265,26 +3265,20 @@
         }
       ]
     },
-    "brown": {
-      "team": "HOU",
+    "melton": {
+      "team": "DET",
       "pitches": [
         {
-          "type": "Curveball",
-          "usage": 0.364,
-          "whiffRate": 0.443,
-          "runValuePer100": 3.5
-        },
-        {
-          "type": "Sinker",
-          "usage": 0.309,
-          "whiffRate": 0.214,
-          "runValuePer100": 1.6
-        },
-        {
           "type": "4-Seam Fastball",
-          "usage": 0.304,
-          "whiffRate": 0.234,
-          "runValuePer100": 0.8
+          "usage": 0.328,
+          "whiffRate": 0.173,
+          "runValuePer100": -0.3
+        },
+        {
+          "type": "Cutter",
+          "usage": 0.219,
+          "whiffRate": 0.2,
+          "runValuePer100": 2.5
         }
       ]
     },
@@ -3311,31 +3305,26 @@
         }
       ]
     },
-    "melton": {
-      "team": "DET",
+    "brown": {
+      "team": "HOU",
       "pitches": [
         {
-          "type": "4-Seam Fastball",
-          "usage": 0.328,
-          "whiffRate": 0.173,
-          "runValuePer100": -0.3
+          "type": "Curveball",
+          "usage": 0.364,
+          "whiffRate": 0.443,
+          "runValuePer100": 3.5
         },
         {
-          "type": "Cutter",
-          "usage": 0.219,
-          "whiffRate": 0.2,
-          "runValuePer100": 2.5
-        }
-      ]
-    },
-    "megill": {
-      "team": "MIL",
-      "pitches": [
+          "type": "Sinker",
+          "usage": 0.309,
+          "whiffRate": 0.214,
+          "runValuePer100": 1.6
+        },
         {
           "type": "4-Seam Fastball",
-          "usage": 0.646,
-          "whiffRate": 0.213,
-          "runValuePer100": 2.2
+          "usage": 0.304,
+          "whiffRate": 0.234,
+          "runValuePer100": 0.8
         }
       ]
     },
@@ -3362,6 +3351,17 @@
         }
       ]
     },
+    "megill": {
+      "team": "MIL",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.646,
+          "whiffRate": 0.213,
+          "runValuePer100": 2.2
+        }
+      ]
+    },
     "finnegan": {
       "team": "DET",
       "pitches": [
@@ -3370,29 +3370,6 @@
           "usage": 0.516,
           "whiffRate": 0.169,
           "runValuePer100": -1.8
-        }
-      ]
-    },
-    "littell": {
-      "team": "AZ",
-      "pitches": [
-        {
-          "type": "Slider",
-          "usage": 0.283,
-          "whiffRate": 0.19,
-          "runValuePer100": 0.5
-        },
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.254,
-          "whiffRate": 0.147,
-          "runValuePer100": -2.8
-        },
-        {
-          "type": "Split-Finger",
-          "usage": 0.231,
-          "whiffRate": 0.171,
-          "runValuePer100": 0.1
         }
       ]
     },
@@ -3419,26 +3396,26 @@
         }
       ]
     },
-    "mlodzinski": {
-      "team": "PIT",
+    "littell": {
+      "team": "AZ",
       "pitches": [
         {
+          "type": "Slider",
+          "usage": 0.283,
+          "whiffRate": 0.19,
+          "runValuePer100": 0.5
+        },
+        {
           "type": "4-Seam Fastball",
-          "usage": 0.258,
-          "whiffRate": 0.163,
-          "runValuePer100": -0.8
+          "usage": 0.254,
+          "whiffRate": 0.147,
+          "runValuePer100": -2.8
         },
         {
           "type": "Split-Finger",
-          "usage": 0.251,
-          "whiffRate": 0.32,
-          "runValuePer100": 1.3
-        },
-        {
-          "type": "Sinker",
-          "usage": 0.184,
-          "whiffRate": 0.065,
-          "runValuePer100": -0.6
+          "usage": 0.231,
+          "whiffRate": 0.171,
+          "runValuePer100": 0.1
         }
       ]
     },
@@ -3462,6 +3439,29 @@
           "usage": 0.21,
           "whiffRate": 0.182,
           "runValuePer100": 0.1
+        }
+      ]
+    },
+    "mlodzinski": {
+      "team": "PIT",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.258,
+          "whiffRate": 0.163,
+          "runValuePer100": -0.8
+        },
+        {
+          "type": "Split-Finger",
+          "usage": 0.251,
+          "whiffRate": 0.32,
+          "runValuePer100": 1.3
+        },
+        {
+          "type": "Sinker",
+          "usage": 0.184,
+          "whiffRate": 0.065,
+          "runValuePer100": -0.6
         }
       ]
     },
@@ -3549,17 +3549,6 @@
         }
       ]
     },
-    "morris": {
-      "team": "MIN",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.45,
-          "whiffRate": 0.198,
-          "runValuePer100": 1.5
-        }
-      ]
-    },
     "ginkel": {
       "team": "AZ",
       "pitches": [
@@ -3577,6 +3566,17 @@
         }
       ]
     },
+    "morris": {
+      "team": "MIN",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.45,
+          "whiffRate": 0.198,
+          "runValuePer100": 1.5
+        }
+      ]
+    },
     "montgomery": {
       "team": "PIT",
       "pitches": [
@@ -3585,6 +3585,23 @@
           "usage": 0.464,
           "whiffRate": 0.305,
           "runValuePer100": 1.4
+        }
+      ]
+    },
+    "suter": {
+      "team": "ATL",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.343,
+          "whiffRate": 0.122,
+          "runValuePer100": 1.7
+        },
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.259,
+          "whiffRate": 0.233,
+          "runValuePer100": -1.2
         }
       ]
     },
@@ -3611,23 +3628,6 @@
         }
       ]
     },
-    "suter": {
-      "team": "ATL",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.343,
-          "whiffRate": 0.122,
-          "runValuePer100": 1.7
-        },
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.259,
-          "whiffRate": 0.233,
-          "runValuePer100": -1.2
-        }
-      ]
-    },
     "fermin": {
       "team": "LAA",
       "pitches": [
@@ -3650,17 +3650,6 @@
         }
       ]
     },
-    "guerrero": {
-      "team": "BOS",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.862,
-          "whiffRate": 0.237,
-          "runValuePer100": 1.8
-        }
-      ]
-    },
     "ram\u00edrez": {
       "team": "PIT",
       "pitches": [
@@ -3669,6 +3658,17 @@
           "usage": 0.439,
           "whiffRate": 0.367,
           "runValuePer100": 2.0
+        }
+      ]
+    },
+    "guerrero": {
+      "team": "BOS",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.862,
+          "whiffRate": 0.237,
+          "runValuePer100": 1.8
         }
       ]
     },
@@ -3711,6 +3711,17 @@
         }
       ]
     },
+    "legumina": {
+      "team": "TB",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.431,
+          "whiffRate": 0.233,
+          "runValuePer100": 0.7
+        }
+      ]
+    },
     "cruz": {
       "team": "NYY",
       "pitches": [
@@ -3728,36 +3739,14 @@
         }
       ]
     },
-    "legumina": {
-      "team": "TB",
+    "rod\u00f3n": {
+      "team": "NYY",
       "pitches": [
         {
           "type": "4-Seam Fastball",
-          "usage": 0.431,
-          "whiffRate": 0.233,
-          "runValuePer100": 0.7
-        }
-      ]
-    },
-    "teng": {
-      "team": "HOU",
-      "pitches": [
-        {
-          "type": "Sweeper",
-          "usage": 0.354,
-          "whiffRate": 0.31,
-          "runValuePer100": 0.0
-        }
-      ]
-    },
-    "fluharty": {
-      "team": "TOR",
-      "pitches": [
-        {
-          "type": "Cutter",
-          "usage": 0.499,
-          "whiffRate": 0.24,
-          "runValuePer100": 0.6
+          "usage": 0.459,
+          "whiffRate": 0.242,
+          "runValuePer100": 1.4
         }
       ]
     },
@@ -3772,6 +3761,17 @@
         }
       ]
     },
+    "teng": {
+      "team": "HOU",
+      "pitches": [
+        {
+          "type": "Sweeper",
+          "usage": 0.354,
+          "whiffRate": 0.31,
+          "runValuePer100": 0.0
+        }
+      ]
+    },
     "kimbrel": {
       "team": "KC",
       "pitches": [
@@ -3783,14 +3783,14 @@
         }
       ]
     },
-    "rod\u00f3n": {
-      "team": "NYY",
+    "fluharty": {
+      "team": "TOR",
       "pitches": [
         {
-          "type": "4-Seam Fastball",
-          "usage": 0.459,
-          "whiffRate": 0.242,
-          "runValuePer100": 1.4
+          "type": "Cutter",
+          "usage": 0.499,
+          "whiffRate": 0.24,
+          "runValuePer100": 0.6
         }
       ]
     },
@@ -3802,6 +3802,34 @@
           "usage": 0.498,
           "whiffRate": 0.33,
           "runValuePer100": 0.5
+        }
+      ]
+    },
+    "brazob\u00e1n": {
+      "team": "CWS",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.496,
+          "whiffRate": 0.19,
+          "runValuePer100": 1.1
+        },
+        {
+          "type": "Changeup",
+          "usage": 0.397,
+          "whiffRate": 0.346,
+          "runValuePer100": 1.2
+        }
+      ]
+    },
+    "varland": {
+      "team": "TOR",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.412,
+          "whiffRate": 0.246,
+          "runValuePer100": 2.3
         }
       ]
     },
@@ -3827,45 +3855,6 @@
         }
       ]
     },
-    "varland": {
-      "team": "TOR",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.412,
-          "whiffRate": 0.246,
-          "runValuePer100": 2.3
-        }
-      ]
-    },
-    "brazob\u00e1n": {
-      "team": "CWS",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.496,
-          "whiffRate": 0.19,
-          "runValuePer100": 1.1
-        },
-        {
-          "type": "Changeup",
-          "usage": 0.397,
-          "whiffRate": 0.346,
-          "runValuePer100": 1.2
-        }
-      ]
-    },
-    "lee": {
-      "team": "ATL",
-      "pitches": [
-        {
-          "type": "Slider",
-          "usage": 0.521,
-          "whiffRate": 0.418,
-          "runValuePer100": 1.3
-        }
-      ]
-    },
     "festa": {
       "team": "CLE",
       "pitches": [
@@ -3883,14 +3872,14 @@
         }
       ]
     },
-    "santillan": {
-      "team": "CIN",
+    "lee": {
+      "team": "ATL",
       "pitches": [
         {
-          "type": "4-Seam Fastball",
-          "usage": 0.629,
-          "whiffRate": 0.179,
-          "runValuePer100": -0.8
+          "type": "Slider",
+          "usage": 0.521,
+          "whiffRate": 0.418,
+          "runValuePer100": 1.3
         }
       ]
     },
@@ -3902,6 +3891,17 @@
           "usage": 0.554,
           "whiffRate": 0.223,
           "runValuePer100": -0.2
+        }
+      ]
+    },
+    "santillan": {
+      "team": "CIN",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.629,
+          "whiffRate": 0.179,
+          "runValuePer100": -0.8
         }
       ]
     },
@@ -3938,6 +3938,17 @@
         }
       ]
     },
+    "pag\u00e1n": {
+      "team": "CIN",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.628,
+          "whiffRate": 0.206,
+          "runValuePer100": 0.5
+        }
+      ]
+    },
     "morillo": {
       "team": "AZ",
       "pitches": [
@@ -3956,17 +3967,6 @@
           "type": "4-Seam Fastball",
           "usage": 0.705,
           "whiffRate": 0.193,
-          "runValuePer100": 0.5
-        }
-      ]
-    },
-    "pag\u00e1n": {
-      "team": "CIN",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.628,
-          "whiffRate": 0.206,
           "runValuePer100": 0.5
         }
       ]
@@ -3999,23 +3999,6 @@
         }
       ]
     },
-    "sproat": {
-      "team": "MIL",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.261,
-          "whiffRate": 0.168,
-          "runValuePer100": 0.0
-        },
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.249,
-          "whiffRate": 0.23,
-          "runValuePer100": 0.2
-        }
-      ]
-    },
     "gasser": {
       "team": "MIL",
       "pitches": [
@@ -4039,14 +4022,20 @@
         }
       ]
     },
-    "early": {
-      "team": "WSH",
+    "sproat": {
+      "team": "MIL",
       "pitches": [
         {
+          "type": "Sinker",
+          "usage": 0.261,
+          "whiffRate": 0.168,
+          "runValuePer100": 0.0
+        },
+        {
           "type": "4-Seam Fastball",
-          "usage": 0.35,
-          "whiffRate": 0.239,
-          "runValuePer100": 0.1
+          "usage": 0.249,
+          "whiffRate": 0.23,
+          "runValuePer100": 0.2
         }
       ]
     },
@@ -4078,6 +4067,17 @@
         }
       ]
     },
+    "early": {
+      "team": "WSH",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.35,
+          "whiffRate": 0.239,
+          "runValuePer100": 0.1
+        }
+      ]
+    },
     "barnett": {
       "team": "ATH",
       "pitches": [
@@ -4097,34 +4097,6 @@
           "usage": 0.382,
           "whiffRate": 0.169,
           "runValuePer100": 0.1
-        }
-      ]
-    },
-    "bachman": {
-      "team": "LAA",
-      "pitches": [
-        {
-          "type": "Slider",
-          "usage": 0.514,
-          "whiffRate": 0.382,
-          "runValuePer100": 1.1
-        }
-      ]
-    },
-    "baker": {
-      "team": "TB",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.529,
-          "whiffRate": 0.237,
-          "runValuePer100": 2.5
-        },
-        {
-          "type": "Changeup",
-          "usage": 0.438,
-          "whiffRate": 0.324,
-          "runValuePer100": 0.9
         }
       ]
     },
@@ -4151,6 +4123,17 @@
         }
       ]
     },
+    "bachman": {
+      "team": "LAA",
+      "pitches": [
+        {
+          "type": "Slider",
+          "usage": 0.514,
+          "whiffRate": 0.382,
+          "runValuePer100": 1.1
+        }
+      ]
+    },
     "canning": {
       "team": "SD",
       "pitches": [
@@ -4159,6 +4142,45 @@
           "usage": 0.25,
           "whiffRate": 0.241,
           "runValuePer100": -0.6
+        }
+      ]
+    },
+    "baker": {
+      "team": "TB",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.529,
+          "whiffRate": 0.237,
+          "runValuePer100": 2.5
+        },
+        {
+          "type": "Changeup",
+          "usage": 0.438,
+          "whiffRate": 0.324,
+          "runValuePer100": 0.9
+        }
+      ]
+    },
+    "blackburn": {
+      "team": "NYY",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.34,
+          "whiffRate": 0.115,
+          "runValuePer100": 1.2
+        }
+      ]
+    },
+    "farris": {
+      "team": "LAA",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.448,
+          "whiffRate": 0.166,
+          "runValuePer100": -1.9
         }
       ]
     },
@@ -4190,14 +4212,14 @@
         }
       ]
     },
-    "leiter": {
-      "team": "TEX",
+    "duran": {
+      "team": "PHI",
       "pitches": [
         {
-          "type": "4-Seam Fastball",
-          "usage": 0.385,
-          "whiffRate": 0.224,
-          "runValuePer100": 0.0
+          "type": "Split-Finger",
+          "usage": 0.47,
+          "whiffRate": 0.285,
+          "runValuePer100": 1.6
         }
       ]
     },
@@ -4212,36 +4234,14 @@
         }
       ]
     },
-    "farris": {
-      "team": "LAA",
+    "leiter": {
+      "team": "TEX",
       "pitches": [
         {
           "type": "4-Seam Fastball",
-          "usage": 0.448,
-          "whiffRate": 0.166,
-          "runValuePer100": -1.9
-        }
-      ]
-    },
-    "blackburn": {
-      "team": "NYY",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.34,
-          "whiffRate": 0.115,
-          "runValuePer100": 1.2
-        }
-      ]
-    },
-    "duran": {
-      "team": "PHI",
-      "pitches": [
-        {
-          "type": "Split-Finger",
-          "usage": 0.47,
-          "whiffRate": 0.285,
-          "runValuePer100": 1.6
+          "usage": 0.385,
+          "whiffRate": 0.224,
+          "runValuePer100": 0.0
         }
       ]
     },
@@ -4256,6 +4256,17 @@
         }
       ]
     },
+    "gusto": {
+      "team": "MIA",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.286,
+          "whiffRate": 0.233,
+          "runValuePer100": -0.5
+        }
+      ]
+    },
     "beeter": {
       "team": "WSH",
       "pitches": [
@@ -4264,17 +4275,6 @@
           "usage": 0.505,
           "whiffRate": 0.345,
           "runValuePer100": 1.6
-        }
-      ]
-    },
-    "kikuchi": {
-      "team": "LAA",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.406,
-          "whiffRate": 0.186,
-          "runValuePer100": -0.3
         }
       ]
     },
@@ -4289,14 +4289,14 @@
         }
       ]
     },
-    "gusto": {
-      "team": "MIA",
+    "kikuchi": {
+      "team": "LAA",
       "pitches": [
         {
           "type": "4-Seam Fastball",
-          "usage": 0.286,
-          "whiffRate": 0.233,
-          "runValuePer100": -0.5
+          "usage": 0.406,
+          "whiffRate": 0.186,
+          "runValuePer100": -0.3
         }
       ]
     },
@@ -4308,17 +4308,6 @@
           "usage": 0.426,
           "whiffRate": 0.262,
           "runValuePer100": -0.6
-        }
-      ]
-    },
-    "dom\u00ednguez": {
-      "team": "SEA",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.431,
-          "whiffRate": 0.242,
-          "runValuePer100": 0.4
         }
       ]
     },
@@ -4336,6 +4325,17 @@
           "usage": 0.36,
           "whiffRate": 0.325,
           "runValuePer100": 0.1
+        }
+      ]
+    },
+    "dom\u00ednguez": {
+      "team": "SEA",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.431,
+          "whiffRate": 0.242,
+          "runValuePer100": 0.4
         }
       ]
     },
@@ -4357,17 +4357,6 @@
           "type": "Sinker",
           "usage": 0.449,
           "whiffRate": 0.132,
-          "runValuePer100": -1.5
-        }
-      ]
-    },
-    "corbin": {
-      "team": "TOR",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.271,
-          "whiffRate": 0.091,
           "runValuePer100": -1.5
         }
       ]
@@ -4405,14 +4394,14 @@
         }
       ]
     },
-    "nance": {
-      "team": "MIN",
+    "corbin": {
+      "team": "TOR",
       "pitches": [
         {
-          "type": "Slider",
-          "usage": 0.436,
-          "whiffRate": 0.35,
-          "runValuePer100": 1.5
+          "type": "Sinker",
+          "usage": 0.271,
+          "whiffRate": 0.091,
+          "runValuePer100": -1.5
         }
       ]
     },
@@ -4424,6 +4413,17 @@
           "usage": 0.399,
           "whiffRate": 0.169,
           "runValuePer100": 0.5
+        }
+      ]
+    },
+    "nance": {
+      "team": "MIN",
+      "pitches": [
+        {
+          "type": "Slider",
+          "usage": 0.436,
+          "whiffRate": 0.35,
+          "runValuePer100": 1.5
         }
       ]
     },
@@ -4455,6 +4455,17 @@
         }
       ]
     },
+    "hurt": {
+      "team": "LAD",
+      "pitches": [
+        {
+          "type": "4-Seam Fastball",
+          "usage": 0.551,
+          "whiffRate": 0.322,
+          "runValuePer100": 0.2
+        }
+      ]
+    },
     "rolison": {
       "team": "CHC",
       "pitches": [
@@ -4463,28 +4474,6 @@
           "usage": 0.398,
           "whiffRate": 0.137,
           "runValuePer100": 0.3
-        }
-      ]
-    },
-    "holderman": {
-      "team": "CLE",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.51,
-          "whiffRate": 0.138,
-          "runValuePer100": 1.9
-        }
-      ]
-    },
-    "bachar": {
-      "team": "PIT",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.302,
-          "whiffRate": 0.153,
-          "runValuePer100": 1.1
         }
       ]
     },
@@ -4505,14 +4494,25 @@
         }
       ]
     },
-    "hurt": {
-      "team": "LAD",
+    "bachar": {
+      "team": "PIT",
       "pitches": [
         {
           "type": "4-Seam Fastball",
-          "usage": 0.551,
-          "whiffRate": 0.322,
-          "runValuePer100": 0.2
+          "usage": 0.302,
+          "whiffRate": 0.153,
+          "runValuePer100": 1.1
+        }
+      ]
+    },
+    "holderman": {
+      "team": "CLE",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.51,
+          "whiffRate": 0.138,
+          "runValuePer100": 1.9
         }
       ]
     },
@@ -4604,17 +4604,6 @@
         }
       ]
     },
-    "silseth": {
-      "team": "TEX",
-      "pitches": [
-        {
-          "type": "4-Seam Fastball",
-          "usage": 0.42,
-          "whiffRate": 0.383,
-          "runValuePer100": 0.0
-        }
-      ]
-    },
     "mu\u00f1oz": {
       "team": "SEA",
       "pitches": [
@@ -4626,14 +4615,25 @@
         }
       ]
     },
-    "minter": {
-      "team": "MIN",
+    "silseth": {
+      "team": "TEX",
       "pitches": [
         {
-          "type": "Cutter",
-          "usage": 0.551,
-          "whiffRate": 0.262,
-          "runValuePer100": 1.1
+          "type": "4-Seam Fastball",
+          "usage": 0.42,
+          "whiffRate": 0.383,
+          "runValuePer100": 0.0
+        }
+      ]
+    },
+    "roycroft": {
+      "team": "ATH",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.502,
+          "whiffRate": 0.146,
+          "runValuePer100": -2.5
         }
       ]
     },
@@ -4648,14 +4648,14 @@
         }
       ]
     },
-    "roycroft": {
-      "team": "ATH",
+    "minter": {
+      "team": "MIN",
       "pitches": [
         {
-          "type": "Sinker",
-          "usage": 0.502,
-          "whiffRate": 0.146,
-          "runValuePer100": -2.5
+          "type": "Cutter",
+          "usage": 0.551,
+          "whiffRate": 0.262,
+          "runValuePer100": 1.1
         }
       ]
     },
@@ -4692,17 +4692,6 @@
         }
       ]
     },
-    "moll": {
-      "team": "CIN",
-      "pitches": [
-        {
-          "type": "Sinker",
-          "usage": 0.364,
-          "whiffRate": 0.126,
-          "runValuePer100": -0.4
-        }
-      ]
-    },
     "medina": {
       "team": "ATH",
       "pitches": [
@@ -4711,6 +4700,17 @@
           "usage": 0.29,
           "whiffRate": 0.235,
           "runValuePer100": -1.8
+        }
+      ]
+    },
+    "moll": {
+      "team": "CIN",
+      "pitches": [
+        {
+          "type": "Sinker",
+          "usage": 0.364,
+          "whiffRate": 0.126,
+          "runValuePer100": -0.4
         }
       ]
     },
@@ -4764,14 +4764,14 @@
         }
       ]
     },
-    "agnos": {
-      "team": "COL",
+    "holton": {
+      "team": "DET",
       "pitches": [
         {
-          "type": "4-Seam Fastball",
-          "usage": 0.247,
-          "whiffRate": 0.151,
-          "runValuePer100": -2.4
+          "type": "Cutter",
+          "usage": 0.318,
+          "whiffRate": 0.209,
+          "runValuePer100": 1.0
         }
       ]
     },
@@ -4786,14 +4786,14 @@
         }
       ]
     },
-    "holton": {
-      "team": "DET",
+    "agnos": {
+      "team": "COL",
       "pitches": [
         {
-          "type": "Cutter",
-          "usage": 0.318,
-          "whiffRate": 0.209,
-          "runValuePer100": 1.0
+          "type": "4-Seam Fastball",
+          "usage": 0.247,
+          "whiffRate": 0.151,
+          "runValuePer100": -2.4
         }
       ]
     }
