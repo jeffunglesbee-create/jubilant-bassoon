@@ -1138,7 +1138,7 @@ The route forwards a Squiggle `?q=` query unchanged (`src/index.js`, `pathname.s
 ## GET /v2/games?sport=cbb — the college basketball board (ESPN, relay-owned, written 2026-12-02)
 
 Men's Division I. Producer: `V2_LEAGUES.cbb` and `adaptESPNBasketball(ev, 'cbb')` (`src/index.js`), the same adapter as `nba`, `wnba` and `afl`, with four differences, each only for `cbb`. Same envelope as
-the other boards: `200 { sport: 'cbb', date, games: FieldGame[], count, source: 'espn-wc', ts }` (`source` is the handler's literal for every ESPN-routed sport). Pull only. Consumer: none yet (STAGED, see the end).
+the other boards: `200 { sport: 'cbb', date, games: FieldGame[], count, source: 'espn-wc', cbbd, ts }` (`source` is the handler's literal for every ESPN-routed sport; `cbbd` is described below and is present only when the board has at least one game). Pull only. Consumer: field-tonight (in progress 2026-12-02; see the end).
 `scripts/check-cbbd-proxy.mjs` holds the shape, over five real captured ESPN events (`outbox/fixture-cbb-espn-live-2026-12-01.json`).
 
 ```
@@ -1154,7 +1154,10 @@ seen was 76). There is NO independent count of Division I games to compare eithe
 ```
 FieldGame (cbb) = the FieldGame of the other basketball boards, with:
   league        'NCAAM' (ESPN's own abbreviation for the board, leagues[0].abbreviation, read 2026-12-02), not the adapter's WNBA default
-  home/away     { name, abbr, score: number, curatedRank: number | null }
+  home/away     { name, abbr, score: number, teamId: string | null, curatedRank: number | null, cbbd: { conference: string | null, netRating: number | null, netRank: number | null } | null }   (cbbd: see "The vendor's values" below; present on every side exactly when the envelope's cbbd.ok is true)
+                teamId is ESPN's team id as sent, a string ('156' is Creighton; the captured events carry 26 UCLA, 2483 Oregon, 57 Florida, 150 Duke, 12 Arizona, 61 Georgia, 103 Boston College). All 142 sides on the 2026-12-02 board carried one.
+                It is the key the vendor's /teams rows carry as `sourceId` (measured on a runner 2026-12-02, outbox/cbb-board-probe-latest.txt: 134 of the 142 sides matched a vendor team, none matched twice, 8 matched none).
+                null only if ESPN omits it (asserted over a synthetic event; not seen). Present for cbb ONLY, like curatedRank: nba, wnba and afl have no such key (asserted).
                 curatedRank is ESPN's poll rank as sent: 1-25 ranked, 99 unranked (all 704 competitors over the probe's seven boards carried it, 151 of the 152 on the fullest board being 99; real: Louisville 25, Creighton 99).
                 Every one of those 704 was from a live, final or canceled event: NO scheduled event was on any board, so a scheduled game's rank is UNMEASURED. null only if ESPN omits it (not seen). Which poll it is, ESPN does not say on this board. Same convention as FieldGame home/away curatedRank (NFL/CFB) above.
                 Present for cbb ONLY: nba, wnba and afl have no such key (asserted).
@@ -1166,14 +1169,77 @@ FieldGame (cbb) = the FieldGame of the other basketball boards, with:
   state         'pre' | 'live' | 'post'. A final is 'post', as WNBA, AFL, NFL and CFB (NBA alone is 'final'). A canceled game (STATUS_CANCELED, state 'post' at ESPN) reads 'pre' with 'NS', as on the other basketball boards.
 ```
 
+The vendor's values (written 2026-12-02; the owner's option C in `docs/CC-CMD-2026-12-02-cbb-client-step-2.md`: "a CBBD value on each college-basketball card"). Producer: `cbbdBoard` and the functions it calls (`src/cbbd.js`, "THE BOARD'S VALUES"), called from `handleV2Games` for `cbb` boards with at least one game. FORWARDED AS SENT: the relay adds, ranks, rounds and compares nothing, a neutral data vendor publishes these numbers, and they ride a pull, never a push (Rule 47 / ADR-002). Whether three numbers per team are the "reasonable portions of factual API Data" the vendor's Terms of Use section 4 allow on a public page is for human review (Rule 45); nothing here is a legal verdict.
+
+```
+envelope.cbbd   { ok: true, season: number, at: string | null, source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: number, joined: number }
+                { ok: false, why: string, season?: number }        no side carries a cbbd key
+  season   the vendor's ENDING year (2026-27 is 2027; July starts the next). Only the CURRENT season's boards get values (a public route that took any date would spend the shared 75,000-call pool one season at a time):
+           a day in another season is why 'not-the-current-season' (with that season), a malformed one 'date-not-a-day'.
+  at       when the relay read the RATINGS from the vendor (the /cbbd route's own X-FIELD-Data-Written-At), or null when that is unknown. The ratings are a daily snapshot (the vendor's job runs at 10:00 UTC, its docs, 2026-12-02), so a board shows the snapshot as of `at`, not as of the game's day.
+  credit   the line to show wherever these numbers are shown (the vendor's Terms of Use ask for attribution). The relay supplies it, so every consumer shows the same words; a consumer shows it when the envelope says ok, and the numbers only when it does.
+  sides / joined   how many sides the board has and how many found a vendor team (2026-12-02, 71 events: 142 and 134).
+  why      teams-<code> or ratings-<code>, where <code> is what the /cbbd route itself would answer for that read (key-missing, key-invalid, cache-unreadable, limiter-missing, limiter-unreadable, rate-limited, 401, 403, 429, 404, 502, not-json) or not-json / not-an-array for a 200 body that is not a list;
+           cache-missing, cache-unreadable (the KV that holds the join cannot be read, and the vendor is then NOT asked); no-teams-for-season (the vendor answered with no teams); error (anything not named above, contained).
+           building (the join map is not in KV and the vendor took longer than the board may wait: `CBBD_BOARD_WAIT_MS`, 3000 ms, changed without a deploy by `env.CBBD_BOARD_WAIT_MS`, whole milliseconds from 1 to 20000; the board is served without values at once, the build goes on in the background and the next request finds the map. A consumer treats it like any other named failure; a verifier waits and asks once more).
+side.cbbd       { conference: string | null, netRating: number | null, netRank: number | null }  |  null
+  conference  the vendor's /teams row's `conference` as sent ('Big Ten', 'SEC', 'A-10', ...: 34 names on the vendor's list), null when it is empty. The ratings row of the same team names the same conference (365 of 365 on 2026-12-02).
+  netRating   the vendor's /ratings/adjusted `netRating` as sent: a number, whole or fractional (45 whole and 320 fractional of 365 on 2026-12-02). Not a string, not coerced.
+  netRank     the vendor's /ratings/adjusted `rankings.net` as sent: an integer (all 365 on 2026-12-02). What it ranks and in which direction is the vendor's definition; the relay does not interpret it.
+  The WHOLE value is null for a side with no vendor team (8 of 142 on 2026-12-02; outbox/cbb-board-probe-latest.txt names them), for a side ESPN gave no team id, and for an ESPN id two vendor team rows claim. A number the vendor did not send, sent as a non-number, or sent on two rating rows for one team is null (never 0, never the first or the last).
+  No other field of the vendor's rows is forwarded (its offensive and defensive ratings, colours, logos, venues and the offense and defense ranks stay in the relay).
+JOIN     ESPN's team id (side.teamId) = the vendor's /teams `sourceId` (a string), then that team row's `id` (an integer) = the /ratings/adjusted row's `teamId`. Measured on a runner 2026-12-02 (outbox/cbb-board-probe-latest.txt, season 2027): 134 of 142 sides matched, none twice; 365 of 365 ratings rows have a team row and 365 of 365 team rows a rating; no key is held by two rows.
+SOURCE   the same keyed, KV-cached, rate-limited reads the /cbbd route makes: /teams?season= (cached 24 h) and /ratings/adjusted?season= (6 h), for the current season only, so the worst case the /cbbd table computes does not move. The join is kept in KV (key cbbd-board:v1:<season>, one hour) so a board request is one KV read.
+         When the cache cannot be read the vendor is NOT asked, and the board is still served without values (ok: false). The board is ESPN's and is never held up by this beyond the bound above (MEASURED 2026-12-02, before the bound existed: a vendor that never answered held the board 20,004 ms; one that answered in 2 s, 2,053 ms).
+```
+
 Measured live states, 2026-12-02 03:58Z (22:58 ET on 12-01), over every board of the probe's seven days: `STATUS_IN_PROGRESS|state=in` 10, `STATUS_HALFTIME|state=in` 2, `STATUS_FINAL|state=post` 339, `STATUS_CANCELED|state=post` 1.
 `STATUS_END_PERIOD` was seen once in an earlier read (period 2) and was not on the board when the raw events were kept: its `type.state` is UNVERIFIED, and the adapter reads it through `type.state === 'in'` as for the NBA.
-A cbb request makes the ESPN read and nothing else: no win probability, no Odds call, no D1 write, no brief, and no BSD read. The last needed a change: `handleV2Games`' BSD live block asks BSD for its live events, uncached, once per request, on every other ESPN sport whenever `BSD_API_TOKEN` is set (and matches them to games by team name), so it now skips `cbb` (`sport !== 'cbb'`); the first version of this board said BSD was not read, from a grep, and review found the fetch by running the worker with the token set. Asserted with the token set: the one ESPN URL and no other fetch (the check's stub throws on any other); WNBA still makes the BSD read it always has. AmbientDO does not poll `cbb`, and `cbb` is not in the archive cron's LEAGUES table:
-`src/seed-manifest.js` declares it UNDECIDED, with the volume as the question (15 to 76 games a day on the seven ET days ending 2026-12-01, which include Thanksgiving week; a typical week's volume is unmeasured).
+A cbb request makes the ESPN read and, for the vendor's values (below), one read of the join in KV (a cold join adds two cached vendor reads and a KV write): no win probability, no Odds call, no D1 write, no brief, and no BSD read. The last needed a change: `handleV2Games`' BSD live block asks BSD for its live events, uncached, once per request, on every other ESPN sport whenever `BSD_API_TOKEN` is set (and matches them to games by team name), so it now skips `cbb` (`sport !== 'cbb'`); the first version of this board said BSD was not read, from a grep, and review found the fetch by running the worker with the token set. Asserted with the token set: the one ESPN URL and no other fetch (the check's stub throws on any other); WNBA still makes the BSD read it always has. AmbientDO does not poll `cbb`, and `cbb` is not in the archive cron's LEAGUES table: it reaches the archive by its own seeder (`seedCbbArchive`, section "cbb rows on `/context/date`" below; `src/seed-manifest.js` `SEEDED_ELSEWHERE`), at 15 to 76 games a day on the seven ET days ending 2026-12-01 (Thanksgiving week; a typical week's volume is unmeasured).
 
-STAGED (Rule 61/74): the client does not read this board yet. Blocked by: `FIELD_V2_SOURCES.cbb`, `V2_PERIOD_PREFIX.cbb` ('H') and an `injectV2SportSection('cbb', ...)` call in jubilant-bassoon, and field-laboratory's `LiveFeed.fs`, none of which exist.
+STAGED (Rule 61/74): jubilant-bassoon and field-laboratory do not read this board. Blocked by: `FIELD_V2_SOURCES.cbb`, `V2_PERIOD_PREFIX.cbb` ('H') and an `injectV2SportSection('cbb', ...)` call in jubilant-bassoon, and field-laboratory's `LiveFeed.fs`, none of which exist. field-tonight (a separate site) is the consumer of the vendor's values (CC-CMD above), in progress 2026-12-02; its integration status is recorded in `outbox/` there and in the Step 2 CC-CMD here.
 Known for that work: jubilant-bassoon's `mapV2ToESPN` reads only `state === 'final'` as finished, and this board (like WNBA, NFL and CFB) says `'post'`; its `fg.home.curatedRank` is read into `homeCuratedRank`.
 Verify when unblocked: `curl -s "$RELAY/v2/games?sport=cbb&date=$(date +%F)" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.assert(d.games.length>0 && d.games.every(g=>g.league==="NCAAM" && "curatedRank" in g.home && /^(H1|H2|OT\d?|F|NS)$/.test(g.periodLabel)))'`.
+
+## cbb rows on `/context/date?include=cbb` — `seedCbbArchive` (relay-owned, written 2026-12-02)
+
+The slate of the page that shows a card per game (field-tonight) is `/context/date/<ET day>`, which reads only the archive, so cbb is seeded there (the owner's choice, `docs/CC-CMD-2026-12-02-cbb-client-step-2.md`). Producer: `seedCbbArchive` (`src/index.js`), awaited once per journalism tick
+(every 15 minutes) for yesterday, today and tomorrow of the FIELD day. The rows are in a TABLE OF THEIR OWN, `cbb_games` (`src/cbb-archive.js`), and are served only to a caller that asks: `GET /context/date/<day>?include=cbb`. Declared in `src/seed-manifest.js` as `SEEDED_ELSEWHERE.cbb` (not a row of the cron's
+`LEAGUES` table, which would also feed the journalism lines, the odds snapshot and the brief queue, and reads no per-row query); `scripts/check-seed-coverage.mjs` holds the declaration (the function must exist and be awaited INSIDE the journalism cycle; its live half compares the archive's rows with ESPN's played games BY EVENT ID, through the same query a consumer sends).
+
+WHY NOT `regular_season_games`, and why opt-in (MEASURED 2026-12-02: the first version wrote that table through `/archive/game`, and an adversarial review ran the real readers over college rows): the archive's readers are written for the pro sports and many take a day's rows with no sport filter. With college rows
+in that table the captured Arizona 97-63 LSU N Orleans final became the Phase 3 anomaly headline "Arizona routed LSU N Orleans 97-63 - 34-point margin" and three routine college blowouts "3 unusual finishes" at rarity 0.9; Night Stars went from 1 game to 31 (stars 1 to 4, close games 0 to 5); the morning report's first 16 recap games
+were all college with 5 pro games present; the record-streak board ranked "Duke CBB 4" above "Lakers NBA 3"; the newspaper's `completed_games` held 40 college rows to 1 NBA; and the dead-hour backfills read every row of a date and call the model. A college slate is 15 to 76 rows a day against 10 for the NBA. A table nothing else reads
+cannot do that, with no audit of readers that exist now or are written later. The DEFAULT `/context/date/<day>` response is byte for byte what it was (no cbb row, no read of the table, no new key): the lab, the playground and any other consumer see no change until they ask. `scripts/cbb-live-verify.mjs` checks the default response holds no CBB row on the deployed relay.
+
+```
+GET /context/date/<YYYY-MM-DD>?include=cbb     games.regular[]  = the day's other rows (as before), then the day's cbb rows in tip order (start_time, then event id)
+  include   a comma-separated list, trimmed and lower-cased; 'cbb' is the only name that does anything; anything else is ignored. Without it the response is unchanged.
+  A cbb row has EXACTLY the keys of a row in that response (id, sport, league, date, home, away, home_score, away_score, venue, streams, note, tags, crew, local_note, created_at, opening_odds, closing_odds, drama_peak, drama_arc,
+  espn_event_id, went_to_ot, finalized_at, start_time, importance, inplay_odds, bsd_event_id, home_team_id, away_team_id, phase), the ones the table does not store null (the relay prices, scores and writes nothing about a college game):
+  sport, league   'CBB'     the archive's label, NOT ESPN's 'NCAAM'
+  id              CBB_<date>_e<ESPN event id>     follows the event: a game ESPN moves to another day keeps ONE row, with the new date and id
+  espn_event_id   the bare ESPN event id as a string ('401921875'): the board's `espnEventId`, and the board's `id` without its 'espn:' prefix. THIS is the key that joins a card to GET /v2/games?sport=cbb, and the table's primary key
+  home, away      ESPN's SHORT names ('UCLA', 'Duke', 'LSU N Orleans'). The board's side.name is the full displayName ('UCLA Bruins'): do not join on names
+  home_team_id, away_team_id   ESPN's team ids as strings ('26'); the board's side.teamId
+  phase           the event's season slug ('regular-season'), or the first competition note's headline when ESPN sends no slug
+  venue, start_time, streams   as ESPN sends them (start_time 'YYYY-MM-DDTHH:MMZ'; streams the broadcast names joined by ', ' or null). Refreshed each tick until the game is final (ESPN lists tomorrow's games with placeholder times that resolve later); a value ESPN omits never erases one held
+  home_score, away_score   null until the game is FINAL (both scores, and ESPN calling it over); then ESPN's numbers, and never revised here. A live game's row stays a skeleton (the live score is the board's)
+  finalized_at    the engine's datetime ('YYYY-MM-DD HH:MM:SS', UTC) when the score arrived; first write wins
+  created_at      the engine's datetime when the row was first written
+  went_to_ot      null: cbb has no entry in the went-to-OT league map, so the value is unknown, not guessed
+  _errors         a failed cbb read is named ({ source: 'cbb', reason }) and costs nothing else: the response is ok and the other rows are there
+```
+
+What is archived: ESPN's Division I board for the day, read with the same query the board uses (`groups=50&limit=400`: the default board is a featured subset, 11 of the 66 games on 2026-12-01). One row per ESPN EVENT. A game that has no row is written; a game not yet final is written again when ESPN's tip time, venue, broadcaster, date, names, team ids or season slug differ from the held row's (a
+postponed game ESPN lists on its new day MOVES its row); a final is written with both scores; a scored row is never written again. A game ESPN lists `STATUS_CANCELED` (measured) or `STATUS_POSTPONED` (the name, not measured on this board) whose row has no score is DELETED, on that word only: an event ESPN does not list (a partial board) is never
+deleted. An event ESPN lists on two days' boards in one tick is handled once, on the first. An event with no bare numeric id, or without two named sides, is not archived, and neither is a game ESPN calls over with a score missing (the next tick asks again). One D1 read per day (the held rows for that board's event ids, any day, at most 90 ids a statement) and one batched write (at most 50
+statements a batch) when something changed; a tick with nothing new writes nothing. Bounded: the clock is checked before every read and every write, and after 25 s the function stops and says how many days it left (`deferredDays`). Postseason: every game is a `cbb_games` row, the NCAA tournament included (no `series_key`); March Madness is a later ask.
+
+Archive failure never breaks the cycle (Rule 5): the call is in its own `try/catch`, and `seedCbbArchive` itself never throws.
+
+Integration state (Rule 65): relay VERIFIED in-process over the real worker and a recording D1 (`scripts/check-cbbd-proxy.mjs`, with its mutants) and on a REAL SQL engine over multiple ticks (`scripts/check-cbb-archive-sql.mjs`, Node 22, its own workflow, with its mutants); the deployed archive and the isolation are read by `scripts/cbb-live-verify.mjs` (`v2-archive-seeded`,
+`archive-default-isolated`) and by `seed-coverage.yml`'s live half for a past day. Consumer: field-tonight (it asks `?include=cbb`), in progress 2026-12-02. **jubilant-bassoon's copy of this file must be replaced by this one** (`contracts-identity-check.yml`).
 
 ## GET /cbbd/<path> — CollegeBasketballData, keyed and cached, ADMIN BEARER ONLY (relay-owned, written 2026-12-02, closed to the public the same day)
 
