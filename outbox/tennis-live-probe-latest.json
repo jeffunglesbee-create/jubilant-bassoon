@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-02T12:24:41.517Z",
+  "ts": "2026-12-02T18:09:14.670Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-11-30a",
@@ -12,7 +12,7 @@
     "utr",
     "wta_250"
   ],
-  "startedCards": 2,
+  "startedCards": 7,
   "dayFeedCount": 168,
   "dayFeedTruncated": false,
   "expectedTournaments": [
@@ -22,7 +22,7 @@
   "pageLoaded": true,
   "tennisSectionPresent": true,
   "tennisCardCount": 10,
-  "cardsWithSetScore": 2,
+  "cardsWithSetScore": 7,
   "cardsWithOpponent": 10,
   "cardsMissingScore": [],
   "cardsMissingOpponent": [],
@@ -33,23 +33,23 @@
     },
     {
       "home": "K. Zavatska v D. Martynov",
-      "chip": "6-4 3-1 · 0-0 ●"
+      "chip": "6-4 6-1"
     },
     {
       "home": "J. Ponchet v T. Kostović",
-      "chip": "(no chip)"
-    },
-    {
-      "home": "S. Kartal v G. Minnen",
-      "chip": "(no chip)"
+      "chip": "6-7(6) 6-3 2-6"
     },
     {
       "home": "I. Oz v P. Hercog",
-      "chip": "(no chip)"
+      "chip": "4-6 6-3 6-6 · 5-4 ○"
     },
     {
       "home": "Z. Kulambayeva v A. Zolotareva",
-      "chip": "(no chip)"
+      "chip": "2-6 5-7"
+    },
+    {
+      "home": "S. Kartal v G. Minnen",
+      "chip": "4-6 7-5 6-1"
     },
     {
       "home": "T. Maria v L. Pigossi",
@@ -57,7 +57,7 @@
     },
     {
       "home": "J. Riera v C. Alves",
-      "chip": "(no chip)"
+      "chip": "6-4 1-1 · 40-40 ●"
     },
     {
       "home": "S. Iliev v S. Zhang",
@@ -83,6 +83,7 @@
     "error: Failed to load resource: the server responded with a status of 404 ()"
   ],
   "failedRequests": [
+    "GET https://field-relay-nba.jeffunglesbee.workers.dev/bsd/coverage?sport=football — net::ERR_ABORTED",
     "GET https://field-relay-nba.jeffunglesbee.workers.dev/cfl/odds-probs — net::ERR_ABORTED",
     "GET https://field-relay-nba.jeffunglesbee.workers.dev/cfl/odds-probs — net::ERR_ABORTED",
     "GET https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892839 — net::ERR_ABORTED",
@@ -93,8 +94,7 @@
     "GET https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892832 — net::ERR_ABORTED",
     "GET https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910074 — net::ERR_ABORTED",
     "GET https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910075 — net::ERR_ABORTED",
-    "GET https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910073 — net::ERR_ABORTED",
-    "GET https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910072 — net::ERR_ABORTED"
+    "GET https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910073 — net::ERR_ABORTED"
   ],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
@@ -108,7 +108,7 @@
   ],
   "missingTournaments": [],
   "diagRan": true,
-  "feedLiveOutcome": "ok:15",
+  "feedLiveOutcome": "ok:18",
   "feedByDateOutcome": "ok:168",
   "rowsBeforeTier": 168,
   "rowsAfterTier": 10,
@@ -117,19 +117,14 @@
   "producerThrew": null,
   "renderPipeline": {
     "absent": false,
-    "scheduled": 4,
-    "structuralRenders": 2,
+    "scheduled": 2,
+    "structuralRenders": 1,
     "skippedStructuralRenders": 0
   },
   "tennisSectionCount": 1,
   "tennisSectionParent": "main#main.main",
-  "tennisSectionHtmlLength": 57168,
+  "tennisSectionHtmlLength": 48552,
   "sectionsInModel": [
-    "La Liga",
-    "MLS Soccer",
-    "NBA",
-    "NHL",
-    "Premier League",
     "Tennis"
   ],
   "sectionsInDom": [
@@ -153,7 +148,7 @@
       "cards": 10
     }
   ],
-  "sampleCardText": "📌★ V. Podrez v M. Bolkvadze7-5 6-2 Angers, France · Round of 32 · hard + Multiview In progress · 2h 55m in Angers, France ALONE ON SCREEN $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel",
+  "sampleCardText": "📌★ V. Podrez v M. Bolkvadze7-5 6-2 Angers, France · Round of 32 · hard + Multiview Angers, France ALONE ON SCREEN $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 4:30 AM Tennis Channe",
   "verdict": "PASS",
-  "reason": "relay 10 live, page 10 card(s), 2 of 2 STARTED with a set score (8 not yet under way, correctly chipless), 10 with an opponent; tournaments proven on the page: Angers, France, WTA 125k Quito, Ecuador Women Singles"
+  "reason": "relay 10 live, page 10 card(s), 7 of 7 STARTED with a set score (3 not yet under way, correctly chipless), 10 with an opponent; tournaments proven on the page: Angers, France, WTA 125k Quito, Ecuador Women Singles"
 }
