@@ -46,13 +46,14 @@ jobs:
       - name: Run unit tests
         run: node field_unit.js
 
-      # Whoop is not part of FIELD (the owner, 2026-09-19 and 2026-12-02). Its relay routes were removed on the first date; three of its workflows kept
-      # running in THIS public repository, green, for months after, because nothing asked whether they belonged. This does: no tracked file outside docs/
-      # and outbox/ (records) may carry the name or the word. scripts/check-no-whoop.mjs; its self-test includes the tree that must fail.
-      - name: Whoop is not part of FIELD
+      # A vendor the owner ruled out (2026-09-19 and 2026-12-02) stays out of this repository. Its relay routes were removed on the first date; three of its
+      # workflows kept running in THIS public repository, green, for months after, because nothing asked whether they belonged. This does: no tracked file
+      # outside docs/ and outbox/ (records) may carry the declared term. The term lives only in the script, which is why neither this step nor the script's name
+      # may carry it (the first version did, and failed on its own call site). scripts/check-ruled-out-terms.mjs; its self-test includes the tree that must fail.
+      - name: A ruled-out vendor stays out of the repository
         run: |
-          node scripts/check-no-whoop.mjs --self-test
-          node scripts/check-no-whoop.mjs
+          node scripts/check-ruled-out-terms.mjs --self-test
+          node scripts/check-ruled-out-terms.mjs
 
       # Runs on EVERY push, which is the point. This gate exists because the
       # relay's equivalent was written on 2026-08-25, measured its own tree, and

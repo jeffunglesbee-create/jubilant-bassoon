@@ -9,15 +9,15 @@
  * WHAT IT CHECKS. No tracked file's NAME or CONTENT mentions "whoop" (case-insensitive), except the records of what was built and removed (docs/ and outbox/) and this file. It is one declared
  * term, not a classifier. Binary files are checked by name only (their bytes are not read as text). READ-ONLY.
  *
- *   node scripts/check-no-whoop.mjs --self-test
- *   node scripts/check-no-whoop.mjs
+ *   node scripts/check-ruled-out-terms.mjs --self-test
+ *   node scripts/check-ruled-out-terms.mjs
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
 export const TERM = 'whoop'
 // History is not association: docs/ and outbox/ hold the records of what was built and removed, and git history holds the rest. This file has to name the term to check for it.
-export const EXEMPT = [/^docs\//, /^outbox\//, /^scripts\/check-no-whoop\.mjs$/]
+export const EXEMPT = [/^docs\//, /^outbox\//, /^scripts\/check-ruled-out-terms\.mjs$/]
 const isText = (buf) => !buf.includes(0)
 
 // files: tracked paths. read(path) -> Buffer. Pure over both, so the self-test needs no repository.
@@ -49,7 +49,7 @@ if (process.argv.includes('--self-test')) {
   one('a clean tree has no offender', run({ 'index.html': '<html></html>', 'scripts/a.mjs': 'x' }).length, 0)
   one('docs/ is a record, not an association', run({ 'docs/CC-CMD-x.md': 'whoop was removed' }).length, 0)
   one('outbox/ is a record, not an association', run({ 'outbox/whoop-auth-log.txt': 'whoop' }).length, 0)
-  one('this file is exempt, because it has to name the term', run({ 'scripts/check-no-whoop.mjs': 'whoop' }).length, 0)
+  one('this file is exempt, because it has to name the term', run({ 'scripts/check-ruled-out-terms.mjs': 'whoop' }).length, 0)
   one('a look-alike path is NOT exempt', run({ 'docsx/a.md': 'whoop', 'xoutbox/a.txt': 'whoop' }).length, 2)
   one('a binary file is not read as text', offenders(['a.png'], () => Buffer.concat([Buffer.from([0x89, 0x50, 0x00]), Buffer.from('whoop')])).length, 0)
   one('but a binary file NAMED for it is found', offenders(['whoop-auth-1.png'], () => Buffer.from([0, 1, 2])).map((o) => o.in), ['name'])
