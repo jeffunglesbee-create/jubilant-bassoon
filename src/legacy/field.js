@@ -23613,7 +23613,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-03e';
+  const SW_VERSION = '2026-12-03f';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -23642,8 +23642,15 @@ let _pwaPrompt = null;
             reg.addEventListener('updatefound', () => {
               const newSW = reg.installing;
               if(!newSW) return;
+              // Read NOW, not when the worker activates: sw.js claims its clients
+              // while activating, so on a first-ever visit a controller exists by
+              // the time 'activated' fires and the old check reloaded a page that
+              // had just loaded fresh (two navigations, measured 2026-12-03). A
+              // controller present at updatefound means this worker replaces one
+              // that was serving this page.
+              const replacesController = !!navigator.serviceWorker.controller;
               newSW.addEventListener('statechange', () => {
-                if(newSW.state === 'activated' && navigator.serviceWorker.controller) {
+                if(newSW.state === 'activated' && replacesController) {
                   // New SW is active — reload to serve from fresh cache
                   window.location.reload();
                 }

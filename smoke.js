@@ -9008,5 +9008,95 @@ for (const c of nsCases) {
 assert(`A752 — coverage: executed ${nsRun.results.length} of ${nsCases.length} designed cases; ${nsSandbox.error ? 'EXTRACTION FAILED' : 'real fetchNBAStandingsParsed cut from the source (fetch, fetchNBAStandingsViaRelay, captureFieldError, _relayStandingsCache and BDL_RELAY_BASE stubbed)'}`,
   !nsRun.error && nsRun.results.length === nsCases.length, nsRun.error);
 
+// ── A753 — the service-worker reload guard, EXECUTED: a first visit must not reload, an update of a controlled page must ───────────
+// Standings probe run 47193080601 (2026-12-03) counted 2 main-frame navigations on a fresh visit to the live page, and a local
+// reproduction (a fresh browser context against the deployed-form page) found why: reg 'updatefound' -> statechange 'activated' &&
+// navigator.serviceWorker.controller -> location.reload(). sw.js claims its clients while activating, so on a first-ever visit a
+// controller exists by the time 'activated' fires, and the page reloaded itself once (a reload requested at about 320 ms, 2
+// navigations; with the fix 1, and exactly 1 reload when a later worker version replaces the one serving the page). The fix reads
+// the controller at updatefound. Each case is a sequence of events applied to the REAL updatefound block, cut from the source, with
+// the reload count after EVERY step pinned: R2 (update of a controlled page) reloads at 'activated' and not before, R1 (first visit)
+// never does, and R5 (a first visit, then a later worker in the same page) pins that the controller is read per updatefound and not
+// once. 'claim' stands for sw.js's clients.claim(): the controller appears before 'activated' fires.
+const swSandbox = (() => {
+  try {
+    const cut = (from, to) => {
+      const i = html.indexOf(from);
+      if (i < 0) throw new Error('anchor missing: ' + from);
+      if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+      const j = html.indexOf(to, i);
+      if (j < 0) throw new Error('end anchor missing: ' + to);
+      return html.slice(i, j);
+    };
+    return { error: null, code: cut("reg.addEventListener('updatefound', () => {", '// Force an active update check whenever the app becomes') };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const swCases = [
+  { id: 'R1', label: 'first visit (no controller at updatefound; the worker claims the page while activating): never reloads', controller: false,
+    steps: [['updatefound', 'A'], ['state', 'A', 'installing'], ['state', 'A', 'installed'], ['state', 'A', 'activating'], ['claim'], ['state', 'A', 'activated']],
+    want: { vector: [0, 0, 0, 0, 0, 0], error: null } },
+  { id: 'R2', label: 'update of a page the old worker controls: reloads when the new worker is activated, not before', controller: true,
+    steps: [['updatefound', 'A'], ['state', 'A', 'installing'], ['state', 'A', 'installed'], ['state', 'A', 'activating'], ['state', 'A', 'activated']],
+    want: { vector: [0, 0, 0, 0, 1], error: null } },
+  { id: 'R3', label: 'update of a controlled page whose new worker fails to install (redundant): no reload', controller: true,
+    steps: [['updatefound', 'A'], ['state', 'A', 'installing'], ['state', 'A', 'redundant']],
+    want: { vector: [0, 0, 0], error: null } },
+  { id: 'R4', label: 'updatefound with no installing worker: nothing to watch, no error, no reload', controller: true,
+    steps: [['updatefound', null]],
+    want: { vector: [0], error: null } },
+  { id: 'R5', label: 'first visit, then a later worker replaces the one serving the page: the first never reloads, the second reloads once, at activated', controller: false,
+    steps: [['updatefound', 'A'], ['state', 'A', 'installed'], ['state', 'A', 'activating'], ['claim'], ['state', 'A', 'activated'], ['updatefound', 'B'], ['state', 'B', 'installed'], ['state', 'B', 'activating'], ['state', 'B', 'activated']],
+    want: { vector: [0, 0, 0, 0, 0, 0, 0, 0, 1], error: null } },
+];
+const swRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const out = [];
+for (const c of input.cases) {
+  let reloads = 0;
+  const listeners = {};
+  const workers = {};
+  const mkWorker = () => ({ state: 'parsed', _l: [], addEventListener(type, fn) { this._l.push([type, fn]); } });
+  const reg = { installing: null, addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); } };
+  const ctx = { reg, navigator: { serviceWorker: { controller: c.controller ? { scriptURL: 'sw.js' } : null } }, window: { location: { reload() { reloads++; } } } };
+  vm.createContext(ctx);
+  let error = null; const vector = [];
+  try {
+    vm.runInContext(input.code, ctx);
+    for (const s of c.steps) {
+      if (s[0] === 'updatefound') {
+        reg.installing = s[1] === null ? null : (workers[s[1]] = mkWorker());
+        (listeners.updatefound || []).forEach((fn) => fn());
+      } else if (s[0] === 'claim') {
+        ctx.navigator.serviceWorker.controller = { scriptURL: 'sw.js' };
+      } else {
+        const w = workers[s[1]]; w.state = s[2];
+        w._l.filter((l) => l[0] === 'statechange').forEach((l) => l[1]());
+      }
+      vector.push(reloads);
+    }
+  } catch (e) { error = String(e && e.message || e); }
+  out.push({ id: c.id, vector, error });
+}
+console.log(JSON.stringify(out));
+`;
+const swRun = (() => {
+  if (swSandbox.error) return { error: swSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', swRunner], {
+      input: JSON.stringify({ code: swSandbox.code, cases: swCases }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of swCases) {
+  const r = swRun.results.find((x) => x.id === c.id) || null;
+  const w = c.want;
+  assert(`A753/${c.id} — the updatefound reload guard, ${c.label}: the reload count after each of the ${c.steps.length} steps is ${JSON.stringify(w.vector)}`,
+    !!r && r.error === w.error && JSON.stringify(r.vector) === JSON.stringify(w.vector),
+    swRun.error ? 'sandbox: ' + swRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+assert(`A753 — coverage: executed ${swRun.results.length} of ${swCases.length} designed cases; ${swSandbox.error ? 'EXTRACTION FAILED' : 'the real updatefound block cut from the source (reg, navigator.serviceWorker.controller and window.location.reload stubbed)'}`,
+  !swRun.error && swRun.results.length === swCases.length, swRun.error);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

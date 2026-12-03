@@ -1,0 +1,30 @@
+spec A753
+Y0  AS-DECLARED failed= 0  control: the source as committed, with the fix
+      declared: []
+      observed: []
+Y1  AS-DECLARED failed= 2  the pre-fix source: the controller is read when the worker activates
+      declared: [A753/R1, A753/R5]
+      observed: [A753/R1, A753/R5]
+Y2  AS-DECLARED failed= 2  no guard: every activation reloads
+      declared: [A753/R1, A753/R5]
+      observed: [A753/R1, A753/R5]
+Y3  AS-DECLARED failed= 3  the guard inverted: a first visit reloads, an update does not
+      declared: [A753/R1, A753/R2, A753/R5]
+      observed: [A753/R1, A753/R2, A753/R5]
+Y4  AS-DECLARED failed= 1  the controller is read once and kept (the second worker of a page that began uncontrolled never reloads it)
+      declared: [A753/R5]
+      observed: [A753/R5]
+Y5  AS-DECLARED failed= 2  the reload fires at 'installed', before the new worker is active
+      declared: [A753/R2, A753/R5]
+      observed: [A753/R2, A753/R5]
+Y6  AS-DECLARED failed= 2  the reload call is removed
+      declared: [A753/R2, A753/R5]
+      observed: [A753/R2, A753/R5]
+Y7  AS-DECLARED failed= 1  the check for no installing worker is removed (updatefound with reg.installing null throws)
+      declared: [A753/R4]
+      observed: [A753/R4]
+Y8  AS-DECLARED failed= 6  the extraction anchor moves (the real block can no longer be cut out)
+      declared: [A753, A753/R1, A753/R2, A753/R3, A753/R4, A753/R5]
+      observed: [A753, A753/R1, A753/R2, A753/R3, A753/R4, A753/R5]
+
+coverage: 9 of 9 mutations run; anchors unique and applied: 8 of 8 (the control has none); 9 of 9 behaved exactly as declared

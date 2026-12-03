@@ -1,9 +1,10 @@
-// Mutation proof for smoke A750 (fetchTeamRank), A751 (fetchUserState) and A752 (fetchNBAStandingsParsed): each assertion EXECUTES the real function.
+// Mutation proof for smoke A750 (fetchTeamRank), A751 (fetchUserState), A752 (fetchNBAStandingsParsed) and A753 (the service-worker reload guard): each assertion EXECUTES the real code.
 // Rule 90 / MUTATE-FIRST-A: an assertion is not trusted until it has failed on purpose.
 //
 //   SPEC=A750 node outbox/assertion-mutation-2026-12-03.mjs      (run from the repo root; reads ./index.html, ./smoke.js)
 //   SPEC=A751 node outbox/assertion-mutation-2026-12-03.mjs
 //   SPEC=A752 node outbox/assertion-mutation-2026-12-03.mjs
+//   SPEC=A753 node outbox/assertion-mutation-2026-12-03.mjs
 //   OUT=<path.json> writes the rows; the exit code is 0 only if every mutation behaved exactly as declared.
 //
 // Every mutation is applied to a COPY of index.html in a temp directory; nothing in the repo is modified. The harness ABORTS
@@ -72,6 +73,26 @@ const S_RELAY = "const data = await fetchNBAStandingsViaRelay();";
 const S_DECL = "async function fetchNBAStandingsParsed() {";
 const S_ALL = ['A752/E1', 'A752/E2', 'A752/E3', 'A752'];
 
+// ─────────────────────────────────────────────── A753: the updatefound reload guard ───────
+// Cases: R1 (first visit: the controller appears at claim time, before 'activated'; never reloads), R2 (update of a controlled page:
+// reloads at 'activated', not before), R3 (update whose worker goes redundant: no reload), R4 (updatefound with no installing worker:
+// no error), R5 (a first visit, then a later worker in the same page: the first never reloads, the second reloads once, at activated).
+// Each case pins the reload count after EVERY step, so the time of a reload is part of the claim.
+//  Y1 (the original condition: the controller read when the worker activates) and Y2 (no guard at all) both reload at R1's 'activated'
+//    and at R5's first 'activated': R1, R5. R2, R3, R4 hold: a controlled page reloads under both, and nothing activates in R3 or R4.
+//  Y3 (the guard inverted) reloads on a first visit and stops reloading on an update: R1 (reloads), R2 (does not), R5 (A reloads).
+//  Y4 (the controller read once and kept) agrees with the fix until a SECOND worker follows a first visit: R5 only (B never reloads).
+//  Y5 (reload at 'installed', not 'activated') reloads early in the two cases where the guard is true: R2, R5. R1 and R3 never get a
+//    true guard, R4 has no worker.
+//  Y6 (the reload call removed): R2, R5, the two cases that must reload. Y7 (the installing-null check removed): R4 only, which throws.
+//  Y8 moves the extraction anchor: every case and the coverage assertion fail.
+const G_FROM = "reg.addEventListener('updatefound', () => {";
+const G_NULL = "if(!newSW) return;";
+const G_DECL = "const replacesController = !!navigator.serviceWorker.controller;";
+const G_COND = "if(newSW.state === 'activated' && replacesController) {";
+const G_RELOAD = "window.location.reload();";
+const G_ALL = ['A753/R1', 'A753/R2', 'A753/R3', 'A753/R4', 'A753/R5', 'A753'];
+
 const SPECS = {
   A750: [
     { id: 'M0', what: 'control: the source as committed, with the fix', find: null, expect: [] },
@@ -95,6 +116,17 @@ const SPECS = {
     { id: 'X6', what: 'the final field error is no longer recorded', find: S_CAPTURE, repl: '', expect: ['A752/E3'] },
     { id: 'X7', what: 'the relay step is skipped (an empty answer instead of a request)', find: S_RELAY, repl: 'const data = {};', expect: ['A752/E2', 'A752/E3'] },
     { id: 'X8', what: 'the extraction anchor moves (the real function can no longer be cut out)', find: S_DECL, repl: 'async function fetchNBAStandingsParsedMOVED() {', expect: S_ALL },
+  ],
+  A753: [
+    { id: 'Y0', what: 'control: the source as committed, with the fix', find: null, expect: [] },
+    { id: 'Y1', what: 'the pre-fix source: the controller is read when the worker activates', find: G_COND, repl: "if(newSW.state === 'activated' && navigator.serviceWorker.controller) {", expect: ['A753/R1', 'A753/R5'] },
+    { id: 'Y2', what: 'no guard: every activation reloads', find: G_COND, repl: "if(newSW.state === 'activated') {", expect: ['A753/R1', 'A753/R5'] },
+    { id: 'Y3', what: 'the guard inverted: a first visit reloads, an update does not', find: G_COND, repl: "if(newSW.state === 'activated' && !replacesController) {", expect: ['A753/R1', 'A753/R2', 'A753/R5'] },
+    { id: 'Y4', what: 'the controller is read once and kept (the second worker of a page that began uncontrolled never reloads it)', find: G_DECL, repl: 'const replacesController = (window.__rc = window.__rc ?? !!navigator.serviceWorker.controller);', expect: ['A753/R5'] },
+    { id: 'Y5', what: "the reload fires at 'installed', before the new worker is active", find: G_COND, repl: "if(newSW.state === 'installed' && replacesController) {", expect: ['A753/R2', 'A753/R5'] },
+    { id: 'Y6', what: 'the reload call is removed', find: G_RELOAD, repl: '', expect: ['A753/R2', 'A753/R5'] },
+    { id: 'Y7', what: 'the check for no installing worker is removed (updatefound with reg.installing null throws)', find: G_NULL, repl: '', expect: ['A753/R4'] },
+    { id: 'Y8', what: 'the extraction anchor moves (the real block can no longer be cut out)', find: G_FROM, repl: "reg.addEventListener('updatefoundMOVED', () => {", expect: G_ALL },
   ],
   A751: [
     { id: 'U0', what: 'control: the source as committed, with the fix', find: null, expect: [] },
