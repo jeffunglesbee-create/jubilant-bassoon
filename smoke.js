@@ -8843,7 +8843,7 @@ for (const c of ftCases) {
     ftRun.error ? 'sandbox: ' + ftRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
 }
 assert(`A750 — coverage: executed ${ftRun.results.length} of ${ftCases.length} designed cases; ${ftSandbox.error ? 'EXTRACTION FAILED' : 'real fetchTeamRank, _readCachedRank and fieldOperation cut from the source (fetch, localStorage and captureFieldError stubbed)'}`,
-  !ftRun.error && ftRun.results.length === ftCases.length, ftRun.error || ftSandbox.error || '');
+  !ftRun.error && ftRun.results.length === ftCases.length, ftRun.error);
 
 // ── A751 — fetchUserState, EXECUTED over the relay's real answers ─────────────
 // The same F04 / #1 family as A750. The Desktop Chrome audit's #1 held TWO entries after a clean load (run 47175020328, jobs
@@ -8923,7 +8923,7 @@ for (const c of fuCases) {
     fuRun.error ? 'sandbox: ' + fuRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
 }
 assert(`A751 — coverage: executed ${fuRun.results.length} of ${fuCases.length} designed cases; ${fuSandbox.error ? 'EXTRACTION FAILED' : 'real fetchUserState cut from the source (fetch, captureFieldError, getFieldUserId, hydrateMissedRecaps and computeWatchAffinity stubbed)'}`,
-  !fuRun.error && fuRun.results.length === fuCases.length, fuRun.error || fuSandbox.error || '');
+  !fuRun.error && fuRun.results.length === fuCases.length, fuRun.error);
 
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);
