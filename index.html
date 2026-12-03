@@ -28680,7 +28680,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-03f';
+  const SW_VERSION = '2026-12-03g';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -34476,13 +34476,18 @@ async function fetchNBAStandingsParsed() {
   const key = 'Basketball (NBA)';
   if (_relayStandingsCache[key]) return _relayStandingsCache[key];
 
-  // ESPN-first: CORS-open, no IP block, same data — relay CDN is secondary
+  // ESPN's table through the relay's /espn-standings route (verbatim ESPN shape, edge-cached 15 min; the NFL playoff seeds and the
+  // standings dropdown read the same route). Not site.api.espn.com from the browser: ESPN's CDN answers a HeadlessChrome user agent
+  // with 403 and no CORS header (curl, run 47193080601), a headless Chrome's request to it ends net::ERR_FAILED (Playwright, run
+  // 47201738843), and the Chrome audit's #1 recorded the same standings:nba-parsed entry after the two sources below, both dead,
+  // had also failed (docs/CC-CMD-2026-12-03-chrome-audit-espn-denial.md). Cost: while ESPN refuses the relay's Worker addresses
+  // (it did, 2026-08-16 to 2026-10-14) this source fails and the two below cannot answer. A752 pins the URL.
   // No season param: ESPN names a season by its ending year, and the hardcoded season=2026 answered with the 2025-26 FINAL table
   // (Pistons 60-22) while 2026-27 was under way. With none, ESPN answers with the current season (Bucks 5-18, "2026-27");
-  // both measured 2026-12-03, standings probe run 47193080601. A752 pins the URL.
+  // both measured 2026-12-03, standings probe run 47193080601.
   try {
     const r = await fetch(
-      'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?limit=100&seasontype=2',
+      `${_MLB_RELAY}/espn-standings/basketball/nba/standings?limit=100&seasontype=2`,
       { signal: AbortSignal.timeout(6000) }
     );
     if (r.ok) {

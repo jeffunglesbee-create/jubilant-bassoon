@@ -8930,9 +8930,13 @@ assert(`A751 — coverage: executed ${fuRun.results.length} of ${fuCases.length}
 // answers that with the 2025-26 FINAL table (Detroit Pistons 60-22, season.displayName "2025-26") while it was 2026-27. The same URL
 // without a season returned 2026-27 (Milwaukee Bucks 5-18, "2026-27"). Every journalism prompt that read NBA standings through
 // fetchStandingsForPrompt therefore carried last season's records. E1 pins the URL; E2 and E3 pin the chain behaviour around it:
-// ESPN's service-worker offline body (a 200 whose body has no children) must fall through to the next source rather than count as
-// "standings", and a chain that fails end to end must record the one field error the audits read. Each case calls the function twice
-// (errors and fetches are totals over both calls): E1's second call must come from the cache with no second fetch.
+// a first source that answers 200 with a body that has no children (ESPN's bare {fullViewLink} stub, which the relay's own header
+// comment records) must fall through to the next source rather than count as "standings", and a chain that fails end to end must
+// record the one field error the audits read. Each case calls the function twice (errors and fetches are totals over both calls):
+// E1's second call must come from the cache with no second fetch.
+// Later the same day (docs/CC-CMD-2026-12-03-chrome-audit-espn-denial.md, Task 1) the first source became the relay's
+// /espn-standings route instead of site.api.espn.com, which answers a HeadlessChrome user agent with 403 and no CORS header: E1 pins
+// the relay host and path, and every case pins that NO request went to site.api.espn.com.
 // The body is shaped as the function's own sv() reads it (wins, losses, winPercent, gamesBehind), not a copy of an ESPN capture.
 const nsSandbox = (() => {
   try {
@@ -8953,12 +8957,12 @@ const nsEspn = { children: [
 ] };
 const nsRelay = { league: { east: { teams: [{ teamCity: 'New York', teamName: 'Knicks', teamTricode: 'NYK', wins: 12, losses: 8, winPct: 0.6, gamesBehind: 2 }] }, west: { teams: [] } } };
 const nsCases = [
-  { id: 'E1', label: 'ESPN answers: 2 teams parsed, the request names no season, asks seasontype=2 and limit=100, the second call is served from the cache', espn: { status: 200, body: nsEspn }, relay: 'unused',
-    want: { value: 'teams:2:Milwaukee Bucks', errors: 0, fetches: 1, urlOk: true, cached: 'Basketball (NBA),NBA Playoffs' } },
-  { id: 'E2', label: "ESPN answers with the service worker's offline body (200, no children): falls through to the relay's 1 team, not counted as standings", espn: { status: 200, body: { error: 'offline', cached: false } }, relay: 'ok',
-    want: { value: 'teams:1:New York Knicks', errors: 0, fetches: 1 } },
-  { id: 'E3', label: 'ESPN fails (the fetch throws), the relay fails, BDL is tier-gated empty: null, and one standings:nba-parsed field error per call (a failure is not cached, so the second call retries: 2 errors, ESPN + BDL = 2 fetches per call)', espn: { throws: true }, relay: 'throws',
-    want: { value: null, errors: 2, fetches: 4 } },
+  { id: 'E1', label: "the first source answers: 2 teams parsed, the request goes to the relay's /espn-standings route, names no season, asks seasontype=2 and limit=100, the second call is served from the cache", espn: { status: 200, body: nsEspn }, relay: 'unused',
+    want: { value: 'teams:2:Milwaukee Bucks', errors: 0, fetches: 1, direct: 0, urlOk: true, cached: 'Basketball (NBA),NBA Playoffs' } },
+  { id: 'E2', label: "the first source answers 200 with ESPN's bare {fullViewLink} stub (no children): falls through to the relay's 1 team, not counted as standings", espn: { status: 200, body: { fullViewLink: 'https://www.espn.com/nba/standings' } }, relay: 'ok',
+    want: { value: 'teams:1:New York Knicks', errors: 0, fetches: 1, direct: 0 } },
+  { id: 'E3', label: 'the first source fails (the fetch throws), the relay fails, BDL is tier-gated empty: null, and one standings:nba-parsed field error per call (a failure is not cached, so the second call retries: 2 errors, first source + BDL = 2 fetches per call)', espn: { throws: true }, relay: 'throws',
+    want: { value: null, errors: 2, fetches: 4, direct: 0 } },
 ];
 const nsRunner = `
 const vm = require('vm');
@@ -8967,12 +8971,12 @@ const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
   const out = [];
   for (const c of input.cases) {
     const errors = []; const urls = [];
-    const ctx = { _relayStandingsCache: {}, FIELD_DEBUG: false, BDL_RELAY_BASE: 'https://relay.test/bdl', AbortSignal,
+    const ctx = { _relayStandingsCache: {}, FIELD_DEBUG: false, _MLB_RELAY: 'https://relay.test', RELAY_BASE: 'https://relay.test/nba', BDL_RELAY_BASE: 'https://relay.test/bdl', AbortSignal,
       captureFieldError(fn, e) { errors.push(fn); },
       fetchNBAStandingsViaRelay: async () => { if (c.relay === 'throws') throw new Error('relay 403'); return input.relay; },
       fetch: async (url) => {
         urls.push(String(url));
-        if (/site\\.api\\.espn\\.com/.test(url)) {
+        if (/\\/espn-standings\\/basketball\\/nba\\/standings/.test(url)) {
           if (c.espn.throws) throw new TypeError('Failed to fetch');
           return { ok: c.espn.status >= 200 && c.espn.status < 300, status: c.espn.status, json: async () => c.espn.body };
         }
@@ -8984,7 +8988,8 @@ const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
     await ctx.__x.fetchNBAStandingsParsed();
     const u = urls[0] || '';
     out.push({ id: c.id, value: first === null ? null : 'teams:' + first.length + ':' + (first[0] ? first[0].team : ''), errors: errors.length, fetches: urls.length,
-      urlOk: u.startsWith('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?') && !/[?&]season=/.test(u) && /[?&]seasontype=2(&|$)/.test(u) && /[?&]limit=100(&|$)/.test(u),
+      direct: urls.filter((x) => /site\\.api\\.espn\\.com/.test(x)).length,
+      urlOk: u.startsWith('https://relay.test/espn-standings/basketball/nba/standings?') && !/[?&]season=/.test(u) && /[?&]seasontype=2(&|$)/.test(u) && /[?&]limit=100(&|$)/.test(u),
       cached: Object.keys(ctx._relayStandingsCache).join(',') });
   }
   console.log(JSON.stringify(out));
@@ -9001,11 +9006,11 @@ const nsRun = (() => {
 for (const c of nsCases) {
   const r = nsRun.results.find((x) => x.id === c.id) || null;
   const w = c.want;
-  assert(`A752/${c.id} — fetchNBAStandingsParsed, ${c.label}: first call returns ${JSON.stringify(w.value)}; over two calls ${w.errors} recorded error(s) and ${w.fetches} fetch(es)${w.urlOk ? '; the first request has no season=, has seasontype=2 and limit=100; cache keys ' + w.cached : ''}`,
-    !!r && r.value === w.value && r.errors === w.errors && r.fetches === w.fetches && (!w.urlOk || (r.urlOk === true && r.cached === w.cached)),
+  assert(`A752/${c.id} — fetchNBAStandingsParsed, ${c.label}: first call returns ${JSON.stringify(w.value)}; over two calls ${w.errors} recorded error(s) and ${w.fetches} fetch(es)${w.urlOk ? '; the first request is to the relay\'s /espn-standings/basketball/nba/standings route with no season=, seasontype=2 and limit=100; cache keys ' + w.cached : ''}; ${w.direct} request(s) to site.api.espn.com`,
+    !!r && r.value === w.value && r.errors === w.errors && r.fetches === w.fetches && r.direct === w.direct && (!w.urlOk || (r.urlOk === true && r.cached === w.cached)),
     nsRun.error ? 'sandbox: ' + nsRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
 }
-assert(`A752 — coverage: executed ${nsRun.results.length} of ${nsCases.length} designed cases; ${nsSandbox.error ? 'EXTRACTION FAILED' : 'real fetchNBAStandingsParsed cut from the source (fetch, fetchNBAStandingsViaRelay, captureFieldError, _relayStandingsCache and BDL_RELAY_BASE stubbed)'}`,
+assert(`A752 — coverage: executed ${nsRun.results.length} of ${nsCases.length} designed cases; ${nsSandbox.error ? 'EXTRACTION FAILED' : 'real fetchNBAStandingsParsed cut from the source (fetch, fetchNBAStandingsViaRelay, captureFieldError, _relayStandingsCache, _MLB_RELAY, RELAY_BASE and BDL_RELAY_BASE stubbed)'}`,
   !nsRun.error && nsRun.results.length === nsCases.length, nsRun.error);
 
 // ── A753 — the service-worker reload guard, EXECUTED: a first visit must not reload, an update of a controlled page must ───────────

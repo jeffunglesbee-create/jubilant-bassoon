@@ -54,8 +54,14 @@ const U_CONST = "const USER_STATE_REFETCH_MS = 60_000;";
 const U_ALL = ['A751/N1', 'A751/N2', 'A751/N3', 'A751/S1', 'A751/S2', 'A751/R1'];
 
 // ─────────────────────────────────────────────── A752: fetchNBAStandingsParsed ───────────�
-// Cases: E1 (ESPN answers: URL, parse, cache, second call from the cache), E2 (ESPN's service-worker offline body falls through to the
-// relay), E3 (every source fails: one field error per call, nothing cached). Totals are over two calls.
+// Cases: E1 (the first source answers: URL, parse, cache, second call from the cache), E2 (a first source that answers 200 with no
+// children falls through to the relay), E3 (every source fails: one field error per call, nothing cached). Totals are over two calls.
+//  Re-derived 2026-12-03 for docs/CC-CMD-2026-12-03-chrome-audit-espn-denial.md Task 1: the first source is the relay's /espn-standings
+//  route, not site.api.espn.com. S_URL is the new line; X1-X3 keep their defects on the new host. X9 points the URL back at
+//  site.api.espn.com (the pre-change literal): E1 fails on the URL pin, and E2 and E3 fail ONLY on the new `direct` pin (the stub answers
+//  the direct request from its BDL branch, so their values, errors and fetch counts are unchanged); without that pin X9 would be
+//  caught by E1 alone. X10 builds the URL on RELAY_BASE (the /nba-prefixed base the sibling NBA readers use): the stub answers it by
+//  pattern, so only E1's startsWith pin sees it.
 //  S_URL is the line under test. A hardcoded season of ANY year (X1 2026, the original defect; X3 2027, next year's) and a dropped
 //  seasontype (X2) are all URL defects, and only E1 reads the URL. X4 (the ESPN branch stops caching) fails E1 only: the second call
 //  refetches (fetches 2) and the cache keys are empty. X5 (an empty parse counts as success) fails E2 only: the offline body parses
@@ -65,7 +71,8 @@ const U_ALL = ['A751/N1', 'A751/N2', 'A751/N3', 'A751/S1', 'A751/S2', 'A751/R1']
 //  case and the coverage assertion fail.
 //  E3's first declaration (errors 1, fetches 2) counted ONE call; the totals are over two calls and a failure is not cached, so the
 //  mechanism gives 2 and 4, which the pre-fix run then showed. Corrected before this harness existed.
-const S_URL = "'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?limit=100&seasontype=2',";
+const S_URL = "`${_MLB_RELAY}/espn-standings/basketball/nba/standings?limit=100&seasontype=2`,";
+const S_DIRECT = "'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?limit=100&seasontype=2',";
 const S_CACHE = "        _relayStandingsCache[key] = teams;\n        _relayStandingsCache['NBA Playoffs'] = teams;\n        if (FIELD_DEBUG) console.log(`[Standings] NBA: ${teams.length} teams from ESPN`);";
 const S_GUARD = "      if (teams.length) {\n" + S_CACHE;
 const S_CAPTURE = "captureFieldError('standings:nba-parsed', new Error('all 3 fallback sources failed (ESPN, NBA CDN relay, BDL)'), true);";
@@ -108,14 +115,16 @@ const SPECS = {
   ],
   A752: [
     { id: 'X0', what: 'control: the source as committed, with the fix', find: null, expect: [] },
-    { id: 'X1', what: 'the pre-fix source: season=2026 hardcoded again', find: S_URL, repl: "'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?limit=100&season=2026&seasontype=2',", expect: ['A752/E1'] },
-    { id: 'X2', what: 'seasontype dropped from the request', find: S_URL, repl: "'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?limit=100',", expect: ['A752/E1'] },
-    { id: 'X3', what: "next year's version of the defect: season=2027 hardcoded", find: S_URL, repl: "'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?limit=100&season=2027&seasontype=2',", expect: ['A752/E1'] },
+    { id: 'X1', what: 'the pre-fix source: season=2026 hardcoded again', find: S_URL, repl: "`${_MLB_RELAY}/espn-standings/basketball/nba/standings?limit=100&season=2026&seasontype=2`,", expect: ['A752/E1'] },
+    { id: 'X2', what: 'seasontype dropped from the request', find: S_URL, repl: "`${_MLB_RELAY}/espn-standings/basketball/nba/standings?limit=100`,", expect: ['A752/E1'] },
+    { id: 'X3', what: "next year's version of the defect: season=2027 hardcoded", find: S_URL, repl: "`${_MLB_RELAY}/espn-standings/basketball/nba/standings?limit=100&season=2027&seasontype=2`,", expect: ['A752/E1'] },
     { id: 'X4', what: 'the ESPN branch no longer caches what it parsed', find: S_CACHE, repl: "        if (FIELD_DEBUG) console.log(`[Standings] NBA: ${teams.length} teams from ESPN`);", expect: ['A752/E1'] },
     { id: 'X5', what: 'an empty parse counts as success (the offline body would be returned as standings)', find: S_GUARD, repl: "      if (true) {\n" + S_CACHE, expect: ['A752/E2'] },
     { id: 'X6', what: 'the final field error is no longer recorded', find: S_CAPTURE, repl: '', expect: ['A752/E3'] },
     { id: 'X7', what: 'the relay step is skipped (an empty answer instead of a request)', find: S_RELAY, repl: 'const data = {};', expect: ['A752/E2', 'A752/E3'] },
     { id: 'X8', what: 'the extraction anchor moves (the real function can no longer be cut out)', find: S_DECL, repl: 'async function fetchNBAStandingsParsedMOVED() {', expect: S_ALL },
+    { id: 'X9', what: 'the first source points back at site.api.espn.com (the pre-change URL)', find: S_URL, repl: S_DIRECT, expect: ['A752/E1', 'A752/E2', 'A752/E3'] },
+    { id: 'X10', what: 'the first source is built on RELAY_BASE (the /nba-prefixed base) instead of the relay origin', find: S_URL, repl: "`${RELAY_BASE}/espn-standings/basketball/nba/standings?limit=100&seasontype=2`,", expect: ['A752/E1'] },
   ],
   A753: [
     { id: 'Y0', what: 'control: the source as committed, with the fix', find: null, expect: [] },

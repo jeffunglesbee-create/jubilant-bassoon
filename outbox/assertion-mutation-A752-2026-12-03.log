@@ -26,5 +26,11 @@ X7  AS-DECLARED failed= 2  the relay step is skipped (an empty answer instead of
 X8  AS-DECLARED failed= 4  the extraction anchor moves (the real function can no longer be cut out)
       declared: [A752, A752/E1, A752/E2, A752/E3]
       observed: [A752, A752/E1, A752/E2, A752/E3]
+X9  AS-DECLARED failed= 3  the first source points back at site.api.espn.com (the pre-change URL)
+      declared: [A752/E1, A752/E2, A752/E3]
+      observed: [A752/E1, A752/E2, A752/E3]
+X10  AS-DECLARED failed= 1  the first source is built on RELAY_BASE (the /nba-prefixed base) instead of the relay origin
+      declared: [A752/E1]
+      observed: [A752/E1]
 
-coverage: 9 of 9 mutations run; anchors unique and applied: 8 of 8 (the control has none); 9 of 9 behaved exactly as declared
+coverage: 11 of 11 mutations run; anchors unique and applied: 10 of 10 (the control has none); 11 of 11 behaved exactly as declared
