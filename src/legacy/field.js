@@ -11013,68 +11013,8 @@ function renderFieldDesk(){
   const cards = [];
   let desksec = document.getElementById('field-desk-section');
 
-  // ── Card 1: FIELD Brief mirror ──────────────────────────────────────────
-  try{
-    const fbKey = typeof fieldBriefCacheKey === 'function' ? fieldBriefCacheKey() : null;
-    const fbText = fbKey ? sessionStorage.getItem(fbKey) : null;
-    if(fbText && fbText.length > 30){
-      const _df1 = fbText.replace(/"/g,'&quot;');
-      cards.push(`<div class="desk-card type-brief tappable" data-full="${_df1}" data-trunc-len="300" onclick="_deskCardToggle(this)">
-        <div class="desk-card-label">FIELD Brief</div>
-        <div class="desk-card-body">${fbText.slice(0,300).trim()}${fbText.length>300?'\u2026':''}</div>
-      </div>`);
-    }
-  }catch(e_){
-    if(typeof window._fieldErrors !== 'undefined') window._fieldErrors.push({fn:'renderFieldDesk',err:e_?.message||String(e_),ts:Date.now()});}
-
-  // ── Card 2: Series previews from sessionStorage ─────────────────────────
-  const seriesCards = [];
-  try{
-    if(allData?.sports){
-      (allData.sports).forEach(sec=>{
-        (sec.games||[]).forEach(g=>{
-          if(!g.seriesRecord || g.seriesRecord==='0-0') return;
-          const ck = typeof seriesPreviewCacheKey==='function' ? seriesPreviewCacheKey(g) : null;
-          const text = ck ? sessionStorage.getItem(ck) : null;
-          if(text && text.length > 20){
-            const _dfs = text.replace(/"/g,'&quot;');
-            seriesCards.push(`<div class="desk-card type-series tappable" data-full="${_dfs}" data-trunc-len="250" onclick="_deskCardToggle(this)">
-              <div class="desk-card-label">Series Brief · ${g.seriesRecord||''}</div>
-              <div class="desk-card-title">${g.away||''} ${g.neutral?'vs':'@'} ${g.home||''}</div>
-              <div class="desk-card-body">${text.slice(0,250).trim()}${text.length>250?'\u2026':''}</div>
-            </div>`);
-          }
-        });
-      });
-    }
-  }catch(e_){ captureFieldError('render:field-desk-card2-series', e_, true); }
-  cards.push(...seriesCards.slice(0,3));
-
-  // ── Card 3: Game briefs from _gameBriefCache (WNBA/MLB) ────────────────
-  try{
-    if(typeof _gameBriefCache !== 'undefined'){
-      const briefEntries = Object.entries(_gameBriefCache).slice(0,3);
-      briefEntries.forEach(([gid, text])=>{
-        if(!text || text.length < 20) return;
-        let title = gid;
-        try{
-          (allData?.sports||[]).forEach(sec=>(sec.games||[]).forEach(g=>{
-            if(g._id===gid) title = `${g.away||''} ${g.neutral?'vs':'@'} ${g.home||''}`;
-          }));
-        }catch(e__){}
-        const _dfg = text.replace(/"/g,'&quot;');
-        cards.push(`<div class="desk-card type-brief tappable" data-full="${_dfg}" data-trunc-len="250" onclick="_deskCardToggle(this)">
-          <div class="desk-card-label">FIELD Game Brief</div>
-          <div class="desk-card-title">${title}</div>
-          <div class="desk-card-body">${text.slice(0,250).trim()}${text.length>250?'\u2026':''}</div>
-        </div>`);
-      });
-    }
-  }catch(e_){ captureFieldError('render:field-desk-card3-briefs', e_, true); }
-
-  // ── Card 4: Scout's Pick — single editorial pick of the night ──────────────
+  // ── Slot 1: Scout's Pick — lead editorial recommendation of the night ─────
   // Uses buildSlateScoutsPick() to select ONE game from tonight's slate.
-  // Shows the stat evidence + reason inline — no list, one confident recommendation.
   try{
     const allGames = (typeof allData !== 'undefined')
       ? (allData?.sports||[]).flatMap(s => s.games||[])
@@ -11088,12 +11028,11 @@ function renderFieldDesk(){
       const ms = (typeof _bdlMilestonesCache !== 'undefined') ? _bdlMilestonesCache?.[gameKey] : null;
       const msLine = ms ? `<div style="font-size:.64rem;color:var(--smoke);margin-top:.15rem">${ms.playerName} needs ${ms.gap} more ${ms.stat}</div>` : '';
       const isWCGame = /wc26|world cup|fifa/i.test(topPick._sport||topPick.league||'');
-      const wcLine = isWCGame && /MD[23]/.test(topPick.league||'')
+      const wcLine = isWCGame && /MD[23] /.test(topPick.league||'')
         ? `<div style="font-size:.64rem;color:var(--smoke);margin-top:.15rem">Advancement on the line</div>` : '';
       const network = gameNetwork(topPick);
       const networkLine = network ? `<span style="opacity:.6"> · ${network}</span>` : '';
       const seriesLine = topPick.seriesRecord ? `<div style="font-size:.64rem;color:var(--smoke);margin-top:.15rem">${topPick.seriesRecord}</div>` : '';
-      // Count other qualifying games for footnote
       const totalPicks = allGames.filter(g=>{try{return isScoutsPick(g);}catch(e_){return false;}}).length;
       const footnote = totalPicks > 1 ? `<div style="font-size:.58rem;color:var(--smoke);margin-top:.4rem;opacity:.6">+${totalPicks-1} more qualifying tonight</div>` : '';
       cards.push(`<div class="desk-card type-scout" style="cursor:pointer" onclick="(()=>{const c=document.querySelector('[data-gameid=\"${topPick._id||''}\"]');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});})()" title="Click to scroll to this game">
@@ -11103,6 +11042,55 @@ function renderFieldDesk(){
       </div>`);
     }
   }catch(e_){ captureFieldError('render:field-desk-card4-scouts-pick', e_, true); }
+
+  // ── Slot 2: Series & Finals Watch ─────────────────────────────────────────
+  const seriesCards = [];
+  try{
+    if(allData?.sports){
+      (allData.sports).forEach(sec=>{
+        (sec.games||[]).forEach(g=>{
+          if(!g.seriesRecord || g.seriesRecord==='0-0') return;
+          const ck = typeof seriesPreviewCacheKey==='function' ? seriesPreviewCacheKey(g) : null;
+          const text = ck ? sessionStorage.getItem(ck) : null;
+          if(text && text.length > 20){
+            const _dfs = text.replace(/"/g,'&quot;');
+            seriesCards.push(`<div class="desk-card type-series tappable" data-full="${_dfs}" data-trunc-len="250" onclick="_deskCardToggle(this)">
+              <div class="desk-card-label">Series &amp; Finals · ${g.seriesRecord||''}</div>
+              <div class="desk-card-title">${g.away||''} ${g.neutral?'vs':'@'} ${g.home||''}</div>
+              <div class="desk-card-body">${text.slice(0,250).trim()}${text.length>250?'\u2026':''}</div>
+            </div>`);
+          }
+        });
+      });
+    }
+  }catch(e_){ captureFieldError('render:field-desk-card2-series', e_, true); }
+  cards.push(...seriesCards.slice(0,3));
+
+  // ── Slot 3: Matchup Briefs from _gameBriefCache ───────────────────────────
+  try{
+    if(typeof _gameBriefCache !== 'undefined'){
+      const gameMap = new Map();
+      (allData?.sports||[]).forEach(sec=>(sec.games||[]).forEach(g=>{ if(g?._id) gameMap.set(g._id, g); }));
+      const briefEntries = Object.entries(_gameBriefCache)
+        .filter(([, text]) => text && text.length >= 20)
+        .sort(([idA], [idB]) => {
+          const tA = gameMap.get(idA)?.start_time ? new Date(gameMap.get(idA).start_time).getTime() : Infinity;
+          const tB = gameMap.get(idB)?.start_time ? new Date(gameMap.get(idB).start_time).getTime() : Infinity;
+          return tA - tB;
+        })
+        .slice(0,3);
+      briefEntries.forEach(([gid, text])=>{
+        const g = gameMap.get(gid);
+        const title = g ? `${g.away||''} ${g.neutral?'vs':'@'} ${g.home||''}` : gid;
+        const _dfg = text.replace(/"/g,'&quot;');
+        cards.push(`<div class="desk-card type-brief tappable" data-full="${_dfg}" data-trunc-len="250" onclick="_deskCardToggle(this)">
+          <div class="desk-card-label">Matchup Brief</div>
+          <div class="desk-card-title">${title}</div>
+          <div class="desk-card-body">${text.slice(0,250).trim()}${text.length>250?'\u2026':''}</div>
+        </div>`);
+      });
+    }
+  }catch(e_){ captureFieldError('render:field-desk-card3-briefs', e_, true); }
 
   // ── Card 5: Analytics Edge (Option C) ────────────────────────────────────
   // Appears on playoff/Finals nights when R2 analytics data is loaded.
@@ -21791,18 +21779,10 @@ function applyNewspaperVoice(games) {
   if (!el || !games || !games.length) return;
   const voice = getNewspaperVoice(games);
   el.dataset.voice = voice;
-  el.classList.toggle('np-minimal', voice === 'minimal');
-  const show = (sel, on) => { const n = el.querySelector(sel); if (n) n.style.display = on ? '' : 'none'; };
-  if (voice === 'recap') {
-    show('.np-preview', false);
-    show('.np-pick', false);
-  } else if (voice === 'preview') {
-    show('.np-report', false);
-    show('.np-stars', false);
-    show('.np-truth', false);
-  }
-  // 'morning' (default) and 'minimal' (banner fully hidden via CSS) leave
-  // individual sections untouched — matches "show everything" for morning.
+  // Option 1: Newspaper now lives inside #field-journalism-section (Journal tab),
+  // so keep all sections readable whenever the user opens Journal.
+  el.classList.remove('np-minimal');
+  el.querySelectorAll('.np-section').forEach(n => { n.style.display = ''; });
 }
 
 // _wwFindCard: the relay's pick.ranked[] entries use short team names
@@ -22000,11 +21980,12 @@ function renderNewspaper(bundle) {
     _starsEl.addEventListener('pointercancel', _onUp);
   }
 
-  const main = document.getElementById('main');
-  if (main) {
-    main.prepend(el);
-    // Ensure newspaper is visible — scroll to top so user sees it first, not the schedule
-    window.scrollTo({ top: 0, behavior: 'instant' });
+  const jrnSec = document.getElementById('field-journalism-section');
+  if (jrnSec) {
+    jrnSec.prepend(el);
+  } else {
+    const main = document.getElementById('main');
+    if (main) main.prepend(el);
   }
 
   // FIELD's Pick badge — apply now (cards may already be painted) and

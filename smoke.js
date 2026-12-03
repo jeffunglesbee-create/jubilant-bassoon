@@ -5046,7 +5046,7 @@ assert('A692 — fetchNewspaper top-level async; GET /analytics/newspaper/{date}
   /return data\.ok \? data : null/.test(html),
   'CC-CMD-2026-06-22 Newspaper Task 2: top-level fetchNewspaper(date) hits the relay /analytics/newspaper/{date} endpoint with a 5s AbortSignal and returns the {ok:true,...} bundle or null on any error. Defined at module scope (not nested inside fetchSchedule) so the bootNewspaper IIFE and any future caller can reach it.');
 
-assert('A693 — renderNewspaper top-level; stashes bundle; assembles 7 sections; prepends #field-newspaper to #main',
+assert('A693 — renderNewspaper top-level; stashes bundle; assembles 7 sections; prepends #field-newspaper to #field-journalism-section',
   /^function renderNewspaper\(bundle\)/m.test(html) &&
   /window\._newspaperBundle = bundle/.test(html) &&
   /SINCE YOU WERE LAST HERE/.test(html) &&
@@ -5056,9 +5056,9 @@ assert('A693 — renderNewspaper top-level; stashes bundle; assembles 7 sections
   /TONIGHT'S PICK/.test(html) &&
   /STREAK BOARD/.test(html) &&
   /el\.id = 'field-newspaper'/.test(html) &&
-  /main\.prepend\(el\)/.test(html) &&
+  /jrnSec\.prepend\(el\)/.test(html) &&
   /TODAY'S SCHEDULE/.test(html),
-  'CC-CMD-2026-06-22 Newspaper Task 4: renderNewspaper at module scope assembles up to seven sections (Since You Were Last Here, Night Stars, Morning Report, Truth Is, Tonight\'s Pick, Tonight preview, Streak Board) plus optional freshness timestamp and the TODAY\'S SCHEDULE divider. Bundle stashed on window so applyFieldPickBadge can re-tag across re-renders. main.prepend places the newspaper above all schedule sections.');
+  'Option 1: renderNewspaper assembles up to seven sections and mounts #field-newspaper inside #field-journalism-section (Journal tab) via jrnSec.prepend(el).');
 
 assert('A693b — Streak Board reads record_streak_board (real win/loss), not streak_board (journalism quality)',
   /bundle\.record_streak_board && !bundle\.record_streak_board\.degraded/.test(html) &&
