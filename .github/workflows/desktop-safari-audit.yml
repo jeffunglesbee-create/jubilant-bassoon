@@ -40,7 +40,11 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Node 22, not 20. webdriverio 10.x needs Node >=22.23.4 and 9.x runs on both; Node 20 reached end of
+          # life on 2026-04-30. From 2026-10-07 this job ran Node 20 against `webdriverio@latest` (10.x) and
+          # asserted nothing: undici, inside webdriver 10, needs a Node API Node 20 lacks, so remote() threw
+          # "Cannot read properties of undefined (reading 'bind')" before the first assertion.
+          node-version: 22
 
       - name: Enable safaridriver
         run: |
@@ -48,8 +52,12 @@ jobs:
           sudo safaridriver --enable
           safaridriver --version
 
-      - name: Install WebDriverIO
-        run: npm install --no-save webdriverio@latest
+      - name: Install WebDriverIO (the version package-lock.json pins, never @latest)
+        # `npm install webdriverio@latest` floated: it became 10.x on 2026-10-05, and the EBADENGINE warning it
+        # printed on every run since was never read. `npm ci` installs the lockfile's webdriverio (a devDependency,
+        # ^9.0.0). --engine-strict turns an engines mismatch into a failed install step that names the cause,
+        # instead of a TypeError from inside undici at run time. --ignore-scripts: nothing here needs a native build.
+        run: npm ci --ignore-scripts --engine-strict --no-audit --no-fund
 
       - name: Start safaridriver
         run: |
@@ -89,6 +97,10 @@ jobs:
             node tests/desktop-safari-viewport.js \
               2>outbox/desktop-safari-${{ matrix.device.id }}-stderr.log \
               | tee outbox/desktop-safari-${{ matrix.device.id }}-results.json
+
+      - name: Assertion stderr (the step above sends it to a file that is only an artifact)
+        if: always()
+        run: cat outbox/desktop-safari-${{ matrix.device.id }}-stderr.log || true
 
       - name: safaridriver log on failure
         if: failure()

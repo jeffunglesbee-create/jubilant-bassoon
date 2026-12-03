@@ -304,7 +304,7 @@ async function run() {
     console.log(JSON.stringify(output, null, 2));
     return output.failed;
   } catch (err) {
-    console.error(`[desktop-safari] FATAL: ${err.message}`);
+    console.error(`[desktop-safari] FATAL: ${err.stack || err.message}`);
     console.log(JSON.stringify({ engine: 'webkit', deviceId: DEVICE_ID, error: err.message, results: [] }, null, 2));
     return 1;
   } finally {
