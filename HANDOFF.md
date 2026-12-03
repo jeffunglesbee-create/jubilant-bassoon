@@ -1,5 +1,19 @@
 # FIELD HANDOFF
 
+## 2026-12-02 (ET, part 2) — the ambient panel renders by 1200 ms again; the b072af9 handoff verified
+
+`SW_VERSION` 2026-12-02c. Fix commit `a790b36` `fix(boot): the ambient panel renders by 1200 ms again, not after the brief (5c1e83b)` (Deploy gate run 47021459477, success, including the live-site assertion). Session doc: `outbox/cc-session-2026-12-02-ambient-first-render.md`.
+
+**What was wrong.** `5c1e83b` removed the fixed 1200 ms `renderAmbientPanel` timer as a duplicate; the one render left was chained on `initFIELDBrief`, which awaits standings, the prerendered journalism, the compound editorial and the brief, so the panel's first paint followed those network calls and never came if one did not settle.
+
+**What changed.** The panel renders at 1200 ms unless the brief already rendered it (a flag), and once more when a later brief arrives; the failure path still renders it; the 300 ms badge pass is kept. New `scripts/check-ambient-first-render.mjs` (11 assertions on a virtual clock, red on `5c1e83b`'s code) and `scripts/mutate-ambient-first-render.mjs` (6 mutations, all caught), both in `deploy-gate.yml`.
+
+**Proof.** smoke 1123/0, field_unit 103/0, field_smoke `Failures: 0`, `check:html-block` pass, both new checks and `check-field-dates-to-query` (17/17) pass.
+
+**Not measured live (STAGED).** The real brief's duration and the panel's first-paint time on the live page. Unblocked when a runner probe records when `#ambient-panel` first holds content.
+
+**The owner should know.** The handoff for `a703cf9`, `5c1e83b` and `b072af9` checked out except for `5c1e83b`'s "duplicate". Still open from it: `b072af9` changed Scout's Pick's `wcLine` regex from `/MD[23]/` to `/MD[23] /` inside the moved code (a league string ending in `MD3` would lose "Advancement on the line"; dormant outside a World Cup); none of the three commits bumped `SW_VERSION` or had a session doc; the NBA live-card duplication and inline THREAD box are unbuilt; the older backlog stands (`[MOBILE-INTEL-A]`, `[DRAMA-LINE-A]`, `[LAYER3-EXT]` F16-F20, the tennis draw probe's stale picker copy, `field_smoke.js`'s hardcoded `/home/claude/index.html` default).
+
 ## 2026-12-02 (ET) — the V2 poll asks for the slate day from the clock; the UI-fixes handoff verified
 
 `SW_VERSION` 2026-12-02b. Fix commit `2e8d8ce` `fix(calendar): the V2 poll asks for the slate day from the clock, and utcDate is the UTC date again` (Deploy gate run 47013206107, success, including the live-site assertion). Session doc: `outbox/cc-session-2026-12-02-slate-day-poll.md`. CC-CMD: `docs/CC-CMD-2026-10-24-slate-day-has-three-owners.md` (now PARTIAL: TASK 1's first bullet done, the rest FILED).

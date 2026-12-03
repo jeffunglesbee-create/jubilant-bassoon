@@ -1,0 +1,26 @@
+# Session 2026-12-02 (ET): the ambient panel's first render, and the verification of the b072af9 handoff
+
+**Task:** the owner pasted a handoff for `a703cf9`, `5c1e83b` and `b072af9` (HEAD `b072af9`) and then said "fix 5c1e83b" after this session reported what was wrong with it. This is the Rule 67 record.
+
+## HEAD progression
+`b072af9` (the handoff's head) -> `aeaf1d4` (bot) -> **`a790b36`** `fix(boot): the ambient panel renders by 1200 ms again, not after the brief (5c1e83b)`. Deploy gate run **47021459477**, success, including its new step 24 and "Confirm - assert the LIVE site actually serves this deploy". `SW_VERSION` 2026-12-02b -> **2026-12-02c** in `index.html`, `src/legacy/field.js` and `sw.js`.
+
+## Smoke
+Start (origin/main `aeaf1d4`): smoke 1123 passed, 0 failed; field_unit 103/0; field_smoke `Failures: 0` (logged to `/tmp/field_smoke.log`); `check:html-block` pass. End (`a790b36`): smoke 1123/0, field_unit 103/0, `check-ambient-first-render` 11/11, `check-field-dates-to-query` 17/17, `check-v2-section-inject` pass.
+
+## The handoff's claims, checked (Rule 72)
+- **Held:** the three commits exist and touch the files it names; their Deploy gate, `Smoke Test + Live Verify` and viewport runs are all `success`; the local verification reproduces; the `a703cf9` (synchronous `renderFieldDesk()` before `scrollIntoView`), `5c1e83b` (entities, one 300 ms badge pass, deferred drama backfill) and `b072af9` (Newspaper mounted in `#field-journalism-section`, Desk slots, subtitle, `A693`) descriptions match their diffs. The slate-day poll fix `2e8d8ce`, which landed between `5c1e83b` and `b072af9` and is not in the handoff, was intact on `b072af9`.
+- **Not held, `5c1e83b`:** it called the fixed `setTimeout(renderAmbientPanel, 1200)` a duplicate of the render chained on `initFIELDBrief`. That function awaits standings (up to five calls), the prerendered journalism, the compound editorial and the brief itself, so the panel's first paint followed those calls, and never came if one did not settle. It is a duplicate only after the brief settles.
+- **Open, not fixed here:** `b072af9` also changed Scout's Pick's `wcLine` regex from `/MD[23]/` to `/MD[23] /` (a trailing space) inside the moved code, which the handoff does not mention; a league string ending in `MD3` would lose "Advancement on the line". Dormant outside a World Cup; it needs its own commit.
+- **Process gaps in the three commits, not fixable in history:** none bumped `SW_VERSION`; `b072af9` and `5c1e83b` bundle several changes; none had a session doc or a `HANDOFF.md` entry. Open from the handoff: the NBA live-card duplication and inline THREAD box (unbuilt), the older backlog.
+
+## What was built (one fix commit, `a790b36`)
+- `src/legacy/field.js` (and `index.html` by sync), the renderAll timer block: a flag `_apRenderedByBrief`; the brief's `.then` and `.catch` set it and render the panel as before; a new `setTimeout(() => { if (!_apRenderedByBrief) renderAmbientPanel(); }, 1200)`. The panel renders by 1200 ms unless the brief already rendered it, and once more when a later brief arrives. The one 300 ms badge pass `5c1e83b` introduced is kept.
+- `scripts/check-ambient-first-render.mjs`: the real timer block extracted from `field.js` (exactly one match before any case runs) and run on a virtual clock with every call stubbed; the brief is a promise the test settles at a chosen instant. 11 assertions in 6 runs, expected values worked out from the design before running. **Red against `5c1e83b`'s code: 3 of 11** (a brief that never returns left the panel rendered at no instant; two later-brief cases lost the 1200 ms first paint). Green after the fix.
+- `scripts/mutate-ambient-first-render.mjs`: 6 mutations, each anchor unique, each caught by its intended assertion: A1 the timer removed (`5c1e83b`'s state exactly), A2 an unconditional 1200 ms render, A3 a returning brief that does not set the flag, A4 a failed brief that no longer renders, A5 the render at 3000 ms, A6 the badge pass split again with the arbitrage bar at 400 ms. The first run found a flaw in the check (A6 rewrites a line the extraction pattern matched on, so it stopped at extraction instead of failing an assertion); the pattern now anchors on the pass's prefix. Fixed before the push, same commit.
+- `.github/workflows/deploy-gate.yml`: both scripts run in a step beside the poll check.
+
+## Verified end to end versus staged
+- **Verified:** the check is red on the regression and green on the fix; all six mutations are caught; the Deploy gate ran the new step on a runner and deployed; its live-site assertion passed.
+- **STAGED, not measured:** how long the real brief takes on the live page, and that the panel's first paint is back at about 1.2 s there. Blocked by: this sandbox cannot reach the live site, and no probe records the ambient panel's first-render time. Unblocked when a probe on a runner (the field-laboratory `client-sections-probe` has the browser and the manifest) records when `#ambient-panel` first holds content. Verify: that time is at or under about 1500 ms after load in the manifest.
+- `Smoke Test + Live Verify` #3010 was still running when this record was written; its result is not asserted.
