@@ -19,7 +19,7 @@ const sh = (c, a) => execFileSync(c, a, { encoding: 'utf8', stdio: ['ignore', 'p
 const dirty = sh('git', ['status', '--porcelain', '--', SRC, 'index.html']).trim();
 if (dirty) { console.error(`FAIL — working tree is dirty; refusing to mutate.\n${dirty}`); process.exit(1); }
 
-const FIRST = "  setTimeout(()=>{ if(!_apRenderedByBrief) renderAmbientPanel(); }, 1200); // first paint by 1.2s, not hostage to the brief\n";
+const FIRST = "  setTimeout(()=>{ if(!_apRenderedByBrief) renderAmbientPanel(); }, 1200); // safety net: a render by 1.2s whatever the brief chain and the #field-brief observer do\n";
 
 const MUTATIONS = [
   { name: 'A1  the 1200 ms first render is removed — the defect exactly as 5c1e83b shipped it',
@@ -39,8 +39,8 @@ const MUTATIONS = [
     replace: "_apRenderedByBrief = true; // render ambient panel even if brief fails",
     expect: 'the brief fails at 1500 ms: renders at 1200 ms and 1500 ms (the panel renders even if the brief fails)' },
   { name: 'A5  the first render slips to 3000 ms',
-    anchor: "}, 1200); // first paint by 1.2s, not hostage to the brief",
-    replace: "}, 3000); // first paint by 1.2s, not hostage to the brief",
+    anchor: "}, 1200); // safety net: a render by 1.2s whatever the brief chain and the #field-brief observer do",
+    replace: "}, 3000); // safety net: a render by 1.2s whatever the brief chain and the #field-brief observer do",
     expect: 'the brief never returns: the panel renders at 1200 ms, and only once' },
   { name: 'A6  the badge pass is split again — the arbitrage bar back at 400 ms (the pre-5c1e83b timers)',
     anchor: "renderArbitrageBar(); }, 300);",

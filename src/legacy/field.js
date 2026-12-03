@@ -8778,12 +8778,14 @@ function renderAll(skipUnchanged){
     if(typeof toggleTennisView==='function') toggleTennisView();
   });
   setTimeout(() => { injectJ1J4Badges(); injectWeatherBadges(); renderArbitrageBar(); }, 300); // J1/J4 + wx badges + arbitrage bar
-  // The ambient panel's FIRST render must not wait on the brief. initFIELDBrief awaits standings,
-  // the prerendered journalism, the compound editorial and the brief itself (several network
-  // calls), and 5c1e83b dropped the fixed 1200ms render as a "duplicate": the first paint then
-  // followed those calls, and never came if one did not settle. The panel renders at 1200ms
-  // unless the brief has already rendered it, and once more when the brief arrives later.
-  // scripts/check-ambient-first-render.mjs pins this.
+  // A guarantee that the ambient panel renders by 1200ms. 5c1e83b dropped the fixed 1200ms render
+  // as a "duplicate" of the render chained on initFIELDBrief, which awaits several network calls.
+  // On a local build the _briefObs observer on #field-brief already renders the panel at about
+  // renderAll+1000ms, as soon as initFIELDBrief writes its static card, whatever the brief chain
+  // does; this timer is the safety net for when that observer does not fire (measured on a local
+  // build with the relay mocked or held, not on the live page). It renders at 1200ms unless the
+  // brief chain has already rendered the panel, and the chain renders once more when it settles.
+  // scripts/check-ambient-first-render.mjs pins the behaviour of this timer block on its own.
   let _apRenderedByBrief = false;
   setTimeout(()=>initFIELDBrief(sports).then(()=>{ _apRenderedByBrief = true; renderAmbientPanel(); }).catch(e=>{
     captureFieldError('initFIELDBrief',e,false);
@@ -8792,7 +8794,7 @@ function renderAll(skipUnchanged){
       slot.innerHTML='<div class="field-brief-card"><div class="field-brief-header"><span class="field-brief-label">FIELD Brief</span></div><div class="field-brief-text pending">Tonight\'s brief is unavailable.</div></div>';
     _apRenderedByBrief = true; renderAmbientPanel(); // render ambient panel even if brief fails
   }), 1000); // J3: brief last — highest value, staggered
-  setTimeout(()=>{ if(!_apRenderedByBrief) renderAmbientPanel(); }, 1200); // first paint by 1.2s, not hostage to the brief
+  setTimeout(()=>{ if(!_apRenderedByBrief) renderAmbientPanel(); }, 1200); // safety net: a render by 1.2s whatever the brief chain and the #field-brief observer do
   // Pre-populate _gameBriefCache from relay batch endpoint (once per page session).
   // Fires ~500ms after first render settles. If relay returns 0 lines, no-ops cleanly.
   if (!window._gameLinesLoaded) {
@@ -23512,7 +23514,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-02c';
+  const SW_VERSION = '2026-12-02d';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)

@@ -4,13 +4,15 @@
 
 `SW_VERSION` 2026-12-02c. Fix commit `a790b36` `fix(boot): the ambient panel renders by 1200 ms again, not after the brief (5c1e83b)` (Deploy gate run 47021459477, success, including the live-site assertion). Session doc: `outbox/cc-session-2026-12-02-ambient-first-render.md`.
 
-**What was wrong.** `5c1e83b` removed the fixed 1200 ms `renderAmbientPanel` timer as a duplicate; the one render left was chained on `initFIELDBrief`, which awaits standings, the prerendered journalism, the compound editorial and the brief, so the panel's first paint followed those network calls and never came if one did not settle.
+**CORRECTED 2026-12-03 (SW 2026-12-02d): the premise below was overstated.** On the built page a MutationObserver on `#field-brief` renders the panel at about `renderAll` + 1000 ms whatever the brief chain does (local builds with the relay mocked or held; not measured live), so `5c1e83b`'s first render did not wait on the network and the 1200 ms timer is a safety net, not a fix for a visible delay. What follows is true of the extracted timer block only. Record: the last section of `outbox/cc-session-2026-12-02-ambient-first-render.md`; the lab's first-render probe was built, found wrong and reverted.
+
+**What was wrong (of the timer block alone).** `5c1e83b` removed the fixed 1200 ms `renderAmbientPanel` timer as a duplicate; the one render left was chained on `initFIELDBrief`, which awaits standings, the prerendered journalism, the compound editorial and the brief, so, run alone, the block rendered the panel only after those settled and never if one did not.
 
 **What changed.** The panel renders at 1200 ms unless the brief already rendered it (a flag), and once more when a later brief arrives; the failure path still renders it; the 300 ms badge pass is kept. New `scripts/check-ambient-first-render.mjs` (11 assertions on a virtual clock, red on `5c1e83b`'s code) and `scripts/mutate-ambient-first-render.mjs` (6 mutations, all caught), both in `deploy-gate.yml`.
 
 **Proof.** smoke 1123/0, field_unit 103/0, field_smoke `Failures: 0`, `check:html-block` pass, both new checks and `check-field-dates-to-query` (17/17) pass.
 
-**Not measured live (STAGED).** The real brief's duration and the panel's first-paint time on the live page. Unblocked when a runner probe records when `#ambient-panel` first holds content.
+**Not measured live (closed as not measurable, 2026-12-03).** The lab probe built for the panel's first-render time was found wrong and reverted; nothing on the live page distinguishes `a790b36` from `5c1e83b` for this timer in normal operation.
 
 **The owner should know.** The handoff for `a703cf9`, `5c1e83b` and `b072af9` checked out except for `5c1e83b`'s "duplicate". Still open from it: `b072af9` changed Scout's Pick's `wcLine` regex from `/MD[23]/` to `/MD[23] /` inside the moved code (a league string ending in `MD3` would lose "Advancement on the line"; dormant outside a World Cup); none of the three commits bumped `SW_VERSION` or had a session doc; the NBA live-card duplication and inline THREAD box are unbuilt; the older backlog stands (`[MOBILE-INTEL-A]`, `[DRAMA-LINE-A]`, `[LAYER3-EXT]` F16-F20, the tennis draw probe's stale picker copy, `field_smoke.js`'s hardcoded `/home/claude/index.html` default).
 

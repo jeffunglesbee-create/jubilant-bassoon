@@ -2,13 +2,20 @@
 // Behavioural check of when renderAll() schedules the ambient panel's render
 // (the timer block after the schedule render, in src/legacy/field.js).
 //
-// Commit 5c1e83b removed the fixed `setTimeout(renderAmbientPanel, 1200)` from
-// that block as a "duplicate", leaving one render, chained on initFIELDBrief().
-// initFIELDBrief awaits standings (up to five calls), the prerendered journalism,
-// the compound editorial and the brief itself, so the panel's FIRST paint became
-// hostage to those network calls: it moved from a fixed 1.2 s to "after they all
-// settle", and, with a call that never settles, to never. Smoke, unit, the viewport
-// audits and the probes all stayed green: nothing observed the timing.
+// Commit 5c1e83b removed the fixed `setTimeout(renderAmbientPanel, 1200)` from that
+// block as a "duplicate", leaving one render chained on initFIELDBrief(), which awaits
+// standings (up to five calls), the prerendered journalism, the compound editorial and
+// the brief itself. THE BLOCK ON ITS OWN then renders the panel only after those settle,
+// and, with a call that never settles, never: that is what this check runs and pins.
+//
+// WHAT THIS DOES NOT SHOW (corrected 2026-12-03 after an independent review): on the built
+// page, 5c1e83b's panel did not wait on the brief chain. A MutationObserver on #field-brief
+// renders the panel at about renderAll + 1000 ms as soon as initFIELDBrief writes its static
+// card, before any await; with the brief's requests held, 5c1e83b rendered it at 1208 ms and
+// a790b36 at 1248 ms, and only with that observer disabled did the two differ (5c1e83b did not
+// render in the window, a790b36 at 1444 ms). Local builds with the relay mocked or held; the
+// live page was not measured. So this timer is a safety net for a path the observer normally
+// covers, and this check pins the timer block's own guarantee, not the page's first paint.
 //
 // The statements are extracted from field.js (exactly one match asserted BEFORE any
 // case runs, so a pattern that stops matching fails loudly instead of passing
@@ -90,7 +97,7 @@ eq('injectWeatherBadges runs once, at 300 ms', base.wx, [300]);
 eq('renderArbitrageBar runs once, at 300 ms', base.arb, [300]);
 eq('the brief starts once, at 1000 ms', base.briefStarts, [1000]);
 
-console.log('-- 2. the first paint is not hostage to the brief');
+console.log('-- 2. the timer block renders by 1200 ms whatever the brief does');
 eq('the brief never returns: no render before 1200 ms', (await runTo({ how: 'hang' }, 1199)).renders, []);
 eq('the brief never returns: the panel renders at 1200 ms, and only once', base.renders, [1200]);
 
