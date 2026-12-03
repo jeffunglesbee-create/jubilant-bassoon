@@ -9,10 +9,21 @@
 // with nothing applied is worse than no test. The checks each mutant must break are declared HERE, derived from the mechanism before
 // any run, and compared EXACTLY: failing more or fewer checks is a MISMATCH to investigate, never a pass.
 //
-// Two ways the probe is exercised:
-//   selftest  `--self-test`: the observer against a local fixture whose sources misbehave on purpose (10 checks over 3 loads).
-//   nodata    main() against a data: page that never asks for standings (1 load, 400 ms): the "saw nothing" exit guard and the
-//             matcher check that ties the three regexes to the URLs src/legacy/field.js builds.
+// Four ways the probe is exercised:
+//   selftest     `--self-test`: the observer against a local fixture whose sources misbehave on purpose (13 checks over 4 loads; load 4
+//                is load 3's page with the service worker blocked, which is what PROBE_SW=block asks of the live page).
+//   nodata       main() against a data: page that never asks for standings (1 load, 400 ms): the "saw nothing" exit guard and the
+//                matcher check that ties the three regexes to the URLs src/legacy/field.js builds.
+//   nodata-ua    the same with PROBE_UA set: the user agent reaches the browser (the load line and the invariants line say so), and a
+//                pass whose user agent did not apply aborts instead of printing a result.
+//   nodata-block the same with PROBE_SW=block: main() passes the mode through (that the browser then really blocks is the self-test's
+//                load 4, because a data: page makes no requests for a worker to answer).
+// A mutant takes one edit (find/repl) or several (edits: [[find, repl], ...]); EVERY anchor must be unique and applied.
+//
+// NOT mutated, stated here so the gap is not inferred away: main()'s own call `checkInvariants(recs, { sw: swMode, ua })`. Its ua half is
+// covered (N6, N7). Its sw half is not: the guarded condition (a worker answering a blocked pass) can only occur when the browser option is
+// ignored, and a data: page makes no requests for a worker to answer. What IS proven for block mode is (a) the observer really blocks
+// (C11, M16), (b) the invariant function flags a worker answer (C12, M17), (c) main() passes PROBE_SW on to the observer (K5, N9).
 // Coverage is printed in the last line (Rule 91): mutants run, anchors unique and applied, behaved as declared.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,12 +45,19 @@ const C = {
   C8: 'load 3: the espn answer is reported as from the service worker and the page as controlled; loads 1 and 2 as neither',
   C9: 'load 3: bdl never requested, no field error',
   C10: 'every load recorded its main-frame navigation',
+  C11: 'load 4 (worker blocked): the espn answer came from the network, not a worker, and the page was not controlled',
+  C12: 'the block invariant: clean for load 4, one violation for load 3 (a worker answered it)',
+  C13: 'the UA invariant: a mismatch is reported once, and the page reports a user agent string',
 };
 const K = {
   K1: 'exit code is 1 when the first source (espn) was seen in no load',
   K2: 'the coverage line says espn was seen in 0 of 1 loads',
   K3: 'the matcher check printed one line per source, each matching the app URL',
+  K4: 'PROBE_UA reached the browser: the load line shows it and the invariants line says it was applied',
+  K5: 'PROBE_SW=block reached the observer: the load line says mode=block and the invariants line says no worker answered',
 };
+const KSET = { nodata: ['K1', 'K2', 'K3'], 'nodata-ua': ['K1', 'K2', 'K3', 'K4'], 'nodata-block': ['K1', 'K2', 'K3', 'K5'] };
+const KENV = { nodata: {}, 'nodata-ua': { PROBE_UA: 'ProbeUA/1.0' }, 'nodata-block': { PROBE_SW: 'block' } };
 
 // Production regex lines (as written in the probe; String.raw keeps the backslashes).
 const ESPN_RE = String.raw`/^https:\/\/site\.api\.espn\.com\/apis\/v2\/sports\/basketball\/nba\/standings\?/ },`;
@@ -55,7 +73,24 @@ const BDL_RE_BAD = String.raw`\/bdl\/nba\/v2\/standings\?/ },`;
 //  relay teams: only load 3 asserts 30. bdl meta and headers: only load 2's tier-gated check reads them.
 //  field-error readback returning []: only load 2 expects an entry (loads 1 and 3 expect none).
 //  a matcher that matches nothing: the checks that read that source's requests fail; checks about OTHER sources keep passing.
-//    espn: C1 (one request), C2, C4 (espn 500), C7, C8 (the sw answer).  relay: C4 (relay failed), C7 (relay 30).  bdl: C4 (bdl 200), C5.
+//    espn: C1 (one request), C2, C4 (espn 500), C7, C8 (the sw answer), and now C11 (load 4's espn answer) and C12 (load 3's espn
+//    answer is the one the block invariant must flag).  relay: C4 (relay failed), C7 (relay 30).  bdl: C4 (bdl 200), C5.
+//  the service-worker flag: C8 reads load 3's fromServiceWorker, and so does C12's second clause (load 3 must yield one violation),
+//    so recording it as false fails both. C11 wants load 4's flag to be false, so that mutation leaves C11 passing.
+//  serviceWorkers ignored (M16): load 4 behaves like load 3, a worker answers, so C11 (not from a worker, not controlled) and C12's
+//    first clause (clean for load 4) fail; the label still says block, which is why the invariant reads the network records instead.
+//  the block invariant neutralised (M17): only C12's second clause can see it (it needs one violation from load 3).
+//  the UA invariant neutralised (M18) or the UA not read back (M19): C13 only (the typeof clause catches M19 even though a null
+//    still differs from 'not-the-ua').
+//  the scenario override removed (M20): load 4 is served the page for scenario 1 (hit 4 of 3 scenarios), so the espn answer is the
+//    30-team body rather than the offline body: C11's body-keys clause fails, nothing else reads it.
+//  main() wiring, in a data: page that asks for nothing:
+//    UA ignored by main (N6): the page reports the default UA, the invariant throws, so no result is printed: exit 2 (K1), no coverage
+//      line (K2), no invariants line (K4); the matcher lines came first (K3 holds).
+//    UA ignored AND the abort removed (N7): the run goes on and prints "ua=applied in every load" over a load line showing the default
+//      UA. Exit and coverage are normal, so only K4 (the load line must show the requested UA) can see it. That is the case the
+//      abort exists for; a single mutation cannot reach it.
+//    block not passed on by main (N9): the load line says mode=allow, so K5 only.
 const MUT = [
   { id: 'M0', mode: 'selftest', what: 'control: the probe as committed', find: null, expect: [] },
   { id: 'M1', mode: 'selftest', what: 'the status is always 200', find: 'r.status = res.status();', repl: 'r.status = 200;', expect: ['C4'] },
@@ -68,16 +103,27 @@ const MUT = [
   { id: 'M8', mode: 'selftest', what: 'no response header is recorded', find: 'HEADERS_KEPT.forEach((k) => { if (h[k] != null) r.headers[k] = h[k]; });', repl: 'HEADERS_KEPT.forEach((k) => { });', expect: ['C5'] },
   { id: 'M9', mode: 'selftest', what: "the page's _fieldErrors always reads back empty", find: '(window._fieldErrors || []).map((e) =>', repl: '([]).map((e) =>', expect: ['C6'] },
   { id: 'M10', mode: 'selftest', what: 'main-frame navigations are not recorded', find: 'if (f === page.mainFrame()) rec.navigations.push(', repl: 'if (false) rec.navigations.push(', expect: ['C10'] },
-  { id: 'M11', mode: 'selftest', what: 'a service-worker answer is reported as a network answer', find: 'r.fromServiceWorker = res.fromServiceWorker();', repl: 'r.fromServiceWorker = false;', expect: ['C8'] },
+  { id: 'M11', mode: 'selftest', what: 'a service-worker answer is reported as a network answer', find: 'r.fromServiceWorker = res.fromServiceWorker();', repl: 'r.fromServiceWorker = false;', expect: ['C8', 'C12'] },
   { id: 'M12', mode: 'selftest', what: 'the page is always reported as not controlled by a service worker', find: 'rec.swControlled = await page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller));', repl: 'rec.swControlled = await page.evaluate(() => false);', expect: ['C8'] },
-  { id: 'M13', mode: 'selftest', what: "the espn matcher matches nothing (the first source of the chain is never seen)", find: 're: new RegExp(`^${o}/espn/standings', repl: 're: new RegExp(`^${o}/NOPE/standings', expect: ['C1', 'C2', 'C4', 'C7', 'C8'] },
+  { id: 'M13', mode: 'selftest', what: "the espn matcher matches nothing (the first source of the chain is never seen)", find: 're: new RegExp(`^${o}/espn/standings', repl: 're: new RegExp(`^${o}/NOPE/standings', expect: ['C1', 'C2', 'C4', 'C7', 'C8', 'C11', 'C12'] },
   { id: 'M14', mode: 'selftest', what: 'the relay matcher matches nothing (a non-first source is invisible)', find: 're: new RegExp(`^${o}/relay/liveData', repl: 're: new RegExp(`^${o}/NOPE/liveData', expect: ['C4', 'C7'] },
   { id: 'M15', mode: 'selftest', what: 'the bdl matcher matches nothing (the last source is invisible)', find: 're: new RegExp(`^${o}/bdl/nba', repl: 're: new RegExp(`^${o}/NOPE/nba', expect: ['C4', 'C5'] },
+  { id: 'M16', mode: 'selftest', what: 'the serviceWorkers option is ignored (a blocked pass would run with workers allowed)', find: "serviceWorkers: opts.sw || 'allow',", repl: "serviceWorkers: 'allow',", expect: ['C11', 'C12'] },
+  { id: 'M17', mode: 'selftest', what: 'the block invariant never reports a violation', find: 'if (q.fromServiceWorker === true) v.push(', repl: 'if (false) v.push(', expect: ['C12'] },
+  { id: 'M18', mode: 'selftest', what: 'the UA invariant never reports a violation', find: 'if (r.userAgent !== expected.ua) v.push(', repl: 'if (false) v.push(', expect: ['C13'] },
+  { id: 'M19', mode: 'selftest', what: 'the page user agent is not read back', find: 'rec.userAgent = await page.evaluate(() => navigator.userAgent);', repl: 'rec.userAgent = null;', expect: ['C13'] },
+  { id: 'M20', mode: 'selftest', what: "the fixture's scenario override is removed (load 4 is no longer load 3's page)", find: "res.end(page(Number(u.searchParams.get('scenario')) || (((pageHits - 1) % 3) + 1)));", repl: 'res.end(page(((pageHits - 1) % 3) + 1));', expect: ['C11'] },
   { id: 'N0', mode: 'nodata', what: 'control: main() on a page that never asks for standings', find: null, expect: [] },
   { id: 'N1', mode: 'nodata', what: 'the "saw nothing" guard is removed (exit 0 whatever was seen)', find: "process.exitCode = seen('espn') === 0 ? 1 : 0;", repl: 'process.exitCode = 0;', expect: ['K1'] },
   { id: 'N2', mode: 'nodata', what: 'the espn production matcher is wrong (the host)', find: ESPN_RE, repl: ESPN_RE_BAD, expect: ['K1', 'K2', 'K3'], stderr: /matcher check: espn does not match/ },
   { id: 'N3', mode: 'nodata', what: 'the relay production matcher is wrong (the file name)', find: RELAY_RE, repl: RELAY_RE_BAD, expect: ['K1', 'K2', 'K3'], stderr: /matcher check: relay does not match/ },
   { id: 'N4', mode: 'nodata', what: 'the bdl production matcher is wrong (the api version)', find: BDL_RE, repl: BDL_RE_BAD, expect: ['K1', 'K2', 'K3'], stderr: /matcher check: bdl does not match/ },
+  { id: 'N5', mode: 'nodata-ua', what: 'control: main() with PROBE_UA set', find: null, expect: [] },
+  { id: 'N6', mode: 'nodata-ua', what: 'main() does not pass PROBE_UA to the browser (the invariant must stop the run)', find: 'userAgent: ua || undefined', repl: 'userAgent: undefined', expect: ['K1', 'K2', 'K4'], stderr: /invariant violated, this result must not be read: load 1: PROBE_UA not applied/ },
+  { id: 'N7', mode: 'nodata-ua', what: 'main() does not pass PROBE_UA AND the abort is removed (the run would print a false "applied")',
+    edits: [['userAgent: ua || undefined', 'userAgent: undefined'], ['if (violations.length) throw new Error(', 'if (false) throw new Error(']], expect: ['K4'] },
+  { id: 'N8', mode: 'nodata-block', what: 'control: main() with PROBE_SW=block', find: null, expect: [] },
+  { id: 'N9', mode: 'nodata-block', what: 'main() does not pass PROBE_SW on to the observer', find: '{ sw: swMode, userAgent: ua || undefined }', repl: "{ sw: 'allow', userAgent: ua || undefined }", expect: ['K5'] },
 ];
 
 // Inside node_modules (gitignored) so the mutants' bare `import '@playwright/test'` resolves by walking up to the repo's node_modules.
@@ -93,14 +139,17 @@ function run(file, args, extra) {
 
 const rows = [];
 let anchorsOk = 0, anchorsNeeded = 0;
+const editsOf = (m) => m.edits || (m.find == null ? [] : [[m.find, m.repl]]);
 for (const m of MUT) {
   let text = SRC;
-  if (m.find !== null) {
+  const edits = editsOf(m);
+  for (const [find, repl] of edits) {
     anchorsNeeded++;
-    const n = SRC.split(m.find).length - 1;
-    if (n !== 1) { console.error(`ABORT ${m.id}: anchor occurs ${n} times (must be exactly 1): ${JSON.stringify(m.find.slice(0, 90))}`); process.exit(3); }
-    text = SRC.replace(m.find, () => m.repl);
-    if (text === SRC) { console.error(`ABORT ${m.id}: the replacement did not change the probe`); process.exit(3); }
+    const n = text.split(find).length - 1;
+    if (n !== 1) { console.error(`ABORT ${m.id}: anchor occurs ${n} times (must be exactly 1): ${JSON.stringify(find.slice(0, 90))}`); process.exit(3); }
+    const next = text.replace(find, () => repl);
+    if (next === text) { console.error(`ABORT ${m.id}: the replacement did not change the probe`); process.exit(3); }
+    text = next;
     anchorsOk++;
   }
   const file = path.join(tmp, `${m.id}.mjs`);
@@ -113,18 +162,20 @@ for (const m of MUT) {
     const r = run(file, ['--self-test'], {});
     const names = Object.entries(C);
     const lines = [...r.out.matchAll(/^(PASS|FAIL)  (.*)$/gm)].map((x) => [x[1], x[2]]);
-    const cov = r.out.match(/coverage: self-test ran (\d+) checks over 3 fixture loads; (\d+) passed, (\d+) failed/);
-    if (lines.length !== names.length || !cov || Number(cov[1]) !== names.length) { failing = ['(self-test did not run all 10 checks)']; note = r.out.slice(-300); }
+    const cov = r.out.match(/coverage: self-test ran (\d+) checks over 4 fixture loads; (\d+) passed, (\d+) failed/);
+    if (lines.length !== names.length || !cov || Number(cov[1]) !== names.length) { failing = [`(self-test did not run all ${names.length} checks)`]; note = r.out.slice(-300); }
     else failing = names.filter(([, name]) => (lines.find((l) => l[1] === name) || ['FAIL'])[0] === 'FAIL').map(([id]) => id);
   } else {
-    const r = run(file, [], { PROBE_TARGET_URL: 'data:text/html,<title>x</title>', PROBE_LOADS: '1', PROBE_WAIT_MS: '400' });
+    const r = run(file, [], { PROBE_TARGET_URL: 'data:text/html,<title>x</title>', PROBE_LOADS: '1', PROBE_WAIT_MS: '400', ...KENV[m.mode] });
     const ok = {
       K1: r.code === 1,
       K2: /first source \(espn\) seen in 0 of 1/.test(r.out),
       K3: ['espn', 'relay', 'bdl'].every((id) => new RegExp(`matcher check: ${id} matches https://`).test(r.out)),
+      K4: /\| ua=ProbeUA\/1\.0 \|/.test(r.out) && /invariants: sw=allow \(not asserted\); ua=applied in every load/.test(r.out),
+      K5: /sw=\w+ mode=block \|/.test(r.out) && /invariants: sw=block \(no answer came from a service worker\)/.test(r.out),
     };
-    failing = Object.keys(K).filter((k) => !ok[k]);
-    if (m.stderr && !m.stderr.test(r.out)) { failing.push('(expected matcher message missing)'); note = r.out.slice(-300); }
+    failing = KSET[m.mode].filter((k) => !ok[k]);
+    if (m.stderr && !m.stderr.test(r.out)) { failing.push('(expected message missing)'); note = r.out.slice(-300); }
   }
   const exp = [...m.expect].sort(), got = [...failing].sort();
   rows.push({ id: m.id, mode: m.mode, what: m.what, declared: exp, observed: got, verdict: JSON.stringify(exp) === JSON.stringify(got) ? 'AS-DECLARED' : 'MISMATCH', note });
@@ -138,6 +189,7 @@ for (const r of rows) {
   console.log(`      observed: [${r.observed.join(', ')}]${r.note ? `\n      note: ${r.note.replace(/\n/g, ' | ')}` : ''}`);
 }
 const bad = rows.filter((r) => r.verdict !== 'AS-DECLARED');
-console.log(`\ncoverage: ${rows.length} of ${MUT.length} mutants run; anchors unique and applied: ${anchorsOk} of ${anchorsNeeded} (the two controls have none); ${rows.length - bad.length} of ${rows.length} behaved exactly as declared`);
+const controls = MUT.filter((m) => editsOf(m).length === 0).length;
+console.log(`\ncoverage: ${rows.length} of ${MUT.length} runs (${MUT.length - controls} mutants, ${controls} controls); anchors unique and applied: ${anchorsOk} of ${anchorsNeeded} (the ${controls} controls have none); ${rows.length - bad.length} of ${rows.length} behaved exactly as declared`);
 if (OUT) fs.writeFileSync(OUT, JSON.stringify({ rows, anchorsOk, anchorsNeeded }, null, 2));
 process.exitCode = bad.length ? 1 : 0;

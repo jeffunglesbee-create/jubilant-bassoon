@@ -12,13 +12,15 @@
 //
 //   node scripts/standings-source-probe.mjs              the live page, the real sources (run from the repo root)
 //   node scripts/standings-source-probe.mjs --self-test  the observer against a local fixture page whose sources misbehave on purpose
-//   node outbox/standings-probe-mutation-2026-12-03.mjs  the observer broken on purpose, 21 mutants (Rule 90)
+//   node outbox/standings-probe-mutation-2026-12-03.mjs  the observer broken on purpose, 31 runs: 27 mutants and 4 controls (Rule 90)
 //
 //   PROBE_TARGET_URL  page to load (default: the audit's own URL)
 //   PROBE_LOADS       fresh browser contexts, one load each (default 6)
 //   PROBE_WAIT_MS     how long each load is observed (default 25000)
 //   PROBE_CHANNEL     'chrome' = the runner's installed Google Chrome, the binary the audit's chromedriver drives
 //   PROBE_EXECUTABLE  path to a browser binary Playwright did not download itself (a sandbox whose browser revision differs)
+//   PROBE_SW          'allow' (default) or 'block': block = the page's own fetch reaches the network with no service worker in between
+//   PROBE_UA          a user agent for every load; each load reads navigator.userAgent back and the run stops if it differs
 import fs from 'node:fs';
 import http from 'node:http';
 import { chromium } from '@playwright/test';
@@ -91,11 +93,12 @@ function summarize(source, text) {
   return { kind: 'bdl', teams: rows.length, dataLen: Array.isArray(d.data) ? d.data.length : null, meta: shortJson(d.meta), topKeys };
 }
 
-async function observeLoad(browser, n, target, waitMs) {
-  const ctx = await browser.newContext({ viewport: VIEWPORT });
+async function observeLoad(browser, n, target, waitMs, opts = {}) {
+  const ctx = await browser.newContext({ viewport: VIEWPORT, serviceWorkers: opts.sw || 'allow',
+    ...(opts.userAgent ? { userAgent: opts.userAgent } : {}) });
   const page = await ctx.newPage();
   const t0 = Date.now();
-  const rec = { load: n, navigations: [], requests: [], console: [], fieldErrors: null, swControlled: null, gotoError: null, evalError: null };
+  const rec = { load: n, swMode: opts.sw || 'allow', userAgent: null, navigations: [], requests: [], console: [], fieldErrors: null, swControlled: null, gotoError: null, evalError: null };
   const open = new Map();
   const pending = [];
   page.on('framenavigated', (f) => { if (f === page.mainFrame()) rec.navigations.push({ t: Date.now() - t0, url: f.url().slice(0, 120) }); });
@@ -141,6 +144,7 @@ async function observeLoad(browser, n, target, waitMs) {
   try {
     rec.fieldErrors = await page.evaluate(() => (window._fieldErrors || []).map((e) => ({ fn: e.fn, err: String(e.err ?? e.message ?? '').slice(0, 200), ts: e.ts })));
     rec.swControlled = await page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller));
+    rec.userAgent = await page.evaluate(() => navigator.userAgent);
   } catch (e) { rec.evalError = String(e.message || e).slice(0, 200); }
   await Promise.allSettled(pending);
   await ctx.close();
@@ -156,8 +160,21 @@ function line(rec) {
       : `${q.outcome.toUpperCase()}${q.failure ? ` ${q.failure}` : ''} @${q.t}ms`)).join(' ; ');
   };
   const errs = (rec.fieldErrors || []).map((e) => e.fn).join(',') || '-';
-  return `load ${rec.load} | navs=${rec.navigations.length} | espn: ${by('espn')} | relay: ${by('relay')} | bdl: ${by('bdl')} | sw=${rec.swControlled} | fieldErrors: ${errs}`
+  return `load ${rec.load} | navs=${rec.navigations.length} | espn: ${by('espn')} | relay: ${by('relay')} | bdl: ${by('bdl')} | sw=${rec.swControlled} mode=${rec.swMode} | ua=${String(rec.userAgent).slice(0, 72)} | fieldErrors: ${errs}`
     + (rec.gotoError ? ` | GOTO ERROR ${rec.gotoError}` : '') + (rec.evalError ? ` | EVAL ERROR ${rec.evalError}` : '');
+}
+
+// What a pass was told to do, checked against what the page and the network reported. A violation means the pass did not run the way
+// it says, so its result must not be read.
+function checkInvariants(recs, expected) {
+  const v = [];
+  if (expected.sw === 'block') {
+    recs.forEach((r) => r.requests.forEach((q) => { if (q.fromServiceWorker === true) v.push(`load ${r.load}: sw=block but the ${q.source} answer came from a service worker`); }));
+  }
+  if (expected.ua) {
+    recs.forEach((r) => { if (r.userAgent !== expected.ua) v.push(`load ${r.load}: PROBE_UA not applied (the page reports ${String(r.userAgent).slice(0, 80)})`); });
+  }
+  return v;
 }
 
 function launch() {
@@ -187,13 +204,13 @@ async function controlled() {
   await navigator.serviceWorker.ready;
   if (!navigator.serviceWorker.controller) await new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));
 }
-setTimeout(() => controlled().then(chain), 200);
+setTimeout(() => Promise.race([controlled().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]).then(chain), 200);
 </script>`;
   const json = (res, status, obj, extra) => { res.writeHead(status, { 'content-type': 'application/json', 'access-control-allow-origin': '*', ...extra }); res.end(JSON.stringify(obj)); };
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     const s = Number(u.searchParams.get('s'));
-    if (u.pathname === '/') { pageHits++; res.writeHead(200, { 'content-type': 'text/html' }); res.end(page(((pageHits - 1) % 3) + 1)); return; }
+    if (u.pathname === '/') { pageHits++; res.writeHead(200, { 'content-type': 'text/html' }); res.end(page(Number(u.searchParams.get('scenario')) || (((pageHits - 1) % 3) + 1))); return; }
     if (u.pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     if (u.pathname === '/sw.js') {
       res.writeHead(200, { 'content-type': 'text/javascript' });
@@ -229,6 +246,7 @@ async function selfTest() {
   const browser = await launch();
   const recs = [];
   for (let i = 1; i <= 3; i++) recs.push(await observeLoad(browser, i, `http://127.0.0.1:${port}/`, 1500));
+  recs.push(await observeLoad(browser, 4, `http://127.0.0.1:${port}/?scenario=3`, 3000, { sw: 'block' }));   // load 3's page with the worker blocked
   await browser.close();
   server.close();
   recs.forEach((r) => console.log(line(r)));
@@ -244,26 +262,35 @@ async function selfTest() {
     ['load 3: the espn answer is reported as from the service worker and the page as controlled; loads 1 and 2 as neither', q(recs[2], 'espn')[0]?.fromServiceWorker === true && recs[2].swControlled === true && q(recs[0], 'espn')[0]?.fromServiceWorker === false && q(recs[1], 'espn')[0]?.fromServiceWorker === false && recs[0].swControlled === false && recs[1].swControlled === false],
     ['load 3: bdl never requested, no field error', q(recs[2], 'bdl').length === 0 && recs[2].fieldErrors?.length === 0],
     ['every load recorded its main-frame navigation', recs.every((r) => r.navigations.length === 1)],
+    ['load 4 (worker blocked): the espn answer came from the network, not a worker, and the page was not controlled', q(recs[3], 'espn')[0]?.status === 200 && q(recs[3], 'espn')[0]?.fromServiceWorker === false && recs[3].swControlled === false && q(recs[3], 'espn')[0]?.body?.topKeys?.join() === 'error,cached'],
+    ['the block invariant: clean for load 4, one violation for load 3 (a worker answered it)', checkInvariants([recs[3]], { sw: 'block' }).length === 0 && checkInvariants([recs[2]], { sw: 'block' }).length === 1],
+    ['the UA invariant: a mismatch is reported once, and the page reports a user agent string', checkInvariants([recs[0]], { ua: 'not-the-ua' }).length === 1 && typeof recs[0].userAgent === 'string' && recs[0].userAgent.length > 10],
   ];
   let failed = 0;
   checks.forEach(([name, ok]) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) failed++; });
-  console.log(`coverage: self-test ran ${checks.length} checks over 3 fixture loads; ${checks.length - failed} passed, ${failed} failed`);
+  console.log(`coverage: self-test ran ${checks.length} checks over 4 fixture loads; ${checks.length - failed} passed, ${failed} failed`);
   process.exitCode = failed ? 1 : 0;
 }
 
 async function main() {
+  const swMode = process.env.PROBE_SW || 'allow';
+  const ua = process.env.PROBE_UA || '';
+  if (swMode !== 'allow' && swMode !== 'block') throw new Error(`PROBE_SW must be allow or block, got ${swMode}`);
   checkMatchers().forEach((l) => console.log(`matcher check: ${l}`));
   const browser = await launch();
-  console.log(`browser ${browser.version()} channel=${process.env.PROBE_CHANNEL || '(playwright chromium)'} target=${TARGET} loads=${LOADS} waitMs=${WAIT_MS}`);
+  console.log(`browser ${browser.version()} channel=${process.env.PROBE_CHANNEL || '(playwright chromium)'} target=${TARGET} loads=${LOADS} waitMs=${WAIT_MS} sw=${swMode} ua=${ua || '(browser default)'}`);
   const recs = [];
   for (let i = 1; i <= LOADS; i++) {
-    const rec = await observeLoad(browser, i, TARGET, WAIT_MS);
+    const rec = await observeLoad(browser, i, TARGET, WAIT_MS, { sw: swMode, userAgent: ua || undefined });
     console.log(line(rec));
     recs.push(rec);
   }
   await browser.close();
+  const violations = checkInvariants(recs, { sw: swMode, ua });
+  if (violations.length) throw new Error(`invariant violated, this result must not be read: ${violations.join('; ')}`);
+  console.log(`invariants: sw=${swMode}${swMode === 'block' ? ' (no answer came from a service worker)' : ' (not asserted)'}; ua=${ua ? 'applied in every load' : '(browser default, not asserted)'}`);
   console.log('PROBE-JSON-BEGIN');
-  console.log(JSON.stringify({ target: TARGET, browser: 'see first line', viewport: VIEWPORT, waitMs: WAIT_MS, loads: recs }, null, 2));
+  console.log(JSON.stringify({ target: TARGET, browser: 'see first line', swMode, userAgentRequested: ua || null, viewport: VIEWPORT, waitMs: WAIT_MS, loads: recs }, null, 2));
   console.log('PROBE-JSON-END');
   const seen = (id) => recs.filter((r) => r.requests.some((q) => q.source === id)).length;
   const chainErr = recs.filter((r) => (r.fieldErrors || []).some((e) => e.fn === 'standings:nba-parsed')).length;
