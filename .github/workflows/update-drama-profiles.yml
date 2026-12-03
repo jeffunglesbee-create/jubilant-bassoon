@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       seasons:
-        description: 'Comma-separated seasons e.g. 2022,2023,2024'
+        description: 'Comma-separated seasons, oldest first, e.g. 2023,2024,2025. Leave blank for the last three completed seasons (scripts/drama_seasons.py)'
         required: false
-        default: '2022,2023,2024'
+        default: ''
       dry_run:
         description: 'Dry run — compute but do not commit'
         required: false
@@ -35,12 +35,18 @@ jobs:
           # via a live run: "No file matched to [**/requirements.txt or
           # **/pyproject.toml]", before the real pipeline ever ran).
 
+      - name: Season window self-test (stdlib only)
+        run: python scripts/drama_seasons.py --self-test
+
       - run: pip install nfl_data_py pandas numpy
 
       - name: Run drama profile builder
         run: python scripts/drama_profile_builder.py
         env:
-          DRAMA_SEASONS: ${{ github.event.inputs.seasons || '2022,2023,2024' }}
+          # Blank on a scheduled run, so the builder takes the last three completed
+          # seasons (scripts/drama_seasons.py). A literal here could never advance:
+          # the yearly run re-read 2022-2024 until it was found on 2026-12-03.
+          DRAMA_SEASONS: ${{ github.event.inputs.seasons }}
 
       - name: Inject into field.js (regenerates index.html via sync-source.mjs)
         if: ${{ github.event.inputs.dry_run != 'true' }}

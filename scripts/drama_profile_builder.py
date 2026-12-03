@@ -3,13 +3,19 @@
 # Source of record: Drive doc 1aPuvlvLNmv1libMqkUIRrQWXBpUSzLRC
 # ("FIELD — Drama Profile Builder: Full Automation," May 20 2026).
 # Computes a per-team drama_index (32-78 scale) from real nflverse
-# play-by-play WPA. Reads DRAMA_SEASONS env var (set by GitHub Actions
-# for overrides). Outputs team_drama_profiles_nfl.json (read by
-# inject_drama_profiles.py). Prints top-10 ranking for CI log review.
+# play-by-play WPA. Seasons come from the DRAMA_SEASONS env var (comma-
+# separated, OLDEST FIRST: the recency weights follow the order given; set
+# by GitHub Actions for a manual override). When it is empty the window is
+# the last three completed NFL seasons (scripts/drama_seasons.py). Outputs
+# team_drama_profiles_nfl.json (read by inject_drama_profiles.py). Prints
+# top-10 ranking for CI log review.
 
 import json, sys, os
+from datetime import date
 import numpy as np
 import pandas as pd
+
+from drama_seasons import default_seasons  # scripts/ is sys.path[0] when this file runs as a script
 
 try:
     import nfl_data_py as nfl
@@ -18,7 +24,7 @@ except ImportError:
     sys.exit(1)
 
 _env_seasons = os.environ.get('DRAMA_SEASONS', '')
-SEASONS = [int(s.strip()) for s in _env_seasons.split(',') if s.strip()] or [2022, 2023, 2024]
+SEASONS = [int(s.strip()) for s in _env_seasons.split(',') if s.strip()] or default_seasons(date.today())
 print(f"Seasons: {SEASONS}")
 
 RECENCY_WEIGHTS = {s: w for s, w in zip(SEASONS, [0.20, 0.35, 0.45][:len(SEASONS)])}
