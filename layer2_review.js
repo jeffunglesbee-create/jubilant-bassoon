@@ -169,6 +169,10 @@ async function main() {
     console.log(`  ${ic} ${r.width}px: ${r.verdict}`);
     const issues = r.review.split('\n').find(l => /^ISSUES:/i.test(l)) || '';
     if (issues && !/none/i.test(issues)) console.log(`     ${issues}`);
+    // A verdict that is neither PASS nor FAIL (ERROR from the Courier, UNKNOWN, SKIP) keeps its cause in `review`
+    // ("Proxy 4xx: <body>", "Request failed: <message>"). Only the ISSUES line was printed, so on 2026-12-03 the first
+    // four Layer 2 results ever seen on a runner read "ERROR" and nothing else.
+    if (r.verdict !== 'PASS' && r.verdict !== 'FAIL') console.log(`     ${String(r.review).split('\n')[0].slice(0, 300)}`);
   }
 
   const summaryPath = process.env.GITHUB_STEP_SUMMARY;
