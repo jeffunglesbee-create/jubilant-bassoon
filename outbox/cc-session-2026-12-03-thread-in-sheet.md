@@ -54,6 +54,38 @@ Deploy gate run 47109181204, step "Absence-collapse ratchet (Rule 99)": `jubilan
 - `window_bridge_probe.js` (a live-site probe, `confidence-resolution-probe.yml`) cannot run here (no browser at `/opt/pw-browsers/chromium_headless_shell-1228`); it is not part of the deploy gate and this change adds no bridged name.
 
 ## NOT built, and why
-- **Commit B, one score/clock block on the live card.** Measured on the built page: the live NBA card shows the score and period in the `.card-right` pill (`2–3 Q1`), the leader-first `.score-wrap` (`3 – 2 Q1 11:13`) and the story tape line (`Pistons 3–2 Grizzlies · underway`), plus the ambient strip chip. The prototype's pill is the existing pill plus the clock (`2–3 Q1 11:13`). It touches `buildCardTimeDisplay` (smoke A394/A399 require its `${a}–${h}` templates), `buildSafeScoreWrap` (A415 and the CLS guards pre-reserve the score-wrap's grid row) and the per-poll `.game-time` patch, so it is its own commit with its own mutation and screenshots; it is the next task of this same session, not deferred work.
+- **Commit B** was built later in this same session; see the next section. Its remaining half (the other sports, and the screen-reader decision) is `docs/CC-CMD-2026-12-03-live-card-one-block-other-sports.md`.
 - The room key (`NBA` vs `nba`, ordinal ids): `docs/CC-CMD-2026-12-03-thread-room-key.md`.
 - Not changed: the relay, `GameSocket`, the 280-character and 30 s rules, PRIME-only gating of the Thread button, the rest of the bottom sheet. The sheet's two stacked drag handles (visible in the screenshots) are existing chrome, not touched.
+
+## Commit B: one score/clock block on the live NBA card
+`SW_VERSION` 2026-12-03b. Built from the owner's prototype (`docs/field_simplified_prototype.html`: pill `2–3 Q1 11:13`, status under it, `THREAD` in the foot). Read first (BUILD-ON-A): `CC-CMD-2026-07-20-score-wrap-dirty-check.md` and `...-solid-3-score-overlay-respec.md`. Neither holds or rules against this; the dirty check is kept and now skips more rebuilds (see "Measured").
+
+**Premises, each tried with one command (Rule 100).**
+| premise | command | result |
+|---|---|---|
+| the live NBA card shows the score in 3-4 places | `census.cjs` on the deployed-equivalent build, then the harness page | pill `2–3 Q1`, wrap `3 – 2` + `Q1 11:13`, story tape `Pistons 3–2 Grizzlies · underway`, drama line `Q1 11:13`: true. The census read the drama line as hidden only because that card carried `rn-featured` (`.game-card.rn-featured .card-drama-line{display:none}`); on any other live card it is visible, so it is a real fourth copy. The story tape is a moments list, left alone |
+| the drama line tracks the game | read `buildDramaLineTiers`, `indexDramaLines` | no: it is built once at render time and `indexDramaLines` only switches between baked tiers, so its `Q1 11:13` is a frozen copy next to the live pill |
+| the wrap is rebuilt on every poll today | harness check 2 on the commit-A build | red: the wrap node is replaced on a clock-only tick (the period label carries the clock, so `scoreHTML` changes every tick) |
+| the pill can carry the clock | read `buildCardTimeDisplay`, `.game-time` patch | it can, but its flash key is its own text; a clock inside it would flash every poll |
+| the pill shows OT correctly | harness check 4 on the commit-A build | red: `5–5 Q5`; the wrap's `espnPeriodLabel` is what said `OT`, so removing the wrap's period would have regressed NBA overtime |
+| the clock may sit in the `aria-live` pill | read the patch (`aria-live="polite"`, `aria-atomic`) | a per-poll clock would be announced every poll, so it is an `aria-hidden` span |
+
+**What was built (one commit).**
+- `liveNbaScoreInPill(isLive, sc, eData)`: NBA, live, a score present. One predicate, two callers.
+- `buildSafeScoreWrap(..., opts)`: with `opts.scoreInPill` the Layer-1 render omits the score row. Layers 2-4 and the fallback return keep theirs (a live card must never show no score).
+- `buildCardTimeDisplay(..., opts)`: `opts.periodLabel` replaces `prefix+period` (so NBA overtime reads `OT`); the `${a}–${h}...` templates A394/A399 require are unchanged.
+- `.game-time` patch: passes `espnPeriodLabel(...)` when the pill owns the score, and appends `<span class="gt-clock" aria-hidden="true">` after the text (the flash key excludes it). CSS `.gt-clock{display:inline-block;min-width:5ch;text-align:right;margin-left:.4em}` (an inline-block drops a leading space, found by the 390 px census reading `Q111:13`; 5ch stops the right column resizing when the clock drops to one minute digit).
+- `buildDramaLineTiers`, live branch: leaves period and clock out when `liveNbaScoreInPill(true, classifySport(game, eData), eData)`; other sports keep them. (A third caller of nothing new: the same predicate, the same `classifySport` inputs as `renderESPNScores`.)
+- Not touched: the story tape, final cards, every other sport, the card grid and `.score-wrap`'s grid row (A415 and the CLS guards green), `.score-flash` on the wrap (it no longer fires for NBA live because the wrap no longer changes on a score change; the pill's existing flash carries the signal).
+
+**Verified.**
+- Smoke 1131/0 (GAME-PILL-1..4). Mutation (Rule 90): 14 single-line mutants on copies of `index.html`, anchors unique, each red on its own GAME-PILL assertion and no other (log section E). The first run of my runner reported all 12 then-existing mutants NOT CAUGHT because smoke prints failures to stderr and the runner read stdout; fixed (both streams), re-run 12/12 then 14/14 caught.
+- Real client (`outbox/live-card-pill-harness-2026-12-03.cjs`, scratch build, relay mocked, page clock fast-forwarded 31 s per poll, 1440 px): 16/16 on the final build at 1440 px and at 390 px; 9/16 on the commit-A build (the 7 red lines are the intended ones: no clock span, wrap still holds the score row, the drama line's frozen `Q1 11:13`, wrap replaced on a clock-only tick, score change, `Q5` for overtime). 9 single-line mutants of the client (anchors unique), each red on its own check (log section D).
+- Screenshots from the harness at 1440 px and 390 px: `outbox/live-card-pill-2026-12-03-1440.png`, `...-390.png`. Both show the pill (`2–3 Q1 11:13`), the status line and no second period or clock; the story-tape line `Pistons 3–2 Grizzlies · underway` is a dated moment and was left (it also carries a score; see the follow-up CC-CMD).
+
+**Measured.** Commit-A build: the wrap replaced on every poll for a live NBA card. Commit B: replaced only when the status line or situation HTML changes. Card height 275 -> 257 px at 1440 px and 257 -> 237 px at 390 px; `.score-wrap` 40 -> 22 and 43 -> 24 px, inside the `minmax(1.5rem,auto)` row A415 reserves (24 px); `scrollWidth` equals `innerWidth` at both widths.
+
+**STAGED.**
+- Not seen on the live site with real data. Unblocked when a runner loads the deployed page in a live NBA window. Verify: a live NBA card has `.game-time .gt-clock` and no `.score-wrap .score-block`; `.game-time` text is `a–h Qn`/`OT`.
+- Other sports, and the screen-reader decision (the clock is no longer reachable on demand): `docs/CC-CMD-2026-12-03-live-card-one-block-other-sports.md`.

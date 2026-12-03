@@ -2253,11 +2253,20 @@ function fmtTime(iso){
   const tz = selectedTz==="local"?localTz():selectedTz;
   return new Date(iso).toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true});
 }
+// 2026-12-03 (owner's simplified prototype, docs/field_simplified_prototype.html): a LIVE NBA card shows
+// its score, period and clock ONCE, in the top-right pill ("2–3 Q1 11:13"). One predicate, two callers:
+// renderESPNScores (one answer, used for buildSafeScoreWrap, which drops the score row from .score-wrap,
+// and for the pill patch, which writes the clock) and buildDramaLineTiers (leaves period and clock out of
+// the drama line). Same condition as the pill's own live branch (a score is present), so the wrap never
+// drops a score the pill cannot show. Other sports and non-live states are unchanged.
+function liveNbaScoreInPill(isLive, sc, eData) {
+  return !!(isLive && sc && sc.isNBA && eData && (eData.homeScore != null || eData.awayScore != null));
+}
 // PM-19 retro: state-aware card time slot. Pre-game shows start time; live shows
 // compact score+period; final shows final score; live-without-eData shows "LIVE".
 // Replaces the prior "always show start_time" approach which left stale 8:00 PM
 // labels on game cards that had been in P2 for an hour.
-function buildCardTimeDisplay(isLive, eData, timeStr, startTimeISO) {
+function buildCardTimeDisplay(isLive, eData, timeStr, startTimeISO, opts) {
   // PM-20 Step 5: confidence glyph derived from eData.confidence (set by findScore)
   // verified -> '✓' (both sources agree), mismatch -> '⚠' (sources differ),
   // single   -> '' (no badge — current state), undefined/null -> '' (legacy)
@@ -2282,7 +2291,9 @@ function buildCardTimeDisplay(isLive, eData, timeStr, startTimeISO) {
     const a = homeFirst ? rawH : rawA;
     const h = homeFirst ? rawA : rawH;
     const pp = eData.periodPrefix || 'P';
-    const period = eData.period ? `${pp}${eData.period}` : '';
+    // opts.periodLabel: the caller's canonical label ("OT" for period 5, not "Q5") when this pill is
+    // the card's only score/period display (liveNbaScoreInPill). Absent -> the unchanged prefix+period.
+    const period = (opts && opts.periodLabel) || (eData.period ? `${pp}${eData.period}` : '');
     return `${a}–${h}${period ? ' ' + period : ''}${glyph}`;
   }
   // Live, no scoreboard data: score-tbd only in first 10min (genuine pre-score window)
@@ -20911,7 +20922,7 @@ function classifySport(game, espnScore){
 //   2. Raw score values directly from the espnScore object
 //   3. The game's tonight-finals localStorage entry (survives V2 null overwrites)
 // The result is always a <div class="score-wrap"> with at minimum a score number.
-function buildSafeScoreWrap(game, score, sportClass, sitHTML) {
+function buildSafeScoreWrap(game, score, sportClass, sitHTML, opts) {
   sitHTML = sitHTML || '';
   const _sc = sportClass || classifySport(game, score);
 
@@ -20968,13 +20979,18 @@ function buildSafeScoreWrap(game, score, sportClass, sitHTML) {
   const isSoccer = _sc.isSoccer;
   const _leftLeader  = !_n.isTied && (isSoccer ? _n.leaderScore > _n.trailerScore : true);
   const _rightLeader = !_n.isTied && isSoccer && _n.trailerScore > _n.leaderScore;
-  return `<div class="score-wrap">` +
+  // opts.scoreInPill (liveNbaScoreInPill): the top-right pill owns score + period + clock, so the
+  // score row is not repeated here. Layers 2-4 above and the fallback return keep their score row:
+  // when the narrative is unavailable the pill may be too, and a live card must never show no score.
+  const _scoreRow = (opts && opts.scoreInPill) ? '' :
     `<div class="score-block">` +
     `<span class="score-home${_leftLeader?' score-leader':''}">${_n.leaderDisplay}</span>` +
     `<span class="score-sep">–</span>` +
     `<span class="score-away${_rightLeader?' score-leader':''}">${_n.trailerDisplay}</span>` +
     _n.periodLabel +
-    `</div>` +
+    `</div>`;
+  return `<div class="score-wrap">` +
+    _scoreRow +
     (_n.statusLine ? `<div class="score-status">${_n.statusLine}</div>` : '') +
     sitHTML +
     `</div>`;
@@ -21428,7 +21444,8 @@ function renderESPNScores(){
       }
 
       // Story Score — defensive build via buildSafeScoreWrap (never blank for live/final)
-      const scoreHTML = buildSafeScoreWrap(game, score, _sc, sitHTML);
+      const _pillOwnsScore = liveNbaScoreInPill(isLive, _sc, score);
+      const scoreHTML = buildSafeScoreWrap(game, score, _sc, sitHTML, { scoreInPill: _pillOwnsScore });
 
       // NFL / NBA / NHL situation badge (down-distance, power play, shot clock)
       if(isLive && score.situation){
@@ -21647,7 +21664,8 @@ function renderESPNScores(){
           gtEl.setAttribute('aria-atomic','true');
         }
         const gtText = buildCardTimeDisplay(isLive || isFinal, score,
-          gtEl.textContent || '', game.start_time || ''); // pass start_time for score-tbd window
+          gtEl.textContent || '', game.start_time || '', // pass start_time for score-tbd window
+          _pillOwnsScore ? { periodLabel: espnPeriodLabel(_sc.periodPrefix || 'Q', score.period || 0, score.clock) } : undefined);
         if(gtText && gtText !== gtEl.dataset.lastScore){
           // Score changed — trigger flash feedback
           gtEl.dataset.lastScore = gtText;
@@ -21659,6 +21677,19 @@ function renderESPNScores(){
           }
         } else if(gtText) {
           gtEl.textContent = gtText;
+        }
+        // The clock is its own aria-hidden span, outside the flash key above (gtText has no clock, so
+        // the pill flashes on a score or period change, not every tick) and outside what the
+        // aria-live pill announces (a clock that changes every poll would be read out every poll).
+        if(_pillOwnsScore){
+          const _clk = fmtESPNClock(score.clock);
+          if(_clk){
+            const _clkEl = document.createElement('span');
+            _clkEl.className = 'gt-clock';
+            _clkEl.setAttribute('aria-hidden','true');
+            _clkEl.textContent = _clk; // the gap is CSS margin (an inline-block drops a leading space)
+            gtEl.appendChild(_clkEl);
+          }
         }
         gtEl.classList.toggle('live-t', isLive);
       }
@@ -23582,7 +23613,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-03a';
+  const SW_VERSION = '2026-12-03b';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -41283,7 +41314,9 @@ function buildDramaLineTiers(game, eData, sport){
     const moment=(moments.find(m=>m.highlight)||moments[0])?.text||'';
     const sp=(sport||game._sport||'').toLowerCase();
     let period='';
-    period=eData.period?sportContext(sp).periodFmt(eData.period,eData.clock||''):'';
+    // 2026-12-03: a live NBA card's pill already holds period and clock (liveNbaScoreInPill). This line is built
+    // at render time and never refreshed by a poll, so repeating them here left a second, frozen copy beside the live one.
+    period=(eData.period&&!liveNbaScoreInPill(true,classifySport(game,eData),eData))?sportContext(sp).periodFmt(eData.period,eData.clock||''):'';
     let trend='';try{if((getDramaTrend(gid)||0)>8)trend=' \u00b7 rising';}catch(e_){captureFieldError('drama:line-tiers-trend', e_, true);}
     if(!moment&&!period)return empty;
     const tight=trim(moment||period,38),mid=trim(join([moment,period])+trend,52),full=join([moment,period+trend,series]);

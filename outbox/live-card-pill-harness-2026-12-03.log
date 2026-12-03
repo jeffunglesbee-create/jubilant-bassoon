@@ -1,0 +1,117 @@
+live-card-pill-harness-2026-12-03: real client (scripts/build-bundle.mjs on a scratch copy), relay mocked (1 live NBA game, 1 live NHL control), page clock fast-forwarded 31 s per poll, Chromium.
+Run with:  node outbox/live-card-pill-harness-2026-12-03.cjs <built-root> <screenshot-prefix>   (VW=390 for phone width; needs a built copy of the repo and Playwright; run it from a directory where 'playwright' resolves)
+Coverage (Rule 91): 16 checks per run, 1 viewport per run (1440 and 390), 1 NBA card driven through 5 states + 1 NHL live control, relay mocked; not the live relay, no screen reader.
+
+=== A. BUILD AT 5ca7464 (commit A, before commit B), 1440px: expected RED on the intended checks ===
+live-card-pill-harness-2026-12-03 (1440px, real client, relay mocked)
+  PASS  1 live NBA card exists and is live (espn-live, pill live-t)
+  PASS  1 the pill reads away–home and the period: "2–3 Q1"
+  FAIL  1 the clock is one .gt-clock span, "11:13", aria-hidden="true"  {"pill":"2–3 Q1","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"Q1 11:13","wrap":true,"scor
+  PASS  1 .score-wrap keeps the status line ("Pistons lead Grizzlies")
+  FAIL  1 .score-wrap no longer holds the score row, the score or the period/clock label  {"pill":"2–3 Q1","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"Q1 11:13"
+  FAIL  1 the card's drama line (built at render time, never refreshed by a poll) holds no second copy of the period or clock  {"pill":"2–3 Q1","clock":null,"clockHidden":null,"clockCount":0,"flash"
+  FAIL  2 a clock-only tick updates the clock span to "10:40"  {"pill":"2–3 Q1","clock":null,"clockHidden":null,"clockCount":0,"flash":false,"liveT":true,"drama":"Q1 11:13","wrap":true,"scoreBlock":
+  PASS  2 ... leaves the pill text unchanged ("2–3 Q1")
+  PASS  2 ... does NOT flash the pill (the flash key has no clock)
+  FAIL  2 ... does NOT replace .score-wrap (dirty check still skips the rebuild)  {"pill":"2–3 Q1","clock":null,"clockHidden":null,"clockCount":0,"flash":false,"liveT":true,"drama":"Q1 11:13","wrap"
+  FAIL  3 a score change updates the pill to "2–5 Q1" and the clock to "9:05"  {"pill":"2–5 Q1","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"Q1 11:13","wrap":t
+  PASS  3 ... flashes the pill (the wrap no longer carries the signal)
+  PASS  3 ... status line still names the leader
+  FAIL  4 overtime reads "5–5 OT" (not "Q5"), clock "4:30", tied status  {"pill":"5–5 Q5","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"Q1 11:13","wrap":true,"s
+  PASS  5 control — NHL live card still has the wrap score row and period label, and no pill clock
+  PASS  6 control — NBA final: wrap score row + Final label are back, no .gt-clock in the pill
+
+FAIL  9/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, relay mocked, page clock fast-fo
+
+=== B. FINAL BUILD, 1440px ===
+live-card-pill-harness-2026-12-03 (1440px, real client, relay mocked)
+  PASS  1 live NBA card exists and is live (espn-live, pill live-t)
+  PASS  1 the pill reads away–home and the period: "2–3 Q1"
+  PASS  1 the clock is one .gt-clock span, "11:13", aria-hidden="true"
+  PASS  1 .score-wrap keeps the status line ("Pistons lead Grizzlies")
+  PASS  1 .score-wrap no longer holds the score row, the score or the period/clock label
+  PASS  1 the card's drama line (built at render time, never refreshed by a poll) holds no second copy of the period or clock
+  PASS  2 a clock-only tick updates the clock span to "10:40"
+  PASS  2 ... leaves the pill text unchanged ("2–3 Q1")
+  PASS  2 ... does NOT flash the pill (the flash key has no clock)
+  PASS  2 ... does NOT replace .score-wrap (dirty check still skips the rebuild)
+  PASS  3 a score change updates the pill to "2–5 Q1" and the clock to "9:05"
+  PASS  3 ... flashes the pill (the wrap no longer carries the signal)
+  PASS  3 ... status line still names the leader
+  PASS  4 overtime reads "5–5 OT" (not "Q5"), clock "4:30", tied status
+  PASS  5 control — NHL live card still has the wrap score row and period label, and no pill clock
+  PASS  6 control — NBA final: wrap score row + Final label are back, no .gt-clock in the pill
+
+PASS  16/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, relay mocked, page clock fast-f
+
+=== C. FINAL BUILD, 390px ===
+live-card-pill-harness-2026-12-03 (390px, real client, relay mocked)
+  PASS  1 live NBA card exists and is live (espn-live, pill live-t)
+  PASS  1 the pill reads away–home and the period: "2–3 Q1"
+  PASS  1 the clock is one .gt-clock span, "11:13", aria-hidden="true"
+  PASS  1 .score-wrap keeps the status line ("Pistons lead Grizzlies")
+  PASS  1 .score-wrap no longer holds the score row, the score or the period/clock label
+  PASS  1 the card's drama line (built at render time, never refreshed by a poll) holds no second copy of the period or clock
+  PASS  2 a clock-only tick updates the clock span to "10:40"
+  PASS  2 ... leaves the pill text unchanged ("2–3 Q1")
+  PASS  2 ... does NOT flash the pill (the flash key has no clock)
+  PASS  2 ... does NOT replace .score-wrap (dirty check still skips the rebuild)
+  PASS  3 a score change updates the pill to "2–5 Q1" and the clock to "9:05"
+  PASS  3 ... flashes the pill (the wrap no longer carries the signal)
+  PASS  3 ... status line still names the leader
+  PASS  4 overtime reads "5–5 OT" (not "Q5"), clock "4:30", tied status
+  PASS  5 control — NHL live card still has the wrap score row and period label, and no pill clock
+  PASS  6 control — NBA final: wrap score row + Final label are back, no .gt-clock in the pill
+
+PASS  16/16 checks. Coverage: 16 checks, 1 viewport (390px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, relay mocked, page clock fast-fo
+
+=== D. HARNESS MUTANTS: one line changed in field.js on the final build (anchor count 1 each), 1440px ===
+MUTANT a_predicate_all_sports | anchor count 1 | build ok | 2 FAIL line(s) | expected-red ['5 control'] -> CAUGHT
+     FAIL  5 control — NHL live card still has the wrap score row and period label, and no pill clock  {"pill":"0–1 P2","clock":"12:30","clockHidden":"true","clockCount":1,"fl
+     FAIL  15/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, r
+MUTANT b_callsite_never_in_pill | anchor count 1 | build ok | 3 FAIL line(s) | expected-red ['1 .score-wrap no longer'] -> CAUGHT
+     FAIL  1 .score-wrap no longer holds the score row, the score or the period/clock label  {"pill":"2–3 Q1","clock":"11:13","clockHidden":"true","clockCount":1,"flash":true,
+     FAIL  2 ... does NOT replace .score-wrap (dirty check still skips the rebuild)  {"pill":"2–3 Q1","clock":"10:40","clockHidden":"true","clockCount":1,"flash":false,"liveT"
+     FAIL  14/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, r
+MUTANT c_wrap_builder_ignores_opt | anchor count 1 | build ok | 3 FAIL line(s) | expected-red ['1 .score-wrap no longer'] -> CAUGHT
+     FAIL  1 .score-wrap no longer holds the score row, the score or the period/clock label  {"pill":"2–3 Q1","clock":"11:13","clockHidden":"true","clockCount":1,"flash":true,
+     FAIL  2 ... does NOT replace .score-wrap (dirty check still skips the rebuild)  {"pill":"2–3 Q1","clock":"10:40","clockHidden":"true","clockCount":1,"flash":false,"liveT"
+     FAIL  14/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, r
+MUTANT d_pill_drops_period_label | anchor count 1 | build ok | 2 FAIL line(s) | expected-red ['4 overtime'] -> CAUGHT
+     FAIL  4 overtime reads "5–5 OT" (not "Q5"), clock "4:30", tied status  {"pill":"5–5 Q5","clock":"4:30","clockHidden":"true","clockCount":1,"flash":true,"liveT":true,"dram
+     FAIL  15/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, r
+MUTANT e_clock_not_aria_hidden | anchor count 1 | build ok | 2 FAIL line(s) | expected-red ['1 the clock is one'] -> CAUGHT
+     FAIL  1 the clock is one .gt-clock span, "11:13", aria-hidden="true"  {"pill":"2–3 Q1","clock":"11:13","clockHidden":null,"clockCount":1,"flash":true,"liveT":true,"drama"
+     FAIL  15/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, r
+MUTANT f_flash_key_has_clock | anchor count 1 | build ok | 2 FAIL line(s) | expected-red ['2 ... does NOT flash'] -> CAUGHT
+     FAIL  2 ... does NOT flash the pill (the flash key has no clock)  {"pill":"2–3 Q1","clock":"10:40","clockHidden":"true","clockCount":1,"flash":true,"liveT":true,"drama":n
+     FAIL  15/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, r
+MUTANT g_dirty_check_broken | anchor count 1 | build ok | 2 FAIL line(s) | expected-red ['2 ... does NOT replace'] -> CAUGHT
+     FAIL  2 ... does NOT replace .score-wrap (dirty check still skips the rebuild)  {"pill":"2–3 Q1","clock":"10:40","clockHidden":"true","clockCount":1,"flash":false,"liveT"
+     FAIL  15/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, r
+MUTANT i_drama_keeps_period | anchor count 1 | build ok | 2 FAIL line(s) | expected-red ['1 the card'] -> CAUGHT
+     FAIL  1 the card's drama line (built at render time, never refreshed by a poll) holds no second copy of the period or clock  {"pill":"2–3 Q1","clock":"11:13","clockHidden
+     FAIL  15/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, r
+MUTANT h_clock_for_every_state | anchor count 1 | build ok | 3 FAIL line(s) | expected-red ['5 control', '6 control'] -> CAUGHT
+     FAIL  5 control — NHL live card still has the wrap score row and period label, and no pill clock  {"pill":"0–1 P2","clock":"12:30","clockHidden":"true","clockCount":1,"fl
+     FAIL  6 control — NBA final: wrap score row + Final label are back, no .gt-clock in the pill  {"pill":"5–6 F","clock":"0:00","clockHidden":"true","clockCount":1,"flash":t
+     FAIL  14/16 checks. Coverage: 16 checks, 1 viewport (1440px), 1 NBA card driven through 5 states (live, clock tick, score change, overtime, final) + 1 NHL live control, r
+
+=== E. SMOKE MUTANTS: one line changed in a copy of the final index.html, GAME-PILL-1..4 must go red (smoke prints failures to stderr; the runner reads both) ===
+CAUGHT    s1_predicate_not_nba_only | anchor 1 | GAME-PILL-1 red | other red: 0
+CAUGHT    s2_predicate_no_score_check | anchor 1 | GAME-PILL-1 red | other red: 0
+CAUGHT    s3_callsite_isLive_true | anchor 1 | GAME-PILL-1 red | other red: 0
+CAUGHT    s4_wrap_call_false | anchor 1 | GAME-PILL-2 red | other red: 0
+CAUGHT    s5_wrap_builder_ignores | anchor 1 | GAME-PILL-2 red | other red: 0
+CAUGHT    s6_fallback_loses_score_block | anchor 1 | GAME-PILL-2 red | other red: 0
+CAUGHT    s7_period_opts_ignored | anchor 1 | GAME-PILL-3 red | other red: 0
+CAUGHT    s8_patch_no_period_label | anchor 1 | GAME-PILL-3 red | other red: 0
+CAUGHT    s9_clock_not_hidden | anchor 1 | GAME-PILL-3 red | other red: 0
+CAUGHT    s10_css_no_reserve | anchor 1 | GAME-PILL-3 red | other red: 0
+CAUGHT    s11_clock_unguarded | anchor 1 | GAME-PILL-3 red | other red: 0
+CAUGHT    s12_clock_class_renamed | anchor 1 | GAME-PILL-3 red | other red: 0
+CAUGHT    s13_drama_keeps_period | anchor 1 | GAME-PILL-4 red | other red: 0
+CAUGHT    s14_drama_predicate_never | anchor 1 | GAME-PILL-4 red | other red: 0
+SMOKE MUTANTS: 14 run; 0 not caught/not run
+
+FINISHED

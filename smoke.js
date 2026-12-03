@@ -7525,6 +7525,30 @@ assert('GAME-THREAD-8 — a touch inside the thread\'s scrolling note list is th
   /if \(e\.target\?\.closest\?\.\('#bottom-sheet'\)\) return;\s*_ptrStart = e\.touches\[0\]\.clientY;/.test(html),
   '.thread-notes scrolls inside the sheet (max-height:200px); without the ownership test a finger-down swipe to read older notes drags and dismisses the sheet, and the document-level pull-to-refresh also reloads the schedule behind it (it already did on every swipe-to-dismiss)');
 
+assert('GAME-PILL-1 — one predicate decides when a live NBA card\'s top-right pill owns score, period and clock: NBA, live, a score present; renderESPNScores asks it once',
+  /function liveNbaScoreInPill\(isLive, sc, eData\) \{\s*return !!\(isLive && sc && sc\.isNBA && eData && \(eData\.homeScore != null \|\| eData\.awayScore != null\)\);\s*\}/.test(html) &&
+  /const _pillOwnsScore = liveNbaScoreInPill\(isLive, _sc, score\);/.test(html),
+  'Owner\'s simplified prototype (2026-12-03): a live NBA card shows score, period and clock once, in the pill ("2–3 Q1 11:13"). The predicate is the pill\'s own live-branch condition (a score is present) plus NBA, so the wrap never drops a score the pill cannot show; other sports and non-live states keep the wrap score row. isNBA is classifySport\'s flag (it also covers WNBA labels).');
+
+assert('GAME-PILL-2 — buildSafeScoreWrap drops the score row only in the Layer-1 narrative render when the pill owns the score; the Layer-4 fallback keeps its own score-block',
+  /function buildSafeScoreWrap\(game, score, sportClass, sitHTML, opts\)/.test(html) &&
+  /buildSafeScoreWrap\(game, score, _sc, sitHTML, \{ scoreInPill: _pillOwnsScore \}\)/.test(html) &&
+  /const _scoreRow = \(opts && opts\.scoreInPill\) \? '' :\s*`<div class="score-block">`/.test(html) &&
+  /return `<div class="score-wrap">` \+\s*_scoreRow \+\s*\(_n\.statusLine/.test(html) &&
+  /return `<div class="score-wrap"><div class="score-block">` \+\s*`<span class="score-home">\$\{rA\}<\/span>/.test(html),
+  'The status line ("Pistons lead Grizzlies") and the situation HTML stay in the wrap. When the narrative is unavailable (layers 2-4) the pill may be too, so the fallback return keeps its score row: a live card must never show no score. The wrap also stops changing on every clock tick, so the dirty check skips the rebuild.');
+
+assert('GAME-PILL-3 — the pill carries the canonical period label (OT, not Q5) and the clock in its own aria-hidden span, outside the flash key; the span reserves 5 characters',
+  /const period = \(opts && opts\.periodLabel\) \|\| \(eData\.period \? `\$\{pp\}\$\{eData\.period\}` : ''\);/.test(html) &&
+  /_pillOwnsScore \? \{ periodLabel: espnPeriodLabel\(_sc\.periodPrefix \|\| 'Q', score\.period \|\| 0, score\.clock\) \} : undefined/.test(html) &&
+  /if\(_pillOwnsScore\)\{\s*const _clk = fmtESPNClock\(score\.clock\);\s*if\(_clk\)\{\s*const _clkEl = document\.createElement\('span'\);\s*_clkEl\.className = 'gt-clock';\s*_clkEl\.setAttribute\('aria-hidden','true'\);/.test(html) &&
+  /\.gt-clock\{display:inline-block;min-width:5ch;text-align:right;margin-left:\.4em\}/.test(html),
+  'gtText (the flash key) has no clock, so the pill flashes on a score or period change and not every poll; the clock span is aria-hidden so the aria-live pill does not announce it every poll; min-width 5ch (the pill is monospace) stops the right column changing width when the clock drops to one minute digit. The wrap used to carry the OT label (espnPeriodLabel); the pill now takes it from the same function.');
+
+assert('GAME-PILL-4 — the live drama line does not repeat the period and clock when the pill owns them (same predicate, same classifySport inputs)',
+  /period=\(eData\.period&&!liveNbaScoreInPill\(true,classifySport\(game,eData\),eData\)\)\?sportContext\(sp\)\.periodFmt\(eData\.period,eData\.clock\|\|''\):'';/.test(html),
+  'buildDramaLineTiers builds the .card-drama-line text once, at render time (indexDramaLines only switches between baked tiers), so a live card carried a frozen "Q1 11:13" beside the live pill. The live NBA branch leaves period out; other sports keep it. The predicate and its inputs are the pill\'s own (renderESPNScores calls classifySport(game, score)).');
+
 assert('A-DRAMA-GATEWAY-1 — getDramaGateway exists as a function definition',
   /function getDramaGateway\(/.test(html),
   'getDramaGateway must be defined; it is the structural access point for drama data keyed on game state');

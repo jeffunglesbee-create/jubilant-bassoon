@@ -1,5 +1,19 @@
 # FIELD HANDOFF
 
+## 2026-12-03 (ET, part 2) — a live NBA card shows its score, period and clock once, in the pill
+
+`SW_VERSION` 2026-12-03b. Session doc: `outbox/cc-session-2026-12-03-thread-in-sheet.md` (section "Commit B"). Harness and recorded runs: `outbox/live-card-pill-harness-2026-12-03.cjs` / `.log`; screenshots `outbox/live-card-pill-2026-12-03-1440.png` / `-390.png`.
+
+**What changed (live NBA cards only, the part the owner's prototype shows).** The top-right pill reads `2–3 Q1` plus a separate `.gt-clock` span (`11:13`, `aria-hidden`, so the `aria-live` pill is not re-announced every poll; 5ch reserved so the column does not resize). `.score-wrap` keeps the status line (`Pistons lead Grizzlies`) and the situation HTML and no longer repeats the score row, the period or the clock. The drama line (built once at render time, never refreshed by a poll) no longer carries a frozen second copy of period and clock. NBA overtime reads `OT` in the pill (it read `Q5` there; the wrap used to say `OT`). One predicate, `liveNbaScoreInPill`, decides all of it. The wrap now changes only when the status line or situation changes, so the dirty check skips the rebuild on every clock tick (it rebuilt on every poll before). Card 18 px shorter at 1440 px, 20 px at 390 px, no horizontal overflow.
+
+**Not changed, on purpose.** Every other sport's live card (still score in the wrap and in the pill), final cards, the story tape (a list of dated moments, not the scoreboard), the app shell in the prototype (Rule 9), the wrap's `.score-flash` trigger (it no longer fires for NBA live; the pill's own flash carries a score change).
+
+**Verified.** Smoke 1131/0 (GAME-PILL-1..4; 14 single-line mutants each red on its own assertion and nothing else; my first mutation runner read only stdout and reported 12/12 "not caught", smoke prints failures to stderr, fixed and re-run), units 103/0. Real client, relay mocked, page clock fast-forwarded: 16/16 at 1440 px and 390 px; the commit-A build is red on the intended checks; 9 single-line mutants of the client each red on their own check. **STAGED:** not seen on the live site with real data (verify steps in the session doc).
+
+**Open, filed, not carried:** `docs/CC-CMD-2026-12-03-live-card-one-block-other-sports.md` (owner ruling needed: does the one-block rule extend to NHL, MLB, NFL, soccer; plus the screen-reader decision, the clock is no longer reachable on demand) and `docs/CC-CMD-2026-12-03-thread-room-key.md` (runner probe not yet run).
+
+**Next.** The runner probe in the thread-room-key CC-CMD, or the owner's ruling for the other sports; then the older backlog.
+
 ## 2026-12-03 (ET, part 1) — THREAD lives in the game detail sheet; the card keeps only its Thread button
 
 `SW_VERSION` 2026-12-03a. Session doc: `outbox/cc-session-2026-12-03-thread-in-sheet.md`. Harness and recorded runs: `outbox/thread-sheet-harness-2026-12-03.cjs` / `.log`.
@@ -14,7 +28,7 @@
 
 **Open, filed.** `docs/CC-CMD-2026-12-03-thread-room-key.md`: the thread room is keyed by the section label (`NBA`) and the card's `data-gameid`, which for schedule-built cards is a render-order ordinal (`"g"+(++_gid)`), while the poll uses the lowercased sport and the ESPN id. Two rooms per game, and probably a per-user room. HEAD behaviour, not measured on the deployed page; its first task is a runner probe.
 
-**Next.** Commit B: one score/clock block on the live card per the prototype (the pill gains the clock; the `.score-wrap` loses its duplicate score and period but keeps the status line; A394/A399/A415 and the CLS guards apply). The older backlog.
+**Next.** (Commit B was built afterwards: see part 2 above.) The older backlog.
 
 ## 2026-12-02 (ET, part 4) — the THREAD box was the thread drawer failing to close; the rest of the item is not buildable yet
 
