@@ -2231,20 +2231,12 @@ function fieldNowET() {
 }
 
 // Returns {dates, etDate, utcDate, etHour} for V2 polling.
-// Eliminates the hardcoded -4h offset that would break during EST.
-// dates: array of YYYY-MM-DD to query (deduped).
-// Evening expansion: after 4 PM ET, adds tomorrow UTC to catch
-// US evening games crossing the UTC midnight boundary.
+// Single-day mode: queries only the active FIELD day (4am ET rollover)
+// so the calendar and live poller always stay on one day at a time.
 function fieldDatesToQuery() {
   const et = fieldNowET();
-  const utcDate = new Date().toISOString().slice(0, 10);
-  const etDate = et.date;
-  const dates = utcDate === etDate ? [utcDate] : [etDate, utcDate];
-  if (et.hour >= 16) {
-    const tomorrow = new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 10);
-    if (!dates.includes(tomorrow)) dates.push(tomorrow);
-  }
-  return { dates, etDate, utcDate, etHour: et.hour };
+  const activeDate = (typeof TODAY_ISO === 'string' && TODAY_ISO) ? TODAY_ISO : et.date;
+  return { dates: [activeDate], etDate: activeDate, utcDate: et.date, etHour: et.hour };
 }
 
 // Format an ISO timestamp to user's selected timezone (ET, local, or custom)
