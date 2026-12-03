@@ -28680,7 +28680,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-03c';
+  const SW_VERSION = '2026-12-03d';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -33522,6 +33522,16 @@ async function fetchUserState() {
   try {
     const r = await fetch(`${base}/user/state?userId=${encodeURIComponent(userId)}`,
       { signal: AbortSignal.timeout(5000) });
+    // The relay's documented answer for a user it holds no state for yet IS an HTTP 404: {ok:false, error:'not initialized'}
+    // (field-relay-nba src/user-do.js _handleState; the UserDO is created by /user/init on the first meaningful action,
+    // initUserDO()). That is the normal state of a first visit, not a failure. Without this branch every first load recorded
+    // user:fetch-state "HTTP 404" in window._fieldErrors, which F04 and the desktop audits' #1 require to stay empty. Only the
+    // relay's OWN body counts: a 404 with any other body (a missing route's, or another relay 404 that is also {ok:false})
+    // is still the failure below.
+    if (r.status === 404) {
+      const notInitialized = await r.json().catch(() => null);
+      if (notInitialized && notInitialized.ok === false && notInitialized.error === 'not initialized') return null;
+    }
     if (!r.ok) {
       captureFieldError('user:fetch-state', new Error('HTTP ' + r.status), true);
       return null;

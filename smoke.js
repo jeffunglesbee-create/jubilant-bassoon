@@ -8845,5 +8845,85 @@ for (const c of ftCases) {
 assert(`A750 — coverage: executed ${ftRun.results.length} of ${ftCases.length} designed cases; ${ftSandbox.error ? 'EXTRACTION FAILED' : 'real fetchTeamRank, _readCachedRank and fieldOperation cut from the source (fetch, localStorage and captureFieldError stubbed)'}`,
   !ftRun.error && ftRun.results.length === ftCases.length, ftRun.error || ftSandbox.error || '');
 
+// ── A751 — fetchUserState, EXECUTED over the relay's real answers ─────────────
+// The same F04 / #1 family as A750. The Desktop Chrome audit's #1 held TWO entries after a clean load (run 47175020328, jobs
+// 144498380543 and 144498381011): scores:fetch-team-rank (A750) and user:fetch-state "HTTP 404". The relay's UserDO answers
+// 404 {ok:false,error:'not initialized'} for a userId it has no state for (field-relay-nba src/user-do.js _handleState, no change
+// since the 2026-11-07 history boundary and deployed since), which is the NORMAL state of every first visit: the UserDO is created
+// by /user/init on the first meaningful action (initUserDO). fetchUserState recorded that as an error on every first load.
+//
+// Every case calls fetchUserState twice, so errors and fetches are totals over two calls. The second call also proves the in-flight
+// flag is released by every path, early return included: a flag left set would make the second call return without fetching.
+// Designed cases: the documented 404 is "no state yet" with no error; a 404 that is not that answer (a missing route's non-JSON
+// body, and /context's own {ok:false,error:'Context endpoint not found'}), a 500 and a thrown fetch are still recorded failures;
+// a 200 state is stored and its affinity computed. N1 fails on the pre-fix source; N2, N3, S1 and S2 fail on a fix that swallows more
+// than the relay's own answer. Coverage is printed in the last assertion's own label (Rule 91).
+const fuSandbox = (() => {
+  try {
+    const cut = (from, to) => {
+      const i = html.indexOf(from);
+      if (i < 0) throw new Error('anchor missing: ' + from);
+      if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+      const j = html.indexOf(to, i);
+      if (j < 0) throw new Error('end anchor missing: ' + to);
+      return html.slice(i, j);
+    };
+    return { error: null, code: cut('const USER_STATE_REFETCH_MS = 60_000;', '// Hydrate each missed-peak entry with a 160-char snippet') };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const fuState = { ok: true, syncToken: 't', watchHistory: [{ sport: 'nba' }], dramaticMomentsMissed: [], picks: { totalMade: 0, totalCorrect: 0, accuracyRate: null }, updatedAt: 1 };
+const fuCases = [
+  { id: 'N1', label: "404 {ok:false,error:'not initialized'}, the relay's own words", status: 404, body: { ok: false, error: 'not initialized' }, want: { value: null, errors: 0, fetches: 2, state: 'unset' } },
+  { id: 'N2', label: 'a 404 whose body is not JSON (a missing route)', status: 404, body: undefined, want: { value: null, errors: 2, fetches: 2, state: 'unset' } },
+  { id: 'N3', label: "a 404 that is another relay route's own {ok:false} body, /context's 'Context endpoint not found'", status: 404, body: { ok: false, error: 'Context endpoint not found' }, want: { value: null, errors: 2, fetches: 2, state: 'unset' } },
+  { id: 'S1', label: '500 {ok:false,error:boom}', status: 500, body: { ok: false, error: 'boom' }, want: { value: null, errors: 2, fetches: 2, state: 'unset' } },
+  { id: 'S2', label: 'the fetch itself throws (timeout, offline)', throws: true, want: { value: null, errors: 2, fetches: 2, state: 'unset' } },
+  { id: 'R1', label: '200 with a state: stored, affinity computed', status: 200, body: fuState, want: { value: 'state', errors: 0, fetches: 2, state: 'ok+affinity' } },
+];
+const fuRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    const errors = []; let fetches = 0;
+    const ctx = { V2_RELAY_BASE: 'https://relay.test', AbortSignal, window: {},
+      getFieldUserId: () => 'user-test',
+      captureFieldError(fn, e) { errors.push(fn + ': ' + (e && e.message)); },
+      hydrateMissedRecaps: async () => {}, computeWatchAffinity: () => ({ nba: 1 }),
+      fetch: async () => {
+        fetches++;
+        if (c.throws) throw new Error('network');
+        return { ok: c.status >= 200 && c.status < 300, status: c.status,
+          json: async () => { if (c.body === undefined) throw new SyntaxError('Unexpected token <'); return c.body; } };
+      } };
+    vm.createContext(ctx);
+    vm.runInContext(input.code + '\\n;globalThis.__x = { fetchUserState };', ctx);
+    const first = await ctx.__x.fetchUserState();
+    await ctx.__x.fetchUserState();
+    const st = ctx.window._userState;
+    out.push({ id: c.id, value: first === null ? null : (first && first.ok === true ? 'state' : 'other'), errors: errors.length, fetches,
+      state: st ? (st.ok === true ? 'ok' : 'other') + (st._affinity ? '+affinity' : '') : 'unset' });
+  }
+  console.log(JSON.stringify(out));
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(2); });
+`;
+const fuRun = (() => {
+  if (fuSandbox.error) return { error: fuSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', fuRunner], {
+      input: JSON.stringify({ code: fuSandbox.code, cases: fuCases }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of fuCases) {
+  const r = fuRun.results.find((x) => x.id === c.id) || null;
+  assert(`A751/${c.id} — fetchUserState, ${c.label}: first call returns ${JSON.stringify(c.want.value)}; over two calls ${c.want.errors} recorded error(s) and ${c.want.fetches} fetch(es); window._userState ${JSON.stringify(c.want.state)}`,
+    !!r && r.value === c.want.value && r.errors === c.want.errors && r.fetches === c.want.fetches && r.state === c.want.state,
+    fuRun.error ? 'sandbox: ' + fuRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+assert(`A751 — coverage: executed ${fuRun.results.length} of ${fuCases.length} designed cases; ${fuSandbox.error ? 'EXTRACTION FAILED' : 'real fetchUserState cut from the source (fetch, captureFieldError, getFieldUserId, hydrateMissedRecaps and computeWatchAffinity stubbed)'}`,
+  !fuRun.error && fuRun.results.length === fuCases.length, fuRun.error || fuSandbox.error || '');
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);
