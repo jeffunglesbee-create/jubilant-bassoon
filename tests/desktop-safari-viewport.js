@@ -183,8 +183,12 @@ const DESKTOP = [
     }
   },
   {
-    id: '#JRN1', name: 'Journalism tab enters own viewport: journalism-mode + section visible + .main hidden',
+    id: '#JRN1', name: 'Journalism tab at >=1200px is additive: journalism-mode + section visible + .main still visible',
     fn: async (browser) => {
+      // CONTRACT (index.html "Journalism-mode visibility rules", commit 1eb7d534, 2026-06-17): the hide list is gated
+      // inside @media(max-width:1199px), so at >=1200px journalism co-resides with the schedule. D1 (1366) and D3 (1920)
+      // are both above the gate, so .main must NOT be display:none here; the full-viewport swap (.main hidden) is the
+      // mobile/iPad contract. This asserted the swap from 2026-06-15 and failed on every run from 2026-06-17.
       await browser.execute(() => {
         if (document.body.classList.contains('wc-mode') && typeof toggleWCView === 'function') {
           toggleWCView();
@@ -209,9 +213,11 @@ const DESKTOP = [
           hasJrn,
           jrnVisible: !!jrnCs && jrnCs.display !== 'none' && jrnCs.visibility !== 'hidden',
           mainHidden: !mainCs || mainCs.display === 'none',
+          width: window.innerWidth,
         };
       });
-      return { pass: state.hasJrn && state.jrnVisible && state.mainHidden, actual: state };
+      // width >= 1200 pins which side of the gate this run is on; a narrower window would hide .main by design.
+      return { pass: state.width >= 1200 && state.hasJrn && state.jrnVisible && !state.mainHidden, actual: state };
     }
   },
   {
