@@ -8925,5 +8925,88 @@ for (const c of fuCases) {
 assert(`A751 — coverage: executed ${fuRun.results.length} of ${fuCases.length} designed cases; ${fuSandbox.error ? 'EXTRACTION FAILED' : 'real fetchUserState cut from the source (fetch, captureFieldError, getFieldUserId, hydrateMissedRecaps and computeWatchAffinity stubbed)'}`,
   !fuRun.error && fuRun.results.length === fuCases.length, fuRun.error);
 
+// ── A752 — fetchNBAStandingsParsed, EXECUTED: the season it asks ESPN for, and what it does with ESPN's answers ──────────────────
+// Standings probe run 47193080601 (2026-12-03, job 144563616531, curl step): the URL the app built hardcoded season=2026, and ESPN
+// answers that with the 2025-26 FINAL table (Detroit Pistons 60-22, season.displayName "2025-26") while it was 2026-27. The same URL
+// without a season returned 2026-27 (Milwaukee Bucks 5-18, "2026-27"). Every journalism prompt that read NBA standings through
+// fetchStandingsForPrompt therefore carried last season's records. E1 pins the URL; E2 and E3 pin the chain behaviour around it:
+// ESPN's service-worker offline body (a 200 whose body has no children) must fall through to the next source rather than count as
+// "standings", and a chain that fails end to end must record the one field error the audits read. Each case calls the function twice
+// (errors and fetches are totals over both calls): E1's second call must come from the cache with no second fetch.
+// The body is shaped as the function's own sv() reads it (wins, losses, winPercent, gamesBehind), not a copy of an ESPN capture.
+const nsSandbox = (() => {
+  try {
+    const cut = (from, to) => {
+      const i = html.indexOf(from);
+      if (i < 0) throw new Error('anchor missing: ' + from);
+      if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+      const j = html.indexOf(to, i);
+      if (j < 0) throw new Error('end anchor missing: ' + to);
+      return html.slice(i, j);
+    };
+    return { error: null, code: cut('async function fetchNBAStandingsParsed() {', '// ── BDL Milestone Detection (Game Notes P2C)') };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const nsEspn = { children: [
+  { standings: { entries: [{ team: { displayName: 'Milwaukee Bucks', abbreviation: 'MIL' }, stats: [{ name: 'wins', value: 5 }, { name: 'losses', value: 18 }, { name: 'winPercent', value: 0.217 }, { name: 'gamesBehind', value: 0 }] }] } },
+  { standings: { entries: [{ team: { displayName: 'Boston Celtics', abbreviation: 'BOS' }, stats: [{ name: 'wins', value: 16 }, { name: 'losses', value: 5 }, { name: 'winPercent', value: 0.762 }, { name: 'gamesBehind', value: 0 }] }] } },
+] };
+const nsRelay = { league: { east: { teams: [{ teamCity: 'New York', teamName: 'Knicks', teamTricode: 'NYK', wins: 12, losses: 8, winPct: 0.6, gamesBehind: 2 }] }, west: { teams: [] } } };
+const nsCases = [
+  { id: 'E1', label: 'ESPN answers: 2 teams parsed, the request names no season, asks seasontype=2 and limit=100, the second call is served from the cache', espn: { status: 200, body: nsEspn }, relay: 'unused',
+    want: { value: 'teams:2:Milwaukee Bucks', errors: 0, fetches: 1, urlOk: true, cached: 'Basketball (NBA),NBA Playoffs' } },
+  { id: 'E2', label: "ESPN answers with the service worker's offline body (200, no children): falls through to the relay's 1 team, not counted as standings", espn: { status: 200, body: { error: 'offline', cached: false } }, relay: 'ok',
+    want: { value: 'teams:1:New York Knicks', errors: 0, fetches: 1 } },
+  { id: 'E3', label: 'ESPN fails (the fetch throws), the relay fails, BDL is tier-gated empty: null, and one standings:nba-parsed field error per call (a failure is not cached, so the second call retries: 2 errors, ESPN + BDL = 2 fetches per call)', espn: { throws: true }, relay: 'throws',
+    want: { value: null, errors: 2, fetches: 4 } },
+];
+const nsRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    const errors = []; const urls = [];
+    const ctx = { _relayStandingsCache: {}, FIELD_DEBUG: false, BDL_RELAY_BASE: 'https://relay.test/bdl', AbortSignal,
+      captureFieldError(fn, e) { errors.push(fn); },
+      fetchNBAStandingsViaRelay: async () => { if (c.relay === 'throws') throw new Error('relay 403'); return input.relay; },
+      fetch: async (url) => {
+        urls.push(String(url));
+        if (/site\\.api\\.espn\\.com/.test(url)) {
+          if (c.espn.throws) throw new TypeError('Failed to fetch');
+          return { ok: c.espn.status >= 200 && c.espn.status < 300, status: c.espn.status, json: async () => c.espn.body };
+        }
+        return { ok: true, status: 200, json: async () => ({ data: [] }) };   // BDL through the relay: 200, tier-gated, empty
+      } };
+    vm.createContext(ctx);
+    vm.runInContext(input.code + '\\n;globalThis.__x = { fetchNBAStandingsParsed };', ctx);
+    const first = await ctx.__x.fetchNBAStandingsParsed();
+    await ctx.__x.fetchNBAStandingsParsed();
+    const u = urls[0] || '';
+    out.push({ id: c.id, value: first === null ? null : 'teams:' + first.length + ':' + (first[0] ? first[0].team : ''), errors: errors.length, fetches: urls.length,
+      urlOk: u.startsWith('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?') && !/[?&]season=/.test(u) && /[?&]seasontype=2(&|$)/.test(u) && /[?&]limit=100(&|$)/.test(u),
+      cached: Object.keys(ctx._relayStandingsCache).join(',') });
+  }
+  console.log(JSON.stringify(out));
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(2); });
+`;
+const nsRun = (() => {
+  if (nsSandbox.error) return { error: nsSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', nsRunner], {
+      input: JSON.stringify({ code: nsSandbox.code, cases: nsCases, relay: nsRelay }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of nsCases) {
+  const r = nsRun.results.find((x) => x.id === c.id) || null;
+  const w = c.want;
+  assert(`A752/${c.id} — fetchNBAStandingsParsed, ${c.label}: first call returns ${JSON.stringify(w.value)}; over two calls ${w.errors} recorded error(s) and ${w.fetches} fetch(es)${w.urlOk ? '; the first request has no season=, has seasontype=2 and limit=100; cache keys ' + w.cached : ''}`,
+    !!r && r.value === w.value && r.errors === w.errors && r.fetches === w.fetches && (!w.urlOk || (r.urlOk === true && r.cached === w.cached)),
+    nsRun.error ? 'sandbox: ' + nsRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+assert(`A752 — coverage: executed ${nsRun.results.length} of ${nsCases.length} designed cases; ${nsSandbox.error ? 'EXTRACTION FAILED' : 'real fetchNBAStandingsParsed cut from the source (fetch, fetchNBAStandingsViaRelay, captureFieldError, _relayStandingsCache and BDL_RELAY_BASE stubbed)'}`,
+  !nsRun.error && nsRun.results.length === nsCases.length, nsRun.error);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

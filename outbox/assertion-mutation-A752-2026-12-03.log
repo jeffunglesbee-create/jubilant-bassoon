@@ -1,0 +1,30 @@
+spec A752
+X0  AS-DECLARED failed= 0  control: the source as committed, with the fix
+      declared: []
+      observed: []
+X1  AS-DECLARED failed= 1  the pre-fix source: season=2026 hardcoded again
+      declared: [A752/E1]
+      observed: [A752/E1]
+X2  AS-DECLARED failed= 1  seasontype dropped from the request
+      declared: [A752/E1]
+      observed: [A752/E1]
+X3  AS-DECLARED failed= 1  next year's version of the defect: season=2027 hardcoded
+      declared: [A752/E1]
+      observed: [A752/E1]
+X4  AS-DECLARED failed= 1  the ESPN branch no longer caches what it parsed
+      declared: [A752/E1]
+      observed: [A752/E1]
+X5  AS-DECLARED failed= 1  an empty parse counts as success (the offline body would be returned as standings)
+      declared: [A752/E2]
+      observed: [A752/E2]
+X6  AS-DECLARED failed= 1  the final field error is no longer recorded
+      declared: [A752/E3]
+      observed: [A752/E3]
+X7  AS-DECLARED failed= 2  the relay step is skipped (an empty answer instead of a request)
+      declared: [A752/E2, A752/E3]
+      observed: [A752/E2, A752/E3]
+X8  AS-DECLARED failed= 4  the extraction anchor moves (the real function can no longer be cut out)
+      declared: [A752, A752/E1, A752/E2, A752/E3]
+      observed: [A752, A752/E1, A752/E2, A752/E3]
+
+coverage: 9 of 9 mutations run; anchors unique and applied: 8 of 8 (the control has none); 9 of 9 behaved exactly as declared

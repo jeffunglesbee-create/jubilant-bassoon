@@ -23613,7 +23613,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-03d';
+  const SW_VERSION = '2026-12-03e';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -29403,9 +29403,12 @@ async function fetchNBAStandingsParsed() {
   if (_relayStandingsCache[key]) return _relayStandingsCache[key];
 
   // ESPN-first: CORS-open, no IP block, same data — relay CDN is secondary
+  // No season param: ESPN names a season by its ending year, and the hardcoded season=2026 answered with the 2025-26 FINAL table
+  // (Pistons 60-22) while 2026-27 was under way. With none, ESPN answers with the current season (Bucks 5-18, "2026-27");
+  // both measured 2026-12-03, standings probe run 47193080601. A752 pins the URL.
   try {
     const r = await fetch(
-      'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?limit=100&season=2026&seasontype=2',
+      'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?limit=100&seasontype=2',
       { signal: AbortSignal.timeout(6000) }
     );
     if (r.ok) {
