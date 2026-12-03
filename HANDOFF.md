@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-02 (ET, part 3) — the World Cup line on Scout's Pick matches the client's own league strings again
+
+`SW_VERSION` 2026-12-02e. Session doc: `outbox/cc-session-2026-12-02-wc-md-regex.md`.
+
+**What was wrong.** `b072af9` changed the "Advancement on the line" regex in `renderFieldDesk` from `/MD[23]/` to `/MD[23] /` inside the moved Scout's Pick block. All 23 World Cup league literals in the client end at the token (`... Group B · MD3`), so the changed regex matched none, and the line could never appear. Dormant outside a World Cup.
+
+**What changed.** The regex is `/MD[23]/` again. New `scripts/check-scouts-pick-wc-line.mjs` (7 assertions on the extracted regex and the 23 real strings, red on `b072af9`'s regex) and `scripts/mutate-scouts-pick-wc-line.mjs` (4 mutations, all caught), both in `deploy-gate.yml`. The earlier HANDOFF note that only "a league string ending in `MD3`" would lose the line understated it.
+
+**Open.** The NBA live-card duplication and inline THREAD box (unbuilt); the older backlog.
+
 ## 2026-12-02 (ET, part 2) — the ambient panel renders by 1200 ms again; the b072af9 handoff verified
 
 `SW_VERSION` 2026-12-02c. Fix commit `a790b36` `fix(boot): the ambient panel renders by 1200 ms again, not after the brief (5c1e83b)` (Deploy gate run 47021459477, success, including the live-site assertion). Session doc: `outbox/cc-session-2026-12-02-ambient-first-render.md`.

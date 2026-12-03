@@ -373,6 +373,16 @@ jobs:
           node scripts/check-ambient-first-render.mjs
           node scripts/mutate-ambient-first-render.mjs
 
+      # b072af9 moved Scout's Pick to the lead card of FIELD Desk and, inside the move, changed
+      # the "Advancement on the line" regex from /MD[23]/ to /MD[23] / (a trailing space). The
+      # client's own World Cup league strings end at the token ("... Group B · MD3"), so the line
+      # could never appear, and smoke, unit and the viewport audits stayed green. This evaluates
+      # the extracted regex against the real strings; the mutation step puts the space back.
+      - name: Scout's Pick's World Cup line accepts the client's own league strings
+        run: |
+          node scripts/check-scouts-pick-wc-line.mjs
+          node scripts/mutate-scouts-pick-wc-line.mjs
+
       - name: Fast smoke (smoke.js only)
         run: |
           echo "Running smoke.js structural assertions..."

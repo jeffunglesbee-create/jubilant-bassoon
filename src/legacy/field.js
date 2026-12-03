@@ -11038,7 +11038,7 @@ function renderFieldDesk(){
       const ms = (typeof _bdlMilestonesCache !== 'undefined') ? _bdlMilestonesCache?.[gameKey] : null;
       const msLine = ms ? `<div style="font-size:.64rem;color:var(--smoke);margin-top:.15rem">${ms.playerName} needs ${ms.gap} more ${ms.stat}</div>` : '';
       const isWCGame = /wc26|world cup|fifa/i.test(topPick._sport||topPick.league||'');
-      const wcLine = isWCGame && /MD[23] /.test(topPick.league||'')
+      const wcLine = isWCGame && /MD[23]/.test(topPick.league||'')
         ? `<div style="font-size:.64rem;color:var(--smoke);margin-top:.15rem">Advancement on the line</div>` : '';
       const network = gameNetwork(topPick);
       const networkLine = network ? `<span style="opacity:.6"> · ${network}</span>` : '';
@@ -23514,7 +23514,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-02d';
+  const SW_VERSION = '2026-12-02e';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
