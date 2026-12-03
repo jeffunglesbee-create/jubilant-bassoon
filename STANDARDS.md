@@ -3229,6 +3229,11 @@ governance: the unverified claim was documented, not silently shipped.
 
 ## Known CI Flakiness
 
+> **Superseded 2026-12-03. Read "Correction 2026-12-03" at the end of this
+> section first.** The text between here and the correction is kept as the
+> record of what was believed. Its conclusion ("infrastructure noise") and its
+> investigation rule are withdrawn.
+
 Desktop Chrome D1+D3 / Desktop Safari D1+D3: WebDriver Bidi "Cannot find
 context" intermittent failure on viewport assertion step. Root cause:
 browser context not ready at test start.
@@ -3250,6 +3255,88 @@ infrastructure noise — see the `continue-on-error` rationale comment in
 each workflow file. Both D1+D3 failing simultaneously with D2 passing is
 still infrastructure noise; D2 failing alongside is the signal that the
 flake escaped its envelope and the run warrants real investigation.
+
+### Correction 2026-12-03 (the "flake" was not noise, and for two months it was not even a test)
+
+**What was wrong.** "Infrastructure noise" was a conclusion reached from the
+pattern of which jobs went red, not from what any failing job printed. The
+rule above told every later reader to stop at that conclusion. Both audits are
+`continue-on-error`, so a failed job does not fail the run: of the 89 sampled
+runs (below), 86 concluded `success`, and 84 of those had a D1 or D3 job that
+had itself concluded `failure`. The 3 that concluded `failure` (2026-06-17,
+2026-11-24, 2026-12-03) were not examined. A green run was read as a passing
+audit. Nothing in the job log showed an assertion count, so nobody could see
+that none had run.
+
+**What the logs show** (method: the step outcomes of one sampled run per day of
+the Desktop Safari audit, 89 runs, 2026-06-15 to 2026-12-03, read through the
+API on 2026-12-03; the twelve job logs still retained, D1 and D3 of six dates
+from 2026-09-04 to 2026-12-02, searched for result blocks and error
+signatures; conditions: the live deployed page).
+
+- 2026-06-15 and 2026-06-16: the assertion step succeeded, D1 and D3.
+- 2026-06-17 to 2026-10-06, a deterministic stale test. The retained logs of
+  2026-09-04 and 2026-09-21 show all 13 assertions running (2 to 5 failed, 8 to
+  11 passed) and `#JRN1` failing in every one. `#JRN1` asserted that opening the
+  journalism tab hides the main column. Commit 1eb7d534 (2026-06-17) made
+  journalism additive at 1200 px and wider, on purpose, and added smoke
+  assertion A630 for it. The entry above was written the same day (fb12cf46 at
+  16:57Z added the heading; c07c57c6 at 21:13Z added "infrastructure noise" and
+  the escalation). So the test fails wherever the viewport is 1200 px or wider
+  and the assertion is reached: the four retained logs show it, and Chrome run
+  47175020328 returned `mainHidden:false` on all four attempts. The other runs
+  of that period were not read, so "every run" is not claimed. It was fixed on
+  2026-12-03 (885f9cb2): the test now asserts the contract the page has.
+- 2026-10-07 onward, no assertion ran at all. `npm install webdriverio@latest`
+  resolved to 10.x on 2026-10-05; 10.x needs Node 22.23.4 or newer and the jobs
+  ran Node 20, so `remote()` threw before the first assertion
+  (`webidl.util.markAsUncloneable is not a function` on 2026-10-07, then
+  `Cannot read properties of undefined (reading 'bind')` in the retained logs of
+  2026-10-24, 2026-11-11 and 2026-12-02). Reproduced locally against a mock
+  WebDriver server on 2026-12-03: Node 20 with webdriverio 10.2.0 gives that
+  error; Node 20 with 9.33.1, Node 22 with 10.2.0 and Node 22 with 9.33.1 each
+  run all 13 assertions. Fixed in 0d38b369 and a3990c1a (Node 22, the version
+  the lockfile pins, the assertion stderr printed into the job log).
+- The "Cannot find context" error in the original entry is not in any of the
+  twelve retained Safari logs. Searched 93 saved job logs on 2026-12-03: one
+  hit, a Chrome D1 job of 2026-12-03 (job 144528719956), seen once and not
+  explained. The stated root cause ("browser context not ready at test start")
+  is UNVERIFIED.
+- Of the 87 sampled runs from 2026-06-17 to 2026-12-03, the assertion step
+  failed in 66, the job failed before reaching it in 20, and 1 was cancelled in
+  both jobs. The causes of the 20 were not read, and no cause is claimed.
+
+**The failures that appeared once the audits really ran, each classified**
+(`outbox/cc-session-2026-12-03-safari-audit.md` has the evidence per row): a
+stale test (`#JRN1`); a race (the test asserted before any game card could
+exist); four application defects (the 404 that `/fifa-rankings` and
+`/user/state` answer on purpose was recorded as an error on every load; the
+NBA standings request hardcoded last season; every first visit reloaded itself
+once); and one environment cause (ESPN's CDN answers 403 to the
+`HeadlessChrome` user agent and 200 to a plain Chrome one; measured with a
+runner's curl and with Playwright's Chromium, and inferred, not measured, for
+the Chrome audit's own browser, whose user agent the result does not print).
+
+**Investigation rule (replaces the one above).** A failure in a viewport audit
+is real until a job log shows otherwise.
+
+1. Read the step outcomes, never the run's conclusion. Under
+   `continue-on-error` a run can end `success` while its audit job failed (84
+   of the 89 sampled runs did).
+2. An audit that ran prints `"total"`, `"passed"` and `"failed"` in the
+   assertion step. A log without those lines asserted nothing, whatever its
+   colour. The assertion stderr step prints the reason into the log.
+3. Classify every failing assertion before moving on: application defect,
+   stale test, race, or environment, with the log line that shows which. D2
+   passing next to D1 and D3 failing is not a class. "Infrastructure noise" is
+   not a class; it is what a failure is called before anyone has read it.
+4. An environment class needs evidence from the same session that failed
+   (the status and body the page received, or a runner probe of the same URL),
+   not an inference from the shape of the failure.
+
+The same blind spot exists in two more jobs of `smoke-and-verify.yml`
+(Layer 1 and Layer 3, also `continue-on-error`); see
+`docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md`.
 
 ## Rule 60 — Relay owns the data contract (RELAY-CONTRACT-A)
 
