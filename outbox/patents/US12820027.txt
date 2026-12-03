@@ -1,0 +1,71 @@
+US12820027
+Title: Private network request forwarding
+Grant date: 2026-12-01
+Assignee: United Services Automobile Association (USAA)
+Inventors: Donald E. Clemons, Christopher Thomas Wilkinson
+Source: ppubs
+PPUBS GUID: US-12820027-B1
+
+======================================================================
+CLAIMS
+======================================================================
+
+Claim 1 [independent]:
+A method comprising: connecting, by a user device, to a public network, wherein the user device communicates with a first delivery node and a second delivery node coupled to the public network; sending, by the user device via a first channel of the public network, a request to the first delivery node having a public Internet Protocol (IP) address corresponding to the public network, wherein the request includes an indication that the user device installed an application; in response to the indication that the user device installed the application and a first risk level of at least one data packet associated with the request not meeting a first risk threshold and a second risk level for the at least one data packet satisfying a second risk threshold, receiving, by via the application on the user device, a first authentication request from the second delivery node via the public network, wherein the second delivery node is coupled to the public network and a private network;  displaying, via the application on the user device, the first authentication request; sending, by the user device, first authentication data via the public network to the second delivery node, wherein responsive to the second delivery node verifying the first authentication data, the request is transmitted by the second delivery node via the private network to a server coupled to the private network and not coupled to the public network, wherein the server is different from the second delivery node; and receiving, by via the application on the user device and via a second channel different from the first channel, a second authentication request from the server for second authentication data, and displaying, via the application on the user device, the second authentication request.
+
+Claim 2 [dep on 1]:
+The method of claim 1, further comprising: sending, by the user device, the second authentication data to the server responsive to receiving the second authentication request.
+
+Claim 3 [dep on 1]:
+The method of claim 1, further comprising: receiving, by the user device, a push notification that includes the second authentication data to respond to the second authentication request.
+
+Claim 4 [dep on 1]:
+The method of claim 1, wherein the first risk level is determined based upon at least one of an origin of the at least one data packet, historical trends associated with the at least one data packet, an expired token associated with the at least one data packet, and at least one missing header element in the at least one data packet.
+
+Claim 5 [dep on 1]:
+The method of claim 1, wherein the first risk level is determined based on one or more previous transactions associated with a user operating the user device.
+
+Claim 6 [dep on 1]:
+The method of claim 1, wherein the first risk level is determined based on one or more characteristics of a user operating the user device.
+
+Claim 7 [dep on 1]:
+The method of claim 1, wherein the first authentication request is a two-factor authentication request.
+
+Claim 8 [independent]:
+A system comprising: one or more processors; and one or more memories storing instructions that, when executed by the one or more processors, cause the system to perform a process comprising: connecting, by a user device, to a public network, wherein the user device communicates with a first delivery node and a second delivery node coupled to the public network; sending, by the user device via a first channel of the public network, a request to the first delivery node having a public Internet Protocol (IP) address corresponding to the public network, wherein the request includes an indication that the user device installed an application; in response to the indication that the user device installed the application and a first risk level of at least one data packet associated with the request not meeting a first risk threshold and a second risk level for the at least one data packet satisfying a second risk threshold, receiving, by via the application on the user device, a first authentication request from the second delivery node via the public network, wherein the second delivery node is coupled to the public network and a private network;  displaying, via the application on the user device, the first authentication request; sending, by the user device, first authentication data via the public network to the second delivery node, wherein responsive to the second delivery node verifying the first authentication data, the request is transmitted by the second delivery node via the private network to a server coupled to the private network and not coupled to the public network, wherein the server is different from the second delivery node; receiving, by via the application the user device and via a second channel different from the first channel, a second authentication request from the server for second authentication data; and displaying, via the application on the user device, the second authentication request.
+
+Claim 9 [dep on 8]:
+The system of claim 8, wherein the process further comprises: sending, by the user device, the second authentication data to the server responsive to receiving the second authentication request.
+
+Claim 10 [dep on 8]:
+The system of claim 8, wherein the process further comprises: receiving, by the user device, a push notification that includes the second authentication data to respond to the second authentication request.
+
+Claim 11 [dep on 8]:
+The system of claim 8, wherein the first risk level is determined based upon at least one of an origin of the at least one data packet, historical trends associated with the at least one data packet, an expired token associated with the at least one data packet, and at least one missing header element in the at least one data packet.
+
+Claim 12 [dep on 8]:
+The system of claim 8, wherein the first risk level is determined based on one or more previous transactions associated with a user operating the user device.
+
+Claim 13 [dep on 8]:
+The system of claim 8, wherein the first risk level is determined based on one or more characteristics of a user operating the user device.
+
+Claim 14 [dep on 8]:
+The system of claim 8, wherein the first authentication request is a two-factor authentication request.
+
+Claim 15 [independent]:
+A non-transitory computer-readable medium storing instructions that, when executed by a computing system, cause the computing system to perform operations comprising: connecting, by a user device, to a public network, wherein the user device communicates with a first delivery node and a second delivery node coupled to the public network; sending, by the user device via a first channel of the public network, a request to the first delivery node having a public Internet Protocol (IP) address corresponding to the public network, wherein the request includes an indication that the user device installed an application; in response to the indication that the user device installed the application and a first risk level of at least one data packet associated with the request not meeting a first risk threshold and a second risk level for the at least one data packet satisfying a second risk threshold, receiving, by via the application on the user device, a first authentication request from the second delivery node via the public network, wherein the second delivery node is coupled to the public network and a private network;  displaying, via the application on the user device, the first authentication request; sending, by the user device, first authentication data via the public network to the second delivery node, wherein responsive to the second delivery node verifying the first authentication data, the request is transmitted by the second delivery node via the private network to a server coupled to the private network and not coupled to the public network, wherein the server is different from the second delivery node; receiving, by via the application on the user device and via a second channel different from the first channel, a second authentication request from the server for second authentication data; and displaying, via the application on the user device, the second authentication request.
+
+Claim 16 [dep on 15]:
+The non-transitory computer-readable medium of claim 15, wherein the operations further comprise: sending, by the user device, the second authentication data to the server responsive to receiving the second authentication request.
+
+Claim 17 [dep on 15]:
+The non-transitory computer-readable medium of claim 15, wherein the operations further comprise: receiving, by the user device, a push notification that includes the second authentication data to respond to the second authentication request.
+
+Claim 18 [dep on 15]:
+The non-transitory computer-readable medium of claim 15, wherein the first risk level is determined based upon at least one of an origin of the at least one data packet, historical trends associated with the at least one data packet, an expired token associated with the at least one data packet, and at least one missing header element in the at least one data packet.
+
+Claim 19 [dep on 15]:
+The non-transitory computer-readable medium of claim 15, wherein the first risk level is determined based on one or more previous transactions associated with a user operating the user device.
+
+Claim 20 [dep on 15]:
+The non-transitory computer-readable medium of claim 15, wherein the first risk level is determined based on one or more characteristics of a user operating the user device, and wherein the first authentication request is a two-factor authentication request.

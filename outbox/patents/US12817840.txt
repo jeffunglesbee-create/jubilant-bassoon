@@ -1,0 +1,47 @@
+US12817840
+Title: Transaction-level knowledge graph generator framework for application log data processing
+Grant date: 2026-12-01
+Assignee: Wells Fargo Bank, N.A.
+Inventors: Kasiperumal Achappan, Ramya Balasubramanian, Rajagopalan Krishnamoorthy
+Source: ppubs
+PPUBS GUID: US-12817840-B2
+
+======================================================================
+CLAIMS
+======================================================================
+
+Claim 1 [independent]:
+A system comprising: one or more processors; and one or more memories including instructions executable by the one or more processors to cause the one or more processors to: receive an input record, wherein the input record includes a duration load value and a unique customer identifier; load a configuration file comprising commands that cause the one or more processors to: query a data source to extract application log data associated with the unique customer identifier and recorded within the duration load value; and execute an objectless graph mapping process to evaluate raw data fields of the application log data to dynamically generate a script that writes properties of the application log data directly into a graph data object, wherein the graph data object comprises a set of components connected by a set of edges, wherein a combination of the set of components defines a type of transaction and each edge in the set of edges represents a relationship between connected components of the set of components, and wherein each component in the set of components comprises a respective application log data entry extracted based on the duration load value and including an event status field defining a success or a failure of a computing action associated with the component;  traverse the graph data object via the set of edges to identify one or more anomalous components in the graph data object comprising analyzing each event status field for each component and labeling each component comprising a failed event status field as anomalous; and output a signal associated with an indication of the one or more identified anomalous components.
+
+Claim 2 [dep on 1]:
+The system of claim 1, wherein each component of the set of components further comprises a computing action associated with the type of transaction.
+
+Claim 3 [dep on 1]:
+The system of claim 1, wherein the duration load value comprises a start load value and an end load value defining a timing window, wherein the system is further configured to: filter the application log data to remove application log data that is outside the timing window.
+
+Claim 4 [dep on 3]:
+The system of claim 3, wherein the set of components are hierarchically arranged in the graph data object based on the timing window, such that each component is ordered in a sequential order, wherein the system is further configured to: output, for display on a user computing device, a visualization object associated with the graph data object.
+
+Claim 5 [dep on 1]:
+The system of claim 1, wherein the input record comprises a file comprising comma separated values.
+
+Claim 6 [dep on 1]:
+The system of claim 1, wherein the system is further configured to: transform the application log data to a structured format prior to mapping the application log data to the graph data object.
+
+Claim 7 [independent]:
+A method comprising: receiving, by a processor, an input record, wherein the input record includes a duration load value and a unique customer identifier; loading, by the processor, a configuration file comprising commands that cause the processor to: query a data source to extract application log data associated with the unique customer identifier and recorded within the duration load value; and execute an objectless graph mapping process to evaluate raw data fields of the application log data to dynamically generate a script that writes properties of the application log data directly into a graph data object, wherein the graph data object comprises a set of components connected by a set of edges, wherein a combination of the set of components defines a type of transaction and each edge in the set of edges represents a relationship between connected components of the set of components, and wherein each component in the set of components comprises a respective application log data entry extracted based on the duration load value and including an event status field defining a success or a failure of a computing action associated with the component;  traversing, by the processor, the graph data object via the set of edges to identify one or more anomalous components in the graph data object comprising analyzing each event status field for each component and labeling each component comprising a failed event status field as anomalous; and outputting, by the processor, a signal associated with an indication of the one or more identified anomalous components.
+
+Claim 8 [dep on 7]:
+The method of claim 7, wherein each component of the set of components further comprises a computing action associated with the type of transaction.
+
+Claim 9 [dep on 7]:
+The method of claim 7, wherein the duration load value comprises a start load value and an end load value defining a timing window, wherein the method further comprises: filtering the application log data to remove application log data that is outside the timing window.
+
+Claim 10 [dep on 9]:
+The method of claim 9, wherein the set of components are hierarchically arranged in the graph data object based on the timing window, such that each component is ordered in a sequential order, wherein the method further comprises: outputting, for display on a user computing device, a visualization object associated with the graph data object.
+
+Claim 11 [dep on 7]:
+The method of claim 7, further comprising: transforming the application log data to a structured format prior to mapping the application log data to the graph data object.
+
+Claim 12 [independent]:
+A non-transitory computer-readable medium comprising program code that is executable by a processor to cause the processor to: receive an input record, wherein the input record includes a duration load value and a unique customer identifier; load a configuration file comprising commands that cause the processor to: query a data source to extract application log data associated with the unique customer identifier and recorded within the duration load value; and execute an objectless graph mapping process to evaluate raw data fields of the application log data to dynamically generate a script that writes properties of the application log data directly into a graph data object, wherein the graph data object comprises a set of components connected by a set of edges, wherein a combination of the set of components defines a type of transaction and each edge in the set of edges represents a relationship between connected components of the set of components, and wherein each component in the set of components comprises a respective application log data entry extracted based on the duration load value and including an event status field defining a success or a failure of a computing action associated with the component;  traverse the graph data object via the set of edges to identify one or more anomalous components in the graph data object comprising analyzing each event status field for each component and labeling each component comprising a failed event status field as anomalous; and output a signal associated with an indication of the one or more identified anomalous components.

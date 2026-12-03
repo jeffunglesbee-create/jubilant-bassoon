@@ -1,0 +1,143 @@
+{
+  "_ppubs_guid": "US-12820121-B1",
+  "_ppubs_type": "USPAT",
+  "_source": "ppubs",
+  "assignees": [
+    {
+      "assignee_organization": "Morgan Stanley Services Group Inc."
+    }
+  ],
+  "claims": [
+    {
+      "claim_dependent": null,
+      "claim_sequence": 1,
+      "claim_text": "A method of detecting or handling online anomalies in a distributed computing environment, comprising: receiving an input vector representing a transaction associated with a user account; obtaining a concentric profile associated with the user account, including a plurality of profiles representing transaction data across logins or network addresses in a predetermined period at a plurality of granularities; applying a machine learning model trained on normal transactions to the input vector with the concentric profile, the machine learning model being invoked in a first mode to generate a normal counterfactual that represents a normal transaction; computing a drift score for the input vector based on the concentric profile and the normal counterfactual; determining whether the transaction is anomalous based on the drift score and a detection threshold; upon determining that the transaction is anomalous, reversing the transaction, suspending the user account, or downgrading privileges of the user account based on a difference between the input vector and the normal counterfactual; applying the machine learning model to a plurality of normal transactions and their corresponding concentric profiles, the machine learning model being invoked in a second mode to generate a plurality of borderline counterfactuals that represent borderline transactions; updating the detection threshold based on the plurality of borderline counterfactuals, wherein the method is performed by one or more processors."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 2,
+      "claim_text": "The method of claim 1, the transaction including an interaction with a user interface or a call to an application programming interface."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 3,
+      "claim_text": "The method of claim 1, further comprising: fitting a global probability distribution to a global set of normal transactions; computing a concatenation of parameters of the global probability distribution as a global profile of the plurality of profiles; determining a global likelihood function from the global probability distribution."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 4,
+      "claim_text": "The method of claim 1, further comprising computing a cohort profile of the plurality of profiles based on a subset of normal transactions associated with a cohort including the user account."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 5,
+      "claim_text": "The method of claim 1, further comprising computing an individual profile of the plurality of profiles using a temporal encoder."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 6,
+      "claim_text": "The method of claim 1, further comprising training the machine learning model with abnormal-to-normal pairs for the first mode and with normal-to-abnormal pairs for the second mode."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 7,
+      "claim_text": "The method of claim 1, further comprising training the machine learning model with an objective function that includes a loss function of a ground-truth vector and a specific counterfactual generated for a given vector and a difference function of the given vector and the specific counterfactual."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 8,
+      "claim_text": "The method of claim 1, the computing comprising applying a likelihood function corresponding to a profile of the plurality of profiles to the input vector and a difference function to the input vector and the normal counterfactual."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 9,
+      "claim_text": "The method of claim 1, the providing comprising indicating a larger contribution to determining that the transaction is anomalous by a feature that leads to a bigger difference between the input vector and the normal counterfactual than another feature."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 10,
+      "claim_text": "The method of claim 1, the updating comprising fitting a tail distribution to exceedance of drift scores of the plurality of borderline counterfactuals and actual transactions."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 11,
+      "claim_text": "The method of claim 1, further comprising updating the machine learning model using reinforcement learning that rewards a smaller number of edits between a given vector and a specific counterfactual generated for the given vector."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 12,
+      "claim_text": "The method of claim 1, further comprising updating concentric profiles associated with all user accounts according to a schedule."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 13,
+      "claim_text": "A system for detecting or handling online anomalies in a distributed computing environment, comprising: a memory; one or more processors coupled to the memory and configured to perform: receiving an input vector representing a transaction associated with a user account; obtaining a concentric profile associated with the user account, including a plurality of profiles representing transaction data across logins or network addresses in a predetermined period at a plurality of granularities; applying a machine learning model trained on normal transactions to the input vector with the concentric profile, the machine learning model being invoked in a first mode to generate a normal counterfactual that represents a normal transaction; computing a drift score for the input vector based on the concentric profile and the normal counterfactual; determining whether the transaction is anomalous based on the drift score and a detection threshold; , upon determining that the transaction is anomalous, reversing the transaction, suspending the user account, or downgrading privileges of the user account based on a difference between the input vector and the normal counterfactual; applying the machine learning model to a plurality of normal transactions and their corresponding concentric profiles, the machine learning model being invoked in a second mode to generate a plurality of borderline counterfactuals that represent borderline transactions; updating the detection threshold based on the plurality of borderline counterfactuals."
+    },
+    {
+      "claim_dependent": 13,
+      "claim_sequence": 14,
+      "claim_text": "The system of claim 13, the one or more processed further configured to perform: fitting a global probability distribution to a global set of normal transactions; computing a concatenation of parameters of the global probability distribution as a global profile of the plurality of profiles; determining a global likelihood function from the global probability distribution."
+    },
+    {
+      "claim_dependent": 13,
+      "claim_sequence": 15,
+      "claim_text": "The system of claim 13, the one or more processed further configured to perform computing a cohort profile of the plurality of profiles based on a subset of normal transactions associated with a cohort including the user account."
+    },
+    {
+      "claim_dependent": 13,
+      "claim_sequence": 16,
+      "claim_text": "The system of claim 13, the one or more processed further configured to perform training the machine learning model with abnormal-to-normal pairs for the first mode and with normal-to-abnormal pairs for the second mode."
+    },
+    {
+      "claim_dependent": 13,
+      "claim_sequence": 17,
+      "claim_text": "The system of claim 13, the one or more processed further configured to perform training the machine learning model with an objective function that includes a loss function of a ground-truth vector and a specific counterfactual generated for a given vector and a difference function of the given vector and the specific counterfactual."
+    },
+    {
+      "claim_dependent": 13,
+      "claim_sequence": 18,
+      "claim_text": "The system of claim 13, the computing comprising applying a likelihood function corresponding to a profile of the plurality of profiles to the input vector and a difference function to the input vector and the normal counterfactual."
+    },
+    {
+      "claim_dependent": 13,
+      "claim_sequence": 19,
+      "claim_text": "The system of claim 13, the providing comprising indicating a larger contribution to determining that the transaction is anomalous by a feature that leads to a bigger difference between the input vector and the normal counterfactual than another feature."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 20,
+      "claim_text": "A non-transitory, computer-readable storage medium storing one or more sequences of instructions which when executed cause one or more processor to perform: receiving an input vector representing a transaction associated with a user account; obtaining a concentric profile associated with the user account, including a plurality of profiles representing transaction data across logins or network addresses in a predetermined period at a plurality of granularities; applying a machine learning model trained on normal transactions to the input vector with the concentric profile, the machine learning model being invoked in a first mode to generate a normal counterfactual that represents a normal transaction; computing a drift score for the input vector based on the concentric profile and the normal counterfactual; determining whether the transaction is anomalous based on the drift score and a detection threshold; upon determining that the transaction is anomalous, reversing the transaction, suspending the user account, or downgrading privileges of the user account based on a difference between the input vector and the normal counterfactual; applying the machine learning model to a plurality of normal transactions and their corresponding concentric profiles, the machine learning model being invoked in a second mode to generate a plurality of borderline counterfactuals that represent borderline transactions; updating the detection threshold based on the plurality of borderline counterfactuals."
+    }
+  ],
+  "examiners": [
+    {
+      "examiner_name_first": "Dave",
+      "examiner_name_last": "Misir"
+    }
+  ],
+  "inventors": [
+    {
+      "inventor_name_first": "Rajalakshmi",
+      "inventor_name_last": "Gandhimohan"
+    },
+    {
+      "inventor_name_first": "Hamza Abubakar",
+      "inventor_name_last": "Kheruwala"
+    },
+    {
+      "inventor_name_first": "Erisa",
+      "inventor_name_last": "Caka"
+    },
+    {
+      "inventor_name_first": "Sanjay K.",
+      "inventor_name_last": "Rout"
+    },
+    {
+      "inventor_name_first": "Sujit",
+      "inventor_name_last": "Eapen"
+    }
+  ],
+  "patent_date": "2026-12-01",
+  "patent_id": "12820121",
+  "patent_title": "Detecting and handling online anomalies"
+}

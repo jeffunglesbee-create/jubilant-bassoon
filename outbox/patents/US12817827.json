@@ -1,0 +1,127 @@
+{
+  "_ppubs_guid": "US-12817827-B1",
+  "_ppubs_type": "USPAT",
+  "_source": "ppubs",
+  "assignees": [
+    {
+      "assignee_organization": "Akamai Technologies, Inc."
+    }
+  ],
+  "claims": [
+    {
+      "claim_dependent": null,
+      "claim_sequence": 1,
+      "claim_text": "A method for replicating a file from a source location to a destination location across a distributed set of nodes, each such node supporting a file transfer process, the file comprising a set of fragments constituting the file, comprising: responsive to publication of a job file, the job file having been created in association with receipt of the file at the source location, the job file including identification of the destination location, and the set of fragments, performing the following sub-steps at each file transfer process: (a) determining whether the file is present in the destination location; (b) upon determining that the file is not present in the destination location, determining whether a logical file representation of the file exists; (c) upon determining that no logical file representation of the file exists, creating the logical file representation; (d) determining whether the logical file representation created in step (c) is unique; (e) upon determining that the logical file representation created in step (c) is not unique, resolving a conflict between the logical file representation and one or more other logical file representation(s) to determine a final logical file representation; (f) thereafter, determining, based on the final logical file representation, what fragments are missing from the file at the destination location; (g) upon determining that there is a missing fragment, retrieve the missing fragment from an available source, and transfer the missing fragment to the destination location; (h) repeating at least steps (f) and (g) until a determination is made that the file at the destination location is complete;  wherein the file transfer processes operate independently of one another."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 2,
+      "claim_text": "The method as described in claim 1, wherein the available source is the source location."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 3,
+      "claim_text": "The method as described in claim 1, wherein the available source is an intermediary node in the distributed set of nodes that receives a fragment along a delivery path that begins at the source location."
+    },
+    {
+      "claim_dependent": 3,
+      "claim_sequence": 4,
+      "claim_text": "The method as described in claim 3, wherein the intermediary node is an edge node of a Content Delivery Network (CDN)."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 5,
+      "claim_text": "The method as described in claim 1, wherein the distributed set of nodes are compute nodes of a distributed compute network."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 6,
+      "claim_text": "The method as described in claim 1, wherein replicating the file from the source location to the destination location includes transfer by one of the file transfer processes of a collection of two or more fragments of the file as a multi-part transfer."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 7,
+      "claim_text": "The method as described in claim 1, wherein the conflict between logical file representations is determined by applying a conflict resolution rule."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 8,
+      "claim_text": "The method as described in claim 1, wherein a size of a file fragment is at least an order of magnitude smaller than a size of the file."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 9,
+      "claim_text": "The method as described in claim 1, wherein a subset of the set of distributed nodes operate within a region of the set of distributed nodes."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 10,
+      "claim_text": "The method as described in claim 9, further including vertically scaling a processing capacity of at least one node within the region prior to instantiating one or more of the set of file transfer processes."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 11,
+      "claim_text": "The method as described in claim 9, further including horizontally scaling the region to include an additional node prior to instantiating one or more of the set of file transfer processes."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 12,
+      "claim_text": "The method as described in claim 9, further including vertically scaling a processing capacity of at least one node within the region and horizontally scaling the region to include an additional node prior to instantiating one or more of the set of file transfer processes."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 13,
+      "claim_text": "The method as described in claim 1, wherein the source location is a node of the distributed set of nodes."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 14,
+      "claim_text": "The method as described in claim 1, wherein the job file includes a checksum for each fragment of the file."
+    },
+    {
+      "claim_dependent": 14,
+      "claim_sequence": 15,
+      "claim_text": "The method as described in claim 14, wherein the missing fragment is transferred only when the checksum for the missing fragment is first validated."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 16,
+      "claim_text": "The method as described in claim 1, wherein the file is replicated from the source location to the destination location at least in part over one or more delivery paths of an overlay network."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 17,
+      "claim_text": "A file replication system operating between a source location and a destination location, comprising: a distributed set of nodes, wherein a node comprises at least one physical or virtual machine, and computer memory holding computer program instructions, the computer program instructions comprising program code configured as a file transfer process; wherein a set of file transfer processes across the distributed set of nodes operate independently of one another, wherein a behavior of a given file transfer process in the set of file transfer processes depends on a logical file representation accessible from the destination location, and wherein the given file transfer process is configured to download a fragment of a file from a first location to a second location along a delivery path between the source location and the destination location and without regard to how the fragment arrived in the first location; the set of file transfer processes operating on a set of fragments instead of on the file, thereby replicating the file from the source location to the destination location."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 18,
+      "claim_text": "A method for replicating a file from a source location to a destination location across a distributed set of nodes, each such node supporting a file transfer process, the file comprising a set of fragments constituting the file, comprising: responsive to publication of a job file, the job file including identification of the destination location, and the set of fragments, performing the following sub-steps at each of a set of active file transfer processes: (a) determining whether the file is present in the destination location; (b) upon determining that the file is not present in the destination location, obtaining a logical file representation from the destination location; (c) determining, based on the logical file representation, what fragments are missing from the file at the destination location; (d) upon determining that there is a missing fragment, retrieving the missing fragment from an available source; (e) upon verifying an integrity of the missing fragment retrieved from the available source, transferring the missing fragment to the destination location; and (f) repeating at least steps (c) through (e) until a determination is made that the file at the destination location is complete; and  wherein the file transfer processes in the set of active file transfer processes operate independently of one another."
+    },
+    {
+      "claim_dependent": 18,
+      "claim_sequence": 19,
+      "claim_text": "The method as described in claim 18, further including an active file transfer process initiating finalizing the file at the destination location, wherein finalizing includes issuing an instruction to reconstitute the file from the set of fragments."
+    },
+    {
+      "claim_dependent": 18,
+      "claim_sequence": 20,
+      "claim_text": "The method as described in claim 18, wherein the available source is one of a set of available sources that includes the source location, and at least one alternate location within the distributed set of nodes."
+    }
+  ],
+  "examiners": [
+    {
+      "examiner_name_first": "Eddy",
+      "examiner_name_last": "Cheung"
+    }
+  ],
+  "inventors": [
+    {
+      "inventor_name_first": "Harald",
+      "inventor_name_last": "Kadaroesman"
+    }
+  ],
+  "patent_date": "2026-12-01",
+  "patent_id": "12817827",
+  "patent_title": "Asymmetric accelerated file replication service in a distributed computing environment"
+}
