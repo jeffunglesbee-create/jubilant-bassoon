@@ -284,6 +284,17 @@ async function run() {
     }
     if (!ready) console.error('[desktop-safari] WARNING: _fieldDataReady never became true');
     await browser.pause(2000);
+    // _fieldDataReady is set after the FIRST render, which is built from hardcoded data; the relay's schedule lands
+    // after it. The Chrome sibling of this audit asserted at this point with 0 game cards, 0 filter buttons and no
+    // .games-list on run 47175020328 (D3 attempt 1). Wait, bounded, for the cards the assertions read, and print the
+    // wait: cardsAtStart 0 with cardWaitMs 20000 means the cards never came.
+    let cardsAtStart = 0, cardWaitMs = 0;
+    for (;;) {
+      cardsAtStart = await browser.execute(() => document.querySelectorAll('.game-card').length);
+      if (cardsAtStart > 0 || cardWaitMs >= 20000) break;
+      await browser.pause(500);
+      cardWaitMs += 500;
+    }
 
     const results = [];
     for (const a of assertions) {
@@ -302,6 +313,8 @@ async function run() {
       viewport: { width: VP.width, height: VP.height },
       timestamp: new Date().toISOString(),
       dataReady: ready,
+      cardsAtStart,
+      cardWaitMs,
       total: results.length,
       passed: results.filter(r => r.pass).length,
       failed: results.filter(r => !r.pass).length,
