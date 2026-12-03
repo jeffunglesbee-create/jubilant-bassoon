@@ -7298,10 +7298,19 @@ function fieldNowET() {
 // Returns {dates, etDate, utcDate, etHour} for V2 polling.
 // Single-day mode: queries only the active FIELD day (4am ET rollover)
 // so the calendar and live poller always stay on one day at a time.
+// The slate day is derived from the clock on EVERY call. It must not be read
+// from TODAY_ISO: that is assigned once at page load, so a tab left open across
+// 04:00 ET would keep polling the old day (821eab4 did, and the check in
+// scripts/check-field-dates-to-query.mjs pins it). utcDate is the real UTC date:
+// fetchV2AllScores compares a final game's UTC start date to it, and a game that
+// starts after 19:00 ET has tomorrow's UTC date (821eab4 returned the ET date
+// here and the guard dropped such finals until midnight ET).
+// docs/CC-CMD-2026-10-24-slate-day-has-three-owners.md covers the rest of the
+// slate-day readers (TODAY_ISO's lifetime, the rollover watcher, the injector).
 function fieldDatesToQuery() {
   const et = fieldNowET();
-  const activeDate = (typeof TODAY_ISO === 'string' && TODAY_ISO) ? TODAY_ISO : et.date;
-  return { dates: [activeDate], etDate: activeDate, utcDate: et.date, etHour: et.hour };
+  const activeDate = fieldTodayIso(new Date());
+  return { dates: [activeDate], etDate: activeDate, utcDate: new Date().toISOString().slice(0, 10), etHour: et.hour };
 }
 
 // Format an ISO timestamp to user's selected timezone (ET, local, or custom)
@@ -28579,7 +28588,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-02a';
+  const SW_VERSION = '2026-12-02b';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)

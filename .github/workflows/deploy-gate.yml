@@ -352,6 +352,17 @@ jobs:
           node scripts/check-v2-section-inject.mjs
           node scripts/mutate-v2-section-inject.mjs
 
+      # 821eab4 made fieldDatesToQuery read TODAY_ISO (assigned once at page
+      # load) and return the ET date as utcDate. A tab open across 04:00 ET kept
+      # polling the old day, and a final game that started after 19:00 ET was
+      # dropped by the stale-final guard until midnight ET. Smoke, unit and the
+      # viewport audits all stayed green; this check is the instrument that was
+      # missing, and the mutation step reverts each half and confirms it goes red.
+      - name: The V2 poll asks for the slate day, from the clock
+        run: |
+          node scripts/check-field-dates-to-query.mjs
+          node scripts/mutate-field-dates-to-query.mjs
+
       - name: Fast smoke (smoke.js only)
         run: |
           echo "Running smoke.js structural assertions..."
