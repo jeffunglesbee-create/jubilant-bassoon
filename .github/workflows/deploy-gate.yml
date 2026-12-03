@@ -363,6 +363,15 @@ jobs:
           node scripts/check-field-dates-to-query.mjs
           node scripts/mutate-field-dates-to-query.mjs
 
+      # 5c1e83b removed the fixed 1200 ms ambient-panel render as a "duplicate", so the
+      # panel's first paint followed initFIELDBrief's network calls (and never came if one
+      # did not settle). Nothing observed the timing; this check runs the real timer block
+      # on a virtual clock, and the mutation step puts the defect back and confirms red.
+      - name: The ambient panel's first render is not hostage to the brief
+        run: |
+          node scripts/check-ambient-first-render.mjs
+          node scripts/mutate-ambient-first-render.mjs
+
       - name: Fast smoke (smoke.js only)
         run: |
           echo "Running smoke.js structural assertions..."
