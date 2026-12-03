@@ -10,7 +10,7 @@
 
 **Not live (STAGED, Rule 74).** The job's commit starts no workflow (0 runs for its SHA), and the deployed page still shows the 2022–2024 block (KC 56.2, CHI 58.3, ATL 78, MIN 69.8). A manual `deploy-gate` dispatch would ship only that two-line block (measured against the last deployed commit); my attempt was denied by the permission classifier and I did not route around it.
 
-**Open, filed.** `docs/CC-CMD-2026-12-03-deploy-rolled-drama-profiles.md` (HELD on the owner's word: dispatch, wait, read the deployed block). Not changed, on purpose, and listed in the session doc: the job still cannot ship its own commit, the `seasons` override does not check its order, and its `git push` has no retry.
+**Open, filed.** `docs/CC-CMD-2026-12-03-deploy-rolled-drama-profiles.md` (HELD on the owner's word: dispatch, wait, read the deployed block). Not changed, on purpose, and listed in the session doc: the job still cannot ship its own commit, the `seasons` override does not check its order, and its `git push` has no retry. Also seen on the way, not from this change and not touched: the Desktop Safari audit's D1 step has been failing identically (`reading 'bind'`, no assertion ran) in today's earlier runs, hidden by `continue-on-error`; its D3 job never got a runner on `ccb91ce2`. Evidence in the session doc.
 
 **Next.** The owner's word on the deploy; then the older backlog.
 
