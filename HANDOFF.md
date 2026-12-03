@@ -1,5 +1,19 @@
 # FIELD HANDOFF
 
+## 2026-12-02 (ET) — the V2 poll asks for the slate day from the clock; the UI-fixes handoff verified
+
+`SW_VERSION` 2026-12-02b. Fix commit `2e8d8ce` `fix(calendar): the V2 poll asks for the slate day from the clock, and utcDate is the UTC date again` (Deploy gate run 47013206107, success, including the live-site assertion). Session doc: `outbox/cc-session-2026-12-02-slate-day-poll.md`. CC-CMD: `docs/CC-CMD-2026-10-24-slate-day-has-three-owners.md` (now PARTIAL: TASK 1's first bullet done, the rest FILED).
+
+**What was wrong.** `821eab4` (the previous session's single-day calendar) made `fieldDatesToQuery` read `TODAY_ISO`, assigned once at page load, and return the ET date as `utcDate`. A tab open across 04:00 ET kept polling the old day, and a final game that started after 19:00 ET was dropped by `fetchV2AllScores`' stale-final guard until midnight ET. Smoke, unit and the viewport audits stayed green because A580/A581 only check that `fieldNowET` is called.
+
+**What changed.** `fieldDatesToQuery` takes the slate day from `fieldTodayIso(new Date())` on every call and returns the real UTC date; single-day mode kept. New `scripts/check-field-dates-to-query.mjs` (17 assertions, 9 fake clock instants, EST and EDT, red on `821eab4`'s code) and `scripts/mutate-field-dates-to-query.mjs` (6 mutations, all caught), both in `deploy-gate.yml`.
+
+**Proof.** smoke 1123/0 (start and end), field_unit 103/0, field_smoke `Failures: 0`, `check:html-block` pass.
+
+**Not seen live (STAGED).** A real tab held across 04:00 ET and a real evening final. Unblocked when the field-laboratory `client-sections-probe` is run at 05:00Z and 17:00Z on the live URL.
+
+**The owner should know.** The four commits of the previous handoff (`064e2fc`, `eed8bf8`, `821eab4`, `2adc6af`) did not bump `SW_VERSION` (the deploy gate's auto-fix synced it once), two of them bundle six or seven unrelated changes, and none had a session doc; this entry and the session doc are that record. Open from that handoff: the NBA live-card duplication and inline THREAD box (unbuilt), a fresh screenshot-probe run against the new head, and the older backlog (`[MOBILE-INTEL-A]`, `[DRAMA-LINE-A]`, `[LAYER3-EXT]` F16-F20, the tennis draw probe's stale picker copy, `field_smoke.js`'s hardcoded `/home/claude/index.html` default).
+
 ## 2026-11-26 (part 4) — the Draw tab is decided at run time from the card's own rows, not from a list of names
 
 `SW_VERSION` 2026-11-26f (origin/main was at e). Six commits, listed by subject because a rebase on push re-hashes them: the fix; two `test(tennis)` commits that close what a review found escaping; the comment and sentence fix; the CONTRACTS.md entry; this docs commit. Session doc: `outbox/cc-session-2026-11-26-tennis-draw-runtime.md`. field-relay-nba `docs/CC-CMD-2026-11-24-tennis-client-split-drift.md` (the client half); the owner's "Approved to fix dead crons. Rule 42" chose the run-time rule over a fourth list edit.

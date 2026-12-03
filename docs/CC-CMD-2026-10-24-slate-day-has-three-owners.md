@@ -5,7 +5,7 @@
 **Branch:** main. Commit directly; no feature branch, no PR.
 **Type:** A (shared state read three ways)
 **Confidence gate:** >= 95 before any commit
-**Status:** FILED, not dispatched
+**Status:** PARTIAL 2026-12-03. TASK 1's first bullet (the poll asks for the slate day, from the clock) is built: commit `821eab4` started it and `2e8d8ce` completed it (see the section at the end). The rest of TASK 1 (`TODAY_ISO` recomputed on rollover, the watcher keyed on it, a day filter in the injector) is FILED, not dispatched.
 **Filed by:** the independent review of the four commits of
 `docs/CC-CMD-2026-10-24-nhl-nba-today-sections.md` (workflow wf_aac1f46a-cb3),
 Rule 87.4. Content search: no CC-CMD covers `fieldDatesToQuery`, a stale
@@ -96,3 +96,13 @@ Expected, if the premises hold:
 4. The field-laboratory `client-sections-probe` manifest (the probe moved there
    on 2026-10-24), run at 05:00Z and at 17:00Z on the
    live URL, shows cards for every sport that has games on that slate day.
+
+---
+
+## 2026-12-03: what was done to the first bullet of TASK 1, and what is still open
+
+`821eab4` ("query only one FIELD day at a time") changed `fieldDatesToQuery` to read `TODAY_ISO`. That is half of this CC-CMD's TASK 1 without the other half (`TODAY_ISO` recomputed on rollover), and it broke two things nothing was watching: a tab loaded 15:00 ET Dec 2 still polled Dec 2 at 11:00 ET Dec 3, and a final game that started after 19:00 ET was dropped by the stale-final guard in `fetchV2AllScores` until midnight ET, because the function returned the ET date as `utcDate`. Both reproduced with the real functions under a fake clock.
+
+`2e8d8ce` takes the slate day from `fieldTodayIso(new Date())` on every call (single-day mode kept: one date, no tomorrow) and returns the real UTC date. `scripts/check-field-dates-to-query.mjs` (17 assertions, red on `821eab4`'s code) and `scripts/mutate-field-dates-to-query.mjs` (6 mutations) are wired into `deploy-gate.yml`. Record: `outbox/cc-session-2026-12-02-slate-day-poll.md`.
+
+Still open, unchanged by that commit: the three owners of "today" still disagree on the page's own state (`TODAY_ISO` is assigned once at load; the watcher keys on the local date; the injector has no day filter), so TASK 0's premises 3 and 4 and TASK 1's second and third bullets stand, and done conditions 2 to 4 are not met (this commit's check is its own, not an extension of `check-v2-section-inject.mjs`).
