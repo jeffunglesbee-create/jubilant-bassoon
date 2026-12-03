@@ -8583,7 +8583,6 @@ function renderAll(skipUnchanged){
           ${FD_LEAGUE_MAP[sec.sport]||ESPN_STANDINGS_MAP[sec.sport]?`<button class="standings-btn" onclick="event.stopPropagation();toggleStandings(this,'${sec.sport}','2025')" title="Show ${(FD_LEAGUE_MAP[sec.sport]||ESPN_STANDINGS_MAP[sec.sport]?.isSoccer)?'table':'standings'}">▼ ${(FD_LEAGUE_MAP[sec.sport]||ESPN_STANDINGS_MAP[sec.sport]?.isSoccer)?'Table':'Standings'}</button>`:""}
           ${_circadian==='PRIME'?`<button class="thread-btn" onclick="event.stopPropagation();toggleThreadDrawer('${g._id}')">Thread</button>`:""}
         </div>
-        ${_circadian==='PRIME'?`<div class="thread-drawer" data-open="0" hidden><div class="thread-notes"></div><div class="thread-input-row"><input class="thread-input" maxlength="280" placeholder="say something" oninput="this.closest('.game-card').querySelector('.thread-send-btn').disabled=!this.value.trim()||this.value.trim().length>280" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();_threadSend('${g._id}');}"><button class="thread-send-btn" disabled onclick="event.stopPropagation();_threadSend('${g._id}')">Send</button></div></div>`:""}
       </div>`;
       _cardStringCache.set(g._id, {fingerprint: _fingerprint, html: _html, circInput: _circInput, circadianTier: _circadian});
       return _html;
@@ -15922,74 +15921,138 @@ function buildThreadNoteHTML(note, myToken) {
 // Per-game rate-cap state (client-side mirror of relay's 30s cap).
 const _threadRateCap = new Map(); // gameId → ts of last send
 
-// Toggle the thread drawer for a game card. Opens on first call (wires socket
-// callbacks + renders catchup); subsequent calls toggle visibility.
-function toggleThreadDrawer(gameId) {
-  const card = document.querySelector(`.game-card[data-gameid="${gameId}"]`);
-  if (!card) return;
-  let drawer = card.querySelector('.thread-drawer');
-  if (!drawer) return;
-  const open = drawer.dataset.open === '1';
-  if (!open) {
-    drawer.dataset.open = '1';
-    drawer.hidden = false;
-    // Wire thread callbacks onto the existing GameSocket for this game.
-    const sport = card.dataset.sport || '';
-    const gs = ensureGameSocket(sport, gameId, null);
-    if (gs) {
-      const notesList = drawer.querySelector('.thread-notes');
-      const myToken = _getThreadToken();
-      gs.onThreadCatchup = (msg) => {
-        if (!notesList) return;
-        // Catchup: render all notes (no token — intentional per spec).
-        notesList.innerHTML = '';
-        (msg.notes || []).forEach(n => {
-          notesList.insertAdjacentHTML('beforeend', buildThreadNoteHTML(n, null));
-        });
-        notesList.scrollTop = notesList.scrollHeight;
-      };
-      gs.onThreadNote = (msg) => {
-        if (!notesList) return;
-        // Append-only: preserve scroll position unless user is at bottom.
-        const atBottom = notesList.scrollHeight - notesList.scrollTop - notesList.clientHeight < 40;
-        notesList.insertAdjacentHTML('beforeend', buildThreadNoteHTML(msg, myToken));
-        if (atBottom) notesList.scrollTop = notesList.scrollHeight;
-      };
+// ── Game Thread in the game detail sheet ──────────────────────────────────────
+// The thread is a "Thread" section of the existing bottom sheet (#bottom-sheet, openBottomSheet), not an
+// inline drawer on every card (docs/field_simplified_prototype.html: "Live thread & full debrief live here
+// instead of bloating the game card grid"). The card keeps its Thread button. The sheet's HTML is rebuilt on
+// every openBottomSheet (and again when a brief arrives), so the notes and the unsent draft live in these
+// maps and not in the DOM; the socket callbacks look the section up by id each time they fire.
+const _threadNotes = new Map();   // gameId -> notes the socket delivered, oldest first (capped)
+const _threadDraft = new Map();   // gameId -> text typed and not yet sent
+const _threadTimers = new Map();  // gameId -> rate-cap countdown interval
+const THREAD_NOTES_CAP = 200;
+// The one socket the Thread section owns: {sport, gameId}. It is opened when a sheet with a Thread section is
+// wired and dropped when that sheet closes, switches game, or loses its thread. A game card's own live socket
+// is keyed by the lowercased sport and is the poll's to drop, so the thread never drops a key that equals it.
+let _threadSock = null;
+function _threadRelease() {
+  const s = _threadSock; _threadSock = null;
+  if (s && s.sport !== String(s.sport).toLowerCase()) dropGameSocket(s.sport, s.gameId);
+}
+
+function buildThreadSectionHTML(gameId, sport) {
+  return `<div class="bs-section thread-section" id="bs-thread" data-gameid="${gameId}" data-sport="${String(sport||'').replace(/"/g,'')}">` +
+    `<div class="bs-section-label">Thread</div>` +
+    `<div class="thread-notes"></div>` +
+    `<div class="thread-input-row"><input class="thread-input" maxlength="280" placeholder="say something" aria-label="Say something to this game's thread">` +
+    `<button type="button" class="thread-send-btn" disabled>Send</button></div></div>`;
+}
+function _threadSection(gameId) { return document.querySelector(`#bs-thread[data-gameid="${gameId}"]`); }
+function _threadCapRemaining(gameId) {
+  const last = _threadRateCap.get(gameId) || 0;
+  return last ? Math.max(0, 30 - Math.floor((Date.now() - last) / 1000)) : 0;
+}
+function _threadRender(gameId, replaceAll) {
+  const list = _threadSection(gameId)?.querySelector('.thread-notes');
+  if (!list) return;
+  const myToken = _getThreadToken();
+  // Append-only feel: keep the scroll position unless the reader is at the bottom.
+  const atBottom = replaceAll || list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+  // Catchup notes carry no token on purpose (spec): only notes that arrived live can be styled as mine.
+  list.innerHTML = (_threadNotes.get(gameId) || []).map(n => buildThreadNoteHTML(n, n._live ? myToken : null)).join('');
+  if (atBottom) list.scrollTop = list.scrollHeight;
+}
+function _threadCountdown(gameId) {
+  clearInterval(_threadTimers.get(gameId));
+  const paint = () => {
+    const btn = _threadSection(gameId)?.querySelector('.thread-send-btn');
+    const left = _threadCapRemaining(gameId);
+    if (btn) {
+      if (left > 0) { btn.disabled = true; btn.textContent = `${left}s`; }
+      else { btn.textContent = 'Send'; const v = (_threadSection(gameId)?.querySelector('.thread-input')?.value || '').trim(); btn.disabled = !v || v.length > 280; }
     }
-  } else {
-    drawer.dataset.open = '0';
-    drawer.hidden = true;
+    if (left <= 0) { clearInterval(_threadTimers.get(gameId)); _threadTimers.delete(gameId); }
+  };
+  paint();
+  if (_threadCapRemaining(gameId) > 0) _threadTimers.set(gameId, setInterval(paint, 1000));
+}
+// Wire the section openBottomSheet just rendered: draft, input handlers, notes, and the game's socket.
+function _wireThreadSection(gameId) {
+  const sec = _threadSection(gameId);
+  if (!sec) return;
+  const input = sec.querySelector('.thread-input'), btn = sec.querySelector('.thread-send-btn');
+  input.value = _threadDraft.get(gameId) || '';
+  input.addEventListener('input', () => {
+    _threadDraft.set(gameId, input.value);
+    const v = input.value.trim();
+    btn.disabled = !v || v.length > 280 || _threadCapRemaining(gameId) > 0;
+  });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); _threadSend(gameId); } });
+  btn.addEventListener('click', e => { e.stopPropagation(); _threadSend(gameId); });
+  _threadRender(gameId, true);
+  _threadCountdown(gameId);
+  const _sport = sec.dataset.sport || '';
+  if (_threadSock && (_threadSock.sport !== _sport || _threadSock.gameId !== gameId)) _threadRelease();
+  const gs = ensureGameSocket(_sport, gameId, null);
+  if (gs) {
+    _threadSock = { sport: _sport, gameId };
+    gs.onThreadCatchup = (msg) => {
+      _threadNotes.set(gameId, (msg.notes || []).slice(-THREAD_NOTES_CAP).map(n => ({ ...n, _live: false })));
+      _threadRender(gameId, true);
+    };
+    gs.onThreadNote = (msg) => {
+      const all = _threadNotes.get(gameId) || [];
+      all.push({ ...msg, _live: true });
+      if (all.length > THREAD_NOTES_CAP) all.splice(0, all.length - THREAD_NOTES_CAP);
+      _threadNotes.set(gameId, all);
+      _threadRender(gameId);
+    };
+  }
+}
+// The card's Thread button: open the game detail sheet on this game and put the cursor in the thread input;
+// tapping it again while that sheet is open closes it.
+function toggleThreadDrawer(gameId) {
+  if (window._currentBottomSheetGameId === gameId && _threadSection(gameId)) { closeBottomSheet(); return; }
+  openBottomSheet(gameId);
+  setTimeout(() => {
+    const i = _threadSection(gameId)?.querySelector('.thread-input');
+    if (i) { i.focus({ preventScroll: true }); i.scrollIntoView({ block: 'nearest' }); }
+  }, 320);
+}
+// Spec: when the game's thread ends (the card loses its Thread button on a poll) the thread closes. The rest
+// of the game detail sheet stays.
+function _threadSheetSync() {
+  const id = window._currentBottomSheetGameId;
+  if (!id) return;
+  const sec = _threadSection(id);
+  if (sec && !document.querySelector(`.game-card[data-gameid="${id}"] .thread-btn`)) {
+    const hadFocus = sec.contains(document.activeElement);
+    sec.remove();
+    _threadRelease();
+    // Removing a focused node leaves focus on <body>, which loses Escape and the Tab trap until the sheet reopens.
+    if (hadFocus) _bsFocusFirst(document.getElementById('bottom-sheet'));
   }
 }
 
-// Send handler — called by the thread input's submit button.
+// Send handler — the thread section's Send button and Enter key.
 function _threadSend(gameId) {
-  const card = document.querySelector(`.game-card[data-gameid="${gameId}"]`);
-  if (!card) return;
-  const input = card.querySelector('.thread-input');
+  const sec = _threadSection(gameId);
+  if (!sec) return;
+  const input = sec.querySelector('.thread-input');
   if (!input) return;
   const body = (input.value || '').trim();
-  if (!body || body.length < 1 || body.length > 280) return;
-  // Client-side rate cap mirror: disable send for 30s after each send.
-  const now = Date.now();
-  const last = _threadRateCap.get(gameId) || 0;
-  if (now - last < 30000) return;
-  const sport = card.dataset.sport || '';
-  const gs = _gameSockets.get(`${sport}:${gameId}`);
+  if (!body || body.length > 280) return;
+  // Client-side rate cap mirror: no second send for 30s.
+  if (_threadCapRemaining(gameId) > 0) return;
+  const gs = _gameSockets.get(`${sec.dataset.sport || ''}:${gameId}`);
   if (!gs || !gs.available) return;
   if (gs.sendThreadNote(body)) {
-    _threadRateCap.set(gameId, now);
+    _threadRateCap.set(gameId, Date.now());
     input.value = '';
-    const btn = card.querySelector('.thread-send-btn');
-    if (btn) {
-      btn.disabled = true;
-      let remaining = 30;
-      const tick = setInterval(() => {
-        remaining--;
-        if (btn.isConnected) btn.textContent = remaining > 0 ? `${remaining}s` : 'Send';
-        if (remaining <= 0) { clearInterval(tick); if (btn.isConnected) btn.disabled = false; }
-      }, 1000);
-    }
+    _threadDraft.delete(gameId);
+    const btn = sec.querySelector('.thread-send-btn');
+    if (btn) btn.disabled = true;
+    _threadCountdown(gameId);
   }
 }
 
@@ -21609,6 +21672,7 @@ function renderESPNScores(){
   // Night Owl trigger: detect newly-final games on every score render cycle
   // checkForNewFinals uses _seenFinals Set to prevent double-saves
   checkForNewFinals();
+  try { _threadSheetSync(); } catch(e_) { captureFieldError('render:thread-sheet-sync', e_, true); }
   // ── POLLING CONSUMERS (Rule 24) ─────────────────────────────────────────
   // Every live-data consumer must be called here so poll-cycle data drives
   // drama badges, OTW banner, Watch Window, and Double Feature on every update.
@@ -23461,6 +23525,9 @@ const lazyObs=new IntersectionObserver(entries=>{
 
   document.addEventListener('touchstart', e => {
     if (window.scrollY > 4) return; // only at very top
+    // A touch inside the open game detail sheet is the sheet's (its own drag, and the thread's note list); it
+    // must not also reload the schedule behind it.
+    if (e.target?.closest?.('#bottom-sheet')) return;
     _ptrStart = e.touches[0].clientY;
     _ptrDelta = 0;
     _ptrActive = true;
@@ -23514,7 +23581,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-02f';
+  const SW_VERSION = '2026-12-03a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -42000,6 +42067,12 @@ function isAmnestyState(state) {
   return state === 'post' || state === 'final';
 }
 
+// First control a keyboard user should land on when the sheet opens: enabled, and not part of the thread.
+function _bsFocusFirst(sheet) {
+  const first = [...(sheet?.querySelectorAll('button,[href],[tabindex]:not([tabindex="-1"])') || [])]
+    .find(el => !el.disabled && !el.closest('#bs-thread'));
+  if (first) first.focus();
+}
 function openBottomSheet(gameId) {
   // iPad-1 (regression fix): V3 CSS hides .bottom-sheet at min-width:820px.
   // Tap handlers on game cards still call this function regardless of
@@ -42062,6 +42135,13 @@ function openBottomSheet(gameId) {
     } catch(e_) { captureFieldError('bottomsheet:postgame-drama', e_, true); }
   }
   const gameBrief = _gameBriefCache[gameId] || null;
+  // Thread: shown when the card carries its Thread button (the PRIME circadian tier), as the card decides.
+  const _bsThreadCard = document.querySelector(`.game-card[data-gameid="${gameId}"]`);
+  const _bsThreadOn = !!_bsThreadCard?.querySelector('.thread-btn');
+  const _bsThreadHTML = _bsThreadOn ? buildThreadSectionHTML(gameId, _bsThreadCard.dataset.sport || sport) : '';
+  const _bsThreadFocused = (document.activeElement?.classList?.contains('thread-input') && document.activeElement.closest('#bs-thread')?.dataset.gameid === String(gameId)) ? document.activeElement : null;
+  const _bsThreadHadFocus = !!_bsThreadFocused;
+  const _bsThreadSel = _bsThreadFocused ? [_bsThreadFocused.selectionStart, _bsThreadFocused.selectionEnd] : null;
   content.innerHTML = `
     <div class="bs-teams">${game.away||'?'} @ ${game.home||'?'}</div>
     <div class="bs-meta">${scoreStr?scoreStr+period:fmtTime(game.start_time)+' ET'} · ${game.venue||sport||''}${game.seriesRecord?' · '+game.seriesRecord:''}</div>
@@ -42070,6 +42150,7 @@ function openBottomSheet(gameId) {
     ${(_bsIsFinal && _bsPostgameDrama) ? `<div class="bs-section"><div class="bs-section-label">Game Summary</div><div class="bs-section-body">${_bsPostgameDrama}${(()=>{const _sn=buildScoreNarrativeContext(gameId,game.home||'',game.away||'',sport);return _sn?'<br>'+_sn.replace('[SCORE NARRATIVE] ',''):'';})()}</div></div>` : ''}
     ${(!_bsIsFinal && dramaLabel_bs) ? `<div class="bs-section"><div class="bs-section-label">Live Intelligence</div><div class="bs-section-body">${dramaLabel_bs}</div></div>` : ''}
     ${(_bsIsFinal && sparkline) ? `<div class="bs-section"><div class="bs-section-label">Drama Arc</div>${sparkline}${(()=>{const _ad=buildDramaArcDescription(gameId);return _ad?`<div class="bs-section-body" style="font-size:.68rem;opacity:.75;margin-top:.25rem">${_ad.replace('[DRAMA ARC] ','')}</div>`:''})()}</div>` : ''}
+    ${_bsThreadHTML}
     ${story ? `<div class="bs-section"><div class="bs-section-label">Story</div>${story}</div>` : ''}
     ${(game.matchupNote||game.localNote) ? `<div class="bs-section"><div class="bs-section-label">Context</div><div class="bs-section-body">${game.matchupNote||game.localNote}</div></div>` : ''}
     <div id="bs-pl-inject"></div>
@@ -42080,14 +42161,23 @@ function openBottomSheet(gameId) {
       <button onclick="pinGame('${gameId}');closeBottomSheet()" style="flex:1;padding:.55rem;border-radius:.6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:inherit;font-size:.7rem;cursor:pointer">Pin game</button>
       <button onclick="navigator.share&&navigator.share({title:'${(game.away||'').replace(/'/g,'')} @ ${(game.home||'').replace(/'/g,'')}',text:'${(game.away||'').replace(/'/g,'')} @ ${(game.home||'').replace(/'/g,'')} · ${game.league||sport||''}',url:location.href}).catch(()=>{});closeBottomSheet()" style="flex:1;padding:.55rem;border-radius:.6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:inherit;font-size:.7rem;cursor:pointer">Share</button>
     </div>`;
+  if (_bsThreadOn) {
+    _wireThreadSection(gameId);
+    // The sheet is rebuilt when a brief arrives; a reader typing in the thread keeps the cursor.
+    if (_bsThreadHadFocus) { const _ti = _threadSection(gameId)?.querySelector('.thread-input'); if (_ti) { _ti.focus({ preventScroll: true }); const _n = _ti.value.length; _ti.setSelectionRange(Math.min(_bsThreadSel[0] ?? _n, _n), Math.min(_bsThreadSel[1] ?? _n, _n)); } }
+  } else {
+    _threadRelease(); // a sheet with no Thread section (another game, or this one after its thread ended) owns no thread socket
+  }
   getEl('bs-overlay')?.classList.add('open');
   const _bsEl2 = getEl('bottom-sheet');
   if (_bsEl2) {
     _bsEl2.classList.add('open');
     // Move focus into sheet after animation (a11y: focus trap requires focus inside)
     setTimeout(() => {
-      const first = _bsEl2.querySelector('button,[href],[tabindex]:not([tabindex="-1"])');
-      if (first) first.focus();
+      // Not when the reader is already inside (typing in the thread after a rebuild); and never onto the
+      // thread's own (usually disabled) Send button, which comes first in the sheet.
+      if (_bsEl2.contains(document.activeElement)) return;
+      _bsFocusFirst(_bsEl2);
     }, 290);
   }
 
@@ -42157,6 +42247,7 @@ function initBottomSheetSwipe() {
   let startY = 0, startTop = 0, delta = 0;
   let dragging = false, handleDrag = false;
   let lastMoveY = 0, lastMoveT = 0;
+  let nestedOwns = false;
 
   function onStart(e) {
     const t = e.touches ? e.touches[0] : e;
@@ -42165,6 +42256,10 @@ function initBottomSheetSwipe() {
     delta       = 0;
     dragging    = false;
     handleDrag  = (e.target === hdl || hdl?.contains(e.target));
+    // A drag that starts inside the thread's note list, while that list can still scroll up, is the list's
+    // gesture for its whole length (reading older notes); it is not a sheet dismissal.
+    const _nl = e.target?.closest ? e.target.closest('.thread-notes') : null;
+    nestedOwns  = !!(_nl && _nl.scrollHeight > _nl.clientHeight && _nl.scrollTop > 0);
     lastMoveY   = startY;
     lastMoveT   = Date.now();
   }
@@ -42174,6 +42269,7 @@ function initBottomSheetSwipe() {
     const dy = t.clientY - startY;
 
     if (!dragging) {
+      if (nestedOwns) return;
       // Engage when: moving down AND (on handle OR scroll at top)
       if (dy > 6 && (handleDrag || startTop <= 0)) {
         dragging = true;
@@ -42244,6 +42340,11 @@ function initBottomSheetSwipe() {
 function closeBottomSheet() {
   getEl('bs-overlay')?.classList.remove('open');
   getEl('bottom-sheet')?.classList.remove('open');
+  // Focus must not stay on a control inside the closed (translated-away) sheet: typing and Enter would still
+  // reach it, and the next sheet opened would inherit it.
+  const _bsEl = getEl('bottom-sheet');
+  if (_bsEl && _bsEl.contains(document.activeElement)) document.activeElement.blur();
+  _threadRelease();
   window._currentBottomSheetGameId = null; // Item F: clear tracker
   // Deactivate BSD subscription opened by openBottomSheet (CC-CMD-2026-07-
   // 14-bsd-pitch-trigger-generalize) -- but only if the WC tab isn't also

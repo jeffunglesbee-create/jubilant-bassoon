@@ -1,0 +1,177 @@
+thread-sheet-harness-2026-12-03: real client (scripts/build-bundle.mjs on a scratch copy), relay mocked (2 live NBA games), fake WebSocket, Chromium.
+Run with:  node outbox/thread-sheet-harness-2026-12-03.cjs <built-root> <screenshot-prefix>   (VW=390 for phone width; needs a built copy of the repo and Playwright)
+Coverage (Rule 91): 39 checks, 2 viewports (1440, 390), 1 game card driven (mock-nba-1; mock-nba-2 for carry-over), fake socket; not the live relay, no iOS keyboard.
+
+=== A. BUILD AT df5a9f5 (before the review fixes), 1440px: expected RED on the reviewed defects ===
+PASS  card found
+PASS  card has the Thread button  {"found":true,"btn":true,"drawer":false,"input":false,"sheetThread":false}
+PASS  card has no inline .thread-drawer
+PASS  card has no inline .thread-input
+PASS  no thread section in the page before the sheet opens
+PASS  sheet is open with #bs-thread for mock-nba-1  {"sec":true,"gameid":"mock-nba-1","sport":"NBA","open":true,"focusInput":true,"curr":"mock-nba-1","sendDisabled":true,"placeholder":"say something","label":"Thread","wsCount":3,"wsUrls":["/ws/game/nba/mock-nb
+PASS  thread input has focus
+PASS  Send disabled while the input is empty
+PASS  the thread opened its socket on the card's data-sport key (/ws/game/NBA/mock-nba-1), beside the poll's lowercase one  ["/ws/game/nba/mock-nba-1","/ws/game/nba/mock-nba-2","/ws/game/NBA/mock-nba-1"]
+PASS  three notes rendered, in order  ["catchup one","catchup two","live <b>three</b>"]
+PASS  note body is escaped (no <b> element)
+PASS  Send enables once there is text
+PASS  socket got exactly one thread_note "hello thread"  ["hello thread"]
+PASS  input cleared, button is the rate-cap countdown and disabled  {"sent":["hello thread"],"inputVal":"","btn":"30s","dis":true}
+PASS  own echoed note is styled thread-mine (and only it)  [false,false,false,true]
+rebuild probe: {"sec":true,"rebuilt":true,"n":4,"draft":"unsent draft","focus":true,"caret":3,"btnText":"30s"}
+PASS  the sheet was really rebuilt (new #bs-thread node) with 4 notes, draft, focus and caret kept, countdown running  {"sec":true,"rebuilt":true,"n":4,"draft":"unsent draft","focus":true,"caret":3,"btnText":"30s"}
+PASS  a note arriving after the rebuild lands in the rebuilt section  ["catchup one","catchup two","live <b>three</b>","hello thread","after rebuild"]
+PASS  second send within 30 s is refused by the client cap  {"grew":0}
+PASS  Thread button again closes the sheet  {"curr":null,"open":false}
+FAIL  closing the sheet closed the thread socket (NBA room) and left the poll sockets (lowercase) alone  [["/ws/game/nba/mock-nba-1",0],["/ws/game/nba/mock-nba-2",0],["/ws/game/NBA/mock-nba-1",1]]
+PASS  reopened sheet shows the 5 notes and the unsent draft  {"n":5,"draft":"unsent draft"}
+PASS  after the card loses its Thread button a poll removes the thread section, the sheet stays  {"gone":true,"sheetStill":true,"curr":"mock-nba-1"}
+FAIL  review #2: a plain sheet open puts focus on an enabled control inside the sheet, not the thread  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n    Ad","inSheet":false,"inThread":false,"disabled":false}
+FAIL  review #2: Escape closes the sheet after a plain open  {"curr":"mock-nba-1","open":true}
+PASS  review #4: after Escape no element inside the closed sheet holds focus  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n    Ad","inSheet":false,"inThread":false,"disabled":false}
+FAIL  review #5: Escape released the thread socket  [["/ws/game/nba/mock-nba-1",0],["/ws/game/nba/mock-nba-2",0],["/ws/game/NBA/mock-nba-1",0]]
+FAIL  review #3: after a rebuild while typing, 400 ms past the focus timer, focus is still the thread input  {"tag":"BUTTON","cls":"thread-send-btn","text":"Send","inSheet":true,"inThread":true,"disabled":false}
+FAIL  review #3: typing continues into the input ("hel world") and nothing was sent  {"val":"","sent":["hel"]}
+PASS  review #4: closing from inside the thread input leaves no focus in the closed sheet  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n    Ad","inSheet":false,"inThread":false,"disabled":false}
+PASS  review #4: the other game's sheet does not inherit focus into its thread input  {"gameid":"mock-nba-2","inputFocused":false,"active":"BODY."}
+FAIL  review #5: game 1 thread sockets are all closed, game 2 has one open or connecting  {"nba1":[["/ws/game/NBA/mock-nba-1",1]],"nba2":[["/ws/game/NBA/mock-nba-2",0]]}
+PASS  the Thread button leaves the cursor in the thread input  {"tag":"INPUT","cls":"thread-input","text":"","inSheet":true,"inThread":true,"disabled":false}
+FAIL  review #4: Escape from the thread input leaves no focus inside the closed sheet  {"tag":"INPUT","cls":"thread-input","text":"","inSheet":true,"inThread":true,"disabled":false}
+FAIL  review #4: opening the other game next does not put focus in its thread input  {"gameid":"mock-nba-2","inputFocused":true}
+PASS  the note list overflows and sits scrolled to the newest note  {"x":720,"y":686.046875,"hx":720,"hy":544.8828125,"top":787,"max":787}
+snap before {"sec":true,"top":787,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+FAIL  review #1b: the swipe inside the sheet did not trigger pull-to-refresh (indicator stays idle)  {"text":"↺","opacity":"1"}
+snap + 0 {"sec":true,"top":787,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+snap + 100 {"sec":false,"top":-1,"curr":"mock-nba-1","btn":false,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA STORY Pis"}
+snap + 300 {"sec":false,"top":-1,"curr":null,"btn":false,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA STORY Pis"}
+FAIL  review #1: a finger-down swipe inside the note list scrolls older notes and does not drag or close the sheet  {"before":787,"after":-1,"sec":false,"top":-1,"curr":null,"tf":"matrix(1, 0, 0, 1, 0, 223.125)","open":false}
+PASS  a swipe down from the sheet handle still dismisses the sheet  {"curr":null}
+PASS  no uncaught page errors  []
+
+FAIL  28/39 checks, 1 viewport (1440px), 1 game, fake WebSocket, relay mocked
+
+=== B. FINAL BUILD, 1440px ===
+PASS  card found
+PASS  card has the Thread button  {"found":true,"btn":true,"drawer":false,"input":false,"sheetThread":false}
+PASS  card has no inline .thread-drawer
+PASS  card has no inline .thread-input
+PASS  no thread section in the page before the sheet opens
+PASS  sheet is open with #bs-thread for mock-nba-1  {"sec":true,"gameid":"mock-nba-1","sport":"NBA","open":true,"focusInput":true,"curr":"mock-nba-1","sendDisabled":true,"placeholder":"say something","label":"Thread","wsCount":3,"wsUrls":["/ws/game/nba/mock-nb
+PASS  thread input has focus
+PASS  Send disabled while the input is empty
+PASS  the thread opened its socket on the card's data-sport key (/ws/game/NBA/mock-nba-1), beside the poll's lowercase one  ["/ws/game/nba/mock-nba-1","/ws/game/nba/mock-nba-2","/ws/game/NBA/mock-nba-1"]
+PASS  three notes rendered, in order  ["catchup one","catchup two","live <b>three</b>"]
+PASS  note body is escaped (no <b> element)
+PASS  Send enables once there is text
+PASS  socket got exactly one thread_note "hello thread"  ["hello thread"]
+PASS  input cleared, button is the rate-cap countdown and disabled  {"sent":["hello thread"],"inputVal":"","btn":"30s","dis":true}
+PASS  own echoed note is styled thread-mine (and only it)  [false,false,false,true]
+rebuild probe: {"sec":true,"rebuilt":true,"n":4,"draft":"unsent draft","focus":true,"caret":3,"btnText":"30s"}
+PASS  the sheet was really rebuilt (new #bs-thread node) with 4 notes, draft, focus and caret kept, countdown running  {"sec":true,"rebuilt":true,"n":4,"draft":"unsent draft","focus":true,"caret":3,"btnText":"30s"}
+PASS  a note arriving after the rebuild lands in the rebuilt section  ["catchup one","catchup two","live <b>three</b>","hello thread","after rebuild"]
+PASS  second send within 30 s is refused by the client cap  {"grew":0}
+PASS  Thread button again closes the sheet  {"curr":null,"open":false}
+PASS  closing the sheet closed the thread socket (NBA room) and left the poll sockets (lowercase) alone  [["/ws/game/nba/mock-nba-1",0],["/ws/game/nba/mock-nba-2",0],["/ws/game/NBA/mock-nba-1",3]]
+PASS  reopened sheet shows the 5 notes and the unsent draft  {"n":5,"draft":"unsent draft"}
+PASS  after the card loses its Thread button a poll removes the thread section, the sheet stays  {"gone":true,"sheetStill":true,"curr":"mock-nba-1"}
+PASS  review #2: a plain sheet open puts focus on an enabled control inside the sheet, not the thread  {"tag":"BUTTON","cls":"","text":"Pin game","inSheet":true,"inThread":false,"disabled":false}
+PASS  review #2: Escape closes the sheet after a plain open  {"curr":null,"open":false}
+PASS  review #4: after Escape no element inside the closed sheet holds focus  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n    Ad","inSheet":false,"inThread":false,"disabled":false}
+PASS  review #5: Escape released the thread socket  [["/ws/game/nba/mock-nba-1",0],["/ws/game/nba/mock-nba-2",0],["/ws/game/NBA/mock-nba-1",3]]
+PASS  review #3: after a rebuild while typing, 400 ms past the focus timer, focus is still the thread input  {"tag":"INPUT","cls":"thread-input","text":"","inSheet":true,"inThread":true,"disabled":false}
+PASS  review #3: typing continues into the input ("hel world") and nothing was sent  {"val":"hel world","sent":[]}
+PASS  review #4: closing from inside the thread input leaves no focus in the closed sheet  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n    Ad","inSheet":false,"inThread":false,"disabled":false}
+PASS  review #4: the other game's sheet does not inherit focus into its thread input  {"gameid":"mock-nba-2","inputFocused":false,"active":"BUTTON."}
+PASS  review #5: game 1 thread sockets are all closed, game 2 has one open or connecting  {"nba1":[["/ws/game/NBA/mock-nba-1",3],["/ws/game/NBA/mock-nba-1",3]],"nba2":[["/ws/game/NBA/mock-nba-2",0]]}
+PASS  the Thread button leaves the cursor in the thread input  {"tag":"INPUT","cls":"thread-input","text":"","inSheet":true,"inThread":true,"disabled":false}
+PASS  review #4: Escape from the thread input leaves no focus inside the closed sheet  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n    Ad","inSheet":false,"inThread":false,"disabled":false}
+PASS  review #4: opening the other game next does not put focus in its thread input  {"gameid":"mock-nba-2","inputFocused":false}
+PASS  the note list overflows and sits scrolled to the newest note  {"x":720,"y":686.046875,"hx":720,"hy":544.8828125,"top":787,"max":787}
+snap before {"sec":true,"top":787,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+PASS  review #1b: the swipe inside the sheet did not trigger pull-to-refresh (indicator stays idle)  {"text":"↓","opacity":"0"}
+snap + 0 {"sec":true,"top":682,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+snap + 100 {"sec":true,"top":682,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+snap + 300 {"sec":true,"top":682,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+PASS  review #1: a finger-down swipe inside the note list scrolls older notes and does not drag or close the sheet  {"before":787,"after":682,"sec":true,"top":682,"curr":"mock-nba-1","tf":"matrix(1, 0, 0, 1, 0, 0)","open":true}
+PASS  a swipe down from the sheet handle still dismisses the sheet  {"curr":null}
+PASS  no uncaught page errors  []
+
+PASS  39/39 checks, 1 viewport (1440px), 1 game, fake WebSocket, relay mocked
+
+=== C. FINAL BUILD, 390px ===
+PASS  card found
+PASS  card has the Thread button  {"found":true,"btn":true,"drawer":false,"input":false,"sheetThread":false}
+PASS  card has no inline .thread-drawer
+PASS  card has no inline .thread-input
+PASS  no thread section in the page before the sheet opens
+PASS  sheet is open with #bs-thread for mock-nba-1  {"sec":true,"gameid":"mock-nba-1","sport":"NBA","open":true,"focusInput":true,"curr":"mock-nba-1","sendDisabled":true,"placeholder":"say something","label":"Thread","wsCount":3,"wsUrls":["/ws/game/nba/mock-nb
+PASS  thread input has focus
+PASS  Send disabled while the input is empty
+PASS  the thread opened its socket on the card's data-sport key (/ws/game/NBA/mock-nba-1), beside the poll's lowercase one  ["/ws/game/nba/mock-nba-1","/ws/game/nba/mock-nba-2","/ws/game/NBA/mock-nba-1"]
+PASS  three notes rendered, in order  ["catchup one","catchup two","live <b>three</b>"]
+PASS  note body is escaped (no <b> element)
+PASS  Send enables once there is text
+PASS  socket got exactly one thread_note "hello thread"  ["hello thread"]
+PASS  input cleared, button is the rate-cap countdown and disabled  {"sent":["hello thread"],"inputVal":"","btn":"30s","dis":true}
+PASS  own echoed note is styled thread-mine (and only it)  [false,false,false,true]
+rebuild probe: {"sec":true,"rebuilt":true,"n":4,"draft":"unsent draft","focus":true,"caret":3,"btnText":"30s"}
+PASS  the sheet was really rebuilt (new #bs-thread node) with 4 notes, draft, focus and caret kept, countdown running  {"sec":true,"rebuilt":true,"n":4,"draft":"unsent draft","focus":true,"caret":3,"btnText":"30s"}
+PASS  a note arriving after the rebuild lands in the rebuilt section  ["catchup one","catchup two","live <b>three</b>","hello thread","after rebuild"]
+PASS  second send within 30 s is refused by the client cap  {"grew":0}
+PASS  Thread button again closes the sheet  {"curr":null,"open":false}
+PASS  closing the sheet closed the thread socket (NBA room) and left the poll sockets (lowercase) alone  [["/ws/game/nba/mock-nba-1",0],["/ws/game/nba/mock-nba-2",0],["/ws/game/NBA/mock-nba-1",3]]
+PASS  reopened sheet shows the 5 notes and the unsent draft  {"n":5,"draft":"unsent draft"}
+PASS  after the card loses its Thread button a poll removes the thread section, the sheet stays  {"gone":true,"sheetStill":true,"curr":"mock-nba-1"}
+PASS  review #2: a plain sheet open puts focus on an enabled control inside the sheet, not the thread  {"tag":"BUTTON","cls":"","text":"Pin game","inSheet":true,"inThread":false,"disabled":false}
+PASS  review #2: Escape closes the sheet after a plain open  {"curr":null,"open":false}
+PASS  review #4: after Escape no element inside the closed sheet holds focus  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n    Ad","inSheet":false,"inThread":false,"disabled":false}
+PASS  review #5: Escape released the thread socket  [["/ws/game/nba/mock-nba-1",0],["/ws/game/nba/mock-nba-2",0],["/ws/game/NBA/mock-nba-1",3]]
+PASS  review #3: after a rebuild while typing, 400 ms past the focus timer, focus is still the thread input  {"tag":"INPUT","cls":"thread-input","text":"","inSheet":true,"inThread":true,"disabled":false}
+PASS  review #3: typing continues into the input ("hel world") and nothing was sent  {"val":"hel world","sent":[]}
+PASS  review #4: closing from inside the thread input leaves no focus in the closed sheet  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n    Ad","inSheet":false,"inThread":false,"disabled":false}
+PASS  review #4: the other game's sheet does not inherit focus into its thread input  {"gameid":"mock-nba-2","inputFocused":false,"active":"BUTTON."}
+PASS  review #5: game 1 thread sockets are all closed, game 2 has one open or connecting  {"nba1":[["/ws/game/NBA/mock-nba-1",3],["/ws/game/NBA/mock-nba-1",3]],"nba2":[["/ws/game/NBA/mock-nba-2",0]]}
+PASS  the Thread button leaves the cursor in the thread input  {"tag":"INPUT","cls":"thread-input","text":"","inSheet":true,"inThread":true,"disabled":false}
+PASS  review #4: Escape from the thread input leaves no focus inside the closed sheet  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n    Ad","inSheet":false,"inThread":false,"disabled":false}
+PASS  review #4: opening the other game next does not put focus in its thread input  {"gameid":"mock-nba-2","inputFocused":false}
+PASS  the note list overflows and sits scrolled to the newest note  {"x":195,"y":686.046875,"hx":195,"hy":544.8828125,"top":787,"max":787}
+snap before {"sec":true,"top":787,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+PASS  review #1b: the swipe inside the sheet did not trigger pull-to-refresh (indicator stays idle)  {"text":"↓","opacity":"0"}
+snap + 0 {"sec":true,"top":682,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+snap + 100 {"sec":true,"top":682,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+snap + 300 {"sec":true,"top":682,"curr":"mock-nba-1","btn":true,"content":"Memphis Grizzlies @ Detroit Pistons 2–3 · Q1 · NBA THREAD ol"}
+PASS  review #1: a finger-down swipe inside the note list scrolls older notes and does not drag or close the sheet  {"before":787,"after":682,"sec":true,"top":682,"curr":"mock-nba-1","tf":"matrix(1, 0, 0, 1, 0, 0)","open":true}
+PASS  a swipe down from the sheet handle still dismisses the sheet  {"curr":null}
+PASS  no uncaught page errors  []
+
+PASS  39/39 checks, 1 viewport (390px), 1 game, fake WebSocket, relay mocked
+
+=== D. MUTATION: each review fix reverted alone (mutrun.py; tree just before the else-branch release edit, which smoke GAME-THREAD-6 pins), 1440px ===
+MUTANT a_nested_scroll_guard_removed | anchor count 1 | build ok | 2 FAIL line(s)
+     FAIL  review #1: a finger-down swipe inside the note list scrolls older notes and does not drag or close the sheet  {"before":787,"after":787,"sec":tr
+     FAIL  38/39 checks, 1 viewport (1440px), 1 game, fake WebSocket, relay mocked
+MUTANT b_ptr_guard_removed | anchor count 1 | build ok | 4 FAIL line(s)
+     FAIL  review #1b: the swipe inside the sheet did not trigger pull-to-refresh (indicator stays idle)  {"text":"↺","opacity":"1"}
+     FAIL  review #1: a finger-down swipe inside the note list scrolls older notes and does not drag or close the sheet  {"before":787,"after":-1,"sec":fal
+     FAIL  a swipe down from the sheet handle still dismisses the sheet  {"curr":"mock-nba-1"}
+     FAIL  36/39 checks, 1 viewport (1440px), 1 game, fake WebSocket, relay mocked
+MUTANT c_focus_first_unfiltered | anchor count 1 | build ok | 3 FAIL line(s)
+     FAIL  review #2: a plain sheet open puts focus on an enabled control inside the sheet, not the thread  {"tag":"BODY","cls":"","text":"INSTALL FIELD\n 
+     FAIL  review #2: Escape closes the sheet after a plain open  {"curr":"mock-nba-1","open":true}
+     FAIL  37/39 checks, 1 viewport (1440px), 1 game, fake WebSocket, relay mocked
+MUTANT d_focus_timer_unconditional | anchor count 1 | build ok | 4 FAIL line(s)
+     FAIL  the sheet was really rebuilt (new #bs-thread node) with 4 notes, draft, focus and caret kept, countdown running  {"sec":true,"rebuilt":true,"n":
+     FAIL  review #3: after a rebuild while typing, 400 ms past the focus timer, focus is still the thread input  {"tag":"BUTTON","cls":"","text":"Pin game
+     FAIL  review #3: typing continues into the input ("hel world") and nothing was sent  {"val":"hel","sent":[]}
+     FAIL  36/39 checks, 1 viewport (1440px), 1 game, fake WebSocket, relay mocked
+MUTANT e_close_without_blur | anchor count 1 | build ok | 4 FAIL line(s)
+     FAIL  review #4: after Escape no element inside the closed sheet holds focus  {"tag":"BUTTON","cls":"","text":"Pin game","inSheet":true,"inThread":fal
+     FAIL  review #4: closing from inside the thread input leaves no focus in the closed sheet  {"tag":"INPUT","cls":"thread-input","text":"","inSheet":tru
+     FAIL  review #4: Escape from the thread input leaves no focus inside the closed sheet  {"tag":"INPUT","cls":"thread-input","text":"","inSheet":true,"i
+     FAIL  36/39 checks, 1 viewport (1440px), 1 game, fake WebSocket, relay mocked
+MUTANT f_close_without_release | anchor count 1 | build ok | 3 FAIL line(s)
+     FAIL  closing the sheet closed the thread socket (NBA room) and left the poll sockets (lowercase) alone  [["/ws/game/nba/mock-nba-1",0],["/ws/game/nba
+     FAIL  review #5: Escape released the thread socket  [["/ws/game/nba/mock-nba-1",0],["/ws/game/nba/mock-nba-2",0],["/ws/game/NBA/mock-nba-1",0]]
+     FAIL  37/39 checks, 1 viewport (1440px), 1 game, fake WebSocket, relay mocked
+
+FINISHED

@@ -7475,26 +7475,55 @@ assert('GAME-THREAD-2 — GameSocket has onThreadNote and onThreadCatchup callba
   html.includes("type === 'thread_catchup'"),
   'GameSocket must expose onThreadNote/onThreadCatchup callback slots and sendThreadNote send method wired to the relay contract');
 
-assert('GAME-THREAD-3 — thread-drawer, thread-note, thread-input CSS classes defined',
-  html.includes('.thread-drawer{') &&
+assert('GAME-THREAD-3 — thread-note, thread-input CSS classes defined',
   html.includes('.thread-note{') &&
   html.includes('.thread-input{') &&
   html.includes('.thread-mine{') &&
   html.includes('.thread-send-btn{'),
-  'CSS for .thread-drawer, .thread-note, .thread-input, .thread-mine, .thread-send-btn must be present');
+  'CSS for .thread-note, .thread-input, .thread-mine, .thread-send-btn must be present (the thread is a section of the game detail sheet, so there is no .thread-drawer rule)');
 
-assert('GAME-THREAD-4 — toggleThreadDrawer and _threadSend handlers defined and wired to PRIME-circadian cards',
+assert('GAME-THREAD-4 — toggleThreadDrawer and _threadSend handlers defined; the Thread button is on PRIME-circadian cards and its section is built for the game detail sheet',
   /function toggleThreadDrawer\(/.test(html) &&
   /function _threadSend\(/.test(html) &&
   html.includes("_circadian==='PRIME'") &&
   html.includes('thread-btn') &&
-  html.includes('thread-drawer') &&
+  /function buildThreadSectionHTML\(/.test(html) &&
+  /function _wireThreadSection\(/.test(html) &&
   html.includes('thread-input'),
-  'toggleThreadDrawer and _threadSend must be defined; thread-btn and thread-drawer must appear in PRIME-circadian card HTML');
+  'toggleThreadDrawer and _threadSend must be defined; thread-btn must appear in PRIME-circadian card HTML and buildThreadSectionHTML/_wireThreadSection must build and wire the Thread section of the game detail sheet');
 
-assert('GAME-THREAD-5 — the thread drawer is hidden while its hidden attribute is set (display:flex on .thread-drawer must not defeat it)',
-  html.includes('.thread-drawer[hidden]{display:none}'),
-  '.thread-drawer sets display:flex, which overrides the hidden attribute, so every PRIME card showed the drawer and its input open (measured 2026-12-02: computed display flex, 41px tall). The rule .thread-drawer[hidden]{display:none} keeps the drawer closed until toggleThreadDrawer sets hidden=false');
+assert('GAME-THREAD-5 — the thread lives in the game detail sheet: openBottomSheet renders and wires its Thread section, and the card carries no inline thread input',
+  html.includes('${_bsThreadHTML}') &&
+  /if \(_bsThreadOn\) \{\s*_wireThreadSection\(gameId\)/.test(html) &&
+  !html.includes('class="thread-drawer"') &&
+  !/<div class="thread-input-row"><input class="thread-input"[^`]*onkeydown=/.test(html),
+  'The Thread button opens the existing bottom sheet, whose Thread section holds the notes and the input; the card template must not carry its own .thread-drawer or an inline thread input (an always-open drawer on every PRIME card was the "inline THREAD box", 2026-12-02)');
+
+// GAME-THREAD-6..8 (2026-12-03, independent review of the thread-in-sheet change): the sheet is a dialog with a
+// focus trap, a touch-drag dismissal and a socket per thread. Each assertion pins the line that fixes one reviewed
+// defect, extracted from the function it lives in (the block is located first, so a renamed function fails here
+// instead of passing vacuously). Behaviour was shown in Chromium against the built page (outbox/thread-sheet-harness-2026-12-03.cjs).
+const _gtFn = (name) => { const m = html.match(new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}', 'g')); return m && m.length === 1 ? m[0] : ''; };
+const _gtClose = _gtFn('closeBottomSheet'), _gtRelease = _gtFn('_threadRelease'), _gtFirst = _gtFn('_bsFocusFirst');
+assert('GAME-THREAD-6 — closing the sheet blurs a control inside it and releases the thread socket; the socket is dropped through dropGameSocket',
+  _gtClose.length > 0 && _gtRelease.length > 0 &&
+  /_bsEl\.contains\(document\.activeElement\)\) document\.activeElement\.blur\(\)/.test(_gtClose) &&
+  /_threadRelease\(\)/.test(_gtClose) &&
+  /dropGameSocket\(s\.sport, s\.gameId\)/.test(_gtRelease) &&
+  /_threadSock = \{ sport: _sport, gameId \}/.test(html) &&
+  /\} else \{\s*_threadRelease\(\); \/\/ a sheet with no Thread section/.test(html),
+  'closeBottomSheet must blur the focused control (focus left in the translated-away sheet still receives typing and carries into the next game) and call _threadRelease; _threadRelease must drop the socket the thread opened (keyed by the card data-sport, which the poll teardown never matches)');
+assert('GAME-THREAD-7 — the sheet\'s initial focus skips disabled controls and the thread section, and does not move focus that is already inside the sheet',
+  _gtFirst.length > 0 &&
+  /!el\.disabled && !el\.closest\('#bs-thread'\)/.test(_gtFirst) &&
+  /if \(_bsEl2\.contains\(document\.activeElement\)\) return;\s*_bsFocusFirst\(_bsEl2\)/.test(html) &&
+  /closest\('#bs-thread'\)\?\.dataset\.gameid === String\(gameId\)/.test(html),
+  'The thread\'s Send button precedes every other button in the sheet and is disabled while the draft is empty, so an unfiltered first-button focus lands on nothing (Escape and the Tab trap then stop working); when enabled it receives the focus and a typed space sends the half-written note. Focus already inside the sheet (the reader typing after a rebuild) must not be taken, and only this game\'s own focused input is carried across a rebuild');
+assert('GAME-THREAD-8 — a touch inside the thread\'s scrolling note list is the list\'s: the sheet swipe does not engage and pull-to-refresh ignores touches in the sheet',
+  /nestedOwns\s*=\s*!!\(_nl && _nl\.scrollHeight > _nl\.clientHeight && _nl\.scrollTop > 0\)/.test(html) &&
+  /if \(!dragging\) \{\s*if \(nestedOwns\) return;/.test(html) &&
+  /if \(e\.target\?\.closest\?\.\('#bottom-sheet'\)\) return;\s*_ptrStart = e\.touches\[0\]\.clientY;/.test(html),
+  '.thread-notes scrolls inside the sheet (max-height:200px); without the ownership test a finger-down swipe to read older notes drags and dismisses the sheet, and the document-level pull-to-refresh also reloads the schedule behind it (it already did on every swipe-to-dismiss)');
 
 assert('A-DRAMA-GATEWAY-1 — getDramaGateway exists as a function definition',
   /function getDramaGateway\(/.test(html),

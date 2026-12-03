@@ -1,5 +1,19 @@
 # FIELD HANDOFF
 
+## 2026-12-03 (ET, part 1) — THREAD lives in the game detail sheet; the card keeps only its Thread button
+
+`SW_VERSION` 2026-12-03a. Session doc: `outbox/cc-session-2026-12-03-thread-in-sheet.md`. Harness and recorded runs: `outbox/thread-sheet-harness-2026-12-03.cjs` / `.log`.
+
+**What changed.** The prototype is in `docs/field_simplified_prototype.html` (`3691f27`). Its "detail drawer" is the existing `#bottom-sheet`, so the thread moved there: `openBottomSheet` renders a `Thread` section (notes, `say something` input, `Send`) for cards that have a Thread button, and `toggleThreadDrawer` opens the sheet on that game (tapping it again closes it). The inline `.thread-drawer` and its two CSS rules are gone. Notes and the unsent draft live in `_threadNotes` / `_threadDraft` because the sheet is rebuilt on every open and when a brief arrives; focus and the caret survive a rebuild. When a poll leaves the card without a Thread button the thread section is removed and the sheet stays. The thread's socket is released on close, on game switch and on thread end (`_threadRelease`).
+
+**An independent review found five defects in the first version; all five were real and are fixed** (focus never entered the sheet on live games so Escape and the Tab trap failed; the focus timer undid the rebuild's focus restore and a typed space sent the half-written note; closing left focus on the offscreen input and the next game inherited it; the thread socket was never dropped; a swipe to read older notes dragged and dismissed the sheet). Testing the swipe fix exposed that the document-level pull-to-refresh reloaded the schedule on any 72 px downward touch inside the sheet (it already did on every swipe-to-dismiss); it now ignores touches in `#bottom-sheet`.
+
+**Verified.** Smoke 1127/0 (GAME-THREAD-5..8; every mutant red on its own assertion), units 103/0, lint 0 errors; 39/39 real-client checks at 1440 px and 390 px (fake `WebSocket`, relay mocked, touch via CDP), red on the first version, and each fix reverted alone is red on its own checks. **STAGED:** not seen against the live relay (verify steps in the session doc).
+
+**Open, filed.** `docs/CC-CMD-2026-12-03-thread-room-key.md`: the thread room is keyed by the section label (`NBA`) and the card's `data-gameid`, which for schedule-built cards is a render-order ordinal (`"g"+(++_gid)`), while the poll uses the lowercased sport and the ESPN id. Two rooms per game, and probably a per-user room. HEAD behaviour, not measured on the deployed page; its first task is a runner probe.
+
+**Next.** Commit B: one score/clock block on the live card per the prototype (the pill gains the clock; the `.score-wrap` loses its duplicate score and period but keeps the status line; A394/A399/A415 and the CLS guards apply). The older backlog.
+
 ## 2026-12-02 (ET, part 4) — the THREAD box was the thread drawer failing to close; the rest of the item is not buildable yet
 
 `SW_VERSION` 2026-12-02f. Session doc: `outbox/cc-session-2026-12-02-thread-drawer-hidden.md`.
