@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-02 (ET, part 4) — the THREAD box was the thread drawer failing to close; the rest of the item is not buildable yet
+
+`SW_VERSION` 2026-12-02f. Session doc: `outbox/cc-session-2026-12-02-thread-drawer-hidden.md`.
+
+**What was wrong.** The inline `say something` / `Send` box on live cards is the card's `.thread-drawer`, whose `display:flex` beat its `hidden` attribute, so every PRIME card showed it open (measured in Chromium: `display: flex`, 41 px, with `hidden` set). **What changed.** `.thread-drawer[hidden]{display:none}` in `index.html`; smoke `GAME-THREAD-5` (1123 -> 1124, shown red with the rule removed).
+
+**Not built.** Consolidating the card's score and clock into one block and moving THREAD into a "detail drawer": `field_simplified_prototype.html` is not in any repository or history (the handoff that named it is the only trace), the "3 to 4 places" are unverified, and the code has no separate detail drawer (`tap for intel` opens the intel view; the thread drawer is the drawer the spec describes). Needs the prototype, or a screenshot of the live card, or a runner census of one live card.
+
+**Open.** The above; the older backlog.
+
 ## 2026-12-02 (ET, part 3) — the World Cup line on Scout's Pick matches the client's own league strings again
 
 `SW_VERSION` 2026-12-02e. Session doc: `outbox/cc-session-2026-12-02-wc-md-regex.md`.

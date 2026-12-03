@@ -7492,6 +7492,10 @@ assert('GAME-THREAD-4 — toggleThreadDrawer and _threadSend handlers defined an
   html.includes('thread-input'),
   'toggleThreadDrawer and _threadSend must be defined; thread-btn and thread-drawer must appear in PRIME-circadian card HTML');
 
+assert('GAME-THREAD-5 — the thread drawer is hidden while its hidden attribute is set (display:flex on .thread-drawer must not defeat it)',
+  html.includes('.thread-drawer[hidden]{display:none}'),
+  '.thread-drawer sets display:flex, which overrides the hidden attribute, so every PRIME card showed the drawer and its input open (measured 2026-12-02: computed display flex, 41px tall). The rule .thread-drawer[hidden]{display:none} keeps the drawer closed until toggleThreadDrawer sets hidden=false');
+
 assert('A-DRAMA-GATEWAY-1 — getDramaGateway exists as a function definition',
   /function getDramaGateway\(/.test(html),
   'getDramaGateway must be defined; it is the structural access point for drama data keyed on game state');

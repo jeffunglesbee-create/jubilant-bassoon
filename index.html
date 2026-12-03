@@ -1953,6 +1953,7 @@ body.wf-mode .np-inner{max-width:100%}
 .thread-btn{display:inline-flex;align-items:center;gap:.25rem;margin-top:.25rem;padding:.2rem .5rem;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3);border-radius:4px;color:rgba(99,102,241,.9);font-size:.65rem;font-family:var(--ff-cond);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:.15s}
 .thread-btn:hover{background:rgba(99,102,241,.22);border-color:rgba(99,102,241,.6)}
 .thread-drawer{grid-column:1/-1;display:flex;flex-direction:column;gap:.5rem;padding:.6rem .75rem;border-top:1px solid rgba(99,102,241,.18);background:rgba(99,102,241,.04);border-radius:0 0 8px 8px}
+.thread-drawer[hidden]{display:none}
 .thread-notes{display:flex;flex-direction:column;gap:.35rem;max-height:200px;overflow-y:auto;scroll-behavior:smooth}
 .thread-note{padding:.3rem .5rem;background:rgba(255,255,255,.05);border-radius:4px;font-size:.8rem;line-height:1.4;color:var(--white);word-break:break-word}
 .thread-mine{background:rgba(99,102,241,.15);border-left:2px solid rgba(99,102,241,.6)}
@@ -28579,7 +28580,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-02e';
+  const SW_VERSION = '2026-12-02f';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
