@@ -1,0 +1,24 @@
+baselines (each layer on the unmutated file must pass, or its CAUGHT results mean nothing):
+  both        exit 0  PASS
+  table-only  exit 0  PASS
+  loop-only   exit 0  PASS
+
+product-side mutants (expect CAUGHT in every layer):
+  boundary >= 3 -> > 3                                 both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+  boundary >= 3 -> >= 2                                both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+  boundary >= 3 -> >= 4                                both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+  after boundary: year - 1 -> year                     both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+  before boundary: year - 2 -> year - 1                both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+  window reversed (recency weights would invert)       both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+  window one season behind                             both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+  window one season ahead                              both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+  window of two seasons                                both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+  window of four seasons                               both=CAUGHT  table-only=CAUGHT  loop-only=CAUGHT
+
+checker-side mutant (expect CAUGHT by both and loop-only, NOT CAUGHT by table-only):
+  loop invariant: complete from Feb 1 instead of Mar 1 both       -> CAUGHT     (want CAUGHT) ok
+  loop invariant: complete from Feb 1 instead of Mar 1 loop-only  -> CAUGHT     (want CAUGHT) ok
+  loop invariant: complete from Feb 1 instead of Mar 1 table-only -> NOT CAUGHT (want NOT CAUGHT) ok
+
+coverage: 10 product mutants x 3 layers + 1 checker mutant x 3 layers + 3 baselines = 36 runs; anchors all unique and applied
+RESULT: ALL AS EXPECTED

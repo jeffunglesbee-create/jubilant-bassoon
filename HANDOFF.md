@@ -1,5 +1,19 @@
 # FIELD HANDOFF
 
+## 2026-12-03 (ET, part 3) — NFL drama baselines rolled to 2023–2025 on `main`; production still serves 2022–2024
+
+`SW_VERSION` unchanged (2026-12-03b). Session doc: `outbox/cc-session-2026-12-03-drama-window.md`. Harness and recorded run: `outbox/drama-seasons-mutation-proof-2026-12-03.py` / `.log`.
+
+**What changed.** The owner's "roll it to 2023-2025 and run it". `Update Drama Profiles` no longer carries the window as a literal (the yearly run could never advance): `scripts/drama_seasons.py` gives the last three completed NFL seasons, oldest first (2023–2025 from 2026-03-01, 2024–2026 on 2027-09-01), the builder uses it when `DRAMA_SEASONS` is empty, and a manual `seasons` still wins. `ccb91ce2`. The job ran on a runner with no inputs (run 47146904756, success, log `Seasons: [2023, 2024, 2025]`) and committed `a2ed4fa7`: all 32 teams moved (CHI 78.0, ATL 75.3, HOU 70.5, DEN 66.7, GB 66.2 on top; KC 56.2 -> 57.6, rank 16 -> 11; MIN 69.8 -> 44.3).
+
+**Verified.** Smoke 1131/0 on the runner and locally; the three committed files are byte-identical to a local regeneration; the rule was broken 10 ways in 3 layers and went red every time (36 runs). The KC-top-5 gate is not in force (the owner dropped it on 2026-08-02).
+
+**Not live (STAGED, Rule 74).** The job's commit starts no workflow (0 runs for its SHA), and the deployed page still shows the 2022–2024 block (KC 56.2, CHI 58.3, ATL 78, MIN 69.8). A manual `deploy-gate` dispatch would ship only that two-line block (measured against the last deployed commit); my attempt was denied by the permission classifier and I did not route around it.
+
+**Open, filed.** `docs/CC-CMD-2026-12-03-deploy-rolled-drama-profiles.md` (HELD on the owner's word: dispatch, wait, read the deployed block). Not changed, on purpose, and listed in the session doc: the job still cannot ship its own commit, the `seasons` override does not check its order, and its `git push` has no retry.
+
+**Next.** The owner's word on the deploy; then the older backlog.
+
 ## 2026-12-03 (ET, part 2) — a live NBA card shows its score, period and clock once, in the pill
 
 `SW_VERSION` 2026-12-03b. Session doc: `outbox/cc-session-2026-12-03-thread-in-sheet.md` (section "Commit B"). Harness and recorded runs: `outbox/live-card-pill-harness-2026-12-03.cjs` / `.log`; screenshots `outbox/live-card-pill-2026-12-03-1440.png` / `-390.png`.
