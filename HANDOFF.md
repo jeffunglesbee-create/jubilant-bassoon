@@ -10,6 +10,8 @@
 
 **Verified.** Smoke 1127/0 (GAME-THREAD-5..8; every mutant red on its own assertion), units 103/0, lint 0 errors; 39/39 real-client checks at 1440 px and 390 px (fake `WebSocket`, relay mocked, touch via CDP), red on the first version, and each fix reverted alone is red on its own checks. **STAGED:** not seen against the live relay (verify steps in the session doc).
 
+**Deploy gate.** `e6f8b17` was red at the Rule 99 absence-collapse ratchet (`|| ''` 10 > 9: `_threadSend` re-derived the socket key with a fallback). Fixed in the next commit by using the thread's own socket key; baseline untouched. Before every push, run the gate's own `run:` blocks (all locally-runnable steps of `deploy-gate.yml`), not a remembered subset.
+
 **Open, filed.** `docs/CC-CMD-2026-12-03-thread-room-key.md`: the thread room is keyed by the section label (`NBA`) and the card's `data-gameid`, which for schedule-built cards is a render-order ordinal (`"g"+(++_gid)`), while the poll uses the lowercased sport and the ESPN id. Two rooms per game, and probably a per-user room. HEAD behaviour, not measured on the deployed page; its first task is a runner probe.
 
 **Next.** Commit B: one score/clock block on the live card per the prototype (the pill gains the clock; the `.score-wrap` loses its duplicate score and period but keeps the status line; A394/A399/A415 and the CLS guards apply). The older backlog.

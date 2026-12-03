@@ -21108,7 +21108,8 @@ function _threadSend(gameId) {
   if (!body || body.length > 280) return;
   // Client-side rate cap mirror: no second send for 30s.
   if (_threadCapRemaining(gameId) > 0) return;
-  const gs = _gameSockets.get(`${sec.dataset.sport || ''}:${gameId}`);
+  // The socket the thread itself opened for this game (see _threadSock), not a key re-derived from the DOM.
+  const gs = (_threadSock && _threadSock.gameId === gameId) ? _gameSockets.get(`${_threadSock.sport}:${gameId}`) : null;
   if (!gs || !gs.available) return;
   if (gs.sendThreadNote(body)) {
     _threadRateCap.set(gameId, Date.now());
