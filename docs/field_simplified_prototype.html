@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FIELD — Simplified UI Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080e;
+    --surface: #0f1018;
+    --card: #12131f;
+    --card2: #171828;
+    --edge: rgba(255,255,255,.08);
+    --edge2: rgba(255,255,255,.15);
+    --white: #f4f4f8;
+    --platinum: #c8cad8;
+    --smoke: #7c8098;
+    --gold: #c9a84c;
+    --gold2: #e2c268;
+    --teal: #2dd4bf;
+    --live: #f87171;
+    --violet: #8b5cf6;
+    --ff-display: 'Chakra Petch', system-ui, sans-serif;
+    --ff-sans: 'DM Sans', system-ui, sans-serif;
+    --ff-mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--ff-sans);
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  /* Prototype toolbar */
+  .proto-bar {
+    background: #141525;
+    border-bottom: 1px solid var(--edge2);
+    padding: .55rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: .78rem;
+  }
+  .proto-badge {
+    font-family: var(--ff-mono);
+    font-size: .7rem;
+    color: var(--teal);
+    background: rgba(45,212,191,.1);
+    border: 1px solid rgba(45,212,191,.3);
+    padding: .18rem .55rem;
+    border-radius: 4px;
+  }
+  .proto-controls { display: flex; gap: .5rem; align-items: center; }
+  .proto-btn {
+    background: var(--card);
+    color: var(--platinum);
+    border: 1px solid var(--edge2);
+    border-radius: 6px;
+    padding: .3rem .75rem;
+    font-size: .75rem;
+    cursor: pointer;
+    font-family: var(--ff-sans);
+    transition: .15s;
+  }
+  .proto-btn.active {
+    background: var(--gold);
+    color: #08080e;
+    border-color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* App Shell: true 2-column grid on desktop, no fixed-margin hacks */
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    max-width: 1520px;
+    margin: 0 auto;
+    min-height: calc(100vh - 44px);
+    transition: max-width .25s ease;
+  }
+  .app-shell.mobile-preview {
+    grid-template-columns: 1fr;
+    max-width: 414px;
+    border-left: 1px solid var(--edge2);
+    border-right: 1px solid var(--edge2);
+    margin: 1rem auto;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  }
+  .app-shell.mobile-preview .ambient-pane { display: none; }
+  .app-shell:not(.mobile-preview) .mobile-intel-strip { display: none; }
+
+  .main-pane {
+    padding: 1rem 1.5rem 3rem;
+    min-width: 0;
+  }
+  .app-shell.mobile-preview .main-pane {
+    padding: .85rem 1rem 2rem;
+  }
+
+  /* Header */
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--edge);
+  }
+  .brand { display: flex; align-items: baseline; gap: .65rem; }
+  .brand-logo {
+    font-family: var(--ff-display);
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--gold2);
+  }
+  .brand-sub {
+    font-family: var(--ff-mono);
+    font-size: .62rem;
+    letter-spacing: .18em;
+    color: var(--smoke);
+  }
+  .header-actions { display: flex; gap: .5rem; align-items: center; }
+  .pill-btn {
+    background: var(--card);
+    border: 1px solid var(--edge2);
+    color: var(--platinum);
+    border-radius: 999px;
+    padding: .28rem .75rem;
+    font-size: .72rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill-btn.gold { border-color: rgba(201,168,76,.45); color: var(--gold2); }
+
+  /* OTW Banner — in-flow, never floats over logo or brief */
+  .otw-bar {
+    margin-top: .75rem;
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-left: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: .55rem .9rem;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    font-size: .82rem;
+  }
+  .otw-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold2); flex-shrink: 0; }
+  .otw-tag { font-weight: 700; color: var(--gold2); font-size: .76rem; letter-spacing: .04em; }
+  .otw-match { color: var(--white); font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .otw-time { font-family: var(--ff-mono); font-size: .72rem; color: var(--smoke); white-space: nowrap; }
+
+  /* Mobile Intelligence Strip (only in mobile view) */
+  .mobile-intel-strip {
+    margin-top: .65rem;
+    background: linear-gradient(135deg, rgba(139,92,246,.12), rgba(201,168,76,.08));
+    border: 1px solid rgba(139,92,246,.3);
+    border-radius: 10px;
+    padding: .55rem .8rem;
+    font-size: .78rem;
+  }
+  .mobile-intel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .mobile-intel-title { font-weight: 700; color: var(--white); font-size: .76rem; }
+  .mobile-intel-sub { color: var(--platinum); font-size: .74rem; margin-top: .25rem; }
+
+  /* Filter & Nav row — clean wrap, no clipped controls */
+  .controls-bar {
+    margin-top: .75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    flex-wrap: wrap;
+  }
+  .filter-pills { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .f-pill {
+    background: var(--card);
+    border: 1px solid var(--edge);
+    color: var(--platinum);
+    border-radius: 999px;
+    padding: .28rem .75rem;
+    font-size: .72rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .f-pill.active { background: var(--gold2); color: #08080e; border-color: var(--gold2); }
+  .f-pill.free { border-color: rgba(45,212,191,.4); color: var(--teal); }
+
+  /* Summary & Live Ticker */
+  .summary-strip {
+    margin-top: .75rem;
+    padding: .5rem .85rem;
+    background: var(--surface);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .ticker-row {
+    margin-top: .65rem;
+    display: flex;
+    gap: .5rem;
+    overflow-x: auto;
+    padding-bottom: .25rem;
+  }
+  .ticker-chip {
+    background: var(--card);
+    border: 1px solid var(--edge2);
+    border-radius: 999px;
+    padding: .24rem .7rem;
+    font-size: .72rem;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+  }
+  .ticker-chip .per { font-family: var(--ff-mono); font-size: .65rem; color: var(--teal); }
+
+  /* Collapsible Brief — keeps games above the fold */
+  .brief-card {
+    margin-top: .75rem;
+    background: var(--card);
+    border: 1px solid rgba(201,168,76,.3);
+    border-radius: 10px;
+    padding: .7rem .95rem;
+  }
+  .brief-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    gap: .5rem;
+  }
+  .brief-label { font-size: .76rem; font-weight: 700; color: var(--gold2); }
+  .brief-meta { font-family: var(--ff-mono); font-size: .68rem; color: var(--smoke); }
+  .brief-body {
+    margin-top: .45rem;
+    font-size: .82rem;
+    color: var(--platinum);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .brief-card.expanded .brief-body { -webkit-line-clamp: unset; }
+
+  /* Section & Game Grid */
+  .sport-head {
+    margin: 1.25rem 0 .65rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    border-left: 3px solid var(--gold);
+    padding-left: .6rem;
+  }
+  .sport-title { font-family: var(--ff-display); font-size: 1.15rem; font-weight: 700; }
+  .sport-count {
+    font-family: var(--ff-mono);
+    font-size: .68rem;
+    color: var(--smoke);
+    background: var(--card);
+    border: 1px solid var(--edge);
+    padding: .1rem .45rem;
+    border-radius: 4px;
+  }
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: .75rem;
+  }
+  .game-card {
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    padding: .85rem;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    transition: border-color .15s;
+  }
+  .game-card:hover { border-color: var(--edge2); }
+  .game-card.live { border-left: 3px solid var(--live); }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .65rem;
+  }
+  .matchup { font-weight: 700; font-size: .9rem; color: var(--white); }
+  .matchup-sub { font-size: .72rem; color: var(--smoke); margin-top: .15rem; }
+  .score-pill {
+    font-family: var(--ff-mono);
+    font-size: .84rem;
+    font-weight: 700;
+    color: var(--gold2);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .score-pill.live { color: var(--live); }
+  .chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+  }
+  .chip {
+    font-family: var(--ff-mono);
+    font-size: .64rem;
+    padding: .14rem .45rem;
+    border-radius: 4px;
+    border: 1px solid var(--edge2);
+    color: var(--platinum);
+    white-space: nowrap;
+  }
+  .chip.teal { border-color: rgba(45,212,191,.45); color: var(--teal); }
+  .chip.amber { border-color: rgba(245,158,11,.45); color: #fbbf24; }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .72rem;
+    color: var(--smoke);
+    border-top: 1px solid var(--edge);
+    padding-top: .45rem;
+  }
+  .thread-btn {
+    background: transparent;
+    border: 1px solid var(--edge2);
+    color: var(--platinum);
+    border-radius: 4px;
+    padding: .15rem .5rem;
+    font-family: var(--ff-mono);
+    font-size: .65rem;
+    cursor: pointer;
+  }
+
+  /* 2-Col Broadcast History */
+  .bh-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: .5rem;
+  }
+  .bh-item {
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .78rem;
+  }
+  .bh-count { font-family: var(--ff-mono); font-size: .72rem; color: var(--smoke); }
+
+  /* Date-gated Streaming Discovery */
+  .stream-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: .75rem;
+  }
+  .stream-card {
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    padding: .85rem;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+  .stream-head { display: flex; justify-content: space-between; align-items: center; }
+  .stream-name { font-weight: 700; font-size: .9rem; }
+  .stream-price { font-family: var(--ff-mono); font-size: .68rem; color: var(--smoke); }
+  .stream-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .5rem;
+    font-size: .76rem;
+  }
+  .stream-item-sub { font-size: .68rem; color: var(--smoke); }
+  .stream-foot {
+    margin-top: auto;
+    padding-top: .45rem;
+    border-top: 1px solid var(--edge);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .open-app {
+    font-family: var(--ff-mono);
+    font-size: .68rem;
+    color: var(--gold2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* Ambient Pane (Desktop) */
+  .ambient-pane {
+    border-left: 1px solid var(--edge);
+    background: var(--surface);
+    padding: 1rem 1.1rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .ap-label {
+    font-family: var(--ff-mono);
+    font-size: .65rem;
+    letter-spacing: .12em;
+    color: var(--smoke);
+    text-transform: uppercase;
+    margin-bottom: .35rem;
+  }
+  .ap-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: .78rem;
+    padding: .25rem 0;
+    border-bottom: 1px solid var(--edge);
+  }
+  .ap-card {
+    background: var(--card);
+    border: 1px solid rgba(139,92,246,.35);
+    border-radius: 10px;
+    padding: .75rem;
+    font-size: .78rem;
+  }
+
+  /* Thread Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    background: var(--card2);
+    border: 1px solid var(--edge2);
+    border-radius: 14px 14px 0 0;
+    width: 100%;
+    max-width: 560px;
+    padding: 1rem 1.25rem 1.5rem;
+  }
+</style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div style="display:flex;align-items:center;gap:.65rem;">
+      <span class="proto-badge">PROTOTYPE</span>
+      <span style="color:var(--platinum);">Simplified FIELD UI — fixes overlap, duplicate live scores, inverted PL scores, clipped chips &amp; stale promos</span>
+    </div>
+    <div class="proto-controls">
+      <button class="proto-btn active" id="btn-desktop" onclick="setViewport('desktop')">Desktop (2-Col Shell)</button>
+      <button class="proto-btn" id="btn-mobile" onclick="setViewport('mobile')">Mobile + Intel Strip</button>
+    </div>
+  </div>
+
+  <div class="app-shell" id="shell">
+    <div class="main-pane">
+      <header class="site-header">
+        <div class="brand">
+          <span class="brand-logo">FIELD</span>
+          <span class="brand-sub">SPORTS INTELLIGENCE</span>
+        </div>
+        <div class="header-actions">
+          <button class="pill-btn gold">Dial 65</button>
+          <button class="pill-btn">My Services</button>
+          <button class="pill-btn" title="Install PWA">Install</button>
+        </div>
+      </header>
+
+      <!-- In-flow OTW bar: never overlaps logo or brief -->
+      <div class="otw-bar">
+        <span class="otw-dot"></span>
+        <span class="otw-tag">SOON</span>
+        <span class="otw-match">Tampa Bay Lightning @ Montréal Canadiens</span>
+        <span class="otw-time">in 18m</span>
+      </div>
+
+      <!-- Mobile-only intelligence strip ([MOBILE-INTEL-A]) -->
+      <div class="mobile-intel-strip">
+        <div class="mobile-intel-head" onclick="toggleMobileIntel()">
+          <span class="mobile-intel-title">Game Recap · Chelsea 2–1 Crystal Palace</span>
+          <span style="font-family:var(--ff-mono);font-size:.66rem;color:var(--teal);">+ expand</span>
+        </div>
+        <div class="mobile-intel-sub" id="mobile-intel-body" style="display:none;">
+          Chelsea secured a 2–1 victory over Crystal Palace tonight, ending the match with a 1-goal margin. Watch Free tonight: 1 game on antenna.
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-pills">
+          <button class="f-pill active" onclick="filterSport('all', this)">ALL (36)</button>
+          <button class="f-pill free" onclick="filterSport('free', this)">FREE</button>
+          <button class="f-pill" onclick="filterSport('nba', this)">NBA (16)</button>
+          <button class="f-pill" onclick="filterSport('pl', this)">PREMIER LEAGUE (9)</button>
+          <button class="f-pill" onclick="filterSport('tennis', this)">TENNIS (9)</button>
+          <button class="f-pill" onclick="filterSport('golf', this)">GOLF (1)</button>
+        </div>
+      </div>
+
+      <!-- Summary bar: no false "EPL Final Day" in December -->
+      <div class="summary-strip">
+        36 games across 5 sports tonight · 1 free on antenna · 4 live now
+      </div>
+
+      <!-- Live Ticker: soccer uses H2 instead of Q2 -->
+      <div class="ticker-row">
+        <div class="ticker-chip">NBA Pistons 3–2 Grizzlies <span class="per">Q1</span></div>
+        <div class="ticker-chip">NBA Nuggets 2–2 76ers <span class="per">Q1</span></div>
+        <div class="ticker-chip">Bournemouth 2–4 Liverpool <span class="per">H2</span></div>
+        <div class="ticker-chip">Newcastle 0–0 Villa <span class="per">H2</span></div>
+      </div>
+
+      <!-- Collapsed by default so games appear above the fold -->
+      <div class="brief-card" id="brief-card">
+        <div class="brief-head" onclick="document.getElementById('brief-card').classList.toggle('expanded')">
+          <span class="brief-label">FIELD Brief · Wed, Dec 2</span>
+          <span class="brief-meta">Tap to expand ▾</span>
+        </div>
+        <p class="brief-body">
+          Ty Jerome leads the Grizzlies (15–7) against the Pistons (13–7), while Jamal Murray’s 25.9 PPG meets Tyrese Maxey’s 25.1 PPG in Denver–Philadelphia. Elsewhere, Luka Dončić (35.8 PPG) visits New Orleans and Victor Wembanyama (30.9 PPG) faces Toronto.
+        </p>
+      </div>
+
+      <!-- Live NBA: single canonical score/clock, Thread moved to drawer -->
+      <div class="sport-group" data-sport="nba">
+        <div class="sport-head">
+          <span class="sport-title">NBA</span>
+          <span class="sport-count">16 games</span>
+        </div>
+        <div class="games-grid">
+          <div class="game-card live">
+            <div class="card-top">
+              <div>
+                <div class="matchup">Memphis Grizzlies @ Detroit Pistons</div>
+                <div class="matchup-sub">Pistons lead · GRINDING</div>
+              </div>
+              <div class="score-pill live">2–3 Q1 11:13</div>
+            </div>
+            <div class="card-foot">
+              <span>Tap for intel</span>
+              <button class="thread-btn" onclick="openThread('Grizzlies @ Pistons')">THREAD</button>
+            </div>
+          </div>
+
+          <div class="game-card live">
+            <div class="card-top">
+              <div>
+                <div class="matchup">Denver Nuggets @ Philadelphia 76ers</div>
+                <div class="matchup-sub">Tied at 2 · GRINDING</div>
+              </div>
+              <div class="score-pill live">2–2 Q1 11:11</div>
+            </div>
+            <div class="card-foot">
+              <span>Tap for intel</span>
+              <button class="thread-btn" onclick="openThread('Nuggets @ 76ers')">THREAD</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Premier League: home-first score matches title & recap -->
+      <div class="sport-group" data-sport="pl">
+        <div class="sport-head">
+          <span class="sport-title">Premier League</span>
+          <span class="sport-count">9 matches</span>
+        </div>
+        <div class="games-grid">
+          <div class="game-card">
+            <div class="card-top">
+              <div>
+                <div class="matchup">Aston Villa · Everton</div>
+                <div class="matchup-sub">Villa Park · Gomes, Madjo, O’Brien</div>
+              </div>
+              <div class="score-pill">2–1 F ✓</div>
+            </div>
+            <div class="chips-wrap">
+              <span class="chip">SWEAT</span>
+              <span class="chip">AVL -105 · EVE +280</span>
+            </div>
+            <div class="card-foot">
+              <span>Villa -105 → -110</span>
+              <button class="thread-btn" onclick="openThread('Aston Villa vs Everton')">DEBRIEF</button>
+            </div>
+          </div>
+
+          <div class="game-card">
+            <div class="card-top">
+              <div>
+                <div class="matchup">Manchester City · Leeds United</div>
+                <div class="matchup-sub">Etihad Stadium · Enzo, Haaland</div>
+              </div>
+              <div class="score-pill">2–0 F ✓</div>
+            </div>
+            <div class="chips-wrap">
+              <span class="chip">CHALK</span>
+              <span class="chip">MCI -145 · LEE +370</span>
+            </div>
+            <div class="card-foot">
+              <span>Man City -145 → -180</span>
+              <button class="thread-btn" onclick="openThread('Man City vs Leeds')">DEBRIEF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tennis: wrapped chips, no right-edge clipping -->
+      <div class="sport-group" data-sport="tennis">
+        <div class="sport-head">
+          <span class="sport-title">Tennis</span>
+          <span class="sport-count">9 matches</span>
+        </div>
+        <div class="games-grid">
+          <div class="game-card">
+            <div class="card-top">
+              <div>
+                <div class="matchup">V. Podrez v W. Falkowska</div>
+                <div class="matchup-sub">Angers, France · Round of 16 · Hard</div>
+              </div>
+              <div class="score-pill">5:00 AM</div>
+            </div>
+            <div class="chips-wrap">
+              <span class="chip teal">Tennis Channel</span>
+              <span class="chip teal">TC+</span>
+              <span class="chip">ESPN+ $11.99</span>
+              <span class="chip amber">FuboTV $82</span>
+              <span class="chip">+2 more</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Golf: formatted date instead of raw ISO -->
+      <div class="sport-group" data-sport="golf" data-free="1">
+        <div class="sport-head">
+          <span class="sport-title">Golf</span>
+          <span class="sport-count">1 event</span>
+        </div>
+        <div class="games-grid">
+          <div class="game-card">
+            <div class="card-top">
+              <div>
+                <div class="matchup">Hero World Challenge</div>
+                <div class="matchup-sub">PGA Tour · Next Event · Dec 3 · 12:00 AM</div>
+              </div>
+              <span class="chip teal">FREE CBS</span>
+            </div>
+            <div class="chips-wrap">
+              <span class="chip">CBS (Antenna)</span>
+              <span class="chip">Paramount+</span>
+              <span class="chip">ESPN+ $11.99</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Column Broadcast History -->
+      <div class="sport-head">
+        <span class="sport-title">Broadcast History</span>
+        <span class="sport-count">Top 6</span>
+      </div>
+      <div class="bh-grid">
+        <div class="bh-item"><span>Paramount+</span><span class="bh-count">79 games</span></div>
+        <div class="bh-item"><span>ESPN+</span><span class="bh-count">34 games</span></div>
+        <div class="bh-item"><span>ESPN Deportes</span><span class="bh-count">28 games</span></div>
+        <div class="bh-item"><span>Fox</span><span class="bh-count">19 games</span></div>
+        <div class="bh-item"><span>ESPN</span><span class="bh-count">14 games</span></div>
+        <div class="bh-item"><span>CBS</span><span class="bh-count">13 games</span></div>
+      </div>
+
+      <!-- Date-gated Streaming Discovery -->
+      <div class="sport-head">
+        <span class="sport-title">Streaming Discovery</span>
+        <span class="sport-count">December active</span>
+      </div>
+      <div class="stream-grid">
+        <div class="stream-card">
+          <div class="stream-head">
+            <span class="stream-name" style="color:var(--gold2);">Prime Video</span>
+            <span class="stream-price">~$15/mo</span>
+          </div>
+          <div class="stream-item">
+            <div><div>Thursday Night Football</div><div class="stream-item-sub">Season ongoing · Al Michaels</div></div>
+            <span class="chip teal">ONGOING</span>
+          </div>
+          <div class="stream-item">
+            <div><div>Seattle Kraken (NHL)</div><div class="stream-item-sub">Regional stream · WA/OR/AK</div></div>
+            <span class="chip">ONGOING</span>
+          </div>
+          <div class="stream-foot">
+            <span class="stream-item-sub">Expired May–Oct promos hidden</span>
+            <a class="open-app" href="javascript:void(0)">Open app →</a>
+          </div>
+        </div>
+
+        <div class="stream-card">
+          <div class="stream-head">
+            <span class="stream-name" style="color:var(--live);">Netflix</span>
+            <span class="stream-price">~$15/mo</span>
+          </div>
+          <div class="stream-item">
+            <div><div>WWE Raw — Weekly Live</div><div class="stream-item-sub">Mon 8pm ET · Live</div></div>
+            <span class="chip">WEEKLY</span>
+          </div>
+          <div class="stream-item">
+            <div><div>NFL Christmas Games 2026</div><div class="stream-item-sub">Two games Dec 25 · Exclusive</div></div>
+            <span class="chip amber">DEC 25</span>
+          </div>
+          <div class="stream-foot">
+            <span class="stream-item-sub">Expired May–Jul promos hidden</span>
+            <a class="open-app" href="javascript:void(0)">Open app →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="ambient-pane">
+      <div>
+        <div class="ap-label">One to Watch</div>
+        <div style="font-weight:700;font-size:.9rem;">Tampa Bay Lightning @ Montréal Canadiens</div>
+        <div style="font-family:var(--ff-mono);font-size:.7rem;color:var(--gold2);margin-top:.15rem;">UP NEXT · IN 18M</div>
+      </div>
+
+      <div>
+        <div class="ap-label">Live</div>
+        <div class="ap-row"><span>Nuggets 2–2 76ers</span><span style="color:var(--live);font-family:var(--ff-mono);">Q1 11:11</span></div>
+        <div class="ap-row"><span>City 2–0 Town</span><span style="color:var(--teal);font-family:var(--ff-mono);">90+2'</span></div>
+        <div class="ap-row"><span>Liverpool 2–1 AFC</span><span style="color:var(--teal);font-family:var(--ff-mono);">90+2'</span></div>
+      </div>
+
+      <div>
+        <div class="ap-label">Season Context</div>
+        <span class="chip amber">NFL SEASON</span>
+      </div>
+
+      <div class="ap-card">
+        <div class="ap-label" style="color:var(--violet);">Game Recap</div>
+        <div style="font-weight:700;margin-bottom:.25rem;">Chelsea 2–1 Crystal Palace</div>
+        <div style="color:var(--platinum);">Chelsea secured a 2–1 victory at Stamford Bridge, ending the match with a 1-goal margin.</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;">
+        <strong id="drawer-title">Game Detail</strong>
+        <button class="pill-btn" onclick="document.getElementById('drawer').classList.remove('open')">Close</button>
+      </div>
+      <p style="font-size:.82rem;color:var(--platinum);">
+        Live thread &amp; full debrief live here instead of bloating the game card grid.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function setViewport(mode) {
+      const shell = document.getElementById('shell');
+      document.getElementById('btn-desktop').classList.toggle('active', mode === 'desktop');
+      document.getElementById('btn-mobile').classList.toggle('active', mode === 'mobile');
+      shell.classList.toggle('mobile-preview', mode === 'mobile');
+    }
+    function toggleMobileIntel() {
+      const el = document.getElementById('mobile-intel-body');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+    function filterSport(sport, btn) {
+      document.querySelectorAll('.f-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.sport-group').forEach(g => {
+        if (sport === 'all') g.style.display = '';
+        else if (sport === 'free') g.style.display = g.dataset.free === '1' ? '' : 'none';
+        else g.style.display = g.dataset.sport === sport ? '' : 'none';
+      });
+    }
+    function openThread(title) {
+      document.getElementById('drawer-title').textContent = title;
+      document.getElementById('drawer').classList.add('open');
+    }
+  </script>
+</body>
+</html>
