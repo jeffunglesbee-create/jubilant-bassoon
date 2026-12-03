@@ -39,11 +39,21 @@ jobs:
         env:
           FIELD_URL: https://jubilant-bassoon.jeffunglesbee.workers.dev
 
+      - name: Upload screenshot artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-probe
+          path: |
+            outbox/screenshot-*.png
+            outbox/screenshot-manifest-*.json
+          retention-days: 7
+
       - name: Commit results
         run: |
           git config user.email "probe@field"
           git config user.name "Screenshot Probe"
-          git add outbox/screenshot-*.png outbox/screenshot-manifest-*.json outbox/screenshot-manifest-*.txt
+          git add outbox/screenshot-*.png outbox/screenshot-manifest-*.json
           git status --short
           if git diff --cached --quiet; then
             echo "Nothing to commit"
