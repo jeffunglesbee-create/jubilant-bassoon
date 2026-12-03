@@ -1,0 +1,9 @@
+real report: 3 tests (1 ok); file suite holds 1 top-level spec and 1 describe
+field_browser.test.js: 21 of 21 test() calls are inside a describe, 0 are top-level
+committed step SUBJECT (inside a describe): step reports 0 pass, 0 fail, 0 skip (sees 0 of 2), exit 0
+committed step CONTROL (flattened): step reports 1 pass, 1 fail, 0 skip (sees 2 of 2), exit 1
+self-test: anchor unique (1 of 1), recursive walk applied
+fixed step SUBJECT (inside a describe): step reports 1 pass, 1 fail, 0 skip (sees 2 of 2), exit 1
+fixed step CONTROL (flattened): step reports 1 pass, 1 fail, 0 skip (sees 2 of 2), exit 1
+coverage: 2 reports (describe-nested, flattened) of one real Playwright run; 1 step script read from .github/workflows/smoke-and-verify.yml; 21 test() calls counted in field_browser.test.js; self-test passed (the fixed step reads both tests; the verdict flips to ABSENT)
+verdict: BLIND SPOT PRESENT - the committed step reads 0 of 2 describe-nested tests and exits 0 while one fails; it can see 0 of the 21 tests in field_browser.test.js
