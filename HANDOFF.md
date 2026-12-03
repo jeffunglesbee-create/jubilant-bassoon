@@ -1,18 +1,18 @@
 # FIELD HANDOFF
 
-## 2026-12-03 (ET, part 3) — NFL drama baselines rolled to 2023–2025 on `main`; production still serves 2022–2024
+## 2026-12-03 (ET, part 3) — NFL drama baselines rolled to 2023–2025, on `main` and in production
 
-`SW_VERSION` unchanged (2026-12-03b). Session doc: `outbox/cc-session-2026-12-03-drama-window.md`. Harness and recorded run: `outbox/drama-seasons-mutation-proof-2026-12-03.py` / `.log`.
+`SW_VERSION` unchanged (2026-12-03b). Session doc: `outbox/cc-session-2026-12-03-drama-window.md`. Harness and recorded run: `outbox/drama-seasons-mutation-proof-2026-12-03.py` / `.log`. Deploy evidence: `outbox/drama-deploy-live-read-2026-12-03.json`, `outbox/drama-deploy-live-compare-2026-12-03.mjs` / `.log`.
 
 **What changed.** The owner's "roll it to 2023-2025 and run it". `Update Drama Profiles` no longer carries the window as a literal (the yearly run could never advance): `scripts/drama_seasons.py` gives the last three completed NFL seasons, oldest first (2023–2025 from 2026-03-01, 2024–2026 on 2027-09-01), the builder uses it when `DRAMA_SEASONS` is empty, and a manual `seasons` still wins. `ccb91ce2`. The job ran on a runner with no inputs (run 47146904756, success, log `Seasons: [2023, 2024, 2025]`) and committed `a2ed4fa7`: all 32 teams moved (CHI 78.0, ATL 75.3, HOU 70.5, DEN 66.7, GB 66.2 on top; KC 56.2 -> 57.6, rank 16 -> 11; MIN 69.8 -> 44.3).
 
 **Verified.** Smoke 1131/0 on the runner and locally; the three committed files are byte-identical to a local regeneration; the rule was broken 10 ways in 3 layers and went red every time (36 runs). The KC-top-5 gate is not in force (the owner dropped it on 2026-08-02).
 
-**Not live (STAGED, Rule 74).** The job's commit starts no workflow (0 runs for its SHA), and the deployed page still shows the 2022–2024 block (KC 56.2, CHI 58.3, ATL 78, MIN 69.8). A manual `deploy-gate` dispatch would ship only that two-line block (measured against the last deployed commit); my attempt was denied by the permission classifier and I did not route around it.
+**Live (Rule 74 closed).** The job's commit starts no workflow (0 runs for its SHA), my first manual `deploy-gate` dispatch was denied by the permission classifier and I did not route around it, and the owner then said "deploy it". One dispatch: run 47160261664 (`workflow_dispatch`, head `34197fbd`), success, 33 of 33 steps; wrangler found 4 changed assets. The deployed page's block, read with the headless browser, has 32 teams and all 32 equal `team_drama_profiles_nfl.json` on `main` (KC 57.6, CHI 78, ATL 75.3, MIN 44.3, no 56.2). `SW_VERSION` stayed 2026-12-03b (the sync step: already in sync, no commit). The run's own Confirm step checks only the version string, which this deploy shared with the previous one, so the page read is the evidence, not that step. **Not shown:** `getMatchupDramaBaseline` is not reachable from the deployed page's scope, so the function was evaluated from the committed source only (KC v MIN 64 -> 52, CHI v ATL 70 -> 77).
 
-**Open, filed.** `docs/CC-CMD-2026-12-03-deploy-rolled-drama-profiles.md` (HELD on the owner's word: dispatch, wait, read the deployed block). Not changed, on purpose, and listed in the session doc: the job still cannot ship its own commit, the `seasons` override does not check its order, and its `git push` has no retry. Also seen on the way, not from this change and not touched: the Desktop Safari audit's D1 step has been failing identically (`reading 'bind'`, no assertion ran) in today's earlier runs, hidden by `continue-on-error`; its D3 job never got a runner on `ccb91ce2`. Evidence in the session doc.
+**Closed.** `docs/CC-CMD-2026-12-03-deploy-rolled-drama-profiles.md` is DONE. Not changed, on purpose, and listed in the session doc: the job still cannot ship its own commit, the `seasons` override does not check its order, and its `git push` has no retry. Also seen on the way, not from this change and not touched: the Desktop Safari audit's D1 step has been failing identically (`reading 'bind'`, no assertion ran) in today's earlier runs, hidden by `continue-on-error`; its D3 job never got a runner on `ccb91ce2`. Evidence in the session doc.
 
-**Next.** The owner's word on the deploy; then the older backlog.
+**Next.** Nothing waits on the owner for this deploy. One decision before 2027-09-01: whether the yearly drama job may dispatch `deploy-gate` itself (until then each run ends on `main` and needs a manual deploy); then the older backlog.
 
 ## 2026-12-03 (ET, part 2) — a live NBA card shows its score, period and clock once, in the pill
 

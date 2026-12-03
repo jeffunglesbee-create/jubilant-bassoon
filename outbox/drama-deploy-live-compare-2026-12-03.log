@@ -1,0 +1,16 @@
+# outbox/drama-deploy-live-compare-2026-12-03.mjs  (run from the repository root, 2026-12-03T17:22:29Z)
+## --self-test
+clean copy against itself: checked 32 of 32 teams, 0 differ -> ok
+KC put back to its pre-roll value 56.2: CAUGHT (1 differ; KC: deployed 56.2, committed 57.6)
+CHI removed: CAUGHT (1 differ; CHI: missing from the deployed block)
+MIN moved by 0.1: CAUGHT (1 differ; MIN: deployed 44.4, committed 44.3)
+a 33rd team added: CAUGHT (1 differ; XXX: in the deployed block, not in the committed file)
+ATL and CHI swapped: CAUGHT (2 differ; ATL: deployed 78, committed 75.3)
+self-test: 5 of 5 breaks caught, clean copy passes
+exit 0
+## compare against main now and against the job's data commit
+deployed page vs team_drama_profiles_nfl.json at HEAD (34197fbd): checked 32 teams (32 in the committed file, 32 in the deployed block), 0 differ
+deployed page vs team_drama_profiles_nfl.json at a2ed4fa7 (a2ed4fa7): checked 32 teams (32 in the committed file, 32 in the deployed block), 0 differ
+from the read itself: matched true, occurrences of the assignment 1, teams 32, old KC 56.2 present false; KC 57.6, CHI 78, ATL 75.3, MIN 44.3
+PASS
+exit 0
