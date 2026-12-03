@@ -29,15 +29,15 @@ module.exports = defineConfig({
       name: 'chromium-viewport',
       use: {
         browserName: 'chromium',
-        // Specify executable for sandbox/CI environments where Playwright's
-        // bundled Chromium may differ from installed version.
-        // In GitHub Actions: npx playwright install chromium provides the correct binary.
-        // Locally: falls back to auto-detect if path not found.
-        launchOptions: {
-          executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
-            '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' ||
-            undefined,
-        },
+        // The browser is the one `npx playwright install chromium` put in place (GitHub Actions), unless
+        // PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH names another one (a sandbox that ships its own Chromium).
+        // No path is written in this file. The one that was here, /opt/pw-browsers/chromium-1194/chrome-linux/chrome,
+        // exists only in a sandbox: on a runner all 38 launches failed ("executable doesn't exist") and the job stayed
+        // green under continue-on-error, from the oldest retained log (2026-09-10) to 2026-12-03. The `|| undefined`
+        // that followed it could never be reached, because a non-empty string is always truthy.
+        ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+          ? { launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } }
+          : {}),
         // Viewport is overridden per-test via test.use() in viewport_smoke.js
       },
     },
