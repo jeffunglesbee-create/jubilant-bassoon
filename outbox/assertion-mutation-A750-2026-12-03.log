@@ -1,0 +1,33 @@
+spec A750
+M0  AS-DECLARED failed= 0  control: the source as committed, with the fix
+      declared: []
+      observed: []
+M1  AS-DECLARED failed= 1  the pre-fix source: the 404 branch removed
+      declared: [A750/N1]
+      observed: [A750/N1]
+M2  AS-DECLARED failed= 2  over-broad fix: any 404 is "not found", the body is never read
+      declared: [A750/N2, A750/N3]
+      observed: [A750/N2, A750/N3]
+M3  AS-DECLARED failed= 3  over-broad fix: every non-OK status returns null instead of throwing
+      declared: [A750/N2, A750/N3, A750/S1]
+      observed: [A750/N2, A750/N3, A750/S1]
+M4  AS-DECLARED failed= 1  a thrown fetch is turned into a "200 not found" answer (a failure cached as a definitive no)
+      declared: [A750/S2]
+      observed: [A750/S2]
+M5  AS-DECLARED failed= 4  a failure is cached in memory (asked once, never retried)
+      declared: [A750/N2, A750/N3, A750/S1, A750/S2]
+      observed: [A750/N2, A750/N3, A750/S1, A750/S2]
+M6  AS-DECLARED failed= 1  a 200 {ok:false} yields d.rank (undefined) instead of null
+      declared: [A750/R2]
+      observed: [A750/R2]
+M7  AS-DECLARED failed= 1  a 200 {ok:true,rank} is discarded (always null)
+      declared: [A750/R1]
+      observed: [A750/R1]
+M8  AS-DECLARED failed= 8  the extraction anchor moves (the real function can no longer be cut out)
+      declared: [A750, A750/N1, A750/N2, A750/N3, A750/R1, A750/R2, A750/S1, A750/S2]
+      observed: [A750, A750/N1, A750/N2, A750/N3, A750/R1, A750/R2, A750/S1, A750/S2]
+M9  AS-DECLARED failed= 1  the loose check: any {ok:false} 404 body counts, whatever its error (the first version of the fix)
+      declared: [A750/N3]
+      observed: [A750/N3]
+
+coverage: 10 of 10 mutations run; anchors unique and applied: 9 of 9 (the control has none); 10 of 10 behaved exactly as declared

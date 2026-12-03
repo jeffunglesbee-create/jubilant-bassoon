@@ -1,0 +1,30 @@
+spec A751
+U0  AS-DECLARED failed= 0  control: the source as committed, with the fix
+      declared: []
+      observed: []
+U1  AS-DECLARED failed= 1  the pre-fix source: the 404 branch removed
+      declared: [A751/N1]
+      observed: [A751/N1]
+U2  AS-DECLARED failed= 2  over-broad fix: any 404 is "no state", the body is never read
+      declared: [A751/N2, A751/N3]
+      observed: [A751/N2, A751/N3]
+U3  AS-DECLARED failed= 1  the loose check: any {ok:false} 404 body counts, whatever its error
+      declared: [A751/N3]
+      observed: [A751/N3]
+U4  AS-DECLARED failed= 3  a non-OK status is swallowed silently (the capture removed from the !r.ok branch)
+      declared: [A751/N2, A751/N3, A751/S1]
+      observed: [A751/N2, A751/N3, A751/S1]
+U5  AS-DECLARED failed= 1  a thrown fetch is swallowed silently (the capture removed from the catch)
+      declared: [A751/S2]
+      observed: [A751/S2]
+U6  AS-DECLARED failed= 6  the in-flight flag is never released (the second call returns without fetching)
+      declared: [A751/N1, A751/N2, A751/N3, A751/R1, A751/S1, A751/S2]
+      observed: [A751/N1, A751/N2, A751/N3, A751/R1, A751/S1, A751/S2]
+U7  AS-DECLARED failed= 2  a 200 state is not stored on window._userState
+      declared: [A658, A751/R1]
+      observed: [A658, A751/R1]
+U8  AS-DECLARED failed= 8  the extraction anchor moves (the real function can no longer be cut out)
+      declared: [A658, A751, A751/N1, A751/N2, A751/N3, A751/R1, A751/S1, A751/S2]
+      observed: [A658, A751, A751/N1, A751/N2, A751/N3, A751/R1, A751/S1, A751/S2]
+
+coverage: 9 of 9 mutations run; anchors unique and applied: 8 of 8 (the control has none); 9 of 9 behaved exactly as declared
