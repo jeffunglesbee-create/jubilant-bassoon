@@ -40,7 +40,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Node 22, not 20: the same failure as desktop-safari-audit.yml (see its note). `webdriverio@latest`
+          # became 10.x on 2026-10-05, which Node 20 cannot run, and this job asserted nothing from 2026-10-07.
+          node-version: 22
 
       - name: Install chromedriver (Chrome pre-installed on ubuntu-latest)
         run: |
@@ -60,8 +62,11 @@ jobs:
           # (defaults to LATEST_RELEASE which matches Chrome stable).
           CHROME_MAJOR=$(google-chrome --version | awk '{print $3}' | cut -d. -f1)
           echo "Chrome major: $CHROME_MAJOR"
-          DETECT_CHROMEDRIVER_VERSION=true npm install --no-save --silent \
-            webdriverio@latest chromedriver@latest
+          # webdriverio is the version package-lock.json pins (a devDependency, ^9.0.0), never @latest;
+          # --engine-strict makes an engines mismatch fail this step with its cause. chromedriver is not in the
+          # lockfile because it has to match the runner's Chrome, so it is the one package installed unpinned.
+          npm ci --ignore-scripts --engine-strict --no-audit --no-fund
+          DETECT_CHROMEDRIVER_VERSION=true npm install --no-save --silent chromedriver@latest
           # Locate the installed chromedriver binary
           CHROMEDRIVER_BIN="$(npx --no-install which chromedriver 2>/dev/null || true)"
           if [ -z "$CHROMEDRIVER_BIN" ]; then
@@ -109,6 +114,10 @@ jobs:
             node tests/desktop-chrome-viewport.js \
               2>outbox/desktop-chrome-${{ matrix.device.id }}-stderr.log \
               | tee outbox/desktop-chrome-${{ matrix.device.id }}-results.json
+
+      - name: Assertion stderr (the step above sends it to a file that is only an artifact)
+        if: always()
+        run: cat outbox/desktop-chrome-${{ matrix.device.id }}-stderr.log || true
 
       - name: chromedriver log on failure
         if: failure()
