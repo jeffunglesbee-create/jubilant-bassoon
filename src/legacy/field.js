@@ -23613,7 +23613,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-03b';
+  const SW_VERSION = '2026-12-03c';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -23872,6 +23872,18 @@ async function fetchTeamRank(teamName) {
   const result = await fieldOperation({subsystem:'scores', operation:'fetch-team-rank', retryable:true, context:{teamName}}, async () => {
     const r = await fetch(`${V2_RELAY_BASE}/fifa-rankings/${encodeURIComponent(teamName)}`,
       { signal: AbortSignal.timeout(5000) });
+    // The relay's documented not-found answer IS an HTTP 404: {ok:false, error:'team not found in rankings'}
+    // (field-relay-nba outbox/cc-fifa-rankings-relay-2026-07-04.md; probed live 2026-12-03: Arsenal -> 404, Argentina
+    // -> 200). It is a DEFINITIVE answer, not a failure: club teams are never in the FIFA table. Without this branch
+    // the !r.ok below threw for every club-soccer team, recorded an error on every load (window._fieldErrors, which
+    // F04 and the desktop audits' #1 require to stay empty) and, because a failure is never cached, asked again on
+    // every render. Only the relay's OWN not-found body counts: a 404 with any other body (a missing route's, or
+    // another relay 404 that is also {ok:false}, such as /context's 'Context endpoint not found') still falls
+    // through to the failure below, because caching one of those as "no rank" for the 7-day TTL would hide an outage.
+    if (r.status === 404) {
+      const notFound = await r.json().catch(() => null);
+      if (notFound && notFound.ok === false && notFound.error === 'team not found in rankings') return null;
+    }
     if (!r.ok) {
       // Treated as a real failure, not a silent "not found" -- an HTTP
       // error status is not a valid business answer from the API, and

@@ -8759,5 +8759,91 @@ assert('A749 — getQualityTarget names the right sport in its coaching text for
     return true;
   })());
 
+// ── A750 — fetchTeamRank, EXECUTED over the relay's real answers ──────────────
+// field_browser.test.js F04 ("window._fieldErrors empty after full load") and the Desktop Chrome audit's #1 failed on the
+// live page with scores:fetch-team-rank "fifa-rankings HTTP 404" (Smoke Test + Live Verify run 47175020253; Desktop Chrome
+// Viewport Audit run 47175020328, jobs 144498380543 and 144498381011). The relay answers HTTP 404 {ok:false,error:'team not found in rankings'} for any team that
+// is not in the FIFA men's table, which is every club team (probed live 2026-12-03: Arsenal 404, Argentina 200).
+// fetchTeamRank threw on !r.ok, so each club-soccer team on the board recorded an error on every load and, because a
+// failure is never cached, was asked again on every render. A text pin on "r.status === 404" would pass for as long as
+// the words stay, so the function is RUN (the A745 idiom: the real declarations are cut out of the source, and the
+// async function runs in a child node process, since this file is not async).
+//
+// Every case calls fetchTeamRank twice for the same team, so errors and fetches are totals over two calls: a failure
+// records one error per call and is never cached (2 and 2), a definitive answer records none and is cached (0 and 1).
+// Designed cases: the documented 404 is a cached "no rank" with no error; a 404 that is not that answer (a missing route's, and
+// /context's own {ok:false,error:'Context endpoint not found'}, a real body at field-relay-nba src/index.js:13108 as of 2026-12-03
+// that a check of ok===false alone would accept), a 503 and a thrown fetch are still failures and are NOT cached; a 200 rank and
+// the older 200 {ok:false} shape behave as before. N1 fails on the pre-fix source; N2, N3, S1 and S2 fail on a fix that swallows
+// more than the relay's own answer.
+// Coverage is printed in the last assertion's own label (Rule 91).
+const ftSandbox = (() => {
+  try {
+    const cut = (from, to) => {
+      const i = html.indexOf(from);
+      if (i < 0) throw new Error('anchor missing: ' + from);
+      if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+      const j = html.indexOf(to, i);
+      if (j < 0) throw new Error('end anchor missing: ' + to);
+      return html.slice(i, j);
+    };
+    return { error: null, code:
+      cut('window._fieldOperations = window._fieldOperations || [];', '// ── FIELD Health Panel')
+      + cut('const _fifaRankCache = {};', '// Sync cache-only read for hot render paths') };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const ftCases = [
+  { id: 'N1', label: "404 {ok:false,error:'team not found in rankings'}, the relay's own words", status: 404, body: { ok: false, error: 'team not found in rankings', source: 'kv', tableSize: 211 }, want: { value: null, errors: 0, fetches: 1, stored: null } },
+  { id: 'N2', label: 'a 404 whose body is not JSON (a missing route)', status: 404, body: undefined, want: { value: null, errors: 2, fetches: 2, stored: 'none' } },
+  { id: 'N3', label: "a 404 that is another relay route's own {ok:false} body, /context's 'Context endpoint not found'", status: 404, body: { ok: false, error: 'Context endpoint not found' }, want: { value: null, errors: 2, fetches: 2, stored: 'none' } },
+  { id: 'S1', label: '503 PARSEBOT_FIFA_KEY not configured', status: 503, body: { ok: false, error: 'PARSEBOT_FIFA_KEY not configured' }, want: { value: null, errors: 2, fetches: 2, stored: 'none' } },
+  { id: 'S2', label: 'the fetch itself throws (timeout, offline)', throws: true, want: { value: null, errors: 2, fetches: 2, stored: 'none' } },
+  { id: 'R1', label: '200 {ok:true,rank:2}', status: 200, body: { ok: true, rank: 2, points: 1970.37, team: 'Argentina', source: 'kv' }, want: { value: 2, errors: 0, fetches: 1, stored: 2 } },
+  { id: 'R2', label: 'the older 200 {ok:false} shape', status: 200, body: { ok: false, error: 'team not found in rankings' }, want: { value: null, errors: 0, fetches: 1, stored: null } },
+];
+const ftRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    const store = {}, errors = []; let fetches = 0;
+    const ctx = { V2_RELAY_BASE: 'https://relay.test', AbortSignal, performance, window: {},
+      // the sink fieldOperation's recordFailure writes to: one entry per recorded error
+      captureFieldError(fn, e) { errors.push(fn + ': ' + (e && e.message)); },
+      localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+      fetch: async () => {
+        fetches++;
+        if (c.throws) throw new Error('network');
+        return { ok: c.status >= 200 && c.status < 300, status: c.status,
+          json: async () => { if (c.body === undefined) throw new SyntaxError('Unexpected token <'); return c.body; } };
+      } };
+    vm.createContext(ctx);
+    vm.runInContext(input.code + '\\n;globalThis.__x = { fetchTeamRank };', ctx);
+    const first = await ctx.__x.fetchTeamRank('Team X');
+    await ctx.__x.fetchTeamRank('Team X');
+    const keys = Object.keys(store);
+    out.push({ id: c.id, value: first, errors: errors.length, fetches, stored: keys.length ? JSON.parse(store[keys[0]]).rank : 'none' });
+  }
+  console.log(JSON.stringify(out));
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(2); });
+`;
+const ftRun = (() => {
+  if (ftSandbox.error) return { error: ftSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', ftRunner], {
+      input: JSON.stringify({ code: ftSandbox.code, cases: ftCases }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of ftCases) {
+  const r = ftRun.results.find((x) => x.id === c.id) || null;
+  assert(`A750/${c.id} — fetchTeamRank, ${c.label}: first call returns ${JSON.stringify(c.want.value)}; over two calls ${c.want.errors} recorded error(s) and ${c.want.fetches} fetch(es); stored rank ${JSON.stringify(c.want.stored)}`,
+    !!r && r.value === c.want.value && r.errors === c.want.errors && r.fetches === c.want.fetches && JSON.stringify(r.stored) === JSON.stringify(c.want.stored),
+    ftRun.error ? 'sandbox: ' + ftRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+assert(`A750 — coverage: executed ${ftRun.results.length} of ${ftCases.length} designed cases; ${ftSandbox.error ? 'EXTRACTION FAILED' : 'real fetchTeamRank, _readCachedRank and fieldOperation cut from the source (fetch, localStorage and captureFieldError stubbed)'}`,
+  !ftRun.error && ftRun.results.length === ftCases.length, ftRun.error || ftSandbox.error || '');
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);
