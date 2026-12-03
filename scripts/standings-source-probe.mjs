@@ -6,13 +6,18 @@
 // last line, so the audit cannot say which source failed or how. This probe records what the page's own requests to the three
 // sources did, in a fresh browser context per load (the audit's session is a fresh profile per attempt).
 //
+// Since 2026-12-03g the first source is ESPN's table through the relay's /espn-standings route, not site.api.espn.com, which answers
+// a HeadlessChrome user agent with 403 (docs/CC-CMD-2026-12-03-chrome-audit-espn-denial.md, Task 1). The id stays 'espn' (it is ESPN's
+// payload and the app's parser reads it as such); the matcher is the relay route, and appUrls() reads it from field.js, so a page that
+// goes back to site.api.espn.com stops this probe before a browser opens instead of reading as "the first source was never asked".
+//
 // It observes; it asserts nothing about the app. Its one verdict is whether it could see the chain at all: exit 1 when the first
 // source's request (ESPN, the first call of the chain) was seen in NONE of the loads, because then a green exit would read as
 // "no failures" when the probe saw nothing (Rule 91: the coverage is printed in the result's own last line).
 //
 //   node scripts/standings-source-probe.mjs              the live page, the real sources (run from the repo root)
 //   node scripts/standings-source-probe.mjs --self-test  the observer against a local fixture page whose sources misbehave on purpose
-//   node outbox/standings-probe-mutation-2026-12-03.mjs  the observer broken on purpose, 38 runs: 33 mutants and 5 controls (Rule 90)
+//   node outbox/standings-probe-mutation-2026-12-03.mjs  the observer broken on purpose, 45 runs: 40 mutants and 5 controls (Rule 90)
 //
 //   PROBE_TARGET_URL  page to load (default: the audit's own URL)
 //   PROBE_LOADS       fresh browser contexts, one load each (default 6)
@@ -32,10 +37,10 @@ const LOADS = Number(process.env.PROBE_LOADS || 6);
 const WAIT_MS = Number(process.env.PROBE_WAIT_MS || 25000);
 const VIEWPORT = { width: 1366, height: 768 };   // the audit's D1
 
-// The exact requests fetchNBAStandingsParsed makes (src/legacy/field.js, read 2026-12-03): ESPN first, then the relay's NBA CDN
-// passthrough (fetchNBAStandingsViaRelay, RELAY_BASE = .../nba), then BDL through the relay (BDL_RELAY_BASE = .../bdl).
+// The exact requests fetchNBAStandingsParsed makes (src/legacy/field.js, read 2026-12-03): ESPN's table through the relay's
+// /espn-standings route first (through 2026-12-03f: site.api.espn.com direct), then the relay's NBA CDN passthrough (fetchNBAStandingsViaRelay, RELAY_BASE = .../nba), then BDL through the relay (BDL_RELAY_BASE = .../bdl).
 let SOURCES = [
-  { id: 'espn', re: /^https:\/\/site\.api\.espn\.com\/apis\/v2\/sports\/basketball\/nba\/standings\?/ },
+  { id: 'espn', re: /^https:\/\/field-relay-nba\.jeffunglesbee\.workers\.dev\/espn-standings\/basketball\/nba\/standings\?/ },
   { id: 'relay', re: /^https:\/\/field-relay-nba\.jeffunglesbee\.workers\.dev\/nba\/liveData\/standings\/standings_v2\.json/ },
   { id: 'bdl', re: /^https:\/\/field-relay-nba\.jeffunglesbee\.workers\.dev\/bdl\/nba\/v1\/standings\?/ },
 ];
@@ -53,9 +58,10 @@ function appUrls(src) {
   if (start < 0) throw new Error('matcher check: cannot find fetchNBAStandingsParsed in src/legacy/field.js');
   const body = src.slice(start, src.indexOf('\n}\n', start));
   const relayBase = need(src.match(/^const RELAY_BASE = '([^']+)';/m), 'RELAY_BASE')[1];
+  const mlbRelay = need(src.match(/^const _MLB_RELAY = '([^']+)';/m), '_MLB_RELAY')[1];
   const bdlBase = need(src.match(/^const BDL_RELAY_BASE\s*=\s*'([^']+)'/m), 'BDL_RELAY_BASE')[1];
   return {
-    espn: need(body.match(/'(https:\/\/site\.api\.espn\.com[^']+)'/), 'the ESPN standings URL')[1],
+    espn: mlbRelay + need(body.match(/`\$\{_MLB_RELAY\}(\/espn-standings\/[^`]+)`/), 'the first source (the relay /espn-standings route)')[1],
     relay: relayBase + need(src.match(/async function fetchNBAStandingsViaRelay\(\) \{\s*const r = await fetch\(`\$\{RELAY_BASE\}([^`]+)`/), 'the relay standings path')[1],
     bdl: bdlBase + need(body.match(/fetch\(`\$\{BDL_RELAY_BASE\}([^`]+)`/), 'the BDL standings path')[1],
   };

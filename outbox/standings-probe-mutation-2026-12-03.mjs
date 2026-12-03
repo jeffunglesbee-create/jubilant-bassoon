@@ -22,6 +22,10 @@
 //   nodata-block the same with PROBE_SW=block: main() passes the mode through (that the browser then really blocks is the self-test's
 //                load 4, because a data: page makes no requests for a worker to answer).
 // A mutant takes one edit (find/repl) or several (edits: [[find, repl], ...]); EVERY anchor must be unique and applied.
+// Since 2026-12-03g a mutant may instead (or also) break the APP SOURCE the probe's matcher check reads: app: [[find, repl], ...] is applied to
+// a copy of src/legacy/field.js, handed to the probe as PROBE_APP_SOURCE, under the same rule (every anchor unique in field.js and applied,
+// and the copy must still parse). The probe's header claims "a page that goes back to site.api.espn.com stops this probe before a browser
+// opens"; only a mutation of the app can show that, because a mutation of the probe cannot make the app go back.
 //
 // NOT mutated, stated here so the gap is not inferred away: main()'s own call `checkInvariants(recs, { sw: swMode, ua })`. Its ua half is
 // covered (N6, N7). Its sw half is not: the guarded condition (a worker answering a blocked pass) can only occur when the browser option is
@@ -65,8 +69,10 @@ const KSET = { nodata: ['K1', 'K2', 'K3', 'K6'], 'nodata-ua': ['K1', 'K2', 'K3',
 const KENV = { nodata: {}, 'nodata-ua': { PROBE_UA: 'ProbeUA/1.0' }, 'nodata-ua-empty': { PROBE_UA: '' }, 'nodata-block': { PROBE_SW: 'block' } };
 
 // Production regex lines (as written in the probe; String.raw keeps the backslashes).
-const ESPN_RE = String.raw`/^https:\/\/site\.api\.espn\.com\/apis\/v2\/sports\/basketball\/nba\/standings\?/ },`;
-const ESPN_RE_BAD = String.raw`/^https:\/\/site\.api\.espn\.org\/apis\/v2\/sports\/basketball\/nba\/standings\?/ },`;
+const ESPN_RE = String.raw`/^https:\/\/field-relay-nba\.jeffunglesbee\.workers\.dev\/espn-standings\/basketball\/nba\/standings\?/ },`;
+const ESPN_RE_BAD = String.raw`/^https:\/\/field-relay-nba\.jeffunglesbee\.workers\.org\/espn-standings\/basketball\/nba\/standings\?/ },`;
+// The matcher the probe carried until 2026-12-03g (ESPN direct), restored by N21.
+const ESPN_RE_OLD = String.raw`/^https:\/\/site\.api\.espn\.com\/apis\/v2\/sports\/basketball\/nba\/standings\?/ },`;
 const RELAY_RE = String.raw`standings\/standings_v2\.json/ },`;
 const RELAY_RE_BAD = String.raw`standings\/standings_v3\.json/ },`;
 const BDL_RE = String.raw`\/bdl\/nba\/v1\/standings\?/ },`;
@@ -109,6 +115,26 @@ const BDL_RE_BAD = String.raw`\/bdl\/nba\/v2\/standings\?/ },`;
 //      nothing; exit is 1 (espn unseen) and no message, so K7 fails.
 //    the invariants line's conditional inverted (N12 with no UA: prints "applied in every load" - K6; N13 with a UA: prints "browser
 //      default, not asserted" - K4). The browser line's default text changed (N14): K6's first clause.
+//  Added 2026-12-03g (the first source is now the relay's /espn-standings route, not site.api.espn.com; derived here BEFORE any run of
+//  the new rows, from the mechanism: checkMatchers() runs first in main(), before the browser launches, and throws, so nothing after it
+//  prints and exit is 2 rather than 1):
+//    The espn matcher line is different text; ESPN_RE and ESPN_RE_BAD above are re-derived from it (the harness aborts if the anchor is not
+//      unique). N2 keeps its declared set: a wrong host in that matcher stops main() at the matcher check (exit 2): K1, K2, K3, K6.
+//    N15-N17 break how the PROBE derives the first source's URL from field.js. Each stops the run at the matcher check, so the same four
+//      checks fail and the message is what tells them apart. N15: the host prefix is dropped, the URL has no host, "espn does not match
+//      /espn-standings/...". N16: the _MLB_RELAY constant is not found, "cannot find _MLB_RELAY". N17: the route template is not found,
+//      "cannot find the first source (the relay /espn-standings route)".
+//    N18-N20 break the APP, with the probe untouched (the app: edits above). N18: the first source goes back to a site.api.espn.com literal,
+//      so the probe finds no route template: "cannot find the first source" (the regression the probe's header claims it stops before a
+//      browser opens). N19: _MLB_RELAY names another host, "espn does not match https://relay-mutant.example/espn-standings/...". N20: the
+//      route names another league (basketball/wnba), "espn does not match .../espn-standings/basketball/wnba/...": the matcher ties the league.
+//    N21 restores the matcher this probe carried before the change (site.api.espn.com), which is what the CC-CMD (docs/CC-CMD-2026-12-03-
+//      chrome-audit-espn-denial.md, Task 1) asks the record to show going red: the app asks the relay route, the old matcher does not match
+//      it, "espn does not match https://field-relay-nba.jeffunglesbee.workers.dev/espn-standings/...". N2 is the same stop with a typo'd host.
+//    Same K set for all seven, K1, K2, K3, K6, because nothing after the matcher check runs. The N0 control (the committed app and probe) is the
+//      row that shows the checks pass when nothing is broken.
+//    NOT mutated, stated here: the app's query string (the matcher ends at the "?" and A752 pins the query), and that a real browser on a
+//      runner asks the relay route at all: that is what the probe's runner passes show ("espn" seen in each load), not this harness.
 const MUT = [
   { id: 'M0', mode: 'selftest', what: 'control: the probe as committed', find: null, expect: [] },
   { id: 'M1', mode: 'selftest', what: 'the status is always 200', find: 'r.status = res.status();', repl: 'r.status = 200;', expect: ['C4'] },
@@ -150,6 +176,14 @@ const MUT = [
   { id: 'N12', mode: 'nodata', what: 'the invariants line\'s user-agent conditional is inverted (no PROBE_UA, yet it says "applied in every load")', find: "${ua === undefined ? '(browser default, not asserted)' : 'applied in every load'}", repl: "${ua !== undefined ? '(browser default, not asserted)' : 'applied in every load'}", expect: ['K6'] },
   { id: 'N13', mode: 'nodata-ua', what: 'the same inversion with PROBE_UA set (it says "browser default, not asserted" over an applied user agent)', find: "${ua === undefined ? '(browser default, not asserted)' : 'applied in every load'}", repl: "${ua !== undefined ? '(browser default, not asserted)' : 'applied in every load'}", expect: ['K4'] },
   { id: 'N14', mode: 'nodata', what: "the browser line's text for no PROBE_UA is changed", find: "ua=${ua ?? '(browser default)'}", repl: "ua=${ua ?? '(none)'}", expect: ['K6'] },
+  // 2026-12-03g: the first source is the relay's /espn-standings route. Every row below stops the run at the matcher check (see the declared paragraph).
+  { id: 'N21', mode: 'nodata', what: "the probe's espn matcher is restored to the old direct site.api.espn.com one (the app asks the relay route)", find: ESPN_RE, repl: ESPN_RE_OLD, expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: espn does not match https:\/\/field-relay-nba\.jeffunglesbee\.workers\.dev\/espn-standings\// },
+  { id: 'N15', mode: 'nodata', what: "the probe drops the host prefix from the first source's URL (the URL it derives has no host)", find: 'espn: mlbRelay + need(', repl: 'espn: need(', expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: espn does not match \/espn-standings\/basketball/ },
+  { id: 'N16', mode: 'nodata', what: 'the probe cannot find the _MLB_RELAY constant in field.js', find: "^const _MLB_RELAY = '", repl: "^const _MLB_RELAYX = '", expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: cannot find _MLB_RELAY in src\/legacy\/field\.js/ },
+  { id: 'N17', mode: 'nodata', what: "the probe cannot find the first source's route template in field.js", find: '\\$\\{_MLB_RELAY\\}(\\/espn-standings\\/', repl: '\\$\\{_MLB_RELAY\\}(\\/espn-standingz\\/', expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: cannot find the first source \(the relay \/espn-standings route\) in src\/legacy\/field\.js/ },
+  { id: 'N18', mode: 'nodata', what: 'the APP goes back to a direct site.api.espn.com literal for its first source (the probe must stop before a browser opens)', app: [["`${_MLB_RELAY}/espn-standings/basketball/nba/standings?limit=100&seasontype=2`", "'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?limit=100&seasontype=2'"]], expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: cannot find the first source \(the relay \/espn-standings route\) in src\/legacy\/field\.js/ },
+  { id: 'N19', mode: 'nodata', what: 'the APP names another host in _MLB_RELAY (the first source is no longer on the relay the matcher expects)', app: [["const _MLB_RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev'", "const _MLB_RELAY = 'https://relay-mutant.example'"]], expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: espn does not match https:\/\/relay-mutant\.example\/espn-standings\// },
+  { id: 'N20', mode: 'nodata', what: 'the APP asks the relay route for another league (basketball/wnba)', app: [['${_MLB_RELAY}/espn-standings/basketball/nba/standings?limit=100&seasontype=2', '${_MLB_RELAY}/espn-standings/basketball/wnba/standings?limit=100&seasontype=2']], expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: espn does not match https:\/\/field-relay-nba\.jeffunglesbee\.workers\.dev\/espn-standings\/basketball\/wnba\// },
 ];
 
 // Inside node_modules (gitignored) so the mutants' bare `import '@playwright/test'` resolves by walking up to the repo's node_modules.
@@ -166,22 +200,36 @@ function run(file, args, extra) {
 const rows = [];
 let anchorsOk = 0, anchorsNeeded = 0;
 const editsOf = (m) => m.edits || (m.find == null ? [] : [[m.find, m.repl]]);
-for (const m of MUT) {
-  let text = SRC;
-  const edits = editsOf(m);
+const appEditsOf = (m) => m.app || [];
+const APP_SRC = fs.readFileSync(path.join(REPO, 'src', 'legacy', 'field.js'), 'utf8');
+// Applies [[find, repl], ...] to `text`; ABORTS unless every anchor occurs exactly once and the replacement changed the text.
+function applyEdits(id, what, text, edits) {
   for (const [find, repl] of edits) {
     anchorsNeeded++;
     const n = text.split(find).length - 1;
-    if (n !== 1) { console.error(`ABORT ${m.id}: anchor occurs ${n} times (must be exactly 1): ${JSON.stringify(find.slice(0, 90))}`); process.exit(3); }
+    if (n !== 1) { console.error(`ABORT ${id}: anchor occurs ${n} times in ${what} (must be exactly 1): ${JSON.stringify(find.slice(0, 90))}`); process.exit(3); }
     const next = text.replace(find, () => repl);
-    if (next === text) { console.error(`ABORT ${m.id}: the replacement did not change the probe`); process.exit(3); }
+    if (next === text) { console.error(`ABORT ${id}: the replacement did not change ${what}`); process.exit(3); }
     text = next;
     anchorsOk++;
   }
+  return text;
+}
+for (const m of MUT) {
+  const text = applyEdits(m.id, 'the probe', SRC, editsOf(m));
   const file = path.join(tmp, `${m.id}.mjs`);
   fs.writeFileSync(file, text);
   const syn = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
   if (syn.status !== 0) { console.error(`ABORT ${m.id}: the mutant does not parse:\n${syn.stderr}`); process.exit(3); }
+  // An app-side mutant: the probe is untouched and reads a broken COPY of src/legacy/field.js through PROBE_APP_SOURCE.
+  let appEnv = {};
+  if (appEditsOf(m).length) {
+    const appFile = path.join(tmp, `${m.id}.field.js`);
+    fs.writeFileSync(appFile, applyEdits(m.id, 'src/legacy/field.js', APP_SRC, appEditsOf(m)));
+    const syn2 = spawnSync(process.execPath, ['--check', appFile], { encoding: 'utf8' });
+    if (syn2.status !== 0) { console.error(`ABORT ${m.id}: the app copy does not parse:\n${syn2.stderr}`); process.exit(3); }
+    appEnv = { PROBE_APP_SOURCE: appFile };
+  }
 
   let failing = [], note = '';
   if (m.mode === 'selftest') {
@@ -192,7 +240,7 @@ for (const m of MUT) {
     if (lines.length !== names.length || !cov || Number(cov[1]) !== names.length) { failing = [`(self-test did not run all ${names.length} checks)`]; note = r.out.slice(-300); }
     else failing = names.filter(([, name]) => (lines.find((l) => l[1] === name) || ['FAIL'])[0] === 'FAIL').map(([id]) => id);
   } else {
-    const r = run(file, [], { PROBE_TARGET_URL: 'data:text/html,<title>x</title>', PROBE_LOADS: '1', PROBE_WAIT_MS: '400', ...KENV[m.mode] });
+    const r = run(file, [], { PROBE_TARGET_URL: 'data:text/html,<title>x</title>', PROBE_LOADS: '1', PROBE_WAIT_MS: '400', ...KENV[m.mode], ...appEnv });
     const ok = {
       K1: r.code === 1,
       K2: /first source \(espn\) seen in 0 of 1/.test(r.out),
@@ -217,7 +265,7 @@ for (const r of rows) {
   console.log(`      observed: [${r.observed.join(', ')}]${r.note ? `\n      note: ${r.note.replace(/\n/g, ' | ')}` : ''}`);
 }
 const bad = rows.filter((r) => r.verdict !== 'AS-DECLARED');
-const controls = MUT.filter((m) => editsOf(m).length === 0).length;
+const controls = MUT.filter((m) => editsOf(m).length === 0 && appEditsOf(m).length === 0).length;
 console.log(`\ncoverage: ${rows.length} of ${MUT.length} runs (${MUT.length - controls} mutants, ${controls} controls); anchors unique and applied: ${anchorsOk} of ${anchorsNeeded} (the ${controls} controls have none); ${rows.length - bad.length} of ${rows.length} behaved exactly as declared`);
 if (OUT) fs.writeFileSync(OUT, JSON.stringify({ rows, anchorsOk, anchorsNeeded }, null, 2));
 process.exitCode = bad.length ? 1 : 0;

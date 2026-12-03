@@ -1,6 +1,6 @@
 # .github/workflows/standings-source-probe.yml
-# What the three NBA standings sources (ESPN, the relay's NBA CDN passthrough, BDL through the relay) do for a fresh browser on a
-# runner, observed on the live page's own requests (scripts/standings-source-probe.mjs).
+# What the three NBA standings sources (ESPN's table through the relay's /espn-standings route, the relay's NBA CDN passthrough, BDL
+# through the relay) do for a fresh browser on a runner, observed on the live page's own requests (scripts/standings-source-probe.mjs).
 #
 # Why: the Desktop Chrome Viewport Audit's #1 fails on one entry, standings:nba-parsed ("all 3 fallback sources failed"), that
 # fetchNBAStandingsParsed raises after swallowing each source's failure, so the audit cannot say which source failed or how.
@@ -71,13 +71,16 @@ jobs:
               console.log("    espn-json: topKeys=" + Object.keys(d).slice(0, 8).join(",") + " teams=" + es.length + (es[0] ? " first=" + (es[0].team && es[0].team.displayName) + " W-L=" + st(es[0], "wins") + "-" + st(es[0], "losses") : "") + " season=" + JSON.stringify(d.season || d.requestedSeason || null).slice(0, 100));'
           }
           E=https://site.api.espn.com/apis/v2/sports/basketball/nba/standings
-          peek "source 1 as the app asks (ESPN, season=2026&seasontype=2)" "$E?limit=100&season=2026&seasontype=2"; espn_shape
+          peek "source 1 as the app asked through 2026-12-03d (ESPN direct, season=2026&seasontype=2)" "$E?limit=100&season=2026&seasontype=2"; espn_shape
           peek "source 1 with season=2027 (ESPN names a season by its ending year: this would be 2026-27)" "$E?limit=100&season=2027&seasontype=2"; espn_shape
           peek "source 1 with no season (the endpoint's own default)" "$E?limit=100"; espn_shape
-          peek "source 1 with seasontype=2 and no season (the app's URL without the season it hardcodes)" "$E?limit=100&seasontype=2"; espn_shape
+          peek "source 1 with seasontype=2 and no season (ESPN direct: the app's query from 2026-12-03e through 2026-12-03f)" "$E?limit=100&seasontype=2"; espn_shape
           CHM=$(google-chrome --version | awk '{print $NF}' | cut -d. -f1)
           HUA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/${CHM}.0.0.0 Safari/537.36"
-          peek "source 1 as the app asks, with a headless Chrome user agent (major version of the installed Chrome; the probe prints the browser's real one)" "$E?limit=100&season=2026&seasontype=2" "$HUA"; espn_shape
+          peek "source 1 (ESPN direct), with a headless Chrome user agent (major version of the installed Chrome; the probe prints the browser's real one)" "$E?limit=100&season=2026&seasontype=2" "$HUA"; espn_shape
+          R=https://field-relay-nba.jeffunglesbee.workers.dev
+          peek "source 1 as the app asks since 2026-12-03g (the relay's /espn-standings route, no season, seasontype=2)" "$R/espn-standings/basketball/nba/standings?limit=100&seasontype=2"; espn_shape
+          peek "source 1 as the app asks since 2026-12-03g, with a headless Chrome user agent (the relay fetches ESPN with its own headers; this tests that the client's user agent does not reach ESPN)" "$R/espn-standings/basketball/nba/standings?limit=100&seasontype=2" "$HUA"; espn_shape
           peek "source 2 as the app asks (the relay's NBA CDN passthrough)" "https://field-relay-nba.jeffunglesbee.workers.dev/nba/liveData/standings/standings_v2.json"
           peek "source 2's upstream, from this runner (cdn.nba.com directly)" "https://cdn.nba.com/static/json/liveData/standings/standings_v2.json"
           peek "source 3 as the app asks (BDL through the relay)" "https://field-relay-nba.jeffunglesbee.workers.dev/bdl/nba/v1/standings?season=2025"

@@ -113,5 +113,26 @@ N13 AS-DECLARED [nodata-ua] the same inversion with PROBE_UA set (it says "brows
 N14 AS-DECLARED [nodata] the browser line's text for no PROBE_UA is changed
       declared: [K6]
       observed: [K6]
+N21 AS-DECLARED [nodata] the probe's espn matcher is restored to the old direct site.api.espn.com one (the app asks the relay route)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N15 AS-DECLARED [nodata] the probe drops the host prefix from the first source's URL (the URL it derives has no host)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N16 AS-DECLARED [nodata] the probe cannot find the _MLB_RELAY constant in field.js
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N17 AS-DECLARED [nodata] the probe cannot find the first source's route template in field.js
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N18 AS-DECLARED [nodata] the APP goes back to a direct site.api.espn.com literal for its first source (the probe must stop before a browser opens)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N19 AS-DECLARED [nodata] the APP names another host in _MLB_RELAY (the first source is no longer on the relay the matcher expects)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N20 AS-DECLARED [nodata] the APP asks the relay route for another league (basketball/wnba)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
 
-coverage: 38 of 38 runs (33 mutants, 5 controls); anchors unique and applied: 35 of 35 (the 5 controls have none); 38 of 38 behaved exactly as declared
+coverage: 45 of 45 runs (40 mutants, 5 controls); anchors unique and applied: 42 of 42 (the 5 controls have none); 45 of 45 behaved exactly as declared
