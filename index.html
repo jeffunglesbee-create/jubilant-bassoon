@@ -251,7 +251,7 @@ body::before{
 }
 .controls-inner{
   max-width:1400px;margin:0 auto;
-  display:flex;align-items:center;gap:.6rem;
+  display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
 }
 /* Mobile: make filter bar scrollable not wrapping */
 @media(max-width:600px){
@@ -860,6 +860,9 @@ body.wf-mode .np-inner{max-width:100%}
   align-items:center;gap:.9rem;
   animation:slideUp .3s ease;
 }
+@media(min-width:900px){
+  #pwa-banner{left:1.25rem;right:auto;bottom:1rem;max-width:420px;border:1px solid var(--gold);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .pwa-banner-copy{flex:1;min-width:0}
 .pwa-banner-title{font-size:.85rem;font-weight:700;color:var(--white);letter-spacing:.04em}
@@ -1445,7 +1448,8 @@ body.wf-mode .np-inner{max-width:100%}
 .field-brief-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem}
 .field-brief-label{font-size:.80rem;font-weight:700;letter-spacing:0;color:var(--gold2,#c9a84c)}
 .field-brief-date{font-size:.62rem;color:var(--muted);opacity:.7}
-.field-brief-text{font-size:.74rem;color:var(--white);line-height:1.6;white-space:pre-wrap}
+.field-brief-text{font-size:.74rem;color:var(--white);line-height:1.6;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.field-brief-card.expanded .field-brief-text{-webkit-line-clamp:unset}
 .field-brief-text.pending{color:var(--muted);font-style:italic;font-size:.7rem}
 .field-brief-text.jq-fallback{color:var(--muted);font-style:italic}
 .field-brief-attribution{font-size:.6rem;color:var(--muted);opacity:.7;margin-top:.4rem;font-family:var(--ff-mono,monospace)}
@@ -2165,7 +2169,7 @@ body:not(:has(#main .game-card)) :is(
 .broadcast-archaeology-head{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.85rem}
 .broadcast-archaeology-eyebrow{font-family:var(--ff-cond,'DM Sans');font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
 .broadcast-archaeology-sub{font-size:.62rem;color:var(--smoke);letter-spacing:.03em}
-.broadcast-archaeology-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.3rem}
+.broadcast-archaeology-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.4rem}
 .bcast-row{display:flex;align-items:center;gap:.7rem;padding:.45rem .65rem;background:rgba(255,255,255,.02);border:1px solid var(--edge);border-radius:5px;font-family:var(--ff-body)}
 .bcast-stripe{width:3px;height:1.05rem;border-radius:2px;background:var(--gold2);flex-shrink:0}
 .bcast-stripe.sport-nba{background:#f5b400}
@@ -2384,6 +2388,7 @@ body:not(:has(#main .game-card)) :is(
   min-height: 220px;
   contain: layout;
 }
+#field-desk-section:has(#field-desk-grid:empty){display:none}
 .field-desk-head{
   display:flex;align-items:center;gap:.75rem;
   margin-bottom:1.2rem;padding-bottom:.65rem;
@@ -35775,7 +35780,7 @@ async function initFIELDBrief(sections){
   const cached=sessionStorage.getItem(cacheKey);
   el.style.display='block';
   const stateBadge=s=>s==='cached'?'<span class="brief-state-badge">○</span>':s==='updating'?'<span class="brief-state-badge updating">⟳</span>':'';
-  const mkCard=(text,loaded,state)=>`<div class="field-brief-card" id="field-brief-inner"><div class="field-brief-header"><span class="field-brief-label">FIELD Brief</span><span class="field-brief-date">${dateLabel}</span>${stateBadge(state)}</div><div class="field-brief-text${loaded?'':' pending'}">${text}</div></div>`;
+  const mkCard=(text,loaded,state)=>`<div class="field-brief-card" id="field-brief-inner" onclick="this.classList.toggle('expanded')"><div class="field-brief-header"><span class="field-brief-label">FIELD Brief</span><span class="field-brief-date">${dateLabel}</span>${stateBadge(state)}</div><div class="field-brief-text${loaded?'':' pending'}">${text}</div></div>`;
   if(cached){
     el.innerHTML=mkCard(trimToCompleteSentence(cached),true,'cached');
     document.getElementById('field-brief-inner')?.addEventListener('click',()=>getEl('field-brief-inner')?.classList.toggle('collapsed'));
@@ -40722,7 +40727,9 @@ function renderAmbientPanel(){
       const periodLbl=s.periodLabel||(s.periodPrefix&&s.period?`${s.periodPrefix}${s.period}`:'');
       const isBball=s.periodPrefix==='T'||s.periodPrefix==='B'||/^[TB]\d/.test(periodLbl);
       const clockStr=(!isBball&&s.clock&&s.clock!=='0:00'&&s.clock!=='PT00M00.00S')?` ${fmtESPNClock(s.clock)}`:'';
-      const timeStr=(periodLbl||clockStr)?`${periodLbl}${clockStr}`:
+      const clockTrim = clockStr.trim();
+      const timeStr=(/^'\d+$/.test(periodLbl)&&/^\d+$/.test(clockTrim))?`${clockTrim}'`
+        :(periodLbl||clockStr)?`${periodLbl}${clockStr}`:
         (s.detail&&s.detail!=='0:00'&&typeof s.detail==='string'&&s.detail.length<12?s.detail:'');
       // SCORE-UNIFORM-A: show leader-first to match OTW and card.
       // ambient panel uses ESPN's own team names + scores (already correctly paired),

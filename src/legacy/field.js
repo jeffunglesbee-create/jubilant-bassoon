@@ -30715,7 +30715,7 @@ async function initFIELDBrief(sections){
   const cached=sessionStorage.getItem(cacheKey);
   el.style.display='block';
   const stateBadge=s=>s==='cached'?'<span class="brief-state-badge">○</span>':s==='updating'?'<span class="brief-state-badge updating">⟳</span>':'';
-  const mkCard=(text,loaded,state)=>`<div class="field-brief-card" id="field-brief-inner"><div class="field-brief-header"><span class="field-brief-label">FIELD Brief</span><span class="field-brief-date">${dateLabel}</span>${stateBadge(state)}</div><div class="field-brief-text${loaded?'':' pending'}">${text}</div></div>`;
+  const mkCard=(text,loaded,state)=>`<div class="field-brief-card" id="field-brief-inner" onclick="this.classList.toggle('expanded')"><div class="field-brief-header"><span class="field-brief-label">FIELD Brief</span><span class="field-brief-date">${dateLabel}</span>${stateBadge(state)}</div><div class="field-brief-text${loaded?'':' pending'}">${text}</div></div>`;
   if(cached){
     el.innerHTML=mkCard(trimToCompleteSentence(cached),true,'cached');
     document.getElementById('field-brief-inner')?.addEventListener('click',()=>getEl('field-brief-inner')?.classList.toggle('collapsed'));
@@ -35662,7 +35662,9 @@ function renderAmbientPanel(){
       const periodLbl=s.periodLabel||(s.periodPrefix&&s.period?`${s.periodPrefix}${s.period}`:'');
       const isBball=s.periodPrefix==='T'||s.periodPrefix==='B'||/^[TB]\d/.test(periodLbl);
       const clockStr=(!isBball&&s.clock&&s.clock!=='0:00'&&s.clock!=='PT00M00.00S')?` ${fmtESPNClock(s.clock)}`:'';
-      const timeStr=(periodLbl||clockStr)?`${periodLbl}${clockStr}`:
+      const clockTrim = clockStr.trim();
+      const timeStr=(/^'\d+$/.test(periodLbl)&&/^\d+$/.test(clockTrim))?`${clockTrim}'`
+        :(periodLbl||clockStr)?`${periodLbl}${clockStr}`:
         (s.detail&&s.detail!=='0:00'&&typeof s.detail==='string'&&s.detail.length<12?s.detail:'');
       // SCORE-UNIFORM-A: show leader-first to match OTW and card.
       // ambient panel uses ESPN's own team names + scores (already correctly paired),
