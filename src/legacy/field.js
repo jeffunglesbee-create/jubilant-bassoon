@@ -8768,7 +8768,7 @@ function renderAll(skipUnchanged){
   attachNavLinkOnce('tennis-nav-link', () => {
     if(typeof toggleTennisView==='function') toggleTennisView();
   });
-  setTimeout(injectJ1J4Badges, 300);    // J1/J4: Anti-Hype + Scout's Pick per-card badges
+  setTimeout(() => { injectJ1J4Badges(); injectWeatherBadges(); renderArbitrageBar(); }, 300); // J1/J4 + wx badges + arbitrage bar
   setTimeout(()=>initFIELDBrief(sports).then(()=>renderAmbientPanel()).catch(e=>{
     captureFieldError('initFIELDBrief',e,false);
     const slot=(_DOM?.fieldBrief||document.getElementById('field-brief'));
@@ -8803,9 +8803,6 @@ function renderAll(skipUnchanged){
       } catch (_) {}
     })()), 500);
   }
-  setTimeout(injectWeatherBadges, 300); // re-apply wx badges from cache after render
-  setTimeout(renderArbitrageBar, 400);   // arbitrage bar — after schedule renders
-  setTimeout(renderAmbientPanel, 1200); // ambient panel — after schedule renders
   setTimeout(() => injectWikiChips().catch(() => {}), 1500); // wiki trending chips — guard unhandled rejection
   // Runtime silent error scan — FIELD_DEBUG only, runs after async injections settle
   if(FIELD_DEBUG) setTimeout(runSilentErrorScan, 500);
@@ -43268,7 +43265,9 @@ restoreSnapshot().finally(() => { fetchSchedule().then(markFreshnessLive); });
 // real observed daily volume -- one request, one round, per session,
 // same fire-and-forget/never-blocks-boot pattern as before, just a
 // higher ceiling.
-runDramaBackfillDiscovery().catch(() => {});
+const _kickBackfill = () => runDramaBackfillDiscovery().catch(() => {});
+if (typeof requestIdleCallback === 'function') requestIdleCallback(_kickBackfill, { timeout: 5000 });
+else setTimeout(_kickBackfill, 3000);
 
 // pl-verify test API — only exposed when ?pl-verify is in the URL
 if (location.search.includes('pl-verify')) {
