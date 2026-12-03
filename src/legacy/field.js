@@ -2264,17 +2264,22 @@ function buildCardTimeDisplay(isLive, eData, timeStr, startTimeISO) {
   const glyph = conf === 'verified' ? ' ✓'
               : conf === 'mismatch' ? ' ⚠'
               : '';
+  const homeFirst = typeof isSoccerSportLabel === 'function' && isSoccerSportLabel(eData?._sport || '');
   // Final: replace stale timeStr with final score + F marker
   if (eData?.state === 'post' && (eData.homeScore != null || eData.awayScore != null)) {
-    const a = eData.awayScore ?? '–';
-    const h = eData.homeScore ?? '–';
+    const rawA = eData.awayScore ?? '–';
+    const rawH = eData.homeScore ?? '–';
+    const a = homeFirst ? rawH : rawA;
+    const h = homeFirst ? rawA : rawH;
     return `${a}–${h} F${glyph}`;
   }
   if (!isLive) return timeStr;
-  // Live with ESPN data: compact score + period (away–home; matches ticker convention)
+  // Live with ESPN data: compact score + period (away–home for US sports; home–away for soccer)
   if (eData && (eData.homeScore != null || eData.awayScore != null)) {
-    const a = eData.awayScore ?? '–';
-    const h = eData.homeScore ?? '–';
+    const rawA = eData.awayScore ?? '–';
+    const rawH = eData.homeScore ?? '–';
+    const a = homeFirst ? rawH : rawA;
+    const h = homeFirst ? rawA : rawH;
     const pp = eData.periodPrefix || 'P';
     const period = eData.period ? `${pp}${eData.period}` : '';
     return `${a}–${h}${period ? ' ' + period : ''}${glyph}`;
@@ -13528,7 +13533,10 @@ function renderPGALeaderboard(data) {
   if (data.active === false) {
     const ne = data.nextEvent || {};
     const name = ne.name || ne.event || "Next tournament";
-    const date = ne.startDate || ne.date || ne.start || "";
+    const rawDate = ne.startDate || ne.date || ne.start || "";
+    const date = /^\d{4}-\d{2}-\d{2}T/.test(rawDate)
+      ? `${new Date(rawDate).toLocaleDateString('en-US',{month:'short',day:'numeric'})} · ${fmtTime(rawDate)}`
+      : rawDate;
     const loc  = ne.location || ne.course || "";
     return `<div class="pga-card pga-upcoming">
       <div class="pga-eyebrow">PGA TOUR · NEXT EVENT</div>
@@ -23008,8 +23016,8 @@ const STREAMING_APPS = [
       {title:"Formula 1 2026 Season",                meta:"Races, qualifying, practice · all sessions",badge:"INCL",  cls:"badge-incl"},
       {title:"MLS Soccer — Full Season",             meta:"All matches · no blackouts · was Season Pass",badge:"INCL", cls:"badge-incl"},
       {title:"MLB Big Inning (ESPN App/MLB.TV)",      meta:"Daily whip-around · requires MLB.TV in ESPN App",badge:"DAILY",cls:"badge-daily"},
-      {title:"Friday Night Baseball",                 meta:"Next: Fri May 15 · two exclusive games", badge:"WEEKLY",  cls:"badge-ongoing"},
-      {title:"MLB Daily Recap",                       meta:"On-demand highlights · all 15 games today",badge:"DAILY", cls:"badge-daily"},
+      {title:"Friday Night Baseball",                 meta:"Next: Fri May 15 · two exclusive games", badge:"WEEKLY",  cls:"badge-ongoing", expires:"2026-09-30"},
+      {title:"MLB Daily Recap",                       meta:"On-demand highlights · all 15 games today",badge:"DAILY", cls:"badge-daily", expires:"2026-10-31"},
     ]
   },
   {
@@ -23018,12 +23026,12 @@ const STREAMING_APPS = [
     note:"Premier League, SuperMotocross, IndyCar, Big Ten, Tour de France (ASO races)",
     items:[
       {title:"Premier League TV — 24/7 Channel",     meta:"Live channel · analysis, highlights, replays",badge:"LIVE",  cls:"badge-live"},
-      {title:"Tour de France 2026",                  meta:"Starts late June · Peacock has exclusive US rights for ASO races",badge:"UPCOMING",cls:"badge-ongoing"},
-      {title:"Vuelta a España 2026",                  meta:"Late Aug–Sep · Peacock exclusive US rights (ASO portfolio)",badge:"UPCOMING",cls:"badge-ongoing"},
+      {title:"Tour de France 2026",                  meta:"Starts late June · Peacock has exclusive US rights for ASO races",badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-07-31"},
+      {title:"Vuelta a España 2026",                  meta:"Late Aug–Sep · Peacock exclusive US rights (ASO portfolio)",badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-09-30"},
       {title:"WWE Saturday Night's Main Event",      meta:"Peacock-exclusive WWE monthly event",      badge:"ONGOING", cls:"badge-ongoing"},
       {title:"SuperMotocross 2026",                  meta:"Season ongoing · NBC/Peacock",             badge:"ONGOING", cls:"badge-ongoing"},
-      {title:"IndyCar Series 2026",                  meta:"Season ongoing · NBC Sports",              badge:"ONGOING", cls:"badge-ongoing"},
-      {title:"NASCAR on Peacock",                    meta:"Select races starting late summer 2026",   badge:"UPCOMING",cls:"badge-ongoing"},
+      {title:"IndyCar Series 2026",                  meta:"Season ongoing · NBC Sports",              badge:"ONGOING", cls:"badge-ongoing", expires:"2026-09-30"},
+      {title:"NASCAR on Peacock",                    meta:"Select races starting late summer 2026",   badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-11-15"},
       {title:"Big Ten Sports",                       meta:"College baseball, softball, lacrosse",     badge:"ONGOING", cls:"badge-ongoing"},
     ]
   },
@@ -23032,11 +23040,11 @@ const STREAMING_APPS = [
     price:"Standard ~$18.49/mo", url:"https://www.hbomax.com/sports",
     note:"Giro d'Italia, NHL/MLB on TNT/TBS, Roland-Garros, NASCAR Driver Cam",
     items:[
-      {title:"Giro d'Italia 2026",                   meta:"Stage 3 today · all 21 stages live · US exclusive on Max",badge:"LIVE",   cls:"badge-live"},
-      {title:"NHL Playoffs — TNT games",             meta:"Tuesday nights + select series · TNT/Max",badge:"LIVE",   cls:"badge-live"},
-      {title:"MLB on TBS — Tuesday Nights",          meta:"Weekly Tuesday national game streams on Max",badge:"WEEKLY",cls:"badge-ongoing"},
-      {title:"Roland-Garros (French Open)",          meta:"Starts May 24 · US: TNT · truTV · Max (WBD exclusive — NBC/ESPN no longer carry)",     badge:"UPCOMING",cls:"badge-ongoing"},
-      {title:"NASCAR — select coverage",            meta:"Exclusive Driver Cam + select race events", badge:"ONGOING", cls:"badge-ongoing"},
+      {title:"Giro d'Italia 2026",                   meta:"Stage 3 today · all 21 stages live · US exclusive on Max",badge:"LIVE",   cls:"badge-live", expires:"2026-06-01"},
+      {title:"NHL Playoffs — TNT games",             meta:"Tuesday nights + select series · TNT/Max",badge:"LIVE",   cls:"badge-live", expires:"2026-06-30"},
+      {title:"MLB on TBS — Tuesday Nights",          meta:"Weekly Tuesday national game streams on Max",badge:"WEEKLY",cls:"badge-ongoing", expires:"2026-10-31"},
+      {title:"Roland-Garros (French Open)",          meta:"Starts May 24 · US: TNT · truTV · Max (WBD exclusive — NBC/ESPN no longer carry)",     badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-06-15"},
+      {title:"NASCAR — select coverage",            meta:"Exclusive Driver Cam + select race events", badge:"ONGOING", cls:"badge-ongoing", expires:"2026-11-15"},
     ]
   },
   {
@@ -23044,14 +23052,14 @@ const STREAMING_APPS = [
     price:"Essential ~$8.99/mo", url:"https://www.paramountplus.com/sports/",
     note:"UCL, Serie A, UEFA Europa, EFL, UFC, NWSL and more",
     items:[
-      {title:"UEFA Champions League Final — May 30",  meta:"PSG vs Arsenal · Puskás Aréna, Budapest · noon ET · CBS/Paramount+",badge:"UPCOMING",cls:"badge-ongoing"},
+      {title:"UEFA Champions League Final — May 30",  meta:"PSG vs Arsenal · Puskás Aréna, Budapest · noon ET · CBS/Paramount+",badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-06-01"},
       {title:"Serie A (Italian football)",           meta:"All 380 matches live · ongoing season",   badge:"ONGOING", cls:"badge-ongoing"},
       {title:"UFC Events",                           meta:"UFC moved to Paramount+/CBS in 2026 — exclusive",badge:"ONGOING",cls:"badge-ongoing"},
-      {title:"UEFA Europa League Final — May 20",     meta:"Freiburg vs Aston Villa · Beşiktaş Park, Istanbul · 3pm ET · Paramount+",badge:"UPCOMING",cls:"badge-ongoing"},
-      {title:"UEFA Conference League Final — May 27", meta:"Crystal Palace vs Rayo Vallecano · Red Bull Arena, Leipzig · 3pm ET · Paramount+",badge:"UPCOMING",cls:"badge-ongoing"},
-      {title:"EFL Championship Playoffs",            meta:"Final set: Middlesbrough vs Hull City · May 23 Wembley",  badge:"UPCOMING",cls:"badge-ongoing"},
-      {title:"EFL Championship Playoff Final",        meta:"Sat May 23 · Wembley · One spot in the Premier League",badge:"UPCOMING",cls:"badge-ongoing"},
-      {title:"EFL League One & Two Playoffs",         meta:"Semi-finals May 8-15 · Finals May 24-25 at Wembley", badge:"UPCOMING",cls:"badge-ongoing"},
+      {title:"UEFA Europa League Final — May 20",     meta:"Freiburg vs Aston Villa · Beşiktaş Park, Istanbul · 3pm ET · Paramount+",badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-05-22"},
+      {title:"UEFA Conference League Final — May 27", meta:"Crystal Palace vs Rayo Vallecano · Red Bull Arena, Leipzig · 3pm ET · Paramount+",badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-05-29"},
+      {title:"EFL Championship Playoffs",            meta:"Final set: Middlesbrough vs Hull City · May 23 Wembley",  badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-05-25"},
+      {title:"EFL Championship Playoff Final",        meta:"Sat May 23 · Wembley · One spot in the Premier League",badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-05-25"},
+      {title:"EFL League One & Two Playoffs",         meta:"Semi-finals May 8-15 · Finals May 24-25 at Wembley", badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-05-27"},
       {title:"NWSL Soccer",                          meta:"Select CBS matches stream on Paramount+",  badge:"ONGOING", cls:"badge-ongoing"},
     ]
   },
@@ -23060,14 +23068,14 @@ const STREAMING_APPS = [
     price:"Amazon Prime ~$15/mo", url:"https://www.amazon.com/gp/video/storefront/sports",
     note:"NBA Playoffs 2nd Round (CLE-DET, LAL-OKC series), Thursday Night Football from Sep",
     items:[
-      {title:"NBA Playoffs — LAL vs OKC",           meta:"G4 tonight · OKC leads 3-0 · potential sweep", badge:"LIVE",   cls:"badge-live"},
-      {title:"NBA Playoffs — upcoming series",      meta:"G5+ matchups TBD · check schedule",          badge:"ONGOING", cls:"badge-ongoing"},
-      {title:"NWSL Soccer — Friday Night Games",    meta:"25 exclusive games · Friday nights 8/10pm ET",badge:"WEEKLY",cls:"badge-ongoing"},
-      {title:"WNBA 2026 Season",                    meta:"30 exclusive games · Commissioner's Cup incl.",badge:"ONGOING",cls:"badge-ongoing"},
-      {title:"NASCAR — Coca-Cola 600",              meta:"May 24 · Charlotte Motor Speedway · 1 of 5 Cup races",badge:"UPCOMING",cls:"badge-ongoing"},
-      {title:"Thursday Night Football (NFL)",        meta:"Season starts Sep 2026 · Al Michaels & Kirk Herbstreit",badge:"UPCOMING",cls:"badge-ongoing"},
+      {title:"NBA Playoffs — LAL vs OKC",           meta:"G4 tonight · OKC leads 3-0 · potential sweep", badge:"LIVE",   cls:"badge-live", expires:"2026-06-01"},
+      {title:"NBA Playoffs — upcoming series",      meta:"G5+ matchups TBD · check schedule",          badge:"ONGOING", cls:"badge-ongoing", expires:"2026-06-25"},
+      {title:"NWSL Soccer — Friday Night Games",    meta:"25 exclusive games · Friday nights 8/10pm ET",badge:"WEEKLY",cls:"badge-ongoing", expires:"2026-11-15"},
+      {title:"WNBA 2026 Season",                    meta:"30 exclusive games · Commissioner's Cup incl.",badge:"ONGOING", cls:"badge-ongoing", expires:"2026-10-20"},
+      {title:"NASCAR — Coca-Cola 600",              meta:"May 24 · Charlotte Motor Speedway · 1 of 5 Cup races",badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-05-26"},
+      {title:"Thursday Night Football (NFL)",        meta:"Season ongoing · Al Michaels & Kirk Herbstreit",badge:"ONGOING",cls:"badge-ongoing"},
       {title:"Premier Boxing Champions + ONE MMA",  meta:"Select events throughout the year",         badge:"ONGOING", cls:"badge-ongoing"},
-      {title:"New York Yankees (21 games)",         meta:"Geo-locked NY/CT/NJ/PA · MLB Network Showcase Wed",badge:"LIVE",cls:"badge-live"},
+      {title:"New York Yankees (21 games)",         meta:"Geo-locked NY/CT/NJ/PA · MLB Network Showcase Wed",badge:"LIVE",cls:"badge-live", expires:"2026-10-01"},
       {title:"Seattle Kraken (NHL)",                meta:"Regional stream — WA/OR/AK only",           badge:"ONGOING", cls:"badge-ongoing"},
     ]
   },
@@ -23076,11 +23084,11 @@ const STREAMING_APPS = [
     price:"Standard ~$15/mo", url:"https://www.netflix.com/browse/genre/81545700",
     note:"WWE Raw Mondays live · NFL Christmas Day · MLB Home Run Derby",
     items:[
-      {title:"WWE Backlash 2026",                   meta:"AIRED May 9 · Tampa, FL · Replay on Netflix", badge:"ONGOING", cls:"badge-ongoing"},
+      {title:"WWE Backlash 2026",                   meta:"AIRED May 9 · Tampa, FL · Replay on Netflix", badge:"ONGOING", cls:"badge-ongoing", expires:"2026-06-15"},
       {title:"WWE Raw — Weekly Live",                meta:"Mon 8pm ET · US live; PLEs on ESPN in US not Netflix",badge:"WEEKLY",cls:"badge-ongoing"},
-      {title:"NFL Christmas Games 2026",             meta:"Two games Dec 25 · exclusive Netflix",     badge:"UPCOMING",cls:"badge-ongoing"},
-      {title:"MLB Home Run Derby 2026",              meta:"July 13 · All-Star Week Philadelphia",     badge:"UPCOMING",cls:"badge-ongoing"},
-      {title:"MMA — Ronda Rousey vs Gina Carano",   meta:"May 16 live on Netflix",                   badge:"UPCOMING",cls:"badge-ongoing"},
+      {title:"NFL Christmas Games 2026",             meta:"Two games Dec 25 · exclusive Netflix",     badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-12-26"},
+      {title:"MLB Home Run Derby 2026",              meta:"July 13 · All-Star Week Philadelphia",     badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-07-15"},
+      {title:"MMA — Ronda Rousey vs Gina Carano",   meta:"May 16 live on Netflix",                   badge:"UPCOMING",cls:"badge-ongoing", expires:"2026-05-18"},
     ]
   },
 ];
@@ -23281,7 +23289,8 @@ function renderStreaming(){
   const apps = buildStreamingDiscovery() || STREAMING_APPS;
   grid.innerHTML = apps.map(app=>{
     const logoStyle = `background:${app.color}18;border:1px solid ${app.color}40;color:${app.color}`;
-    const items = app.items.map(item=>`
+    const activeItems = (app.items || []).filter(item => !item.expires || (typeof TODAY_ISO === 'string' ? TODAY_ISO <= item.expires : true));
+    const items = activeItems.map(item=>`
       <div class="app-item">
         <div class="app-item-dot" style="background:${app.color}80"></div>
         <div class="app-item-body">
@@ -23302,7 +23311,7 @@ function renderStreaming(){
       <div class="app-items">${items}</div>
       <div class="app-footer">
         <span class="app-note">${app.note}</span>
-        <a class="app-link" href="${app.url}" target="_blank" rel="noopener">Open app →</a>
+        <a class="app-link" href="${app.url}" target="_blank" rel="noopener" style="white-space:nowrap">Open app →</a>
       </div>
     </div>`;
   }).join("");
@@ -40924,7 +40933,7 @@ function buildTheSkim(sportsData){
   }
   // EPL Final Day detection
   const eplSec=sportsData.find(s=>s.sport==='EPL'||s.sport==='Premier League');
-  if(eplSec&&(eplSec.games||[]).length>=8) parts.push('EPL Final Day \u2014 '+(eplSec.games||[]).length+' games at once');
+  if(eplSec&&(eplSec.games||[]).length>=8 && typeof PL_FINAL_DAY_DATE==='string' && TODAY_ISO===PL_FINAL_DAY_DATE) parts.push('EPL Final Day \u2014 '+(eplSec.games||[]).length+' games at once');
   // Sport count for non-playoff nights
   if(!playoffGames&&!parts.length){
     if(sportNames.length===1) parts.push(sportNames[0]+' night \u2014 '+totalGames+' game'+(totalGames>1?'s':''));
@@ -41781,7 +41790,9 @@ function renderScoreTicker() {
       : sp2.includes('mlb')||sp2.includes('baseball') ? 'MLB'
       : sp2.includes('nfl')||sp2.includes('football') ? 'NFL'
       : sp2.includes('wnba') ? 'WNBA' : sp2.includes('afl') ? 'AFL' : '';
-    const pfx = sp2.includes('hockey')||sp2.includes('nhl') ? 'P'
+    const isSoccer = (typeof isSoccerSportLabel==='function' && isSoccerSportLabel(e._sport||'')) || sp2.includes('soccer');
+    const pfx = isSoccer ? 'H'
+              : sp2.includes('hockey')||sp2.includes('nhl') ? 'P'
               : sp2.includes('baseball')||sp2.includes('mlb') ? 'T' : 'Q';
     const per = e.period ? (e.periodLabel || `${pfx}${e.period}`) : '';
     const awayNick = teamNick(e.away||'');
