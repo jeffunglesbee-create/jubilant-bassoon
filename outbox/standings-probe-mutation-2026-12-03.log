@@ -1,0 +1,66 @@
+mutation proof for scripts/standings-source-probe.mjs
+M0  AS-DECLARED [selftest] control: the probe as committed
+      declared: []
+      observed: []
+M1  AS-DECLARED [selftest] the status is always 200
+      declared: [C4]
+      observed: [C4]
+M2  AS-DECLARED [selftest] the failure text is dropped
+      declared: [C4]
+      observed: [C4]
+M3  AS-DECLARED [selftest] a failed request is recorded as a response
+      declared: [C4]
+      observed: [C4]
+M4  AS-DECLARED [selftest] the espn team count is always 0
+      declared: [C2]
+      observed: [C2]
+M5  AS-DECLARED [selftest] the espn games played is dropped
+      declared: [C2]
+      observed: [C2]
+M6  AS-DECLARED [selftest] the relay team count is always 0
+      declared: [C7]
+      observed: [C7]
+M7  AS-DECLARED [selftest] the bdl meta (tier_required) is dropped
+      declared: [C5]
+      observed: [C5]
+M8  AS-DECLARED [selftest] no response header is recorded
+      declared: [C5]
+      observed: [C5]
+M9  AS-DECLARED [selftest] the page's _fieldErrors always reads back empty
+      declared: [C6]
+      observed: [C6]
+M10 AS-DECLARED [selftest] main-frame navigations are not recorded
+      declared: [C10]
+      observed: [C10]
+M11 AS-DECLARED [selftest] a service-worker answer is reported as a network answer
+      declared: [C8]
+      observed: [C8]
+M12 AS-DECLARED [selftest] the page is always reported as not controlled by a service worker
+      declared: [C8]
+      observed: [C8]
+M13 AS-DECLARED [selftest] the espn matcher matches nothing (the first source of the chain is never seen)
+      declared: [C1, C2, C4, C7, C8]
+      observed: [C1, C2, C4, C7, C8]
+M14 AS-DECLARED [selftest] the relay matcher matches nothing (a non-first source is invisible)
+      declared: [C4, C7]
+      observed: [C4, C7]
+M15 AS-DECLARED [selftest] the bdl matcher matches nothing (the last source is invisible)
+      declared: [C4, C5]
+      observed: [C4, C5]
+N0  AS-DECLARED [nodata] control: main() on a page that never asks for standings
+      declared: []
+      observed: []
+N1  AS-DECLARED [nodata] the "saw nothing" guard is removed (exit 0 whatever was seen)
+      declared: [K1]
+      observed: [K1]
+N2  AS-DECLARED [nodata] the espn production matcher is wrong (the host)
+      declared: [K1, K2, K3]
+      observed: [K1, K2, K3]
+N3  AS-DECLARED [nodata] the relay production matcher is wrong (the file name)
+      declared: [K1, K2, K3]
+      observed: [K1, K2, K3]
+N4  AS-DECLARED [nodata] the bdl production matcher is wrong (the api version)
+      declared: [K1, K2, K3]
+      observed: [K1, K2, K3]
+
+coverage: 21 of 21 mutants run; anchors unique and applied: 19 of 19 (the two controls have none); 21 of 21 behaved exactly as declared

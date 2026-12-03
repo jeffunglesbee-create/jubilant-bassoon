@@ -1,0 +1,69 @@
+# .github/workflows/standings-source-probe.yml
+# What the three NBA standings sources (ESPN, the relay's NBA CDN passthrough, BDL through the relay) do for a fresh browser on a
+# runner, observed on the live page's own requests (scripts/standings-source-probe.mjs).
+#
+# Why: the Desktop Chrome Viewport Audit's #1 fails on one entry, standings:nba-parsed ("all 3 fallback sources failed"), that
+# fetchNBAStandingsParsed raises after swallowing each source's failure, so the audit cannot say which source failed or how.
+#
+# Read-only: no commit, no secret. The observer self-tests first, against a local fixture whose sources misbehave on purpose, so a
+# probe result is only read from a job whose observer has just shown it can see a 500, a reset connection, a tier-gated empty body
+# and a service-worker answer. Trigger: workflow_dispatch, or a push to outbox/.trigger-standings-source-probe.
+name: Standings Source Probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      loads:
+        description: 'Fresh browser contexts, one load each'
+        default: '6'
+      wait_ms:
+        description: 'Observation window per load, in ms'
+        default: '25000'
+  push:
+    paths: ['outbox/.trigger-standings-source-probe']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Node 22 for the same reason as the audits: the lockfile's toolchain needs it (see desktop-chrome-audit.yml).
+          node-version: 22
+
+      - name: Install (the versions package-lock.json pins, never @latest)
+        run: npm ci --ignore-scripts --engine-strict --no-audit --no-fund
+
+      - name: Chrome the audit's chromedriver drives
+        run: |
+          which google-chrome
+          google-chrome --version
+
+      - name: Observer self-test (fixture sources misbehave on purpose)
+        env:
+          PROBE_CHANNEL: chrome
+        run: node scripts/standings-source-probe.mjs --self-test
+
+      - name: Probe the live page
+        env:
+          PROBE_CHANNEL: chrome
+          PROBE_LOADS: ${{ inputs.loads || '6' }}
+          PROBE_WAIT_MS: ${{ inputs.wait_ms || '25000' }}
+        run: |
+          # pipefail: without it tee's exit status hides the probe's own (1 = it saw no standings request at all, 2 = it crashed).
+          set -o pipefail
+          node scripts/standings-source-probe.mjs | tee probe.out
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: standings-source-probe
+          path: probe.out
+          if-no-files-found: ignore
