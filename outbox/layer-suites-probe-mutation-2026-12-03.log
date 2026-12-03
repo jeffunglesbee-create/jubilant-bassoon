@@ -1,0 +1,34 @@
+control-l1  AS-DECLARED  scripts/layer1-baseurl-probe.mjs: 10 checks, all PASS
+control-l3  AS-DECLARED  scripts/layer3-live-probe.mjs: 9 checks, all PASS
+A1          AS-DECLARED  the pair anchor expects 4, not 5: the first transform throws before any check prints, so every check is broken (a crash, declared as such)
+            declared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   observed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+A2          AS-DECLARED  mode ad no longer replaces the pairs: its own "0 left" anchor must refuse the no-op (the "unique and applied" guard), crashing the self-test
+            declared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   observed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+A3          AS-DECLARED  the report reader stops recognising the D3 group: 4 found becomes 3 (check 8) and the outcome list loses one entry (check 9)
+            declared: [8, 9]   observed: [8, 9]
+A4          AS-DECLARED  a skipped test is reported as failed: only the outcome list (check 9) sees it
+            declared: [9]   observed: [9]
+A5          AS-DECLARED  a test with no result is reported as failed instead of did-not-run: only check 9 (P3-02 has no result)
+            declared: [9]   observed: [9]
+A6          AS-DECLARED  the ANSI stripper stops being global: only the first escape of the synthetic message is removed (check 10)
+            declared: [10]   observed: [10]
+A7          AS-DECLARED  the error text is the second line, not the first: check 10
+            declared: [10]   observed: [10]
+A8          AS-DECLARED  the "__dirname present" anchor is removed: a file with no __dirname is no longer refused (check 7)
+            declared: [7]   observed: [7]
+B1          AS-DECLARED  keyOf keeps the query string: its own check (1), the same-path-two-queries row (4: the key no longer matches) and the row count (9: 8 rows, not 6)
+            declared: [1, 4, 9]   observed: [1, 4, 9]
+B2          AS-DECLARED  a row remembers no load numbers: loadsSeen is 1 for every row, so only the "2 of 2" check (4) breaks (the "1 of 2" check expects 1)
+            declared: [4]   observed: [4]
+B3          AS-DECLARED  the load total ignores the variant: f10 (one load, rep 1) reads 2 loads once f03's rep 2 is counted (check 6); f03's own total is 2 either way
+            declared: [6]   observed: [6]
+B4          AS-DECLARED  a console line with no URL is labelled resource, not text: only check 8
+            declared: [8]   observed: [8]
+B5          AS-DECLARED  a failed request loses its error text: check 7 looks the row up by that text
+            declared: [7]   observed: [7]
+B6          AS-DECLARED  hostOf answers a non-empty string for a non-URL: check 3
+            declared: [3]   observed: [3]
+B7          AS-DECLARED  keyOf returns an empty string for a non-URL: check 2 (the row for a console text line still exists, so checks 8 and 9 hold)
+            declared: [2]   observed: [2]
+
+coverage: 17 of 17 runs (15 mutants, 2 controls); anchors unique and applied: 15 of 15; 17 of 17 behaved exactly as declared

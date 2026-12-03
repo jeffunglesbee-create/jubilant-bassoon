@@ -1,0 +1,89 @@
+name: Layer Suites Probe
+# What the two Playwright suites and the deployed page actually do, read on a runner. A sandbox cannot reach the deployed page, and the
+# rewrite of Layer 1's 17 never-run tests and Layer 3's stale and unattributed assertions must be written against what is measured
+# (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Tasks 2, 3 and 5; Rule 68, probe first).
+#   A  scripts/layer1-baseurl-probe.mjs  the 17 BASE_URL tests of viewport_smoke.js AS WRITTEN at a pinned commit, twice: loaded the A-D way
+#                                        (network aborted, local file) and against the deployed page
+#   B  scripts/layer3-live-probe.mjs     the deployed page's DOM facts at the five viewports the 17 tests use
+#   C  scripts/layer3-live-probe.mjs     F03 and F10 as written, three loads each, every console error and non-2xx WITH its URL
+# Each probe prints its coverage (Rule 91) and the artifacts are committed to outbox/ so the numbers can be re-read without re-running.
+# Trigger: push to outbox/.trigger-layer-suites-probe OR workflow_dispatch
+
+on:
+  push:
+    paths: ['outbox/.trigger-layer-suites-probe']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: layer-suites-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # probe A reads viewport_smoke.js as it was at a pinned commit (git show)
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install @playwright/test
+          npx playwright install chromium --with-deps
+
+      - name: Self-tests (a probe is not trusted until its own checks pass)
+        run: |
+          node scripts/layer1-baseurl-probe.mjs --self-test
+          node scripts/layer3-live-probe.mjs --self-test
+
+      - name: Date stamp
+        run: echo "STAMP=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+
+      - name: Probe A - the 17 BASE_URL tests, local (network aborted) and against the deployed page
+        # Pinned to the commit that has the tests as written: the same CC-CMD rewrites them, and a probe of "the tests as written"
+        # must keep reading them as written after that.
+        run: node scripts/layer1-baseurl-probe.mjs --source-ref 67c4b13a --json-out "outbox/layer1-baseurl-probe-${STAMP}.json"
+
+      - name: Probe B - the deployed page's DOM facts at the five viewports
+        if: always()
+        run: node scripts/layer3-live-probe.mjs --probe dom --json-out "outbox/layer3-dom-probe-${STAMP}.json"
+
+      - name: Probe C - F03 and F10 with the URL of every console error and non-2xx
+        if: always()
+        run: node scripts/layer3-live-probe.mjs --probe attribution --reps 3 --json-out "outbox/layer3-attribution-probe-${STAMP}.json"
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.email "probe@field"
+          git config user.name "Layer Suites Probe"
+          git add outbox/layer1-baseurl-probe-*.json outbox/layer3-dom-probe-*.json outbox/layer3-attribution-probe-*.json
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "layer suites probe result [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when EVERY attempt fails (its last command is `sleep`), so a lost artifact would read as a green step.
+          # is-ancestor, not HEAD equality: another bot pushing after us is routine here and must not read as our failure.
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }

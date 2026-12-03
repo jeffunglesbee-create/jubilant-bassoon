@@ -1,0 +1,274 @@
+// scripts/layer3-live-probe.mjs: what the deployed page does that the Layer 1 and Layer 3 suites need to know before they are rewritten.
+//
+// Why: docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Tasks 2, 3 and 5. The 17 BASE_URL tests of viewport_smoke.js, F05, F06, F14, F21
+// of field_browser.test.js, and the console and network assertions F03 and F10 all make claims about the DEPLOYED page. A sandbox cannot reach
+// the deployed page, so this runs on a runner (.github/workflows/layer-suites-probe.yml) and writes what it saw, in JSON, to outbox/.
+//
+// Two probes, one browser launch each. Both OBSERVE; neither asserts anything about the app.
+//   dom          Per viewport (the five of the 17 tests, 414 portrait at DPR 1 and at DPR 3): the facts each assertion reads. Phone tier,
+//                game-card count and padding, drama-line / venue-line / venue-badge counts, the .games-list columns, the ambient panel, the
+//                WHOLE FIELD toggle before and after a click, overflow, the arbitrage bar's markup, stream chips, and whether the page's
+//                own functions are page globals (they are not, in a module bundle: F05, F06, F14 and F21 depend on that).
+//   attribution  F03 and F10 as written, three times each, with the URL the existing assertions drop: every console error WITH the
+//                resource URL the browser attached, every non-2xx response (status, URL, resource type), every failed request.
+//
+// Its own verdict is coverage only (Rule 91): the last line says how many of the viewport cases and how many attribution loads it completed
+// out of how many it was asked for, and the exit code is 2 when a case was cut short. Exit 0 means "it looked at everything", whatever it saw.
+//
+//   node scripts/layer3-live-probe.mjs --probe dom --json-out outbox/layer3-dom-probe-2026-12-03.json
+//   node scripts/layer3-live-probe.mjs --probe attribution --reps 3 --json-out outbox/layer3-attribution-probe-2026-12-03.json
+//   node scripts/layer3-live-probe.mjs --self-test
+//
+//   PROBE_LIVE_URL  the deployed URL (default: the production worker)
+
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+
+const LIVE_URL = process.env.PROBE_LIVE_URL || 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
+
+// The viewports of the 17 tests. P3 is measured at DPR 1 (what browser.newPage() gives the tests as written) and at DPR 3
+// (what getPhoneCapability() needs for 'phone-large': w >= 414 && dpr >= 3).
+export const DOM_CASES = [
+  { id: 'P3-dpr1', w: 414, h: 896, dpr: 1 },
+  { id: 'P3-dpr3', w: 414, h: 896, dpr: 3 },
+  { id: 'L1', w: 667, h: 375, dpr: 1 },
+  { id: 'L2', w: 932, h: 430, dpr: 1 },
+  { id: 'T2', w: 1180, h: 820, dpr: 1 },
+  { id: 'D3', w: 1440, h: 900, dpr: 1 },
+  { id: 'default-1280', w: 1280, h: 720, dpr: 1 }, // Playwright's default viewport: what field_browser.test.js runs at
+];
+
+// What a console 'Failed to load resource' line means is decided by the URL the browser attached, not the text.
+export function hostOf(url) {
+  try { return new URL(url).host; } catch { return ''; }
+}
+export function keyOf(url) {
+  try { const u = new URL(url); return u.host + u.pathname; } catch { return String(url).slice(0, 120); }
+}
+
+// summarize(loads) -> rows: one per (kind, status-or-error, host+path), with how many loads (of loads.length) showed it.
+// loads: [{ variant, rep, console: [{ text, url }], responses: [{ status, url, type }], failed: [{ url, error }] }]
+export function summarize(loads) {
+  const map = new Map();
+  const add = (kind, what, url, variant, rep) => {
+    const k = `${variant}|${kind}|${what}|${keyOf(url)}`;
+    const row = map.get(k) || { variant, kind, what, key: keyOf(url), host: hostOf(url), loads: new Set(), count: 0, sampleUrl: url };
+    row.loads.add(rep);
+    row.count += 1;
+    map.set(k, row);
+  };
+  for (const l of loads) {
+    for (const r of l.responses) add('response', String(r.status), r.url, l.variant, l.rep);
+    for (const f of l.failed) add('requestfailed', f.error || 'unknown', f.url, l.variant, l.rep);
+    for (const c of l.console) add('console', c.url ? 'resource' : 'text', c.url || c.text.slice(0, 100), l.variant, l.rep);
+  }
+  const reps = (v) => new Set(loads.filter((l) => l.variant === v).map((l) => l.rep)).size;
+  return [...map.values()]
+    .map((r) => ({ variant: r.variant, kind: r.kind, what: r.what, key: r.key, host: r.host, sampleUrl: r.sampleUrl, count: r.count, loadsSeen: r.loads.size, loadsTotal: reps(r.variant) }))
+    .sort((a, b) => (a.variant + a.kind + a.what + a.key).localeCompare(b.variant + b.kind + b.what + b.key));
+}
+
+async function loadPlaywright() {
+  const require = createRequire(import.meta.url);
+  return require('@playwright/test');
+}
+
+async function launch() {
+  const { chromium } = await loadPlaywright();
+  const exe = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  return chromium.launch(exe ? { executablePath: exe } : {});
+}
+
+// ── probe: dom ────────────────────────────────────────────────────────────────────────────────────────────────────
+async function domCase(browser, c) {
+  const ctx = await browser.newContext({ viewport: { width: c.w, height: c.h }, deviceScaleFactor: c.dpr });
+  const page = await ctx.newPage();
+  const out = { id: c.id, viewport: { w: c.w, h: c.h, dpr: c.dpr }, ok: false };
+  try {
+    const t0 = Date.now();
+    await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    try { await page.waitForFunction(() => !!window._fieldDataReady, { timeout: 20000 }); out.dataReadyMs = Date.now() - t0; } catch { out.dataReadyMs = null; }
+    try { await page.waitForSelector('.game-card', { timeout: 12000 }); out.firstCardMs = Date.now() - t0; } catch { out.firstCardMs = null; }
+    await page.waitForTimeout(3000); // the async settle F03 and F14 allow
+    out.facts = await page.evaluate(() => {
+      const q = (s) => document.querySelector(s);
+      const qa = (s) => [...document.querySelectorAll(s)];
+      const cs = (el, p) => (el ? getComputedStyle(el)[p] : null);
+      const rect = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; };
+      const cards = qa('.game-card');
+      const gl = q('.games-list');
+      const amb = q('#ambient-panel');
+      const tg = q('#wf-toggle');
+      const arb = q('#field-arb');
+      const dramaLines = qa('.card-drama-line');
+      const venueLine = q('.venue-line');
+      const chips = qa('.stream-chip');
+      return {
+        userAgent: navigator.userAgent,
+        innerW: window.innerWidth, innerH: window.innerHeight, dpr: window.devicePixelRatio,
+        phoneTier: document.body.dataset.phoneTier ?? null,
+        bodyClass: document.body.className,
+        scrollW: document.body.scrollWidth, docScrollW: document.documentElement.scrollWidth,
+        cards: cards.length,
+        card0: cards[0] ? { paddingTop: cs(cards[0], 'paddingTop'), w: rect(cards[0]).w } : null,
+        card1TopMinusCard0Top: cards.length > 1 ? rect(cards[1]).top - rect(cards[0]).top : null,
+        gamesLists: qa('.games-list').length,
+        gamesList0: gl ? { display: cs(gl, 'display'), gridTemplateColumns: cs(gl, 'gridTemplateColumns') } : null,
+        sportSectionGames: qa('.sport-section-games').length,
+        dramaLines: { count: dramaLines.length, withTight: qa('.card-drama-line[data-drama-tight]').length, firstText: dramaLines[0] ? dramaLines[0].textContent.slice(0, 80) : null,
+          firstVariants: dramaLines[0] ? { tight: dramaLines[0].dataset.dramaTight || null, mid: dramaLines[0].dataset.dramaMid || null, full: dramaLines[0].dataset.dramaFull || null } : null },
+        venueLines: { count: qa('.venue-line').length, firstDisplay: cs(venueLine, 'display'), firstText: venueLine ? venueLine.textContent.slice(0, 60) : null },
+        venueBadges: qa('.venue-badge').length,
+        ambient: amb ? { display: cs(amb, 'display'), rect: rect(amb) } : null,
+        wfToggle: tg ? { text: tg.textContent, display: cs(tg, 'display'), rect: rect(tg), active: tg.classList.contains('wf-active') } : null,
+        mainMarginRight: cs(q('#main'), 'marginRight'),
+        columnIds: Object.fromEntries(['field-left', 'field-centre', 'field-right', 'whole-field-toggle', 'wf-toggle', 'field-desk-section', 'field-brief', 'night-owl', 'otw-banner', 'field-arb', 'ambient-panel'].map((i) => [i, !!document.getElementById(i)])),
+        testSelectors: {
+          's:#whole-field-toggle,[id*=whole-field],[data-mode]': qa('#whole-field-toggle, [id*="whole-field"], [data-mode]').length,
+          's:#field-left,.field-left,[id*=field-left]': qa('#field-left, .field-left, [id*="field-left"]').length,
+          's:#field-centre,.field-centre,[id*=centre]': qa('#field-centre, .field-centre, [id*="centre"]').length,
+          's:#field-right,#ambient-panel,[id*=ambient],.ambient-panel': qa('#field-right, #ambient-panel, [id*="ambient"], .ambient-panel').length,
+        },
+        arb: arb ? {
+          display: cs(arb, 'display'), textHead: arb.textContent.replace(/\s+/g, ' ').trim().slice(0, 160),
+          rows: arb.querySelectorAll('.arb-row').length, free: arb.querySelectorAll('.arb-free').length,
+          freeText: arb.querySelector('.arb-free') ? arb.querySelector('.arb-free').textContent.replace(/\s+/g, ' ').trim().slice(0, 100) : null,
+          innerHtmlLen: arb.innerHTML.length,
+        } : null,
+        freeBadgeEls: { 'free-badge': qa('.free-badge').length, 'chip-free-badge': qa('.chip-free-badge').length },
+        chips: { total: chips.length, cardsWithChip: cards.filter((el) => el.querySelector('.stream-chip')).length, firstTexts: chips.slice(0, 6).map((c) => c.textContent.trim().slice(0, 24)) },
+        otw: { banner: !!q('#otw-banner'), bannerDisplay: cs(q('#otw-banner'), 'display'), watchBtn: qa('.otw-watch-btn').length },
+        fieldErrors: (window._fieldErrors || []).length,
+        // bare `typeof name`, as the tests write it: an undeclared name reads 'undefined' and does not throw
+        pageGlobals: {
+          resolveGameBroadcast: typeof resolveGameBroadcast, buildArbitrageReport: typeof buildArbitrageReport, renderArbitrageBar: typeof renderArbitrageBar,
+          getPhoneCapability: typeof getPhoneCapability, initPhoneTier: typeof initPhoneTier, allData: typeof allData, espnScores: typeof espnScores, openBottomSheet: typeof openBottomSheet,
+        },
+        windowDataReady: !!window._fieldDataReady,
+      };
+    });
+    if (c.id === 'D3') {
+      // The toggle's behaviour, which Layer 1 cannot see (its page script never runs): click, read, click back.
+      const read = () => page.evaluate(() => {
+        const amb = document.querySelector('#ambient-panel');
+        const r = amb ? amb.getBoundingClientRect() : null;
+        const main = document.querySelector('#main');
+        const mr = main ? main.getBoundingClientRect() : null;
+        return {
+          bodyWfMode: document.body.classList.contains('wf-mode'), label: document.querySelector('#wf-toggle')?.textContent ?? null,
+          ls: (() => { try { return localStorage.getItem('field_desktop_mode'); } catch { return 'throws'; } })(),
+          ambient: amb ? { display: getComputedStyle(amb).display, left: Math.round(r.left), w: Math.round(r.width) } : null,
+          mainRight: mr ? Math.round(mr.right) : null,
+        };
+      });
+      out.toggle = { before: await read() };
+      await page.click('#wf-toggle', { timeout: 5000 });
+      await page.waitForTimeout(400);
+      out.toggle.afterClick = await read();
+      await page.click('#wf-toggle', { timeout: 5000 });
+      await page.waitForTimeout(400);
+      out.toggle.afterSecondClick = await read();
+    }
+    out.ok = true;
+  } catch (e) {
+    out.error = String(e && e.message || e).split('\n')[0].slice(0, 300);
+  } finally {
+    await ctx.close();
+  }
+  return out;
+}
+
+async function probeDom() {
+  const browser = await launch();
+  const cases = [];
+  for (const c of DOM_CASES) cases.push(await domCase(browser, c));
+  await browser.close();
+  const done = cases.filter((c) => c.ok).length;
+  return { probe: 'layer3-dom-probe', liveUrl: LIVE_URL, cases, coverage: `coverage: ${done} of ${DOM_CASES.length} viewport cases completed (${cases.filter((c) => !c.ok).map((c) => c.id).join(', ') || 'none cut short'})`, complete: done === DOM_CASES.length };
+}
+
+// ── probe: attribution ────────────────────────────────────────────────────────────────────────────────────────────
+async function attributionLoad(browser, variant, rep) {
+  const ctx = await browser.newContext(); // fresh storage, no service worker: a first visit, like each Playwright test
+  const page = await ctx.newPage();
+  const load = { variant, rep, ok: false, console: [], responses: [], failed: [] };
+  page.on('console', (m) => { if (m.type() === 'error') load.console.push({ text: m.text().slice(0, 300), url: m.location().url || '' }); });
+  page.on('response', (r) => { if (r.status() < 200 || r.status() >= 300) load.responses.push({ status: r.status(), url: r.url(), type: r.request().resourceType() }); });
+  page.on('requestfailed', (r) => load.failed.push({ url: r.url(), error: (r.failure() && r.failure().errorText) || 'unknown' }));
+  try {
+    await page.goto(variant === 'f10' ? `${LIVE_URL}?debug=1` : LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForFunction(() => !!window._fieldDataReady, { timeout: 20000 });
+    await page.waitForTimeout(variant === 'f10' ? 500 : 3000); // the buffers F10 and F03 use
+    load.ok = true;
+  } catch (e) {
+    load.error = String(e && e.message || e).split('\n')[0].slice(0, 300);
+  } finally {
+    await ctx.close();
+  }
+  return load;
+}
+
+async function probeAttribution(reps) {
+  const browser = await launch();
+  const loads = [];
+  for (let rep = 1; rep <= reps; rep++) for (const variant of ['f03', 'f10']) loads.push(await attributionLoad(browser, variant, rep));
+  await browser.close();
+  const done = loads.filter((l) => l.ok).length;
+  return {
+    probe: 'layer3-attribution-probe', liveUrl: LIVE_URL, reps, loads,
+    summary: summarize(loads),
+    coverage: `coverage: ${done} of ${reps * 2} page loads completed (${reps} of f03 and ${reps} of f10 asked for)`,
+    complete: done === reps * 2,
+  };
+}
+
+// ── self-test (Rule 90): the pure part, against synthetic input ──────────────────────────────────────────────────
+function selfTest() {
+  let bad = 0; let n = 0;
+  const check = (name, ok) => { n += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) bad += 1; };
+  check('keyOf drops the query string and keeps host + path', keyOf('https://r.example/a/b?x=1&y=2') === 'r.example/a/b');
+  check('keyOf on a non-URL returns a bounded string, not a throw', keyOf('not a url').length > 0);
+  check('hostOf on a non-URL is empty', hostOf('::') === '');
+  const loads = [
+    { variant: 'f03', rep: 1, console: [{ text: 'Failed to load resource: 502', url: 'https://r.example/x?a=1' }], responses: [{ status: 502, url: 'https://r.example/x?a=1', type: 'fetch' }], failed: [] },
+    { variant: 'f03', rep: 2, console: [{ text: 'Failed to load resource: 502', url: 'https://r.example/x?a=2' }], responses: [{ status: 502, url: 'https://r.example/x?a=2', type: 'fetch' }, { status: 404, url: 'https://r.example/y', type: 'fetch' }], failed: [{ url: 'https://t.example/z', error: 'net::ERR_ABORTED' }] },
+    { variant: 'f10', rep: 1, console: [{ text: 'plain text error', url: '' }], responses: [{ status: 404, url: 'https://r.example/y', type: 'fetch' }], failed: [] },
+  ];
+  const rows = summarize(loads);
+  const find = (v, kind, what, key) => rows.find((r) => r.variant === v && r.kind === kind && r.what === what && r.key === key);
+  const r502 = find('f03', 'response', '502', 'r.example/x');
+  check('summarize: the same path with two different queries is one row seen in 2 of 2 f03 loads', r502 && r502.count === 2 && r502.loadsSeen === 2 && r502.loadsTotal === 2);
+  const r404 = find('f03', 'response', '404', 'r.example/y');
+  check('summarize: a 404 seen in 1 of 2 f03 loads reads 1 of 2', r404 && r404.loadsSeen === 1 && r404.loadsTotal === 2);
+  check('summarize: f10 is counted apart from f03 for the same URL', find('f10', 'response', '404', 'r.example/y') && find('f10', 'response', '404', 'r.example/y').loadsTotal === 1);
+  check('summarize: a failed request keeps its error text', !!find('f03', 'requestfailed', 'net::ERR_ABORTED', 't.example/z'));
+  check('summarize: a console line without a URL is kept as text, not dropped', rows.some((r) => r.variant === 'f10' && r.kind === 'console' && r.what === 'text'));
+  // by construction: f03 console (x), f03 502 (x), f03 404 (y), f03 failed (z), f10 console text, f10 404 (y) = 6 rows
+  check('summarize: exactly 6 distinct rows for the 3 synthetic loads', rows.length === 6);
+  console.log(`coverage: self-test ran ${n} checks; ${n - bad} passed, ${bad} failed`);
+  process.exit(bad ? 1 : 0);
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  if (argv.includes('--self-test')) return selfTest();
+  const arg = (name, dflt) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : dflt; };
+  const probe = arg('--probe', null);
+  const jsonOut = arg('--json-out', null);
+  if (probe !== 'dom' && probe !== 'attribution') { console.error('usage: --probe dom|attribution [--reps N] [--json-out file] | --self-test'); process.exit(64); }
+  const result = probe === 'dom' ? await probeDom() : await probeAttribution(Number(arg('--reps', '3')));
+  result.generatedBy = 'scripts/layer3-live-probe.mjs';
+  if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(result, null, 2) + '\n');
+  if (probe === 'dom') {
+    for (const c of result.cases) {
+      const f = c.facts || {};
+      console.log(`${c.id.padEnd(13)} ${c.ok ? 'ok ' : 'CUT'} cards=${f.cards ?? '-'} tier=${f.phoneTier ?? '-'} drama=${f.dramaLines ? f.dramaLines.count : '-'} venueLine=${f.venueLines ? f.venueLines.count : '-'} chips=${f.chips ? f.chips.total : '-'} arb=${f.arb ? f.arb.display : '-'} ${c.error || ''}`);
+    }
+  } else {
+    for (const r of result.summary) console.log(`${r.variant} ${r.kind.padEnd(13)} ${r.what.padEnd(16)} ${String(r.loadsSeen)}/${r.loadsTotal} loads  ${r.key}`);
+  }
+  console.log(result.coverage);
+  process.exit(result.complete ? 0 : 2);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
