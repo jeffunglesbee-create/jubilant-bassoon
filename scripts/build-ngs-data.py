@@ -480,6 +480,115 @@ def build_team_epa(year):
     print(f"    Teams: {len(data)}")
     return data, season_used
 
+# ── 7b. Team EPA/play, last 4 weeks against season-to-date ───────────────────
+# docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2 (field-relay-nba), the owner's answer "Extend the
+# builder" (2026-12-03). The field-tonight plan asked for "a last-4-weeks vs. season EPA delta". Same commodity
+# stat, same plays and same rounding as build_team_epa above (which stays as it was), over the 4 most recent
+# weeks present in the data, beside the season-to-date figures under the SAME filters, so `delta` is
+# recent minus season-to-date and nothing else. The window OVERLAPS the season (it is a part of it).
+#
+# Shape verified 2026-12-03 by a runner read of play_by_play_2026.parquet (field-relay-nba
+# outbox/nfl-pbp-week-probe-20261203T1734.json): `week` int32, no null among the 23,037 qualifying plays,
+# weeks 1..12, season_type REG only, 32 teams; in the last 4 weeks 20 teams have 4 games and 12 have 3 (a bye),
+# so each row says how many games its window holds.
+RECENT_WEEKS = 4
+
+def aggregate_team_epa_recent(df, n, recent_weeks=RECENT_WEEKS):
+    """Pure: columns (dict of lists) -> (data, window). data is {team: {...}} for each team with at least 50
+    offensive plays in the window AND in the season; window is {"fromWeek", "toWeek"} or None when no play has
+    a week. A team's `games` is the number of distinct weeks it played in the window. Plays with no week count
+    toward the season-to-date figures and never toward the window."""
+    posteam = df.get("posteam") or [None] * n
+    defteam = df.get("defteam") or [None] * n
+    epa     = df.get("epa") or [None] * n
+    play    = df.get("play") or [0] * n
+    success = df.get("success") or [0] * n
+    passv   = df.get("pass") or [0] * n
+    rushv   = df.get("rush") or [0] * n
+    weekv   = df.get("week") or [None] * n
+    rows = []
+    max_week = None
+    for i in range(n):
+        if safe_int(play[i], 0) != 1:
+            continue
+        if safe_int(passv[i], 0) != 1 and safe_int(rushv[i], 0) != 1:
+            continue
+        ef = safe_float(epa[i], 4)
+        if ef is None:
+            continue
+        wk = safe_int(weekv[i], 0)
+        wk = wk if wk > 0 else None
+        rows.append((wk, posteam[i], defteam[i], ef, safe_int(success[i], 0)))
+        if wk is not None and (max_week is None or wk > max_week):
+            max_week = wk
+    if max_week is None:
+        return {}, None
+    from_week = max(1, max_week - recent_weeks + 1)
+
+    def blank():
+        return {"off_epa": 0.0, "off_n": 0, "def_epa": 0.0, "def_n": 0, "succ": 0, "succ_n": 0, "weeks": set()}
+    season, recent = {}, {}
+    def slot(tbl, tm):
+        if tm not in tbl:
+            tbl[tm] = blank()
+        return tbl[tm]
+    for wk, pt, dt, ef, sc in rows:
+        in_window = wk is not None and wk >= from_week
+        for tbl in ((season, recent) if in_window else (season,)):
+            if pt:
+                s = slot(tbl, str(pt)); s["off_epa"] += ef; s["off_n"] += 1; s["succ"] += sc; s["succ_n"] += 1
+                if tbl is recent: s["weeks"].add(wk)
+            if dt:
+                s = slot(tbl, str(dt)); s["def_epa"] += ef; s["def_n"] += 1
+                if tbl is recent: s["weeks"].add(wk)
+
+    def means(s):
+        return {
+            "off": s["off_epa"] / s["off_n"] if s["off_n"] else None,
+            "def": s["def_epa"] / s["def_n"] if s["def_n"] else None,
+            "succ": s["succ"] / s["succ_n"] if s["succ_n"] else None,
+        }
+    def rd(v):
+        return None if v is None else round(v, 3)
+    def delta(a, b):
+        return None if a is None or b is None else round(a - b, 3)
+    data = {}
+    for tm, sr in recent.items():
+        ss = season.get(tm)
+        if ss is None or sr["off_n"] < 50 or ss["off_n"] < 50:
+            continue
+        mr, ms = means(sr), means(ss)
+        data[tm] = {
+            "team": tm,
+            "window": {"fromWeek": from_week, "toWeek": max_week, "games": len(sr["weeks"])},
+            "recent": {"offEpaPerPlay": rd(mr["off"]), "defEpaPerPlay": rd(mr["def"]),
+                       "offSuccessRate": rd(mr["succ"]), "offPlays": sr["off_n"]},
+            "seasonToDate": {"offEpaPerPlay": rd(ms["off"]), "defEpaPerPlay": rd(ms["def"]),
+                             "offSuccessRate": rd(ms["succ"]), "offPlays": ss["off_n"]},
+            "delta": {"offEpaPerPlay": delta(mr["off"], ms["off"]), "defEpaPerPlay": delta(mr["def"], ms["def"]),
+                      "offSuccessRate": delta(mr["succ"], ms["succ"])},
+        }
+    return data, {"fromWeek": from_week, "toWeek": max_week}
+
+def build_team_epa_recent(year, recent_weeks=RECENT_WEEKS):
+    """Fetch the season's play-by-play and aggregate the recent window. Returns (data, season_used); an empty
+    dict (which `emit` refuses to publish, and which turns the job red) when the file or its `week` column is
+    missing."""
+    print("\n[NFL Team EPA, last %d weeks vs season]" % recent_weeks)
+    tbl, season_used = _walkback_parquet("pbp", "play_by_play", year)
+    if tbl is None:
+        return {}, None
+    if "week" not in tbl.column_names:
+        print("    ⛔ play_by_play has no `week` column — nothing to window")
+        return {}, None
+    cols = [c for c in ("posteam", "defteam", "epa", "play", "success", "pass", "rush", "week") if c in tbl.column_names]
+    df = tbl.select(cols).to_pydict()
+    data, window = aggregate_team_epa_recent(df, tbl.num_rows, recent_weeks)
+    for row in data.values():
+        row["season"] = season_used
+    print(f"    Teams: {len(data)}; window {window}")
+    return data, season_used
+
 
 # ── 8. Participation tendencies (pbp_participation — P3 without Kaggle) ───────
 def build_participation(year):
@@ -644,6 +753,15 @@ def main():
     except Exception as e:
         print(f"  ❌ Team EPA failed: {e}")
         results["team-epa"] = {"ok": False, "error": str(e)}
+
+    # Team EPA/play, last 4 weeks vs season-to-date (a sibling table; team_epa.json above is unchanged)
+    try:
+        tepa_recent, tepa_recent_season = build_team_epa_recent(year)
+        emit(results, "team-epa-recent", "team_epa_recent.json", tepa_recent,
+             tepa_recent_season, "nflverse pbp aggregate", year, updated)
+    except Exception as e:
+        print(f"  ❌ Team EPA (recent window) failed: {e}")
+        results["team-epa-recent"] = {"ok": False, "error": str(e)}
 
     # Participation tendencies (P3 — no-Kaggle formation/pressure)
     try:

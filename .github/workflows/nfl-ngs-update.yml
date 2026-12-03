@@ -18,6 +18,11 @@ jobs:
       - name: Install Python deps
         run: pip install pyarrow --break-system-packages -q
 
+      # Rule 90: the last-4-weeks aggregation can fail on purpose (12 checks on a hand-derived season, 13 source
+      # mutants), offline, before anything is fetched or written. docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2.
+      - name: Self-test the recent-window aggregation
+        run: python3 scripts/test-team-epa-recent.py
+
       - name: Run NFL-B pipeline
         env:
           CLOUDFLARE_ACCOUNT_ID: b57e9af57ab46c52ca9215804e689c29
@@ -28,7 +33,7 @@ jobs:
         run: |
           git config user.email "nfl-ngs@field"
           git config user.name "NFL-NGS-Bot"
-          git add outbox/nfl/ngs-passing.json outbox/nfl/ngs-receiving.json outbox/nfl/ngs-rushing.json outbox/nfl/nfl-injuries.json outbox/nfl/snap-counts.json outbox/nfl/depth-charts.json outbox/nfl/team_epa.json outbox/nfl/team-participation.json
+          git add outbox/nfl/ngs-passing.json outbox/nfl/ngs-receiving.json outbox/nfl/ngs-rushing.json outbox/nfl/nfl-injuries.json outbox/nfl/snap-counts.json outbox/nfl/depth-charts.json outbox/nfl/team_epa.json outbox/nfl/team_epa_recent.json outbox/nfl/team-participation.json
           git diff --cached --quiet && echo "No changes to commit" && exit 0
           git commit -m "NFL-B: NGS + injuries + snaps + depth + team-EPA $(date -u +%Y-%m-%d) [skip ci]"
           for i in 1 2 3; do
