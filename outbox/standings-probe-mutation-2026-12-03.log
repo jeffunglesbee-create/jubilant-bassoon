@@ -62,6 +62,12 @@ M19 AS-DECLARED [selftest] the page user agent is not read back
 M20 AS-DECLARED [selftest] the fixture's scenario override is removed (load 4 is no longer load 3's page)
       declared: [C11]
       observed: [C11]
+M21 AS-DECLARED [selftest] the fixture's own worker setup fails (register() points at a path the fixture answers 404): the page must record it
+      declared: [C12, C8, C9]
+      observed: [C12, C8, C9]
+M22 AS-DECLARED [selftest] the same failure with the record replaced by a swallow (a handler that returns nothing, as the line did before): invisible, so C9 stays green
+      declared: [C12, C8]
+      observed: [C12, C8]
 N0  AS-DECLARED [nodata] control: main() on a page that never asks for standings
       declared: []
       observed: []
@@ -69,14 +75,14 @@ N1  AS-DECLARED [nodata] the "saw nothing" guard is removed (exit 0 whatever was
       declared: [K1]
       observed: [K1]
 N2  AS-DECLARED [nodata] the espn production matcher is wrong (the host)
-      declared: [K1, K2, K3]
-      observed: [K1, K2, K3]
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
 N3  AS-DECLARED [nodata] the relay production matcher is wrong (the file name)
-      declared: [K1, K2, K3]
-      observed: [K1, K2, K3]
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
 N4  AS-DECLARED [nodata] the bdl production matcher is wrong (the api version)
-      declared: [K1, K2, K3]
-      observed: [K1, K2, K3]
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
 N5  AS-DECLARED [nodata-ua] control: main() with PROBE_UA set
       declared: []
       observed: []
@@ -92,5 +98,20 @@ N8  AS-DECLARED [nodata-block] control: main() with PROBE_SW=block
 N9  AS-DECLARED [nodata-block] main() does not pass PROBE_SW on to the observer
       declared: [K5]
       observed: [K5]
+N10 AS-DECLARED [nodata-ua-empty] control: main() with PROBE_UA set to the empty string (refused)
+      declared: []
+      observed: []
+N11 AS-DECLARED [nodata-ua-empty] the empty-PROBE_UA refusal is removed (the run goes on and prints "applied in every load" with nothing applied)
+      declared: [K7]
+      observed: [K7]
+N12 AS-DECLARED [nodata] the invariants line's user-agent conditional is inverted (no PROBE_UA, yet it says "applied in every load")
+      declared: [K6]
+      observed: [K6]
+N13 AS-DECLARED [nodata-ua] the same inversion with PROBE_UA set (it says "browser default, not asserted" over an applied user agent)
+      declared: [K4]
+      observed: [K4]
+N14 AS-DECLARED [nodata] the browser line's text for no PROBE_UA is changed
+      declared: [K6]
+      observed: [K6]
 
-coverage: 31 of 31 runs (27 mutants, 4 controls); anchors unique and applied: 28 of 28 (the 4 controls have none); 31 of 31 behaved exactly as declared
+coverage: 38 of 38 runs (33 mutants, 5 controls); anchors unique and applied: 35 of 35 (the 5 controls have none); 38 of 38 behaved exactly as declared

@@ -12,7 +12,7 @@
 //
 //   node scripts/standings-source-probe.mjs              the live page, the real sources (run from the repo root)
 //   node scripts/standings-source-probe.mjs --self-test  the observer against a local fixture page whose sources misbehave on purpose
-//   node outbox/standings-probe-mutation-2026-12-03.mjs  the observer broken on purpose, 31 runs: 27 mutants and 4 controls (Rule 90)
+//   node outbox/standings-probe-mutation-2026-12-03.mjs  the observer broken on purpose, 38 runs: 33 mutants and 5 controls (Rule 90)
 //
 //   PROBE_TARGET_URL  page to load (default: the audit's own URL)
 //   PROBE_LOADS       fresh browser contexts, one load each (default 6)
@@ -20,7 +20,8 @@
 //   PROBE_CHANNEL     'chrome' = the runner's installed Google Chrome, the binary the audit's chromedriver drives
 //   PROBE_EXECUTABLE  path to a browser binary Playwright did not download itself (a sandbox whose browser revision differs)
 //   PROBE_SW          'allow' (default) or 'block': block = the page's own fetch reaches the network with no service worker in between
-//   PROBE_UA          a user agent for every load; each load reads navigator.userAgent back and the run stops if it differs
+//   PROBE_UA          a user agent for every load; each load reads navigator.userAgent back and the run stops if it differs.
+//                     Unset = the browser's own. Set but empty is refused: it is neither of those.
 import fs from 'node:fs';
 import http from 'node:http';
 import { chromium } from '@playwright/test';
@@ -193,9 +194,9 @@ function fixtureServer() {
 window._fieldErrors = [];
 async function chain() {
   const S = ${s};
-  try { const r = await fetch('/espn/standings?limit=100&s=' + S); if (r.ok) { const d = await r.json(); if ((d.children || []).length) return; } } catch (e) {}
+  try { const r = await fetch('/espn/standings?limit=100&s=' + S); if (r.ok) { const d = await r.json(); if (Array.isArray(d.children) && d.children.length) return; } } catch (e) {}
   try { const r = await fetch('/relay/liveData/standings/standings_v2.json?s=' + S); if (!r.ok) throw new Error('relay ' + r.status); const d = await r.json(); if (d.league) return; } catch (e) {}
-  try { const r = await fetch('/bdl/nba/v1/standings?season=2025&s=' + S); if (r.ok) { const d = await r.json(); if ((d.data || []).length) return; } } catch (e) {}
+  try { const r = await fetch('/bdl/nba/v1/standings?season=2025&s=' + S); if (r.ok) { const d = await r.json(); if (Array.isArray(d.data) && d.data.length) return; } } catch (e) {}
   window._fieldErrors.push({ fn: 'standings:nba-parsed', err: 'all 3 fallback sources failed', ts: Date.now() });
 }
 async function controlled() {
@@ -204,7 +205,7 @@ async function controlled() {
   await navigator.serviceWorker.ready;
   if (!navigator.serviceWorker.controller) await new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));
 }
-setTimeout(() => Promise.race([controlled().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]).then(chain), 200);
+setTimeout(() => Promise.race([controlled().catch((e) => window._fieldErrors.push({ fn: 'fixture:sw-control', err: String(e), ts: Date.now() })), new Promise((r) => setTimeout(r, 1200))]).then(chain), 200);
 </script>`;
   const json = (res, status, obj, extra) => { res.writeHead(status, { 'content-type': 'application/json', 'access-control-allow-origin': '*', ...extra }); res.end(JSON.stringify(obj)); };
   const server = http.createServer((req, res) => {
@@ -274,23 +275,24 @@ async function selfTest() {
 
 async function main() {
   const swMode = process.env.PROBE_SW || 'allow';
-  const ua = process.env.PROBE_UA || '';
+  const ua = process.env.PROBE_UA;   // undefined = the browser's own; an empty string is refused below, never read as "unset"
   if (swMode !== 'allow' && swMode !== 'block') throw new Error(`PROBE_SW must be allow or block, got ${swMode}`);
+  if (ua !== undefined && ua.trim() === '') throw new Error('PROBE_UA is set but empty: unset it for the browser\'s own user agent, or give the user agent to apply');
   checkMatchers().forEach((l) => console.log(`matcher check: ${l}`));
   const browser = await launch();
-  console.log(`browser ${browser.version()} channel=${process.env.PROBE_CHANNEL || '(playwright chromium)'} target=${TARGET} loads=${LOADS} waitMs=${WAIT_MS} sw=${swMode} ua=${ua || '(browser default)'}`);
+  console.log(`browser ${browser.version()} channel=${process.env.PROBE_CHANNEL || '(playwright chromium)'} target=${TARGET} loads=${LOADS} waitMs=${WAIT_MS} sw=${swMode} ua=${ua ?? '(browser default)'}`);
   const recs = [];
   for (let i = 1; i <= LOADS; i++) {
-    const rec = await observeLoad(browser, i, TARGET, WAIT_MS, { sw: swMode, userAgent: ua || undefined });
+    const rec = await observeLoad(browser, i, TARGET, WAIT_MS, { sw: swMode, userAgent: ua });
     console.log(line(rec));
     recs.push(rec);
   }
   await browser.close();
   const violations = checkInvariants(recs, { sw: swMode, ua });
   if (violations.length) throw new Error(`invariant violated, this result must not be read: ${violations.join('; ')}`);
-  console.log(`invariants: sw=${swMode}${swMode === 'block' ? ' (no answer came from a service worker)' : ' (not asserted)'}; ua=${ua ? 'applied in every load' : '(browser default, not asserted)'}`);
+  console.log(`invariants: sw=${swMode}${swMode === 'block' ? ' (no answer came from a service worker)' : ' (not asserted)'}; ua=${ua === undefined ? '(browser default, not asserted)' : 'applied in every load'}`);
   console.log('PROBE-JSON-BEGIN');
-  console.log(JSON.stringify({ target: TARGET, browser: 'see first line', swMode, userAgentRequested: ua || null, viewport: VIEWPORT, waitMs: WAIT_MS, loads: recs }, null, 2));
+  console.log(JSON.stringify({ target: TARGET, browser: 'see first line', swMode, userAgentRequested: ua ?? null, viewport: VIEWPORT, waitMs: WAIT_MS, loads: recs }, null, 2));
   console.log('PROBE-JSON-END');
   const seen = (id) => recs.filter((r) => r.requests.some((q) => q.source === id)).length;
   const chainErr = recs.filter((r) => (r.fieldErrors || []).some((e) => e.fn === 'standings:nba-parsed')).length;

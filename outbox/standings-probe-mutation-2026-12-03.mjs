@@ -9,13 +9,16 @@
 // with nothing applied is worse than no test. The checks each mutant must break are declared HERE, derived from the mechanism before
 // any run, and compared EXACTLY: failing more or fewer checks is a MISMATCH to investigate, never a pass.
 //
-// Four ways the probe is exercised:
+// Five ways the probe is exercised:
 //   selftest     `--self-test`: the observer against a local fixture whose sources misbehave on purpose (13 checks over 4 loads; load 4
 //                is load 3's page with the service worker blocked, which is what PROBE_SW=block asks of the live page).
-//   nodata       main() against a data: page that never asks for standings (1 load, 400 ms): the "saw nothing" exit guard and the
-//                matcher check that ties the three regexes to the URLs src/legacy/field.js builds.
+//   nodata       main() against a data: page that never asks for standings (1 load, 400 ms): the "saw nothing" exit guard, the
+//                matcher check that ties the three regexes to the URLs src/legacy/field.js builds, and what a run with no PROBE_UA says
+//                about the user agent (K6: the browser's own, not asserted).
 //   nodata-ua    the same with PROBE_UA set: the user agent reaches the browser (the load line and the invariants line say so), and a
 //                pass whose user agent did not apply aborts instead of printing a result.
+//   nodata-ua-empty the same with PROBE_UA set to the empty string: refused before any browser starts (K7). An empty value is neither
+//                "unset" nor a user agent, and read as unset it would print "applied in every load" over a load that applied nothing.
 //   nodata-block the same with PROBE_SW=block: main() passes the mode through (that the browser then really blocks is the self-test's
 //                load 4, because a data: page makes no requests for a worker to answer).
 // A mutant takes one edit (find/repl) or several (edits: [[find, repl], ...]); EVERY anchor must be unique and applied.
@@ -55,9 +58,11 @@ const K = {
   K3: 'the matcher check printed one line per source, each matching the app URL',
   K4: 'PROBE_UA reached the browser: the load line shows it and the invariants line says it was applied',
   K5: 'PROBE_SW=block reached the observer: the load line says mode=block and the invariants line says no worker answered',
+  K6: 'no PROBE_UA: the browser line says (browser default) and the invariants line says the user agent was not asserted',
+  K7: 'PROBE_UA set but empty: refused before any browser starts (exit 2, the message, no load line)',
 };
-const KSET = { nodata: ['K1', 'K2', 'K3'], 'nodata-ua': ['K1', 'K2', 'K3', 'K4'], 'nodata-block': ['K1', 'K2', 'K3', 'K5'] };
-const KENV = { nodata: {}, 'nodata-ua': { PROBE_UA: 'ProbeUA/1.0' }, 'nodata-block': { PROBE_SW: 'block' } };
+const KSET = { nodata: ['K1', 'K2', 'K3', 'K6'], 'nodata-ua': ['K1', 'K2', 'K3', 'K4'], 'nodata-ua-empty': ['K7'], 'nodata-block': ['K1', 'K2', 'K3', 'K5'] };
+const KENV = { nodata: {}, 'nodata-ua': { PROBE_UA: 'ProbeUA/1.0' }, 'nodata-ua-empty': { PROBE_UA: '' }, 'nodata-block': { PROBE_SW: 'block' } };
 
 // Production regex lines (as written in the probe; String.raw keeps the backslashes).
 const ESPN_RE = String.raw`/^https:\/\/site\.api\.espn\.com\/apis\/v2\/sports\/basketball\/nba\/standings\?/ },`;
@@ -91,6 +96,19 @@ const BDL_RE_BAD = String.raw`\/bdl\/nba\/v2\/standings\?/ },`;
 //      UA. Exit and coverage are normal, so only K4 (the load line must show the requested UA) can see it. That is the case the
 //      abort exists for; a single mutation cannot reach it.
 //    block not passed on by main (N9): the load line says mode=allow, so K5 only.
+//  Added 2026-12-03 for the Rule 99 ratchet (the probe's four absence-collapse sites, fixed by code; derived here BEFORE the run):
+//    a matcher check that throws (N2-N4) now also costs K6: the run stops before the invariants line it reads.
+//    the fixture's own worker setup failing (M21: register() pointed at a path the fixture answers 404): the page records the failure
+//      in _fieldErrors and goes on, so load 3 has no worker answer (C8: not from a worker, not controlled), one field error where C9
+//      wants none (C9), and no worker answer for the block invariant to flag (C12's second clause). C7 holds (the fixture answers the
+//      same 200 offline body with or without a worker), C10 holds (one navigation), load 4 is unchanged (register hangs under block).
+//    the same failure with the record replaced by the old swallow (M22): C9 does NOT fire, because the failure is invisible - which is
+//      what the old line did. C8 and C12 fail exactly as in M21. M21 against M22 attributes C9 to the recording.
+//    PROBE_UA set but empty (N10, control): refused, so K7 holds. Refusal removed (N11): ua is '' (not undefined), the browser gets no
+//      user agent, the invariant is skipped because '' is falsy, and the run prints "applied in every load" over a load that applied
+//      nothing; exit is 1 (espn unseen) and no message, so K7 fails.
+//    the invariants line's conditional inverted (N12 with no UA: prints "applied in every load" - K6; N13 with a UA: prints "browser
+//      default, not asserted" - K4). The browser line's default text changed (N14): K6's first clause.
 const MUT = [
   { id: 'M0', mode: 'selftest', what: 'control: the probe as committed', find: null, expect: [] },
   { id: 'M1', mode: 'selftest', what: 'the status is always 200', find: 'r.status = res.status();', repl: 'r.status = 200;', expect: ['C4'] },
@@ -113,17 +131,25 @@ const MUT = [
   { id: 'M18', mode: 'selftest', what: 'the UA invariant never reports a violation', find: 'if (r.userAgent !== expected.ua) v.push(', repl: 'if (false) v.push(', expect: ['C13'] },
   { id: 'M19', mode: 'selftest', what: 'the page user agent is not read back', find: 'rec.userAgent = await page.evaluate(() => navigator.userAgent);', repl: 'rec.userAgent = null;', expect: ['C13'] },
   { id: 'M20', mode: 'selftest', what: "the fixture's scenario override is removed (load 4 is no longer load 3's page)", find: "res.end(page(Number(u.searchParams.get('scenario')) || (((pageHits - 1) % 3) + 1)));", repl: 'res.end(page(((pageHits - 1) % 3) + 1));', expect: ['C11'] },
+  { id: 'M21', mode: 'selftest', what: "the fixture's own worker setup fails (register() points at a path the fixture answers 404): the page must record it", find: ".register('/sw.js')", repl: ".register('/sw-missing.js')", expect: ['C8', 'C9', 'C12'] },
+  { id: 'M22', mode: 'selftest', what: 'the same failure with the record replaced by a swallow (a handler that returns nothing, as the line did before): invisible, so C9 stays green',
+    edits: [[".register('/sw.js')", ".register('/sw-missing.js')"], ["controlled().catch((e) => window._fieldErrors.push({ fn: 'fixture:sw-control', err: String(e), ts: Date.now() }))", 'controlled().catch(() => undefined)']], expect: ['C8', 'C12'] },
   { id: 'N0', mode: 'nodata', what: 'control: main() on a page that never asks for standings', find: null, expect: [] },
   { id: 'N1', mode: 'nodata', what: 'the "saw nothing" guard is removed (exit 0 whatever was seen)', find: "process.exitCode = seen('espn') === 0 ? 1 : 0;", repl: 'process.exitCode = 0;', expect: ['K1'] },
-  { id: 'N2', mode: 'nodata', what: 'the espn production matcher is wrong (the host)', find: ESPN_RE, repl: ESPN_RE_BAD, expect: ['K1', 'K2', 'K3'], stderr: /matcher check: espn does not match/ },
-  { id: 'N3', mode: 'nodata', what: 'the relay production matcher is wrong (the file name)', find: RELAY_RE, repl: RELAY_RE_BAD, expect: ['K1', 'K2', 'K3'], stderr: /matcher check: relay does not match/ },
-  { id: 'N4', mode: 'nodata', what: 'the bdl production matcher is wrong (the api version)', find: BDL_RE, repl: BDL_RE_BAD, expect: ['K1', 'K2', 'K3'], stderr: /matcher check: bdl does not match/ },
+  { id: 'N2', mode: 'nodata', what: 'the espn production matcher is wrong (the host)', find: ESPN_RE, repl: ESPN_RE_BAD, expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: espn does not match/ },
+  { id: 'N3', mode: 'nodata', what: 'the relay production matcher is wrong (the file name)', find: RELAY_RE, repl: RELAY_RE_BAD, expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: relay does not match/ },
+  { id: 'N4', mode: 'nodata', what: 'the bdl production matcher is wrong (the api version)', find: BDL_RE, repl: BDL_RE_BAD, expect: ['K1', 'K2', 'K3', 'K6'], stderr: /matcher check: bdl does not match/ },
   { id: 'N5', mode: 'nodata-ua', what: 'control: main() with PROBE_UA set', find: null, expect: [] },
-  { id: 'N6', mode: 'nodata-ua', what: 'main() does not pass PROBE_UA to the browser (the invariant must stop the run)', find: 'userAgent: ua || undefined', repl: 'userAgent: undefined', expect: ['K1', 'K2', 'K4'], stderr: /invariant violated, this result must not be read: load 1: PROBE_UA not applied/ },
+  { id: 'N6', mode: 'nodata-ua', what: 'main() does not pass PROBE_UA to the browser (the invariant must stop the run)', find: '{ sw: swMode, userAgent: ua }', repl: '{ sw: swMode, userAgent: undefined }', expect: ['K1', 'K2', 'K4'], stderr: /invariant violated, this result must not be read: load 1: PROBE_UA not applied/ },
   { id: 'N7', mode: 'nodata-ua', what: 'main() does not pass PROBE_UA AND the abort is removed (the run would print a false "applied")',
-    edits: [['userAgent: ua || undefined', 'userAgent: undefined'], ['if (violations.length) throw new Error(', 'if (false) throw new Error(']], expect: ['K4'] },
+    edits: [['{ sw: swMode, userAgent: ua }', '{ sw: swMode, userAgent: undefined }'], ['if (violations.length) throw new Error(', 'if (false) throw new Error(']], expect: ['K4'] },
   { id: 'N8', mode: 'nodata-block', what: 'control: main() with PROBE_SW=block', find: null, expect: [] },
-  { id: 'N9', mode: 'nodata-block', what: 'main() does not pass PROBE_SW on to the observer', find: '{ sw: swMode, userAgent: ua || undefined }', repl: "{ sw: 'allow', userAgent: ua || undefined }", expect: ['K5'] },
+  { id: 'N9', mode: 'nodata-block', what: 'main() does not pass PROBE_SW on to the observer', find: '{ sw: swMode, userAgent: ua }', repl: "{ sw: 'allow', userAgent: ua }", expect: ['K5'] },
+  { id: 'N10', mode: 'nodata-ua-empty', what: 'control: main() with PROBE_UA set to the empty string (refused)', find: null, expect: [] },
+  { id: 'N11', mode: 'nodata-ua-empty', what: 'the empty-PROBE_UA refusal is removed (the run goes on and prints "applied in every load" with nothing applied)', find: "if (ua !== undefined && ua.trim() === '') throw new Error(", repl: 'if (false) throw new Error(', expect: ['K7'] },
+  { id: 'N12', mode: 'nodata', what: 'the invariants line\'s user-agent conditional is inverted (no PROBE_UA, yet it says "applied in every load")', find: "${ua === undefined ? '(browser default, not asserted)' : 'applied in every load'}", repl: "${ua !== undefined ? '(browser default, not asserted)' : 'applied in every load'}", expect: ['K6'] },
+  { id: 'N13', mode: 'nodata-ua', what: 'the same inversion with PROBE_UA set (it says "browser default, not asserted" over an applied user agent)', find: "${ua === undefined ? '(browser default, not asserted)' : 'applied in every load'}", repl: "${ua !== undefined ? '(browser default, not asserted)' : 'applied in every load'}", expect: ['K4'] },
+  { id: 'N14', mode: 'nodata', what: "the browser line's text for no PROBE_UA is changed", find: "ua=${ua ?? '(browser default)'}", repl: "ua=${ua ?? '(none)'}", expect: ['K6'] },
 ];
 
 // Inside node_modules (gitignored) so the mutants' bare `import '@playwright/test'` resolves by walking up to the repo's node_modules.
@@ -173,6 +199,8 @@ for (const m of MUT) {
       K3: ['espn', 'relay', 'bdl'].every((id) => new RegExp(`matcher check: ${id} matches https://`).test(r.out)),
       K4: /\| ua=ProbeUA\/1\.0 \|/.test(r.out) && /invariants: sw=allow \(not asserted\); ua=applied in every load/.test(r.out),
       K5: /sw=\w+ mode=block \|/.test(r.out) && /invariants: sw=block \(no answer came from a service worker\)/.test(r.out),
+      K6: /loads=1 waitMs=400 sw=allow ua=\(browser default\)/.test(r.out) && /invariants: sw=allow \(not asserted\); ua=\(browser default, not asserted\)/.test(r.out),
+      K7: r.code === 2 && /PROBE_UA is set but empty/.test(r.out) && !/^load 1 \|/m.test(r.out),
     };
     failing = KSET[m.mode].filter((k) => !ok[k]);
     if (m.stderr && !m.stderr.test(r.out)) { failing.push('(expected message missing)'); note = r.out.slice(-300); }
