@@ -211,9 +211,11 @@ jobs:
           # Catches layout bugs BEFORE they deploy to Cloudflare
           # Layer 1: bounding box contracts at 360/393/820/1200px
           # Every assertion traces to a real regression found during development
+          # Reporter: list for the log, github for the check-run annotations (the same convention as Layer 3 below):
+          # the step is continue-on-error, so the annotation is where a failing assertion shows without opening the log.
           npx playwright test viewport_smoke.js \
             --config playwright.viewport.config.js \
-            --reporter=list
+            --reporter=list,github
         # Start non-blocking (continue-on-error) to establish clean baseline.
         # Remove continue-on-error once first green run is confirmed.
         continue-on-error: true
