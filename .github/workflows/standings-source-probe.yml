@@ -45,6 +45,32 @@ jobs:
           which google-chrome
           google-chrome --version
 
+      - name: What the runner itself gets from each source (curl, no browser, no service worker)
+        run: |
+          # Printed, not asserted: this step records. A source that cannot be reached prints curl's exit code and the job goes on.
+          ORIGIN=https://jubilant-bassoon.jeffunglesbee.workers.dev
+          peek() {   # $1 label, $2 URL
+            echo "=== $1"
+            echo "    $2"
+            curl -sS -m 25 -H "Origin: $ORIGIN" -o /tmp/peek.body -D /tmp/peek.head \
+              -w '    http=%{http_code} bytes=%{size_download} time=%{time_total}s remote=%{remote_ip}\n' "$2" || echo "    curl exit $?"
+            tr -d '\r' < /tmp/peek.head | grep -iE '^(access-control-allow-origin|content-type|x-relay-error|x-relay-tier-gated|retry-after|server|via):' | sed 's/^/    /' || true
+            printf '    body: '; head -c 200 /tmp/peek.body | tr '\n' ' '; echo
+          }
+          espn_shape() {
+            node -e 'let d; try { d = JSON.parse(require("fs").readFileSync("/tmp/peek.body", "utf8")); } catch (e) { console.log("    espn-json: not JSON"); process.exit(0); }
+              const es = []; (d.children || []).forEach((c) => (c.standings && c.standings.entries || []).forEach((e) => es.push(e)));
+              const st = (e, n) => { const s = (e.stats || []).find((x) => x.name === n); return s ? s.value : null; };
+              console.log("    espn-json: topKeys=" + Object.keys(d).slice(0, 8).join(",") + " teams=" + es.length + (es[0] ? " first=" + (es[0].team && es[0].team.displayName) + " W-L=" + st(es[0], "wins") + "-" + st(es[0], "losses") : "") + " season=" + JSON.stringify(d.season || d.requestedSeason || null).slice(0, 100));'
+          }
+          E=https://site.api.espn.com/apis/v2/sports/basketball/nba/standings
+          peek "source 1 as the app asks (ESPN, season=2026&seasontype=2)" "$E?limit=100&season=2026&seasontype=2"; espn_shape
+          peek "source 1 with season=2027 (ESPN names a season by its ending year: this would be 2026-27)" "$E?limit=100&season=2027&seasontype=2"; espn_shape
+          peek "source 1 with no season (the endpoint's own default)" "$E?limit=100"; espn_shape
+          peek "source 2 as the app asks (the relay's NBA CDN passthrough)" "https://field-relay-nba.jeffunglesbee.workers.dev/nba/liveData/standings/standings_v2.json"
+          peek "source 2's upstream, from this runner (cdn.nba.com directly)" "https://cdn.nba.com/static/json/liveData/standings/standings_v2.json"
+          peek "source 3 as the app asks (BDL through the relay)" "https://field-relay-nba.jeffunglesbee.workers.dev/bdl/nba/v1/standings?season=2025"
+
       - name: Observer self-test (fixture sources misbehave on purpose)
         env:
           PROBE_CHANNEL: chrome
