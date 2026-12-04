@@ -1,0 +1,147 @@
+{
+ "verified": "2026-12-04",
+ "method": "the probe, mutated in a scratch copy, run in sandbox Chromium",
+ "coverage": "coverage: 7 of 7 runs (6 mutants, 1 control); anchors unique and applied: 6 of 6; 7 of 7 behaved exactly as declared",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "exit": 0,
+   "coverage": "coverage: 6 loopback runs (6 cases x 1 engines: chromium); controls fired 3 of 3; live page loads 0 (not run: no --live)"
+  },
+  {
+   "id": "M1",
+   "what": "the uncaught-throw control stops throwing",
+   "applied": true,
+   "declared": {
+    "exit": 2,
+    "notFired": [
+     "uncaught throw"
+    ],
+    "finding": null
+   },
+   "observed": {
+    "exit": 2,
+    "controls": {
+     "quiet page": true,
+     "uncaught throw": false,
+     "unhandled rejection": true
+    },
+    "findingPresent": null
+   },
+   "ok": true
+  },
+  {
+   "id": "M2",
+   "what": "the quiet control makes noise",
+   "applied": true,
+   "declared": {
+    "exit": 2,
+    "notFired": [
+     "quiet page"
+    ],
+    "finding": null
+   },
+   "observed": {
+    "exit": 2,
+    "controls": {
+     "quiet page": false,
+     "uncaught throw": true,
+     "unhandled rejection": true
+    },
+    "findingPresent": null
+   },
+   "ok": true
+  },
+  {
+   "id": "M3",
+   "what": "the page's unhandledrejection listener is not registered",
+   "applied": true,
+   "declared": {
+    "exit": 2,
+    "notFired": [
+     "unhandled rejection"
+    ],
+    "finding": null
+   },
+   "observed": {
+    "exit": 2,
+    "controls": {
+     "quiet page": true,
+     "uncaught throw": true,
+     "unhandled rejection": false
+    },
+    "findingPresent": null
+   },
+   "ok": true
+  },
+  {
+   "id": "M4",
+   "what": "the page's error listener is not registered",
+   "applied": true,
+   "declared": {
+    "exit": 2,
+    "notFired": [
+     "uncaught throw"
+    ],
+    "finding": null
+   },
+   "observed": {
+    "exit": 2,
+    "controls": {
+     "quiet page": true,
+     "uncaught throw": false,
+     "unhandled rejection": true
+    },
+    "findingPresent": null
+   },
+   "ok": true
+  },
+  {
+   "id": "M5",
+   "what": "Playwright's pageerror is not recorded",
+   "applied": true,
+   "declared": {
+    "exit": 2,
+    "notFired": [
+     "uncaught throw",
+     "unhandled rejection"
+    ],
+    "finding": null
+   },
+   "observed": {
+    "exit": 2,
+    "controls": {
+     "quiet page": true,
+     "uncaught throw": false,
+     "unhandled rejection": false
+    },
+    "findingPresent": null
+   },
+   "ok": true
+  },
+  {
+   "id": "M6",
+   "what": "a handled case rethrows in its catch",
+   "applied": true,
+   "declared": {
+    "exit": 0,
+    "notFired": [],
+    "finding": [
+     "[chromium] handled-fetch-no-acao:",
+     "pageerror x1; page-visible uncaught x1"
+    ]
+   },
+   "observed": {
+    "exit": 0,
+    "controls": {
+     "quiet page": true,
+     "uncaught throw": true,
+     "unhandled rejection": true
+    },
+    "findingPresent": true
+   },
+   "ok": true
+  }
+ ]
+}

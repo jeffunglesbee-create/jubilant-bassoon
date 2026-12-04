@@ -1,0 +1,21 @@
+control   AS-DECLARED  the probe as committed: exit 0; coverage: 6 loopback runs (6 cases x 1 engines: chromium); controls fired 3 of 3; live page loads 0 (not run: no --live)
+M1        AS-DECLARED  the uncaught-throw control stops throwing
+          declared: exit 2, not fired: [uncaught throw]
+          observed: exit 2; quiet page=fired; uncaught throw=DID NOT FIRE; unhandled rejection=fired
+M2        AS-DECLARED  the quiet control makes noise
+          declared: exit 2, not fired: [quiet page]
+          observed: exit 2; quiet page=DID NOT FIRE; uncaught throw=fired; unhandled rejection=fired
+M3        AS-DECLARED  the page's unhandledrejection listener is not registered
+          declared: exit 2, not fired: [unhandled rejection]
+          observed: exit 2; quiet page=fired; uncaught throw=fired; unhandled rejection=DID NOT FIRE
+M4        AS-DECLARED  the page's error listener is not registered
+          declared: exit 2, not fired: [uncaught throw]
+          observed: exit 2; quiet page=fired; uncaught throw=DID NOT FIRE; unhandled rejection=fired
+M5        AS-DECLARED  Playwright's pageerror is not recorded
+          declared: exit 2, not fired: [uncaught throw, unhandled rejection]
+          observed: exit 2; quiet page=fired; uncaught throw=DID NOT FIRE; unhandled rejection=DID NOT FIRE
+M6        AS-DECLARED  a handled case rethrows in its catch
+          declared: exit 0, finding contains "pageerror x1; page-visible uncaught x1", not fired: []
+          observed: exit 0; quiet page=fired; uncaught throw=fired; unhandled rejection=fired; finding present
+
+coverage: 7 of 7 runs (6 mutants, 1 control); anchors unique and applied: 6 of 6; 7 of 7 behaved exactly as declared
