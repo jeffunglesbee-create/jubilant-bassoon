@@ -1,0 +1,301 @@
+{
+  "target": "outbox/layer3-mutation-2026-12-03.mjs",
+  "control": {
+    "passed": 29
+  },
+  "rows": [
+    {
+      "id": "E1",
+      "what": "judge: a declared test that is red in the control is no longer blocked",
+      "declared": [
+        "judge: a declared test red in the control is NOT JUDGED"
+      ],
+      "observed": [
+        "judge: a declared test red in the control is NOT JUDGED"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E2",
+      "what": "judge: a skipped test counts as red",
+      "declared": [
+        "judge: a declared test that SKIPPED caught nothing (mismatch)"
+      ],
+      "observed": [
+        "judge: a declared test that SKIPPED caught nothing (mismatch)"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E3",
+      "what": "judge: an extra red test is no longer a mismatch",
+      "declared": [
+        "judge: an extra red test is a mismatch"
+      ],
+      "observed": [
+        "judge: an extra red test is a mismatch"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E4",
+      "what": "judge: a test that did not run is no longer a mismatch",
+      "declared": [
+        "judge: a test that did not run is a mismatch"
+      ],
+      "observed": [
+        "judge: a test that did not run is a mismatch"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E5",
+      "what": "redTests: does not descend into nested suites",
+      "declared": [
+        "redTests reads specs at every depth"
+      ],
+      "observed": [
+        "redTests reads specs at every depth"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E6",
+      "what": "redTests: 'unexpected' reads as passed",
+      "declared": [
+        "redTests reads specs at every depth"
+      ],
+      "observed": [
+        "redTests reads specs at every depth"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E7",
+      "what": "redTests: a global error in the report is ignored",
+      "declared": [
+        "redTests refuses a report with a global error"
+      ],
+      "observed": [
+        "redTests refuses a report with a global error"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E8",
+      "what": "inject: the applied-exactly-once guard is gone",
+      "declared": [
+        "inject refuses to apply the same mutant twice (its marker would be found twice)"
+      ],
+      "observed": [
+        "inject refuses to apply the same mutant twice (its marker would be found twice)"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E9",
+      "what": "inject: a <head> after the first script is accepted",
+      "declared": [
+        "inject refuses a <head> that comes after the first script"
+      ],
+      "observed": [
+        "inject refuses a <head> that comes after the first script"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E10",
+      "what": "inject: a <head> far down the document is accepted",
+      "declared": [
+        "inject refuses a <head> far down the document"
+      ],
+      "observed": [
+        "inject refuses a <head> far down the document"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E11",
+      "what": "server: /__mutant/503 answers 200",
+      "declared": [
+        "server: /__mutant/404 answers 404 and /__mutant/503 answers 503"
+      ],
+      "observed": [
+        "server: /__mutant/404 answers 404 and /__mutant/503 answers 503"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E12",
+      "what": "server: a POST is accepted",
+      "declared": [
+        "server: a POST is refused"
+      ],
+      "observed": [
+        "server: a POST is refused"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E13",
+      "what": "server: the deployed origin's answer is not cached",
+      "declared": [
+        "server: everything else is the deployed origin's answer, cached after the first read"
+      ],
+      "observed": [
+        "server: everything else is the deployed origin's answer, cached after the first read"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E14",
+      "what": "server: an unreachable deployed origin answers 200",
+      "declared": [
+        "server: an unreachable deployed origin is a 502, not a hang or a 200"
+      ],
+      "observed": [
+        "server: an unreachable deployed origin is a 502, not a hang or a 200"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E15",
+      "what": "commitStepDrift: the git add line is not set aside before comparing",
+      "declared": [
+        "workflow: a copy whose git add line names other files is reported",
+        "workflow: an identical step with the right git add line is clean",
+        "workflow: the commit step is the proven one with its own git add line"
+      ],
+      "observed": [
+        "workflow: a copy whose git add line names other files is reported",
+        "workflow: an identical step with the right git add line is clean",
+        "workflow: the commit step is the proven one with its own git add line"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E16",
+      "what": "commitStepDrift: a differing step is no longer reported",
+      "declared": [
+        "workflow: a copy that differs from the proven step is reported"
+      ],
+      "observed": [
+        "workflow: a copy that differs from the proven step is reported"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E17",
+      "what": "commitStepDrift: the git add line's file names are no longer checked",
+      "declared": [
+        "workflow: a copy whose git add line names other files is reported"
+      ],
+      "observed": [
+        "workflow: a copy whose git add line names other files is reported"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E18",
+      "what": "judge: nothing is ever as declared",
+      "declared": [
+        "judge: a test red in the control is not counted against a mutant that does not target it",
+        "judge: exactly the declared tests red is as-declared",
+        "judge: the no-op mutant (declared nothing) with nothing red is as-declared"
+      ],
+      "observed": [
+        "judge: a test red in the control is not counted against a mutant that does not target it",
+        "judge: exactly the declared tests red is as-declared",
+        "judge: the no-op mutant (declared nothing) with nothing red is as-declared"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E19",
+      "what": "server: / is no longer the copy",
+      "declared": [
+        "server: / and /index.html and /?debug=1 serve the copy"
+      ],
+      "observed": [
+        "server: / and /index.html and /?debug=1 serve the copy",
+        "server: everything else is the deployed origin's answer, cached after the first read"
+      ],
+      "exit": 1,
+      "asDeclared": false
+    },
+    {
+      "id": "E20",
+      "what": "server: the deployed origin's status is not passed through",
+      "declared": [
+        "server: the deployed origin's 404 is passed through"
+      ],
+      "observed": [
+        "server: the deployed origin's 404 is passed through"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E21",
+      "what": "inject: the script goes at the start of <head>, not after the tag",
+      "declared": [
+        "inject puts the script right after <head> and nothing else changes"
+      ],
+      "observed": [
+        "inject puts the script right after <head> and nothing else changes"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E22",
+      "what": "inject: a page with no <head> is accepted",
+      "declared": [
+        "inject refuses a page with no <head>"
+      ],
+      "observed": [
+        "inject refuses a page with no <head>"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    },
+    {
+      "id": "E23",
+      "what": "judge: the same number of red tests is enough (the set is not compared)",
+      "declared": [
+        "judge: a different test red instead of the declared one is a mismatch (same count, different set)"
+      ],
+      "observed": [
+        "judge: a different test red instead of the declared one is a mismatch (same count, different set)"
+      ],
+      "exit": 1,
+      "asDeclared": true
+    }
+  ],
+  "neverSeenFailing": [
+    "judge: a declared test that stayed green is a mismatch",
+    "server: / and /index.html and /?debug=1 serve the copy",
+    "mutants: ids are unique and every declared red test is one of the seven",
+    "mutants: every one of the seven tests is declared red by at least one mutant",
+    "mutants: every snippet injects (applied exactly once)"
+  ],
+  "coverage": "coverage: 22 of 23 engine mutants failed exactly the declared checks; 24 of 29 self-test checks were seen failing at least once"
+}

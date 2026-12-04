@@ -1,0 +1,90 @@
+name: Layer 3 Mutation
+# The Layer 3 assertions changed by docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md (F02, F03, F04, F05, F06, F10, F14), each run against a COPY of the deployed page with ONE edit in it and
+# required to go red on exactly the edit that breaks what it asserts (Rule 90). outbox/layer3-mutation-2026-12-03.mjs does it; field_browser.test.js reads LAYER3_URL to be aimed at the copy.
+# A runner, because a sandbox cannot reach the deployed page. The result is committed to outbox/ so the table can be re-read without re-running. The step's exit status is the verdict:
+# a mutant that did not turn its tests red, or a control that was red, makes the run fail (the result is still committed).
+# Trigger: push to outbox/.trigger-layer3-mutation OR workflow_dispatch
+
+on:
+  push:
+    paths: ['outbox/.trigger-layer3-mutation']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: layer3-mutation
+  cancel-in-progress: false
+
+jobs:
+  mutate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the commit step below is the layer-suites-probe one, proven against a full clone
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install @playwright/test
+          npx playwright install chromium --with-deps
+
+      - name: Self-test (the harness's engine is not trusted until its own checks pass)
+        run: node outbox/layer3-mutation-2026-12-03.mjs --self-test
+
+      - name: Artifact stamp
+        # Date, run id and attempt: a name that two runs can share is a name two runs overwrite, and a run queued behind another (the concurrency group above) is checked out
+        # BEFORE the earlier run's artifact commit, so its commit then collides with it on the same path and cannot be rebased (run 47243030377, 2026-12-04: success, artifacts
+        # lost). A re-run of one run is the same run id with a new attempt, and checks out the same commit, so the attempt is in the name too.
+        run: echo "STAMP=$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      - name: Mutation run - the control, a no-op, and eleven one-edit copies of the deployed page
+        run: node outbox/layer3-mutation-2026-12-03.mjs --run --json-out "outbox/layer3-mutation-result-${STAMP}.json" --txt-out "outbox/layer3-mutation-result-${STAMP}.txt"
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.email "probe@field"
+          git config user.name "Layer Suites Probe"
+          git add outbox/layer3-mutation-result-*.json outbox/layer3-mutation-result-*.txt
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          # The files this run is about to commit, by name: what "landed" is judged against below.
+          git diff --cached --name-only > "$RUNNER_TEMP/probe-artifacts.txt"
+          git commit -m "layer suites probe result [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when EVERY attempt fails (its last command is `sleep`), so a lost artifact would read as a green step.
+          # The check that stood here asked `git merge-base --is-ancestor HEAD origin/main`. Another bot pushing after us is routine and must not read as our failure, which is why
+          # it was ancestry and not HEAD equality, but it is VACUOUS after a conflicted rebase: the rebase stops with HEAD at the upstream tip, which is an ancestor of origin/main by
+          # definition, so run 47243030377 passed it with nothing pushed. What landed is read from the files: each one this run wrote must be on origin/main, byte for byte.
+          git fetch -q origin main
+          total=0; landed=0
+          while IFS= read -r f; do
+            total=$((total + 1))
+            if git cat-file -e "origin/main:$f" 2>/dev/null && git show "origin/main:$f" | cmp -s - "$f"; then
+              landed=$((landed + 1))
+            else
+              echo "FAIL: $f is not on origin/main as this run wrote it"
+            fi
+          done < "$RUNNER_TEMP/probe-artifacts.txt"
+          echo "coverage: ${landed} of ${total} artifact files are on origin/main byte for byte"
+          [ "$total" -gt 0 ] && [ "$landed" -eq "$total" ] \
+            || { echo "FAIL: the artifacts of this run did not land"; exit 1; }
