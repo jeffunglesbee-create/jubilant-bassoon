@@ -1,0 +1,87 @@
+{
+ "verified": "2026-12-04",
+ "method": "the probe's --from-rows mode over synthetic rows, for the probe and six mutants of it",
+ "coverage": "coverage: 7 of 7 variants (6 mutants, 1 control) x 5 row sets = 35 runs; anchors unique and applied: 6 of 6; 6 of 7 behaved exactly as declared",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "failing": []
+  },
+  {
+   "id": "P1",
+   "what": "the finding counts hourCycle h23 reading \"24\" instead of hour12:false",
+   "applied": true,
+   "declared": [
+    "R_OK"
+   ],
+   "observed": [
+    "R_OK"
+   ],
+   "ok": true
+  },
+  {
+   "id": "P2",
+   "what": "the control no longer compares the hourCycle h23 column",
+   "applied": true,
+   "declared": [
+    "R_CTRL_H23_ONLY"
+   ],
+   "observed": [
+    "R_CTRL_H23_ONLY"
+   ],
+   "ok": true
+  },
+  {
+   "id": "P3",
+   "what": "the control no longer compares the hour12:false column",
+   "applied": true,
+   "declared": [
+    "R_CTRL_H12"
+   ],
+   "observed": [
+    "R_CTRL_H12"
+   ],
+   "ok": true
+  },
+  {
+   "id": "P4",
+   "what": "`valid` ignores control failures",
+   "applied": true,
+   "declared": [
+    "R_CTRL_H12",
+    "R_CTRL_H23_ONLY"
+   ],
+   "observed": [
+    "R_CTRL_H12",
+    "R_CTRL_H23_ONLY"
+   ],
+   "ok": true
+  },
+  {
+   "id": "P5",
+   "what": "`valid` ignores whether any engine ran",
+   "applied": true,
+   "declared": [
+    "R_NONE"
+   ],
+   "observed": [
+    "R_NONE"
+   ],
+   "ok": true
+  },
+  {
+   "id": "P6",
+   "what": "the coverage line prints the engines asked as the engines that ran",
+   "applied": true,
+   "declared": [
+    "R_PARTIAL"
+   ],
+   "observed": [
+    "R_NONE",
+    "R_PARTIAL"
+   ],
+   "ok": false
+  }
+ ]
+}

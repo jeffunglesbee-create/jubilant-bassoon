@@ -1,0 +1,21 @@
+control   AS-DECLARED  the probe as committed fails [] of 5 row sets
+P1        AS-DECLARED  the finding counts hourCycle h23 reading "24" instead of hour12:false
+          declared: [R_OK]
+          observed: [R_OK]
+P2        AS-DECLARED  the control no longer compares the hourCycle h23 column
+          declared: [R_CTRL_H23_ONLY]
+          observed: [R_CTRL_H23_ONLY]
+P3        AS-DECLARED  the control no longer compares the hour12:false column
+          declared: [R_CTRL_H12]
+          observed: [R_CTRL_H12]
+P4        AS-DECLARED  `valid` ignores control failures
+          declared: [R_CTRL_H12, R_CTRL_H23_ONLY]
+          observed: [R_CTRL_H12, R_CTRL_H23_ONLY]
+P5        AS-DECLARED  `valid` ignores whether any engine ran
+          declared: [R_NONE]
+          observed: [R_NONE]
+P6        MISMATCH     the coverage line prints the engines asked as the engines that ran
+          declared: [R_PARTIAL]
+          observed: [R_NONE, R_PARTIAL]
+
+coverage: 7 of 7 variants (6 mutants, 1 control) x 5 row sets = 35 runs; anchors unique and applied: 6 of 6; 6 of 7 behaved exactly as declared
