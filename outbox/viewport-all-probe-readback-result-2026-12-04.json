@@ -1,0 +1,157 @@
+{
+  "baseline": {
+    "B1": true,
+    "B2": true,
+    "B3": true,
+    "B4": true,
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "C4": true,
+    "K1": true,
+    "K2": true,
+    "K3": true
+  },
+  "mutants": [
+    {
+      "id": "X1",
+      "what": "comparison with Playwright's totals dropped from the exit",
+      "declared": [
+        "C1"
+      ],
+      "red": [
+        "C1"
+      ],
+      "match": true
+    },
+    {
+      "id": "X2",
+      "what": "zero-tests guard dropped",
+      "declared": [
+        "C2"
+      ],
+      "red": [
+        "C2"
+      ],
+      "match": true
+    },
+    {
+      "id": "X3",
+      "what": "walk is not recursive",
+      "declared": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "red": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "match": true
+    },
+    {
+      "id": "X4",
+      "what": "a flaky test is counted as expected",
+      "declared": [
+        "B1",
+        "B2"
+      ],
+      "red": [
+        "B1",
+        "B2"
+      ],
+      "match": true
+    },
+    {
+      "id": "X5",
+      "what": "failing and flaky tests are not listed",
+      "declared": [
+        "B3",
+        "B4"
+      ],
+      "red": [
+        "B3",
+        "B4"
+      ],
+      "match": true
+    },
+    {
+      "id": "X6",
+      "what": "project name dropped",
+      "declared": [
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "red": [
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "match": true
+    },
+    {
+      "id": "X7",
+      "what": "error text not printed",
+      "declared": [
+        "B3"
+      ],
+      "red": [
+        "B3"
+      ],
+      "match": true
+    },
+    {
+      "id": "X8",
+      "what": "an unreadable report counts as an empty one, and no zero guard",
+      "declared": [
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "red": [
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "match": true
+    },
+    {
+      "id": "W1",
+      "what": "the run step writes a relative report path",
+      "declared": [
+        "K1"
+      ],
+      "red": [
+        "K1"
+      ],
+      "match": true
+    },
+    {
+      "id": "W2",
+      "what": "the commit step adds a pattern that is not the report's name",
+      "declared": [
+        "K2"
+      ],
+      "red": [
+        "K2"
+      ],
+      "match": true
+    },
+    {
+      "id": "W3",
+      "what": "the probe runs a different config than viewport-tests.yml",
+      "declared": [
+        "K3"
+      ],
+      "red": [
+        "K3"
+      ],
+      "match": true
+    }
+  ],
+  "neverRed": []
+}

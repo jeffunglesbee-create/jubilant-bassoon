@@ -1,0 +1,123 @@
+name: Viewport All Probe
+# What tests/viewport-all.spec.js does on the deployed page, read on a runner, per test and per browser, with the error message of every failure.
+# The sandbox cannot reach the deployed page, and the Playwright github reporter that viewport-tests.yml uses writes at most 10 failure annotations a
+# step, so run 47294527487 (2026-12-04) showed 10 of its 22 failures (docs/CC-CMD-2026-12-04-viewport-all-spec-never-runs.md). This workflow runs the
+# SAME command, in the same environment as viewport-tests.yml (Node 20, npm ci, webkit and chromium), and changes only the reporter: the JSON
+# report is committed to outbox/ so every result can be re-read without re-running (Rule 91: the coverage line below is the denominator).
+# It changes nothing about the suite and it does not replace viewport-tests.yml.
+# Trigger: push to outbox/.trigger-viewport-all-probe OR workflow_dispatch.
+
+on:
+  push:
+    paths: ['outbox/.trigger-viewport-all-probe']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: viewport-all-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    # viewport-tests.yml allows 10 minutes and run 47294527487 was stopped at 10m0s with Playwright reporting 8.4 minutes of tests: this job must be able to finish.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps webkit chromium
+
+      - name: Artifact stamp
+        # Date, run id and attempt: a name that two runs can share is a name two runs overwrite (see layer-suites-probe.yml, run 47243030377).
+        run: echo "STAMP=$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      - name: Run tests/viewport-all.spec.js as written, JSON report
+        # The report path is absolute: a relative PLAYWRIGHT_JSON_OUTPUT_NAME is resolved against the config's directory (tests/), not the workspace.
+        run: |
+          set +e
+          PLAYWRIGHT_JSON_OUTPUT_NAME="$GITHUB_WORKSPACE/outbox/viewport-all-report-${STAMP}.json" \
+            npx playwright test tests/viewport-all.spec.js --config=tests/viewport.playwright.config.js --reporter=json \
+            > "$RUNNER_TEMP/pw-stdout.txt" 2> "$RUNNER_TEMP/pw-stderr.txt"
+          code=$?
+          echo "playwright exit code: $code (0 = every test passed, 1 = at least one did not; the report is the artifact either way)"
+          tail -n 20 "$RUNNER_TEMP/pw-stderr.txt"
+          if [ "$code" -ne 0 ] && [ "$code" -ne 1 ]; then echo "FAIL: playwright did not run the suite (exit $code)"; exit 1; fi
+
+      - name: Read the report back (coverage, and its counts against Playwright's own)
+        run: |
+          node - "$GITHUB_WORKSPACE/outbox/viewport-all-report-${STAMP}.json" <<'JSEOF'
+          const fs = require('fs');
+          const f = process.argv[2];
+          const r = JSON.parse(fs.readFileSync(f, 'utf8'));
+          const rows = [];
+          const walk = (s, path, visit) => {
+            const here = s.title && s.title !== s.file ? path.concat(s.title) : path;
+            (s.specs || []).forEach(spec => visit(here, spec));
+            (s.suites || []).forEach(x => walk(x, here, visit));
+          };
+          (r.suites || []).forEach(s => walk(s, [], (path, spec) => (spec.tests || []).forEach(t => rows.push({
+            project: t.projectName, name: path.concat(spec.title).join(' > '), status: t.status,
+            err: ((t.results || []).find(x => x.error) || {}).error,
+          }))));
+          const by = {};
+          rows.forEach(x => { by[x.status] = (by[x.status] || 0) + 1; });
+          const st = r.stats || {};
+          const own = { expected: st.expected, unexpected: st.unexpected, skipped: st.skipped, flaky: st.flaky };
+          const got = { expected: by.expected || 0, unexpected: by.unexpected || 0, skipped: by.skipped || 0, flaky: by.flaky || 0 };
+          const clean = s => String(s).replace(/\u001b\[[0-9;]*m/g, '');
+          const projects = [...new Set(rows.map(x => x.project))];
+          console.log(`coverage: ${rows.length} tests in the report across ${projects.length} project(s) (${projects.join(', ')}); this read ${JSON.stringify(got)}; Playwright's own totals ${JSON.stringify(own)}`);
+          rows.filter(x => x.status === 'unexpected' || x.status === 'flaky').forEach(x => {
+            const first = x.err ? clean(x.err.message || '').split('\n').filter(l => l.trim()).slice(0, 3).join(' | ').slice(0, 300) : '(no message)';
+            console.log(`${x.status.toUpperCase()}  [${x.project}] ${x.name}: ${first}`);
+          });
+          const differ = Object.keys(own).filter(k => own[k] !== got[k]);
+          if (rows.length === 0 || differ.length) {
+            console.log(`FAIL: the read counted ${rows.length} tests and ${differ.join(', ') || 'nothing'} differ from Playwright's own totals`);
+            process.exit(1);
+          }
+          JSEOF
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.email "probe@field"
+          git config user.name "Viewport All Probe"
+          git add outbox/viewport-all-report-*.json
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          # The files this run is about to commit, by name: what "landed" is judged against below.
+          git diff --cached --name-only > "$RUNNER_TEMP/probe-artifacts.txt"
+          git commit -m "viewport all probe result [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when EVERY attempt fails (its last command is `sleep`), so a lost artifact would read as a green step. What landed is read from
+          # the files: each one this run wrote must be on origin/main, byte for byte (the check of layer-suites-probe.yml, which run 47243030377 showed to be needed).
+          git fetch -q origin main
+          total=0; landed=0
+          while IFS= read -r f; do
+            total=$((total + 1))
+            if git cat-file -e "origin/main:$f" 2>/dev/null && git show "origin/main:$f" | cmp -s - "$f"; then
+              landed=$((landed + 1))
+            else
+              echo "FAIL: $f is not on origin/main as this run wrote it"
+            fi
+          done < "$RUNNER_TEMP/probe-artifacts.txt"
+          echo "coverage: ${landed} of ${total} artifact files are on origin/main byte for byte"
+          [ "$total" -gt 0 ] && [ "$landed" -eq "$total" ] \
+            || { echo "FAIL: the artifacts of this run did not land"; exit 1; }

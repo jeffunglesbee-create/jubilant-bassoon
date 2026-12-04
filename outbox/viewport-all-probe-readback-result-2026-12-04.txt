@@ -1,0 +1,15 @@
+real run (Playwright 1.61.1): exit 1, stats {"expected":4,"unexpected":2,"skipped":2,"flaky":2}
+baseline (the committed workflow): 11 of 11 assertions hold
+MATCH    X1 comparison with Playwright's totals dropped from the exit: red = [C1]
+MATCH    X2 zero-tests guard dropped: red = [C2]
+MATCH    X3 walk is not recursive: red = [B1 B2 B3 B4]
+MATCH    X4 a flaky test is counted as expected: red = [B1 B2]
+MATCH    X5 failing and flaky tests are not listed: red = [B3 B4]
+MATCH    X6 project name dropped: red = [B2 B3 B4]
+MATCH    X7 error text not printed: red = [B3]
+MATCH    X8 an unreadable report counts as an empty one, and no zero guard: red = [C2 C3 C4]
+MATCH    W1 the run step writes a relative report path: red = [K1]
+MATCH    W2 the commit step adds a pattern that is not the report's name: red = [K2]
+MATCH    W3 the probe runs a different config than viewport-tests.yml: red = [K3]
+coverage: 11 mutants applied (each anchor unique, each result different from the source, each script parses); 11 of 11 assertions are turned red by at least one mutant; 5 cases from 1 real Playwright run
+viewport-all-probe-readback: 11 of 11 mutants matched their declared failing set exactly
