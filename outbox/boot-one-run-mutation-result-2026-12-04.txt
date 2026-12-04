@@ -1,0 +1,39 @@
+control   AS-DECLARED  smoke on the unmutated copy: 1169 passed, 0 failed; A754 assertions printed: 13 (declared 13); failing: []
+M1        AS-DECLARED  the sentinel guard removed
+          declared: [A754/R2, A754/R3]
+          observed: [A754/R2, A754/R3]  (1167 passed, 2 failed)
+M2        AS-DECLARED  the guard inverted (paint only when ready)
+          declared: [A754/R1, A754/R2, A754/R3]
+          observed: [A754/R1, A754/R2, A754/R3]  (1166 passed, 3 failed)
+M3        AS-DECLARED  the guard checked before the read, not after
+          declared: [A754/R2]
+          observed: [A754/R2]  (1168 passed, 1 failed)
+M4        AS-DECLARED  the guard returns true
+          declared: [A754/R2, A754/R3]
+          observed: [A754/R2, A754/R3]  (1167 passed, 2 failed)
+M5        AS-DECLARED  the kick starts a second run (the old wire)
+          declared: [A408, A754/K1, A754/K2, A754/K3, A754/K4, A754/B1]
+          observed: [A408, A754/K1, A754/K2, A754/K3, A754/K4, A754/B1]  (1163 passed, 6 failed)
+M6        AS-DECLARED  the kick marks Live after a failed boot run
+          declared: [A408, A754/K4]
+          observed: [A408, A754/K4]  (1167 passed, 2 failed)
+M7        AS-DECLARED  the kick no longer waits for the restore
+          declared: [A408, A754/K2]
+          observed: [A408, A754/K2]  (1167 passed, 2 failed)
+M8        AS-DECLARED  the boot statement does not capture its run
+          declared: [A754/B1]
+          observed: [A754/B1]  (1168 passed, 1 failed)
+M9        AS-DECLARED  the boot statement declared after the kick
+          declared: [A754/B1]
+          observed: [A754/B1]  (1168 passed, 1 failed)
+M10       AS-DECLARED  a second top-level run, fetchSchedule();
+          declared: [A754/B1]
+          observed: [A754/B1]  (1168 passed, 1 failed)
+M11       AS-DECLARED  a second top-level goToDate(TODAY_ISO);
+          declared: [A754/B1]
+          observed: [A754/B1]  (1168 passed, 1 failed)
+M12       AS-DECLARED  the guard and the URL check swapped (equivalent mutant)  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (1169 passed, 0 failed)
+
+coverage: 13 of 13 runs (12 mutants, 1 control); anchors unique and applied: 12 of 12; 13 of 13 behaved exactly as declared; A754 prints 13 assertions in the control

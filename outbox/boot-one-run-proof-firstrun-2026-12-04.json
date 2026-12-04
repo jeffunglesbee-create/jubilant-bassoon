@@ -1,0 +1,1171 @@
+{
+ "verified": "2026-12-04",
+ "method": "bundled pages, headless Chromium, loopback server, OpenF1 stubbed 404, other hosts refused or held",
+ "beforeRef": "HEAD",
+ "beforeSha": "946d1193f0f63efe4f928d704584887f4bababd2",
+ "coverage": "coverage: 7 cells (P x2, N x2, R x3) x 3 loads = 21 loads of bundled pages (BEFORE = 946d1193, AFTER = the working tree, AFTER-NO-GUARD = the working tree without the guard line); 12 checks, 12 passed",
+ "results": {
+  "P/before": [
+   {
+    "ready": true,
+    "runs": 2,
+    "requests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": false,
+    "markerBeforeFresh": false,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": false,
+    "stripLive": false,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 51,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 94,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 261,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 303,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 2,
+    "requests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": false,
+    "markerBeforeFresh": false,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": false,
+    "stripLive": false,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 31,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 76,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 210,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 258,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 2,
+    "requests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": false,
+    "markerBeforeFresh": false,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": false,
+    "stripLive": false,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 35,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 83,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 224,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 259,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip"
+     }
+    ]
+   }
+  ],
+  "P/after": [
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": false,
+    "markerBeforeFresh": false,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": false,
+    "stripLive": false,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 28,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 70,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 215,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": false,
+    "markerBeforeFresh": false,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": false,
+    "stripLive": false,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 38,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 55,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 194,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": false,
+    "markerBeforeFresh": false,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": false,
+    "stripLive": false,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 28,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 48,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 201,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   }
+  ],
+  "N/before": [
+   {
+    "ready": true,
+    "runs": 2,
+    "requests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": true,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 29,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 3036,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 3144,
+      "marker": true,
+      "ready": 0,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4637,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4652,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4652,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 6653,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 2,
+    "requests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": true,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 34,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 3046,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 3201,
+      "marker": true,
+      "ready": 0,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4692,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4710,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4710,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 6710,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 2,
+    "requests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": true,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 34,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 3039,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 3147,
+      "marker": true,
+      "ready": 0,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4640,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4654,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4654,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 6655,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip"
+     }
+    ]
+   }
+  ],
+  "N/after": [
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": true,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 31,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 3036,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 3141,
+      "marker": true,
+      "ready": 0,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4639,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4639,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 6640,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": true,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 27,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 3034,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 3148,
+      "marker": true,
+      "ready": 0,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4639,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4639,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 6640,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": true,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 31,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 3038,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 3147,
+      "marker": true,
+      "ready": 0,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4641,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 4641,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 6642,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   }
+  ],
+  "R/before": [
+   {
+    "ready": true,
+    "runs": 2,
+    "requests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": false,
+    "staleOverFresh": true,
+    "markerAtEnd": false,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 57,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 104,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 278,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 1506,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 1516,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 1516,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 3516,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 2,
+    "requests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": false,
+    "staleOverFresh": true,
+    "markerAtEnd": false,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 44,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 63,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 198,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 1414,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 1424,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 1424,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 3424,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 2,
+    "requests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": false,
+    "staleOverFresh": true,
+    "markerAtEnd": false,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 26,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 48,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 171,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 1393,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 1402,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 1403,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 3403,
+      "marker": false,
+      "ready": 2,
+      "strip": "freshness-strip"
+     }
+    ]
+   }
+  ],
+  "R/after": [
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": false,
+    "markerBeforeFresh": false,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": false,
+    "stripLive": false,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 23,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 61,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 174,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": false,
+    "markerBeforeFresh": false,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": false,
+    "stripLive": false,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 29,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 46,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 208,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": false,
+    "markerBeforeFresh": false,
+    "staleOverFresh": false,
+    "markerAtEnd": false,
+    "stripVisible": false,
+    "stripLive": false,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 26,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 45,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 194,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   }
+  ],
+  "R/afterNoGuard": [
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": false,
+    "staleOverFresh": true,
+    "markerAtEnd": true,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 30,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 48,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 194,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 1406,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 1406,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 3407,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": false,
+    "staleOverFresh": true,
+    "markerAtEnd": true,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 32,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 72,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 203,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 1417,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 1417,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 3417,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   },
+   {
+    "ready": true,
+    "runs": 1,
+    "requests": 1,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ],
+    "pageErrors": [],
+    "markerSeen": true,
+    "markerBeforeFresh": false,
+    "staleOverFresh": true,
+    "markerAtEnd": true,
+    "stripVisible": true,
+    "stripLive": true,
+    "stripHiddenAtEnd": true,
+    "timeline": [
+     {
+      "t": 22,
+      "marker": false,
+      "ready": 0,
+      "strip": null
+     },
+     {
+      "t": 63,
+      "marker": false,
+      "ready": 0,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 187,
+      "marker": false,
+      "ready": 1,
+      "strip": "freshness-strip"
+     },
+     {
+      "t": 1401,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip is-visible"
+     },
+     {
+      "t": 1402,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip is-visible freshness-live"
+     },
+     {
+      "t": 3402,
+      "marker": true,
+      "ready": 1,
+      "strip": "freshness-strip"
+     }
+    ]
+   }
+  ]
+ },
+ "checks": [
+  {
+   "name": "P/BEFORE: 2 runs and 2 requests in 3 of 3 loads (the control: the old wire shows the defect)",
+   "ok": true
+  },
+  {
+   "name": "P/AFTER: 1 run and 1 request in 3 of 3 loads",
+   "ok": true
+  },
+  {
+   "name": "N/BEFORE: 2 runs and 2 requests in 3 of 3 loads",
+   "ok": true
+  },
+  {
+   "name": "N/AFTER: 1 run and 1 request in 3 of 3 loads",
+   "ok": true
+  },
+  {
+   "name": "N/BEFORE: the marker is painted before any run renders, never over one, and is gone at the end; the strip shows, goes Live and hides (3 of 3)",
+   "ok": true
+  },
+  {
+   "name": "N/AFTER: the same sequence on the new wire: marker before the render, never over it, gone at the end, strip shows / Live / hides (3 of 3): markFreshnessLive still fires",
+   "ok": true
+  },
+  {
+   "name": "R/BEFORE: 2 runs and 2 requests; the marker is painted OVER the fresh render (stale over fresh) and the second run removes it (3 of 3)",
+   "ok": true
+  },
+  {
+   "name": "R/AFTER: 1 run and 1 request; the marker is never in the DOM and the strip never shows (3 of 3)",
+   "ok": true
+  },
+  {
+   "name": "R/AFTER-NO-GUARD: 1 run and 1 request; the marker is painted over the fresh render and is STILL in the DOM at the end (3 of 3): the guard is what prevents it",
+   "ok": true
+  },
+  {
+   "name": "ALL: every load reached the ready sentinel (21 of 21)",
+   "ok": true
+  },
+  {
+   "name": "ALL: the OpenF1 request is one URL in every load (1 distinct): how often changed, not what",
+   "ok": true
+  },
+  {
+   "name": "AFTER: no page error that BEFORE does not throw (0 new), and no ReferenceError (0)",
+   "ok": true
+  }
+ ]
+}

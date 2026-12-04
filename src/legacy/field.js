@@ -23058,7 +23058,10 @@ function maybePushAFLFinals(sections){
   }]});
 }
 
-goToDate(TODAY_ISO);
+// The boot's ONE schedule run, started here at module evaluation. The snapshot kick at the end of this file used to start a second one, so every request and
+// session-long poller inside fetchSchedule() was started twice per load: two api.openf1.org/v1/sessions requests, two Night Owl 90 s polls, and so on. Measured
+// 2026-12-04 on the bundled page in local Chromium: _fieldDataReady assigned 2x per load, and 1x with either boot call removed. The kick now waits on THIS run.
+const _bootSchedule = goToDate(TODAY_ISO);
 
 // ── Gap 6: Debrief deep-link param (?debrief=gameId) ─────────────────────────
 // Service worker click on a GAME_FINAL notification opens /?debrief=gameId.
@@ -23613,7 +23616,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-03g';
+  const SW_VERSION = '2026-12-03h';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -43260,6 +43263,7 @@ async function restoreSnapshot(){
     const snap = await idbGet(FIELD_SNAPSHOT_STORE, bucket);
     if (!snap) return false;
     if (snap.url && snap.url !== location.pathname) return false;
+    if (window._fieldDataReady) return false; // fresh cards are already on screen: a snapshot would only paint older ones over them
     const ageMin = (Date.now() - snap.savedAt) / 60000;
     if (ageMin > 360) return false; // > 6 hr stale
     const main    = document.getElementById('main');
@@ -43425,9 +43429,11 @@ setTimeout(registerAnticipatoryPrefetch, 4000);
   const bundle = await fetchNewspaper(today);
   if (bundle) renderNewspaper(bundle);
 })();
-// Kick: restore first (paints cached DOM if any), then fetchSchedule (which renderAll-replaces with fresh).
-// .finally() so a failing restore still proceeds to fetchSchedule — restoration is opportunistic.
-restoreSnapshot().finally(() => { fetchSchedule().then(markFreshnessLive); });
+// Kick: the boot's schedule run (_bootSchedule, started at module evaluation) renders fresh cards; restoreSnapshot() paints the cached DOM first if it settles before that
+// render and skips the paint if fresh cards are already on screen; markFreshnessLive runs when the boot run completes. The restore no longer starts a second fetchSchedule():
+// it did, and everything inside it ran twice per load. Restoration stays opportunistic: a failing or never-settling restore cannot hold the schedule back, because the
+// schedule run does not wait for it.
+restoreSnapshot().finally(() => { _bootSchedule.then(markFreshnessLive); });
 // Retroactive drama backfill (CC-CMD-2026-07-02) — best-effort, never
 // blocks boot. Cap raised 3 -> 20 games per session: verified 2026-07-02
 // that the original cap of 3 wasn't keeping pace with the real backlog

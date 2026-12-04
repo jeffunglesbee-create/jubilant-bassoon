@@ -1,0 +1,36 @@
+P before       load 1: ready=true runs=2 requests=2 [404,404] marker: seen=false beforeFresh=false staleOverFresh=false atEnd=false strip: visible=false live=false hiddenAtEnd=true pageErrors=0
+P before       load 2: ready=true runs=2 requests=2 [404,404] marker: seen=false beforeFresh=false staleOverFresh=false atEnd=false strip: visible=false live=false hiddenAtEnd=true pageErrors=0
+P before       load 3: ready=true runs=2 requests=2 [404,404] marker: seen=false beforeFresh=false staleOverFresh=false atEnd=false strip: visible=false live=false hiddenAtEnd=true pageErrors=0
+P after        load 1: ready=true runs=1 requests=1 [404] marker: seen=false beforeFresh=false staleOverFresh=false atEnd=false strip: visible=false live=false hiddenAtEnd=true pageErrors=0
+P after        load 2: ready=true runs=1 requests=1 [404] marker: seen=false beforeFresh=false staleOverFresh=false atEnd=false strip: visible=false live=false hiddenAtEnd=true pageErrors=0
+P after        load 3: ready=true runs=1 requests=1 [404] marker: seen=false beforeFresh=false staleOverFresh=false atEnd=false strip: visible=false live=false hiddenAtEnd=true pageErrors=0
+N before       load 1: ready=true runs=2 requests=2 [404,404] marker: seen=true beforeFresh=true staleOverFresh=false atEnd=false strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+N before       load 2: ready=true runs=2 requests=2 [404,404] marker: seen=true beforeFresh=true staleOverFresh=false atEnd=false strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+N before       load 3: ready=true runs=2 requests=2 [404,404] marker: seen=true beforeFresh=true staleOverFresh=false atEnd=false strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+N after        load 1: ready=true runs=1 requests=1 [404] marker: seen=true beforeFresh=true staleOverFresh=false atEnd=false strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+N after        load 2: ready=true runs=1 requests=1 [404] marker: seen=true beforeFresh=true staleOverFresh=false atEnd=false strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+N after        load 3: ready=true runs=1 requests=1 [404] marker: seen=true beforeFresh=true staleOverFresh=false atEnd=false strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+R before       load 1: ready=true runs=2 requests=2 [404,404] marker: seen=true beforeFresh=false staleOverFresh=true atEnd=false strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+R before       load 2: ready=true runs=2 requests=2 [404,404] marker: seen=true beforeFresh=false staleOverFresh=true atEnd=false strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+R before       load 3: ready=true runs=2 requests=2 [404,404] marker: seen=true beforeFresh=false staleOverFresh=true atEnd=false strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+R after        load 1: ready=true runs=1 requests=1 [404] marker: seen=false beforeFresh=false staleOverFresh=false atEnd=false strip: visible=false live=false hiddenAtEnd=true pageErrors=0
+R after        load 2: ready=true runs=1 requests=1 [404] marker: seen=false beforeFresh=false staleOverFresh=false atEnd=false strip: visible=false live=false hiddenAtEnd=true pageErrors=0
+R after        load 3: ready=true runs=1 requests=1 [404] marker: seen=false beforeFresh=false staleOverFresh=false atEnd=false strip: visible=false live=false hiddenAtEnd=true pageErrors=0
+R afterNoGuard load 1: ready=true runs=1 requests=1 [404] marker: seen=true beforeFresh=false staleOverFresh=true atEnd=true strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+R afterNoGuard load 2: ready=true runs=1 requests=1 [404] marker: seen=true beforeFresh=false staleOverFresh=true atEnd=true strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+R afterNoGuard load 3: ready=true runs=1 requests=1 [404] marker: seen=true beforeFresh=false staleOverFresh=true atEnd=true strip: visible=true live=true hiddenAtEnd=true pageErrors=0
+PASS  P/BEFORE: 2 runs and 2 requests in 3 of 3 loads (the control: the old wire shows the defect)
+PASS  P/AFTER: 1 run and 1 request in 3 of 3 loads
+PASS  N/BEFORE: 2 runs and 2 requests in 3 of 3 loads
+PASS  N/AFTER: 1 run and 1 request in 3 of 3 loads
+PASS  N/BEFORE: the marker is painted before any run renders, never over one, and is gone at the end; the strip shows, goes Live and hides (3 of 3)
+PASS  N/AFTER: the same sequence on the new wire: marker before the render, never over it, gone at the end, strip shows / Live / hides (3 of 3): markFreshnessLive still fires
+PASS  R/BEFORE: 2 runs and 2 requests; the marker is painted OVER the fresh render (stale over fresh) and the second run removes it (3 of 3)
+PASS  R/AFTER: 1 run and 1 request; the marker is never in the DOM and the strip never shows (3 of 3)
+PASS  R/AFTER-NO-GUARD: 1 run and 1 request; the marker is painted over the fresh render and is STILL in the DOM at the end (3 of 3): the guard is what prevents it
+PASS  ALL: every load reached the ready sentinel (21 of 21)
+PASS  ALL: the OpenF1 request is one URL in every load (1 distinct): how often changed, not what
+PASS  AFTER: no page error that BEFORE does not throw (0 new), and no ReferenceError (0)
+
+coverage: 7 cells (P x2, N x2, R x3) x 3 loads = 21 loads of bundled pages (BEFORE = 946d1193, AFTER = the working tree, AFTER-NO-GUARD = the working tree without the guard line); 12 checks, 12 passed
+exit=0

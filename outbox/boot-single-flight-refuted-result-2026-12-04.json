@@ -1,0 +1,115 @@
+{
+ "verified": "2026-12-04",
+ "method": "bundled page, headless Chromium, loopback server, OpenF1 stubbed 404",
+ "coverage": "coverage: 3 loads of the page built from HEAD and 3 of the page built from the working tree, 6 checks, 4 passed",
+ "results": {
+  "before": [
+   {
+    "ready": true,
+    "readyAssignments": 2,
+    "openf1Requests": 2,
+    "sessionsRequests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ]
+   },
+   {
+    "ready": true,
+    "readyAssignments": 2,
+    "openf1Requests": 2,
+    "sessionsRequests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ]
+   },
+   {
+    "ready": true,
+    "readyAssignments": 2,
+    "openf1Requests": 2,
+    "sessionsRequests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ]
+   }
+  ],
+  "after": [
+   {
+    "ready": true,
+    "readyAssignments": 2,
+    "openf1Requests": 2,
+    "sessionsRequests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ]
+   },
+   {
+    "ready": true,
+    "readyAssignments": 2,
+    "openf1Requests": 2,
+    "sessionsRequests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ]
+   },
+   {
+    "ready": true,
+    "readyAssignments": 2,
+    "openf1Requests": 2,
+    "sessionsRequests": 2,
+    "sessionsUrls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404,
+     404
+    ]
+   }
+  ]
+ },
+ "checks": [
+  {
+   "name": "BEFORE shows the defect: _fieldDataReady assigned 2x in 3 of 3 loads",
+   "ok": true
+  },
+  {
+   "name": "BEFORE shows the defect: 2 /v1/sessions requests in 3 of 3 loads",
+   "ok": true
+  },
+  {
+   "name": "AFTER: _fieldDataReady assigned 1x in 3 of 3 loads",
+   "ok": false
+  },
+  {
+   "name": "AFTER: 1 /v1/sessions request in 3 of 3 loads",
+   "ok": false
+  },
+  {
+   "name": "BOTH: the page reached the ready sentinel in every load (6 of 6)",
+   "ok": true
+  },
+  {
+   "name": "BOTH: the OpenF1 request is the same URL before and after (the guard changed how often, not what)",
+   "ok": true
+  }
+ ]
+}

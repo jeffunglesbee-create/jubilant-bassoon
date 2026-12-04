@@ -1,0 +1,14 @@
+before load 1: ready=true _fieldDataReady assigned 2x, 2 /v1/sessions request(s) [404,404]
+before load 2: ready=true _fieldDataReady assigned 2x, 2 /v1/sessions request(s) [404,404]
+before load 3: ready=true _fieldDataReady assigned 2x, 2 /v1/sessions request(s) [404,404]
+after load 1: ready=true _fieldDataReady assigned 2x, 2 /v1/sessions request(s) [404,404]
+after load 2: ready=true _fieldDataReady assigned 2x, 2 /v1/sessions request(s) [404,404]
+after load 3: ready=true _fieldDataReady assigned 2x, 2 /v1/sessions request(s) [404,404]
+PASS  BEFORE shows the defect: _fieldDataReady assigned 2x in 3 of 3 loads
+PASS  BEFORE shows the defect: 2 /v1/sessions requests in 3 of 3 loads
+FAIL  AFTER: _fieldDataReady assigned 1x in 3 of 3 loads
+FAIL  AFTER: 1 /v1/sessions request in 3 of 3 loads
+PASS  BOTH: the page reached the ready sentinel in every load (6 of 6)
+PASS  BOTH: the OpenF1 request is the same URL before and after (the guard changed how often, not what)
+
+coverage: 3 loads of the page built from HEAD and 3 of the page built from the working tree, 6 checks, 4 passed

@@ -1,0 +1,239 @@
+{
+ "verified": "2026-12-04",
+ "method": "smoke.js over a mutated copy of index.html",
+ "coverage": "coverage: 13 of 13 runs (12 mutants, 1 control); anchors unique and applied: 12 of 12; 13 of 13 behaved exactly as declared; A754 prints 13 assertions in the control",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "failed": [],
+   "totals": {
+    "passed": 1169,
+    "failed": 0
+   },
+   "a754": 13
+  },
+  {
+   "id": "M1",
+   "what": "the sentinel guard removed",
+   "applied": true,
+   "declared": [
+    "A754/R2",
+    "A754/R3"
+   ],
+   "observed": [
+    "A754/R2",
+    "A754/R3"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1167,
+    "failed": 2
+   }
+  },
+  {
+   "id": "M2",
+   "what": "the guard inverted (paint only when ready)",
+   "applied": true,
+   "declared": [
+    "A754/R1",
+    "A754/R2",
+    "A754/R3"
+   ],
+   "observed": [
+    "A754/R1",
+    "A754/R2",
+    "A754/R3"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1166,
+    "failed": 3
+   }
+  },
+  {
+   "id": "M3",
+   "what": "the guard checked before the read, not after",
+   "applied": true,
+   "declared": [
+    "A754/R2"
+   ],
+   "observed": [
+    "A754/R2"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1168,
+    "failed": 1
+   }
+  },
+  {
+   "id": "M4",
+   "what": "the guard returns true",
+   "applied": true,
+   "declared": [
+    "A754/R2",
+    "A754/R3"
+   ],
+   "observed": [
+    "A754/R2",
+    "A754/R3"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1167,
+    "failed": 2
+   }
+  },
+  {
+   "id": "M5",
+   "what": "the kick starts a second run (the old wire)",
+   "applied": true,
+   "declared": [
+    "A408",
+    "A754/K1",
+    "A754/K2",
+    "A754/K3",
+    "A754/K4",
+    "A754/B1"
+   ],
+   "observed": [
+    "A408",
+    "A754/K1",
+    "A754/K2",
+    "A754/K3",
+    "A754/K4",
+    "A754/B1"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1163,
+    "failed": 6
+   }
+  },
+  {
+   "id": "M6",
+   "what": "the kick marks Live after a failed boot run",
+   "applied": true,
+   "declared": [
+    "A408",
+    "A754/K4"
+   ],
+   "observed": [
+    "A408",
+    "A754/K4"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1167,
+    "failed": 2
+   }
+  },
+  {
+   "id": "M7",
+   "what": "the kick no longer waits for the restore",
+   "applied": true,
+   "declared": [
+    "A408",
+    "A754/K2"
+   ],
+   "observed": [
+    "A408",
+    "A754/K2"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1167,
+    "failed": 2
+   }
+  },
+  {
+   "id": "M8",
+   "what": "the boot statement does not capture its run",
+   "applied": true,
+   "declared": [
+    "A754/B1"
+   ],
+   "observed": [
+    "A754/B1"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1168,
+    "failed": 1
+   }
+  },
+  {
+   "id": "M9",
+   "what": "the boot statement declared after the kick",
+   "applied": true,
+   "declared": [
+    "A754/B1"
+   ],
+   "observed": [
+    "A754/B1"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1168,
+    "failed": 1
+   }
+  },
+  {
+   "id": "M10",
+   "what": "a second top-level run, fetchSchedule();",
+   "applied": true,
+   "declared": [
+    "A754/B1"
+   ],
+   "observed": [
+    "A754/B1"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1168,
+    "failed": 1
+   }
+  },
+  {
+   "id": "M11",
+   "what": "a second top-level goToDate(TODAY_ISO);",
+   "applied": true,
+   "declared": [
+    "A754/B1"
+   ],
+   "observed": [
+    "A754/B1"
+   ],
+   "ok": true,
+   "equivalent": false,
+   "totals": {
+    "passed": 1168,
+    "failed": 1
+   }
+  },
+  {
+   "id": "M12",
+   "what": "the guard and the URL check swapped (equivalent mutant)",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ok": true,
+   "equivalent": true,
+   "totals": {
+    "passed": 1169,
+    "failed": 0
+   }
+  }
+ ]
+}

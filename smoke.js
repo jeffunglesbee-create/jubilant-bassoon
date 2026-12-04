@@ -3087,9 +3087,9 @@ assert('A408 — P1: last-known-state hydration (startup polish bundle)',
   // Save triggers
   html.includes("document.addEventListener('visibilitychange'") &&
   html.includes("window.addEventListener('beforeunload', saveSnapshot)") &&
-  // Bootstrap wire: restore first, then fetchSchedule, then markFreshnessLive
-  html.includes('restoreSnapshot().finally(() => { fetchSchedule().then(markFreshnessLive); })'),
-  'Snapshot hydration: rendered DOM (#main + #sport-filters + #ambient-panel innerHTMLs) is persisted to IndexedDB on visibilitychange→hidden and beforeunload, keyed by viewport bucket (six entries from mobile-portrait at ≤600px through ultrawide at *). On boot, restoreSnapshot() reads the bucket-matched snapshot (if any), checks 6hr staleness threshold and URL match, and paints the cached innerHTMLs before fetchSchedule kicks off. The freshness strip ("Refreshed Xm ago · Updating…") appears above #main when restore succeeds, updates to "Live" after the fresh renderAll completes (markFreshnessLive), then fades after 2s. Save guards against persisting skeleton-only state (only saves when main.innerHTML contains "game-card" and not "skeleton-set"). All IDB ops are wrapped in try/catch and return null/false on failure so restore is fully opportunistic — a broken IDB never blocks fetchSchedule. URL guard (snap.url === location.pathname) handles date navigation: a snapshot taken viewing 2026-06-02 does not paint when the user reloads on 2026-06-03.');
+  // Bootstrap wire: the boot's one schedule run (_bootSchedule, started at module evaluation), the restore beside it, markFreshnessLive when that run completes (A754 executes it)
+  html.includes('restoreSnapshot().finally(() => { _bootSchedule.then(markFreshnessLive); })'),
+  'Snapshot hydration: rendered DOM (#main + #sport-filters + #ambient-panel innerHTMLs) is persisted to IndexedDB on visibilitychange→hidden and beforeunload, keyed by viewport bucket (six entries from mobile-portrait at ≤600px through ultrawide at *). On boot, restoreSnapshot() reads the bucket-matched snapshot (if any), checks 6hr staleness threshold and URL match, and paints the cached innerHTMLs if it settles before the first render of the boot run (it skips the paint once fresh cards are on screen, and the snapshot kick starts no second fetchSchedule: A754). The freshness strip ("Refreshed Xm ago · Updating…") appears above #main when restore succeeds, updates to "Live" after the fresh renderAll completes (markFreshnessLive), then fades after 2s. Save guards against persisting skeleton-only state (only saves when main.innerHTML contains "game-card" and not "skeleton-set"). All IDB ops are wrapped in try/catch and return null/false on failure so restore is fully opportunistic — a broken IDB never blocks the boot run. URL guard (snap.url === location.pathname) handles date navigation: a snapshot taken viewing 2026-06-02 does not paint when the user reloads on 2026-06-03.');
 
 
 assert('A405 — P5: anticipatory pre-fetch (startup polish bundle)',
@@ -9102,6 +9102,155 @@ for (const c of swCases) {
 }
 assert(`A753 — coverage: executed ${swRun.results.length} of ${swCases.length} designed cases; ${swSandbox.error ? 'EXTRACTION FAILED' : 'the real updatefound block cut from the source (reg, navigator.serviceWorker.controller and window.location.reload stubbed)'}`,
   !swRun.error && swRun.results.length === swCases.length, swRun.error);
+
+// ── A754 — the boot starts ONE schedule run, and a snapshot restore never paints over fresh cards (EXECUTED) ───────────────────────
+// Measured 2026-12-04 on the bundled page in real Chromium: fetchSchedule() ran TWICE per load, because two statements at module level each started a run -- `goToDate(TODAY_ISO)`
+// and the snapshot kick, which called fetchSchedule() after the restore settled -- so everything inside fetchSchedule() started twice: the two api.openf1.org/v1/sessions requests
+// per load that Layer 3 counts (F03's 429 flake: four workers x two requests from one runner IP against the vendor's 3 requests/second), two Night Owl 90 s pollers, two
+// field:data-ready listeners. Either statement removed alone gave one run. The kick now waits on the boot's run (_bootSchedule) and starts none, and restoreSnapshot() skips the paint
+// when fresh cards are already on screen: with no second run to replace it, a snapshot painted after the first render would stay on screen.
+// What is executed is the REAL source cut from index.html: restoreSnapshot() (R cases) and the kick statement (K cases), with the DOM, IndexedDB and the two promises under the test's
+// control. R2 sets the ready sentinel WHILE the read is in flight, because that is the real race: a check placed before the read passes R3 (sentinel set at the call) and fixes nothing.
+// B1 is structural: one boot statement at column 0, captured, declared before the kick, and no fetchSchedule() call at column 0.
+const bootSandbox = (() => {
+  try {
+    const cut = (from, to) => {
+      const i = html.indexOf(from);
+      if (i < 0) throw new Error('anchor missing: ' + from);
+      if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+      const j = html.indexOf(to, i);
+      if (j < 0) throw new Error('end anchor missing: ' + to);
+      return html.slice(i, j);
+    };
+    return { error: null, restore: cut('async function restoreSnapshot(){', 'function showFreshnessStrip('), kick: cut('restoreSnapshot().finally(', '\n') };
+  } catch (e) { return { error: e.message, restore: null, kick: null }; }
+})();
+const BOOT_SNAP = { url: '/', mainHTML: 'M', filtersHTML: 'F', ambientHTML: 'A' };
+const bootRestoreCases = [
+  { id: 'R1', label: 'a fresh snapshot and nothing on screen yet: main, filters and ambient painted, the strip shown with its age', snap: { ...BOOT_SNAP, ageMin: 12 },
+    want: { value: true, painted: ['main:M', 'filters:F', 'ambient:A'], strips: [12], errors: [] } },
+  { id: 'R2', label: 'fresh cards land WHILE the snapshot read is in flight: nothing painted, no strip', snap: { ...BOOT_SNAP, ageMin: 12 }, readyDuringRead: true,
+    want: { value: false, painted: [], strips: [], errors: [] } },
+  { id: 'R3', label: 'fresh cards were already on screen when the restore was called: nothing painted, no strip', snap: { ...BOOT_SNAP, ageMin: 12 }, readyAtCall: true,
+    want: { value: false, painted: [], strips: [], errors: [] } },
+  { id: 'R4', label: 'no snapshot: nothing painted', snap: null,
+    want: { value: false, painted: [], strips: [], errors: [] } },
+  { id: 'R5', label: 'a snapshot of another path: nothing painted', snap: { ...BOOT_SNAP, url: '/other', ageMin: 12 },
+    want: { value: false, painted: [], strips: [], errors: [] } },
+  { id: 'R6', label: 'a snapshot older than 6 h: nothing painted', snap: { ...BOOT_SNAP, ageMin: 361 },
+    want: { value: false, painted: [], strips: [], errors: [] } },
+  { id: 'R7', label: 'the read throws: nothing painted, the error captured once as snapshot:restore', snap: { ...BOOT_SNAP, ageMin: 12 }, readThrows: true,
+    want: { value: false, painted: [], strips: [], errors: ['snapshot:restore'] } },
+];
+const bootKickCases = [
+  { id: 'K1', label: 'the restore settles first, then the boot run completes: the freshness handoff waits for the run and runs once', steps: ['restoreOk', 'bootOk'], want: { marks: [0, 1], runs: 0, error: null } },
+  { id: 'K2', label: 'the boot run completes first, then the restore settles: the handoff waits for the restore and runs once', steps: ['bootOk', 'restoreOk'], want: { marks: [0, 1], runs: 0, error: null } },
+  { id: 'K3', label: 'the restore fails: the handoff still follows the boot run', steps: ['restoreFail', 'bootOk'], want: { marks: [0, 1], runs: 0, error: null } },
+  { id: 'K4', label: 'the boot run fails: no "Live" is shown for a run that did not complete', steps: ['restoreOk', 'bootFail'], want: { marks: [0, 0], runs: 0, error: null } },
+];
+const bootRestoreRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    const painted = [], strips = [], errors = [];
+    const win = {};
+    const el = (id) => ({ set innerHTML(v) { painted.push(id + ':' + v); } });
+    const els = { main: {}, 'sport-filters': el('filters'), 'ambient-panel': el('ambient') };
+    const ctx = {
+      window: win,
+      location: { pathname: '/' },
+      document: { getElementById: (id) => els[id] || null },
+      _DOM: { ambientPanel: els['ambient-panel'] },
+      FIELD_SNAPSHOT_STORE: 'snapshots',
+      currentBucket: () => 'laptop',
+      idbGet: async () => {
+        if (c.readThrows) throw new Error('idb down');
+        if (c.readyDuringRead) win._fieldDataReady = 1;
+        return c.snap ? { savedAt: Date.now() - c.snap.ageMin * 60000, url: c.snap.url, mainHTML: c.snap.mainHTML, filtersHTML: c.snap.filtersHTML, ambientHTML: c.snap.ambientHTML } : null;
+      },
+      applyMainHTML: (h) => { painted.push('main:' + h); },
+      showFreshnessStrip: (m) => { strips.push(Math.round(m)); },
+      captureFieldError: (where) => { errors.push(where); },
+    };
+    if (c.readyAtCall) win._fieldDataReady = 1;
+    vm.createContext(ctx);
+    let value, error = null;
+    try { vm.runInContext(input.code, ctx); value = await vm.runInContext('restoreSnapshot()', ctx); } catch (e) { error = String(e && e.message || e); }
+    out.push({ id: c.id, value, painted, strips, errors, error });
+  }
+  console.log(JSON.stringify(out));
+})();
+`;
+const bootKickRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+process.on('unhandledRejection', () => {}); // a rejected boot run stays unhandled by this statement, as it always did; the rejection count is not what this runner measures
+const drain = () => new Promise((r) => setImmediate(r));
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    const calls = { marks: 0, runs: 0 };
+    const defer = () => { let res, rej; const p = new Promise((a, b) => { res = a; rej = b; }); return { p, res, rej }; };
+    const restore = defer(), boot = defer();
+    const ctx = {
+      restoreSnapshot: () => restore.p,
+      _bootSchedule: boot.p,
+      markFreshnessLive: () => { calls.marks++; },
+      fetchSchedule: () => { calls.runs++; return Promise.resolve(); },
+      goToDate: () => { calls.runs++; return Promise.resolve(); },
+    };
+    vm.createContext(ctx);
+    const step = { restoreOk: () => restore.res(true), restoreFail: () => restore.rej(new Error('idb')), bootOk: () => boot.res(), bootFail: () => boot.rej(new Error('net')) };
+    let error = null; const marks = [];
+    try {
+      vm.runInContext(input.code, ctx);
+      for (const s of c.steps) { step[s](); await drain(); marks.push(calls.marks); }
+    } catch (e) { error = String(e && e.message || e); }
+    out.push({ id: c.id, marks, runs: calls.runs, error });
+  }
+  console.log(JSON.stringify(out));
+})();
+`;
+const bootRun = (runner, code, cases) => {
+  if (bootSandbox.error) return { error: bootSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', runner], { input: JSON.stringify({ code, cases }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+};
+const bootRestoreRun = bootRun(bootRestoreRunner, bootSandbox.restore, bootRestoreCases);
+const bootKickRun = bootRun(bootKickRunner, bootSandbox.kick, bootKickCases);
+for (const c of bootRestoreCases) {
+  const r = bootRestoreRun.results.find((x) => x.id === c.id) || null;
+  const w = c.want;
+  assert(`A754/${c.id} — restoreSnapshot(), ${c.label}: value ${w.value}, painted ${JSON.stringify(w.painted)}, strips ${JSON.stringify(w.strips)}, errors ${JSON.stringify(w.errors)}`,
+    !!r && r.error === null && r.value === w.value && JSON.stringify(r.painted) === JSON.stringify(w.painted) && JSON.stringify(r.strips) === JSON.stringify(w.strips) && JSON.stringify(r.errors) === JSON.stringify(w.errors),
+    bootRestoreRun.error ? 'sandbox: ' + bootRestoreRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+for (const c of bootKickCases) {
+  const r = bootKickRun.results.find((x) => x.id === c.id) || null;
+  const w = c.want;
+  assert(`A754/${c.id} — the snapshot kick, ${c.label}: freshness handoffs after each of the ${c.steps.length} steps ${JSON.stringify(w.marks)}, schedule runs it started ${w.runs}`,
+    !!r && r.error === w.error && JSON.stringify(r.marks) === JSON.stringify(w.marks) && r.runs === w.runs,
+    bootKickRun.error ? 'sandbox: ' + bootKickRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+const bootStructure = (() => {
+  const declAt = html.search(/^const _bootSchedule = goToDate\(TODAY_ISO\);$/m);
+  return {
+    declared: (html.match(/^const _bootSchedule = goToDate\(TODAY_ISO\);$/gm) || []).length,
+    starts: (html.match(/^(?:(?:const|let|var) [\w$]+ = |await |void )?goToDate\(TODAY_ISO\)/gm) || []).length,
+    topLevelFetch: (html.match(/^(?!async function |function |[\s/])(?:(?!\/\/).)*\bfetchSchedule\(/gm) || []).length,
+    declaredBeforeKick: declAt >= 0 && html.indexOf('restoreSnapshot().finally(') > declAt,
+  };
+})();
+assert(`A754/B1 — one schedule run is started at module level: ${JSON.stringify(bootStructure)} (declared 1, starts 1, top-level fetchSchedule( calls 0, declared before the kick)`,
+  bootStructure.declared === 1 && bootStructure.starts === 1 && bootStructure.topLevelFetch === 0 && bootStructure.declaredBeforeKick === true,
+  JSON.stringify(bootStructure));
+assert(`A754 — coverage: executed ${bootRestoreRun.results.length} of ${bootRestoreCases.length} restore cases and ${bootKickRun.results.length} of ${bootKickCases.length} kick cases; ${bootSandbox.error ? 'EXTRACTION FAILED' : 'the real restoreSnapshot() and the real kick statement cut from the source (idbGet, the DOM, _DOM, applyMainHTML, showFreshnessStrip and captureFieldError stubbed for the restore; restoreSnapshot, _bootSchedule, markFreshnessLive, fetchSchedule and goToDate stubbed for the kick)'}`,
+  !bootSandbox.error && !bootRestoreRun.error && !bootKickRun.error && bootRestoreRun.results.length === bootRestoreCases.length && bootKickRun.results.length === bootKickCases.length,
+  bootSandbox.error || bootRestoreRun.error || bootKickRun.error);
 
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);
