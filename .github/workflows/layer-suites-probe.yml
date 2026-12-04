@@ -6,7 +6,7 @@ name: Layer Suites Probe
 #                                        (network aborted, local file) and against the deployed page
 #   B  scripts/layer3-live-probe.mjs     the deployed page's DOM facts at the five viewports the 17 tests use
 #   C  scripts/layer3-live-probe.mjs     F03 and F10 as written, three loads each, every console error and non-2xx WITH its URL
-#   D  scripts/layer3-live-probe.mjs     the third-party answers C found, asked of the third party itself (OpenF1's 404, GitHub's 403, MLS's 404): no browser,
+#   D  scripts/layer3-live-probe.mjs     the third-party answers C found, asked of the third party itself (OpenF1's 404, GitHub's 403, MLS's 404, and the relay's /fd/matches asked with the page's Origin): no browser,
 #                                        one request per 1.1 s (OpenF1 allows 3 a second), a 429 counted as REFUSED and never as an answer
 # Each probe prints its coverage (Rule 91) and the artifacts are committed to outbox/ so the numbers can be re-read without re-running.
 # Trigger: push to outbox/.trigger-layer-suites-probe OR workflow_dispatch

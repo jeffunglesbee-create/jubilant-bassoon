@@ -53,7 +53,8 @@ export function keyOf(url) {
 
 // The headers that say who answered and why (Playwright lowercases names). Bounded: a header value is never copied whole.
 export const KEEP_HEADERS = ['content-type', 'x-relay-error', 'x-field-source', 'x-source', 'x-ratelimit-remaining', 'retry-after',
-  'x-ratelimit-limit', 'x-ratelimit-used', 'x-ratelimit-reset', 'x-ratelimit-resource'];
+  'x-ratelimit-limit', 'x-ratelimit-used', 'x-ratelimit-reset', 'x-ratelimit-resource',
+  'access-control-allow-origin', 'cf-cache-status', 'x-field-proxy']; // the last three: whether a cross-origin page could READ this answer, and whether the edge cache served it
 export function pickHeaders(h) {
   const out = {};
   for (const k of KEEP_HEADERS) if (Object.prototype.hasOwnProperty.call(h, k)) out[k] = String(h[k]).slice(0, 120);
@@ -112,10 +113,20 @@ async function domCase(browser, c) {
   const at = () => Date.now() - t0;
   const fdTrace = [];
   const consoleErrors = [];
+  let statusLines = 0;
+  // 2026-12-04, a defect in THIS capture: the first version kept `consoleErrors.slice(0, 40)`, and the first 40 console errors of a load are the flood of "Failed to load
+  // resource: the server responded with a status of N" lines at ~0.4 s (the attribution probe names those by URL). The line this was added to catch, a blocked cross-origin
+  // read of /fd/matches at ~4.5 s, was the one cut. Status lines are now counted, and every OTHER console error is kept (bounded at 60).
+  const STATUS_LINE = /^Failed to load resource: the server responded with a status of \d+/;
   page.on('request', (r) => { if (FD_TRACE.test(r.url())) fdTrace.push({ ev: 'request', at: at(), url: r.url().slice(0, 200) }); });
   page.on('response', (r) => { if (FD_TRACE.test(r.url())) fdTrace.push({ ev: 'response', at: at(), status: r.status(), url: r.url().slice(0, 200) }); });
   page.on('requestfailed', (r) => { if (FD_TRACE.test(r.url())) fdTrace.push({ ev: 'failed', at: at(), error: (r.failure() && r.failure().errorText) || 'unknown', url: r.url().slice(0, 200) }); });
-  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push({ at: at(), text: m.text().slice(0, 240), url: m.location().url || '' }); });
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const text = m.text();
+    if (STATUS_LINE.test(text)) { statusLines += 1; return; }
+    if (consoleErrors.length < 60) consoleErrors.push({ at: at(), text: text.slice(0, 300), url: m.location().url || '' });
+  });
   try {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
     try { await page.waitForFunction(() => !!window._fieldDataReady, { timeout: 20000 }); out.dataReadyMs = Date.now() - t0; } catch { out.dataReadyMs = null; }
@@ -222,7 +233,8 @@ async function domCase(browser, c) {
     out.error = String(e && e.message || e).split('\n')[0].slice(0, 300);
   } finally {
     out.fdTrace = fdTrace;
-    out.consoleErrors = consoleErrors.slice(0, 40);
+    out.consoleErrors = consoleErrors;
+    out.statusLines = statusLines;
     await ctx.close();
   }
   return out;
@@ -297,6 +309,8 @@ export function directRequests(now) {
   const OF = 'https://api.openf1.org/v1/sessions';
   const GH = { Accept: 'application/vnd.github+json' };
   const MLS = 'https://stats-api.mlssoccer.com';
+  const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev';
+  const ORIGIN = new URL(LIVE_URL).origin;
   const today = now.toISOString().slice(0, 10);
   const usToday = new Date(now.getTime() - 5 * 3600 * 1000).toISOString().slice(0, 10); // the US Eastern calendar day (EST, UTC-5: this runs in December), the date the page asks the MLS route for
   return [
@@ -314,6 +328,15 @@ export function directRequests(now) {
     { id: 'mls-matches-as-relayed', url: `${MLS}/v1/matches?match_date%5Bgte%5D=${usToday}&match_date%5Blte%5D=${usToday}&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100` },
     { id: 'mls-matches-bare', url: `${MLS}/v1/matches` },
     { id: 'mls-competitions-control', url: `${MLS}/competitions` },
+    // /fd/matches: the request the page sends about 4.5 s after navigation (fdPrefetchSoccerLive: a plain GET with no custom header, so no preflight). The DOM probe saw it end as
+    // requestfailed net::ERR_FAILED with NO response event in 6 of 7 loads (runs 47238625528 and 47240758919) and in 0 of 7 (47240253096). A response the page cannot READ is what a
+    // missing Access-Control-Allow-Origin leaves, and relayFetch puts CORS on every response it builds, so the question is what the relay answers a runner asked with the page's
+    // own Origin: three times, paced. Declared BEFORE the run, so the reading is not chosen afterwards: three 200s carrying access-control-allow-origin "*" mean the relay's answer
+    // is readable from here and the page's failure is not that answer (browser side, or something that changes over time); an answer WITHOUT that header, or none, is the relay's
+    // or the platform's own, and the page's failure is real for any visitor.
+    { id: 'relay-fd-matches-1', url: `${RELAY}/fd/matches?competitions=PL,BL1&dateFrom=${today}&dateTo=${today}`, headers: { Origin: ORIGIN } },
+    { id: 'relay-fd-matches-2', url: `${RELAY}/fd/matches?competitions=PL,BL1&dateFrom=${today}&dateTo=${today}`, headers: { Origin: ORIGIN } },
+    { id: 'relay-fd-matches-3', url: `${RELAY}/fd/matches?competitions=PL,BL1&dateFrom=${today}&dateTo=${today}`, headers: { Origin: ORIGIN } },
   ];
 }
 
