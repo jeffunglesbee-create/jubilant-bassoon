@@ -1,5 +1,5 @@
 {
-  "coverage": "coverage: 6 of 6 runs (5 mutants, 1 control); anchors unique and applied: 5 of 5; 6 of 6 behaved exactly as declared",
+  "coverage": "coverage: 10 of 10 runs (9 mutants, 1 control); anchors unique and applied: 9 of 9; 10 of 10 behaved exactly as declared",
   "rows": [
     {
       "id": "control",
@@ -42,10 +42,13 @@
     },
     {
       "id": "X4",
-      "why": "a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, ten of thirteen",
+      "why": "a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, thirteen of sixteen",
       "broken": [
+        "answersTheQuestion: 200, 403, 404 and 500 answer; a 429 does not",
         "pickHeaders bounds a long value to 120 characters",
         "pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)",
+        "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete",
+        "requestsCoverage: every request answered, one of them a 404, reads complete with 0 refused",
         "summarize: a 404 seen in 1 of 2 f03 loads reads 1 of 2",
         "summarize: a console line without a URL is kept as text, not dropped",
         "summarize: a failed request keeps its error text",
@@ -56,8 +59,11 @@
         "summarize: the same path with two different queries is one row seen in 2 of 2 f03 loads"
       ],
       "observed": [
+        "answersTheQuestion: 200, 403, 404 and 500 answer; a 429 does not",
         "pickHeaders bounds a long value to 120 characters",
         "pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)",
+        "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete",
+        "requestsCoverage: every request answered, one of them a 404, reads complete with 0 refused",
         "summarize: a 404 seen in 1 of 2 f03 loads reads 1 of 2",
         "summarize: a console line without a URL is kept as text, not dropped",
         "summarize: a failed request keeps its error text",
@@ -81,6 +87,50 @@
         "summarize: a 404 seen in 1 of 2 f03 loads reads 1 of 2",
         "summarize: exactly 6 distinct rows for the 3 synthetic loads",
         "summarize: f10 is counted apart from f03 for the same URL"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X6",
+      "why": "answersTheQuestion says every status answers (a 429 included): the rate-limit refusal would count as a measurement again",
+      "broken": [
+        "answersTheQuestion: 200, 403, 404 and 500 answer; a 429 does not"
+      ],
+      "observed": [
+        "answersTheQuestion: 200, 403, 404 and 500 answer; a 429 does not"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X7",
+      "why": "requestsCoverage counts a 429 row as answered: \"10 of 10\" over a refused request, the very overstatement this change removes",
+      "broken": [
+        "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete"
+      ],
+      "observed": [
+        "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X8",
+      "why": "requestsCoverage reports complete whatever was answered: exit 0 over a refused request",
+      "broken": [
+        "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete"
+      ],
+      "observed": [
+        "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X9",
+      "why": "the refused count is fixed at 0: the coverage line would never say a request was refused",
+      "broken": [
+        "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete"
+      ],
+      "observed": [
+        "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete"
       ],
       "status": "AS-DECLARED"
     }

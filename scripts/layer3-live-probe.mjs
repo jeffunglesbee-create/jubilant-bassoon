@@ -317,30 +317,43 @@ export function directRequests(now) {
   ];
 }
 
+// 2026-12-04, a defect in THIS probe, found reading its first result (run 47240758919): five OpenF1 requests went out back to back, OpenF1 allows 3 a second, and the fifth, the one
+// request that would have told an empty day from a broken filter (openf1-repeated-today), came back 429 {"detail":"Rate limit exceeded. Max 3 requests/second."}. The coverage line
+// still read "10 of 10 direct requests answered". A 429 speaks about the ASKER, not about the filter in the URL, so it answers nothing (Rule 91: the coverage must not overstate).
+export function answersTheQuestion(status) { return status !== 429; }
+export function requestsCoverage(rows, asked) {
+  const answered = rows.filter((r) => r.answered).length;
+  const refused = rows.filter((r) => r.status === 429).length;
+  return {
+    coverage: `coverage: ${answered} of ${asked} direct requests answered the question (an HTTP error status is an answer; a 429 is the vendor's rate limit, not one: ${refused} refused)`,
+    complete: answered === asked,
+  };
+}
+
+const PACE_MS = 1100; // OpenF1 allows 3 requests a second; one every 1.1 s stays under it with margin. Each row records sentAtMs, so the spacing is in the artifact, not asserted.
+
 async function probeRequests() {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const asked = directRequests(now);
   const rows = [];
+  const t0 = Date.now();
   for (const q of asked) {
-    const row = { id: q.id, url: q.url, answered: false };
+    if (rows.length > 0) await new Promise((resolve) => setTimeout(resolve, PACE_MS));
+    const row = { id: q.id, url: q.url, answered: false, sentAtMs: Date.now() - t0 };
     try {
       const res = await fetch(q.url, { headers: q.headers, signal: AbortSignal.timeout(20000) });
       const text = await res.text();
       let items = null; // the row count when the body is a JSON array, else null (an object or a non-JSON body has none)
       try { const j = JSON.parse(text); if (Array.isArray(j)) items = j.length; } catch { items = null; }
-      Object.assign(row, { answered: true, status: res.status, headers: pickHeaders(Object.fromEntries(res.headers)), items, bodyPrefix: text.slice(0, 240) });
+      Object.assign(row, { answered: answersTheQuestion(res.status), status: res.status, headers: pickHeaders(Object.fromEntries(res.headers)), items, bodyPrefix: text.slice(0, 240) });
     } catch (e) {
       row.error = String((e && e.message) || e).split('\n')[0].slice(0, 200);
     }
     rows.push(row);
   }
-  const done = rows.filter((r) => r.answered).length;
-  return {
-    probe: 'layer3-requests-probe', asOf: today, rows,
-    coverage: `coverage: ${done} of ${asked.length} direct requests answered (an HTTP error status is an answer)`,
-    complete: done === asked.length,
-  };
+  const { coverage, complete } = requestsCoverage(rows, asked.length);
+  return { probe: 'layer3-requests-probe', asOf: today, rows, coverage, complete };
 }
 
 // ── self-test (Rule 90): the pure part, against synthetic input ──────────────────────────────────────────────────
@@ -375,6 +388,11 @@ function selfTest() {
   const wide = pickHeaders({ 'content-type': 'application/json', 'x-relay-error': 'e', 'set-cookie': 'secret', authorization: 'Bearer x', 'x-ratelimit-remaining': '0' });
   check('pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)', Object.keys(wide).sort().join(',') === 'content-type,x-ratelimit-remaining,x-relay-error');
   check('pickHeaders bounds a long value to 120 characters', pickHeaders({ 'content-type': 'x'.repeat(500) })['content-type'].length === 120);
+  check('answersTheQuestion: 200, 403, 404 and 500 answer; a 429 does not', [200, 403, 404, 500].every((s) => answersTheQuestion(s)) && !answersTheQuestion(429));
+  const limited = requestsCoverage([{ answered: true, status: 200 }, { answered: false, status: 429 }], 2);
+  check('requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete', limited.coverage.includes('1 of 2 direct requests answered') && limited.coverage.includes('1 refused') && limited.complete === false);
+  const whole = requestsCoverage([{ answered: true, status: 404 }, { answered: true, status: 200 }], 2);
+  check('requestsCoverage: every request answered, one of them a 404, reads complete with 0 refused', whole.coverage.includes('2 of 2 direct requests answered') && whole.coverage.includes('0 refused') && whole.complete === true);
   console.log(`coverage: self-test ran ${n} checks; ${n - bad} passed, ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }
@@ -390,7 +408,8 @@ async function main() {
   result.generatedBy = 'scripts/layer3-live-probe.mjs';
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(result, null, 2) + '\n');
   if (probe === 'requests') {
-    for (const r of result.rows) console.log(`${r.id.padEnd(28)} ${r.answered ? String(r.status) : 'NO ANSWER'}  items=${r.items ?? '-'}  ${r.answered ? '' : r.error}`);
+    const verdict = (r) => (r.answered ? String(r.status) : r.status === undefined ? 'NO ANSWER' : `REFUSED ${r.status}`);
+    for (const r of result.rows) console.log(`${r.id.padEnd(28)} ${verdict(r).padEnd(11)} t=${String(r.sentAtMs).padStart(6)}ms  items=${r.items ?? '-'}  ${r.error ?? ''}`);
   } else if (probe === 'dom') {
     for (const c of result.cases) {
       const f = c.facts || {};

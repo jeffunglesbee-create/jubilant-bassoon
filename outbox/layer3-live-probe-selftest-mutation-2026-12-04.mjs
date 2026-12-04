@@ -11,7 +11,9 @@
 // name": a crash that stops the self-test before a check prints breaks that check too, and the declaration says so where it happens.
 //
 // NOT mutated, stated so the gap is not inferred away (Rule 91): the browser half of the probe (attributionLoad's awaiting of the body reads, and the
-// fieldErrorsDetail line): it needs a browser and a deployed page, so it is proven by the runner's output, not here.
+// fieldErrorsDetail line): it needs a browser and a deployed page, so it is proven by the runner's output, not here. Also not mutated: the pacing (PACE_MS, the
+// sleep between direct requests in probeRequests): it is a clock and a network, so it is proven by the sentAtMs column of the committed artifact (consecutive rows
+// at least 1000 ms apart), not here.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -32,12 +34,20 @@ const C_SIX = 'summarize: exactly 6 distinct rows for the 3 synthetic loads';
 const C_SAME = 'summarize: the same path with two different queries is one row';
 const C_FAILED = 'summarize: a failed request keeps its error text';
 const C_CONSOLE = 'summarize: a console line without a URL is kept as text';
+// Added after the first run of Probe D counted a 429 as an answer (run 47240758919, the "10 of 10 answered" line over a row the vendor had refused):
+const C_ANS = 'answersTheQuestion: 200, 403, 404 and 500 answer; a 429 does not';
+const C_LIM = 'requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete';
+const C_WHOLE = 'requestsCoverage: every request answered, one of them a 404, reads complete with 0 refused';
 
 const A_KEEP = "for (const k of KEEP_HEADERS) if (Object.prototype.hasOwnProperty.call(h, k)) out[k] = String(h[k]).slice(0, 120);";
 const A_BOUND = "out[k] = String(h[k]).slice(0, 120);";
 const A_FIRST = "    row.loads.add(rep);\n    row.count += 1;";
 const A_NULL = "sampleBody: sample !== undefined && typeof sample.body === 'string' ? sample.body : null,";
 const A_KEY = "const k = `${variant}|${kind}|${what}|${keyOf(url)}`;";
+const A_ANS = "export function answersTheQuestion(status) { return status !== 429; }";
+const A_ANSWERED = "const answered = rows.filter((r) => r.answered).length;";
+const A_COMPLETE = "complete: answered === asked,";
+const A_REFUSED = "const refused = rows.filter((r) => r.status === 429).length;";
 
 const MUTANTS = [
   { id: 'X1', why: 'pickHeaders keeps every header (the allow-list loop becomes a copy of all): a cookie or a credential would ride into a committed artifact',
@@ -50,10 +60,23 @@ const MUTANTS = [
   // the bare read throws in the very first summarize() call and the self-test stops there: every check printed AFTER it is broken, including the two pickHeaders
   // checks, which come last. The harness caught the declaration, not the code; it was corrected from the mechanism (the checks after the first summarize() call:
   // the ten below) and re-run, and this note keeps the miss on the record (Rule 90).
-  { id: 'X4', why: 'a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, ten of thirteen',
-    edits: [[A_NULL, "sampleBody: sample.body,"]], broken: [C_SAME, C_404, C_APART, C_FAILED, C_CONSOLE, C_SIX, C_NULL, C_FIRST, C_DROP, C_BOUND] },
+  // The SECOND miss on X4, same cause: three checks were appended to the end of the self-test (answersTheQuestion and the two requestsCoverage checks), and a crash in the first
+  // summarize() call stops the self-test before ANY later check prints, so they are broken too: thirteen of sixteen. The harness reported MISMATCH on the first run after they were
+  // added; the declaration was corrected from the mechanism (everything printed after the crash), and this note keeps the miss on the record (Rule 90).
+  { id: 'X4', why: 'a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, thirteen of sixteen',
+    edits: [[A_NULL, "sampleBody: sample.body,"]], broken: [C_SAME, C_404, C_APART, C_FAILED, C_CONSOLE, C_SIX, C_NULL, C_FIRST, C_DROP, C_BOUND, C_ANS, C_LIM, C_WHOLE] },
   { id: 'X5', why: 'the variant is dropped from the row key: f03 and f10 rows with the same URL merge (4 rows become 5 by construction: the f03 404 and the f10 404 on r.example/y become one)',
     edits: [[A_KEY, "const k = `${kind}|${what}|${keyOf(url)}`;"]], broken: [C_404, C_APART, C_SIX] },
+  // X6-X9 declare from the mechanism: the two requestsCoverage checks pass literal `answered` flags and never call answersTheQuestion, so X6 reaches C_ANS alone; C_WHOLE has no 429 row and
+  // a 404 that is already `answered: true`, so it cannot see a change that only touches how a 429 is counted, a `complete` that is always true, or a refused count of 0.
+  { id: 'X6', why: 'answersTheQuestion says every status answers (a 429 included): the rate-limit refusal would count as a measurement again',
+    edits: [[A_ANS, "export function answersTheQuestion(status) { return true; }"]], broken: [C_ANS] },
+  { id: 'X7', why: 'requestsCoverage counts a 429 row as answered: "10 of 10" over a refused request, the very overstatement this change removes',
+    edits: [[A_ANSWERED, "const answered = rows.filter((r) => r.answered || r.status === 429).length;"]], broken: [C_LIM] },
+  { id: 'X8', why: 'requestsCoverage reports complete whatever was answered: exit 0 over a refused request',
+    edits: [[A_COMPLETE, "complete: true,"]], broken: [C_LIM] },
+  { id: 'X9', why: 'the refused count is fixed at 0: the coverage line would never say a request was refused',
+    edits: [[A_REFUSED, "const refused = 0;"]], broken: [C_LIM] },
 ];
 
 const parseChecks = (stdout) => {
