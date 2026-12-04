@@ -694,7 +694,8 @@ test.describe('Data-dependent — skip if no games', () => {
 //                  It now asserts a venue line is shown.
 //   P3-04 L1-02 L2-04 T2-03  'a drama line is present'. Whether a card HAS one is data (a live moment or period, a final score, series text); what a viewport decides is
 //                  whether it is SHOWN. So: when the page carries any, at least one is shown at this viewport. When it carries none, the test skips and says so.
-// Each of the eight is broken on purpose in outbox/layer3-mutation-2026-12-03.mjs (Rule 90); a test is trusted only for what its mutant turned red.
+// Each of the eight is broken on purpose in outbox/layer3-mutation-2026-12-03.mjs (Rule 90); a test is trusted only for what its mutant turned red. Run 47324964316 read V1 to V13 as declared:
+// P3-01 (V1, V3), L2-01 (V2), P3-02 (V4, V5, V12, V13), L2-03 (V4, V6, V12, V13), P3-04 (V7, V8, V12, V13), L1-02 (V7, V9, V12, V13), L2-04 (V7, V10, V12, V13), T2-03 (V7, V11, V12, V13).
 // =====================================================================================================================================
 test.describe('Viewport contracts on live data', () => {
 
