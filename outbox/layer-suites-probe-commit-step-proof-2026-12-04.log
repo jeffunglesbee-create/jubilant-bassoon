@@ -1,0 +1,19 @@
+control   AS-DECLARED  7 of 7 scenarios held: S1 and S5 (old step) and S2, S3, S4, S6 (new step) and T1 (stamp)
+G1        AS-DECLARED  the landing check is the old one (is-ancestor HEAD origin/main): after a conflicted rebase HEAD is the upstream tip, so S2 reads success; S3 loses its coverage line
+          declared: [S2, S3]   observed: [S2, S3]
+G2        AS-DECLARED  there is no landing check at all: S2 and S4 exit 0 although nothing landed, and S3 has no coverage line
+          declared: [S2, S3, S4]   observed: [S2, S3, S4]
+G3        AS-DECLARED  the byte comparison always succeeds (cmp replaced by true): in S2 the other run's file EXISTS on origin/main, so it counts as landed
+          declared: [S2]   observed: [S2]
+G4        AS-DECLARED  the byte comparison always fails (cmp replaced by false): S3 lands everything and reports 0 of 4
+          declared: [S3]   observed: [S3]
+G6        AS-DECLARED  the file list is recorded empty: S3 reports 0 of 0 and the `total > 0` clause turns that into a failure (S2 and S4 fail anyway)
+          declared: [S3]   observed: [S3]
+G7        AS-DECLARED  the file list is recorded empty AND the `total > 0` clause is gone: 0 of 0 reads as landed, so S2 and S4 exit 0 and S3 reports 0 of 0
+          declared: [S2, S3, S4]   observed: [S2, S3, S4]
+G11       AS-DECLARED  the attempt is dropped from the stamp: a re-run of one run writes the names of the first attempt
+          declared: [T1]   observed: [T1]
+G12       AS-DECLARED  the run id is dropped from the stamp: two runs on one day write the same names, the collision this exists to prevent
+          declared: [T1]   observed: [T1]
+
+coverage: 9 of 9 runs (8 mutants, 1 control); 7 scenarios per control; anchors unique and applied: 9 of 9; 9 of 9 behaved exactly as declared
