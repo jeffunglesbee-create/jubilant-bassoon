@@ -1,0 +1,137 @@
+{
+  "coverage": "coverage: 11 of 11 runs (10 mutants, 1 control); anchors unique and applied: 11 of 11; 11 of 11 behaved exactly as declared",
+  "rows": [
+    {
+      "id": "control",
+      "broken": [],
+      "observed": [],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W1",
+      "why": "the results guard is deleted: a spec with no results array now dies with a TypeError, and check 4 asserts the refusal BY NAME, so a crash does not pass for a refusal",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W2",
+      "why": "the Rule 99 regression: a missing results array is read as an empty one again, so a malformed report reads as \"the test did not run\" (no throw at all)",
+      "broken": [
+        4
+      ],
+      "observed": [
+        4
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W3",
+      "why": "every status is accepted: an unknown status (check 5) and a missing one (check 6) are no longer refused",
+      "broken": [
+        5,
+        6
+      ],
+      "observed": [
+        5,
+        6
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W4",
+      "why": "two tests under one id are accepted (the length test becomes \"at least one\"): check 7",
+      "broken": [
+        7
+      ],
+      "observed": [
+        7
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W5",
+      "why": "a test that never ran reads as an empty message instead of saying so: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W6",
+      "why": "a result with no error reads as an empty message instead of saying so: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W7",
+      "why": "the ANSI stripper is bypassed: the error line keeps its colour codes: check 3",
+      "broken": [
+        3
+      ],
+      "observed": [
+        3
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W8",
+      "why": "the status recorded is always \"unexpected\", whatever Playwright said: check 2 (the skipped and the expected rows)",
+      "broken": [
+        2
+      ],
+      "observed": [
+        2
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W9",
+      "why": "a leaf suite with no suites key is walked as if it had one: walk() crashes while the first report is built, before any check prints, so every check is broken (a crash, declared as such)",
+      "broken": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "W10",
+      "why": "the specs guard is deleted: a suite with no specs array dies with a TypeError, and check 8 asserts the refusal BY NAME",
+      "broken": [
+        8
+      ],
+      "observed": [
+        8
+      ],
+      "status": "AS-DECLARED"
+    }
+  ]
+}

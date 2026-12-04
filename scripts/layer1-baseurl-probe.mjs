@@ -90,7 +90,9 @@ export function readReport(report) {
       const m = ID_RE.exec(spec.title || '');
       if (!m) continue;
       const t = (spec.tests || [])[0] || {};
-      const results = t.results || [];
+      // An EMPTY results array is Playwright's own "did not run"; an ABSENT one is a malformed report and must not read as that (Rule 99: absence stays distinguishable).
+      if (!Array.isArray(t.results)) throw new Error(`readReport: ${JSON.stringify(spec.title)} has no results array`);
+      const results = t.results;
       let outcome;
       let error = '';
       if (!results.length) outcome = 'did not run';
@@ -182,6 +184,9 @@ function selfTest() {
   check('report: 4 of the 17 found, the other describe and a nested suite walked', got.found === 4 && got.rows.map((r) => r.id).join() === 'D3-04,L1-01,P3-01,P3-02');
   check('report: outcomes failed / did not run / passed / skipped', got.rows.map((r) => r.outcome).join() === 'passed,skipped,failed,did not run');
   check('report: ANSI stripped, first line only', got.rows.find((r) => r.id === 'P3-01').error === 'ReferenceError: BASE_URL');
+  const throwsMsg = (f, needle) => { try { f(); return false; } catch (e) { return String(e && e.message).includes(needle); } };
+  check('report: a test with NO results array is refused by name (an empty array is "did not run"; an absent one is a malformed report, not that)',
+    throwsMsg(() => readReport({ suites: [{ title: 'f.js', specs: [{ title: 'P3-01 — x', tests: [{}] }] }] }), 'has no results array'));
   console.log(`coverage: self-test ran ${n} checks; ${n - bad} passed, ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }

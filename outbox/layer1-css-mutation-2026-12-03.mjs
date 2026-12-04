@@ -4,6 +4,7 @@
 //
 //   node outbox/layer1-css-mutation-2026-12-03.mjs      (from the repo root; needs `npm ci` and a Chromium: PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, or `npx playwright install chromium`)
 //   OUT=<path.json> writes the rows.   Exit 0 only if every run behaved exactly as declared.
+//   node outbox/layer1-css-mutation-2026-12-03.mjs --self-test      walk() against synthetic reports, no browser; its own mutation proof is outbox/layer1-css-mutation-selftest-2026-12-03.mjs
 //
 // Each mutant is a COPY of index.html, edited, with a copy of viewport_smoke.js, its config and field_utils.js in a temp directory (node_modules linked in); nothing in the repo is
 // modified. The harness ABORTS (it does not report) unless every anchor occurs exactly once in index.html, the edit changed the text, and all nine test ids are found in the run's
@@ -73,16 +74,62 @@ const MUTANTS = [
 const count = (hay, needle) => hay.split(needle).length - 1;
 const stripAnsi = (s) => String(s).replace(/\x1b\[[0-9;]*[A-Za-z]/g, '');
 
-const walk = (suite, out) => {
-  for (const spec of suite.specs || []) {
-    const id = (/^(P3-03|L1-01|L2-02|T2-01|T2-02|D3-01|D3-02|D3-03|D3-04)\b/.exec(spec.title) || [])[1];
-    if (!id) continue;
-    const t = (spec.tests || [])[0] || {};
-    const last = (t.results || []).slice(-1)[0] || {};
-    out[id] = { status: t.status || 'none', error: last.error ? stripAnsi(last.error.message).split('\n').find((l) => l.trim()) || '' : '' };
-  }
-  for (const child of suite.suites || []) walk(child, out);
+// What Playwright's JSON reporter emits (read from its source, playwright 1.61: _serializeSuite, _serializeTestSpec, _serializeTest): `specs` is always an array and `suites` is OMITTED
+// when a suite has no child suites, so its absence means "none"; every spec has `tests` (one per project, and this config has one project), every test a `results` array (empty when the
+// test never ran) and a `status`, which is test.outcome(): expected, unexpected, flaky or skipped. Anything else is a report this harness cannot read, and it ABORTS instead of reading
+// the absence as "not red" (Rule 99: a field that is not there must not land on a value that means something; the first version defaulted a missing status to 'none').
+const TEST_STATUSES = new Set(['expected', 'unexpected', 'flaky', 'skipped']);
+const malformed = (what) => { throw new Error(`malformed Playwright report: ${what}`); };
+// The first non-empty line of a result's error, for the log. A result with no error, or none at all, says so in words: an empty string would read as an error whose text is empty.
+const resultMessage = (r) => {
+  if (r === undefined) return '(the test did not run)';
+  if (r.error === undefined) return `(no error: the test ${r.status})`;
+  return stripAnsi(r.error.message).split('\n').find((l) => l.trim()) ?? '(an error with no text)';
 };
+const walk = (suite, out) => {
+  if (!Array.isArray(suite.specs)) malformed(`suite ${JSON.stringify(suite.title)} has no specs array`);
+  for (const spec of suite.specs) {
+    const m = /^(P3-03|L1-01|L2-02|T2-01|T2-02|D3-01|D3-02|D3-03|D3-04)\b/.exec(spec.title);
+    if (m === null) continue;
+    const id = m[1];
+    if (!Array.isArray(spec.tests) || spec.tests.length !== 1) malformed(`${id} has ${Array.isArray(spec.tests) ? spec.tests.length : 'no'} tests, one project expected`);
+    const t = spec.tests[0];
+    if (!TEST_STATUSES.has(t.status)) malformed(`${id} has status ${JSON.stringify(t.status)}`);
+    if (!Array.isArray(t.results)) malformed(`${id} has no results array`);
+    out[id] = { status: t.status, error: resultMessage(t.results[t.results.length - 1]) };
+  }
+  if (suite.suites !== undefined) for (const child of suite.suites) walk(child, out);
+};
+
+// --self-test: walk() against synthetic reports, no browser. Each refusal is asserted BY MESSAGE, so a crash that happens to throw does not pass for a refusal (Rule 90).
+if (process.argv.includes('--self-test')) {
+  let n = 0;
+  let bad = 0;
+  const check = (name, ok) => { n += 1; if (!ok) bad += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); };
+  const throwsMsg = (f, needle) => { try { f(); return false; } catch (e) { return String(e && e.message).includes(needle); } };
+  const spec = (title, status, results) => ({ title, tests: [{ status, results }] });
+  const walked = (suites) => { const out = {}; for (const s of suites) walk(s, out); return out; };
+  const good = walked([{ title: 'f.js', specs: [], suites: [
+    { title: 'g1', specs: [
+      spec('P3-03 \u2014 a', 'unexpected', [{ status: 'failed', error: { message: '\x1b[31mError: pad 12px\x1b[0m\n  at x' } }]),
+      spec('L2-02 \u2014 b', 'unexpected', [{ status: 'passed' }]),
+      spec('A01 \u2014 not one of the nine', 'expected', [{ status: 'passed' }]),
+    ] },
+    { title: 'g2', specs: [], suites: [{ title: 'leaf', specs: [spec('D3-04 \u2014 c', 'skipped', []), spec('T2-01 \u2014 d', 'expected', [{ status: 'passed' }])] }] },
+  ] }]);
+  check('walk: the nine ids are read, the other spec skipped, a nested suite walked, a leaf suite with no suites key accepted',
+    Object.keys(good).sort().join() === 'D3-04,L2-02,P3-03,T2-01');
+  check('walk: statuses are Playwright\'s own (unexpected / unexpected / skipped / expected)', [good['P3-03'].status, good['L2-02'].status, good['D3-04'].status, good['T2-01'].status].join() === 'unexpected,unexpected,skipped,expected');
+  check('walk: an error is its first line with ANSI stripped; a pass and a test that never ran each say so in words',
+    good['P3-03'].error === 'Error: pad 12px' && good['L2-02'].error === '(no error: the test passed)' && good['D3-04'].error === '(the test did not run)');
+  check('walk: a spec with no results array is refused by name', throwsMsg(() => walked([{ title: 'f', specs: [{ title: 'P3-03 \u2014 x', tests: [{ status: 'expected' }] }] }]), 'P3-03 has no results array'));
+  check('walk: a status outside expected/unexpected/flaky/skipped is refused by name', throwsMsg(() => walked([{ title: 'f', specs: [spec('P3-03 \u2014 x', 'weird', [])] }]), 'P3-03 has status "weird"'));
+  check('walk: a spec with no status is refused by name (it must not read as not-red)', throwsMsg(() => walked([{ title: 'f', specs: [{ title: 'P3-03 \u2014 x', tests: [{ results: [] }] }] }]), 'P3-03 has status undefined'));
+  check('walk: two tests (two projects) under one id is refused by name', throwsMsg(() => walked([{ title: 'f', specs: [{ title: 'P3-03 \u2014 x', tests: [{ status: 'expected', results: [] }, { status: 'expected', results: [] }] }] }]), 'P3-03 has 2 tests'));
+  check('walk: a suite with no specs array is refused by name', throwsMsg(() => walked([{ title: 'f' }]), 'has no specs array'));
+  console.log(`coverage: self-test ran ${n} checks; ${n - bad} passed, ${bad} failed`);
+  process.exit(bad ? 1 : 0);
+}
 
 const base = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'layer1-css-mut-'));
@@ -102,7 +149,10 @@ const run = (id, html, testText = null) => {
   if (start < 0) { console.error(`ABORT ${id}: no JSON report. exit ${r.status}. stderr: ${String(r.stderr).split('\n').slice(0, 6).join(' | ')}`); process.exit(2); }
   const report = JSON.parse(String(r.stdout).slice(start));
   const found = {};
-  for (const s of report.suites || []) walk(s, found);
+  try {
+    if (!Array.isArray(report.suites)) malformed('no suites array');
+    for (const s of report.suites) walk(s, found);
+  } catch (e) { console.error(`ABORT ${id}: ${e.message}`); process.exit(2); }
   const missing = IDS.filter((i) => !found[i]);
   if (missing.length) { console.error(`ABORT ${id}: test ids not in the report: ${missing.join(', ')}`); process.exit(2); }
   return found;

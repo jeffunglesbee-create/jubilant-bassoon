@@ -29,10 +29,10 @@ const OUT = process.env.OUT || null;
 const TARGETS = {
   l1: {
     file: 'scripts/layer1-baseurl-probe.mjs',
-    n: 10,
+    n: 11,
     // 1 ad pairs->loadAndPrepare, no BASE_URL   2 ad __dirname replaced   3 live one BASE_URL, pairs kept   4 4 pairs refused
     // 5 6 pairs refused   6 no FILE_URL refused   7 no __dirname refused   8 report finds 4 of 17, nested walked
-    // 9 report outcomes   10 report: ANSI stripped, first line only
+    // 9 report outcomes   10 report: ANSI stripped, first line only   11 report: an absent results array is refused by name
   },
   l3: {
     file: 'scripts/layer3-live-probe.mjs',
@@ -47,9 +47,9 @@ const ALL = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const MUTANTS = [
   // ── layer1-baseurl-probe.mjs ──
   { id: 'A1', target: 'l1', why: 'the pair anchor expects 4, not 5: the first transform throws before any check prints, so every check is broken (a crash, declared as such)',
-    edits: [["need('navigation pair', 5, count(text, PAIR));", "need('navigation pair', 4, count(text, PAIR));"]], broken: ALL(10) },
+    edits: [["need('navigation pair', 5, count(text, PAIR));", "need('navigation pair', 4, count(text, PAIR));"]], broken: ALL(11) },
   { id: 'A2', target: 'l1', why: 'mode ad no longer replaces the pairs: its own "0 left" anchor must refuse the no-op (the "unique and applied" guard), crashing the self-test',
-    edits: [["text = text.split(PAIR).join('    await loadAndPrepare(page);\\n');", 'text = text;']], broken: ALL(10) },
+    edits: [["text = text.split(PAIR).join('    await loadAndPrepare(page);\\n');", 'text = text;']], broken: ALL(11) },
   { id: 'A3', target: 'l1', why: 'the report reader stops recognising the D3 group: 4 found becomes 3 (check 8) and the outcome list loses one entry (check 9)',
     edits: [['/^(P3|L1|L2|T2|D3)-\\d\\d\\b/', '/^(P3|L1|L2|T2)-\\d\\d\\b/']], broken: [8, 9] },
   { id: 'A4', target: 'l1', why: 'a skipped test is reported as failed: only the outcome list (check 9) sees it',
@@ -62,6 +62,10 @@ const MUTANTS = [
     edits: [['.filter(Boolean)[0] || \'\';', '.filter(Boolean)[1] || \'\';']], broken: [10] },
   { id: 'A8', target: 'l1', why: 'the "__dirname present" anchor is removed: a file with no __dirname is no longer refused (check 7)',
     edits: [["  need('__dirname present', dirnames > 0 ? dirnames : -1, dirnames);\n", '']], broken: [7] },
+  { id: 'A9', target: 'l1', why: 'the report reader collapses an absent results array to an empty one again (the Rule 99 regression): a malformed report reads as "did not run" and only check 11 sees it',
+    edits: [["      if (!Array.isArray(t.results)) throw new Error(`readReport: ${JSON.stringify(spec.title)} has no results array`);\n      const results = t.results;", "      const results = t.results || [];"]], broken: [11] }, // absence-ok: the text of a mutant that the harness writes into a COPY of the probe to prove check 11 notices the collapse coming back; nothing here reads external data
+  { id: 'A10', target: 'l1', why: 'the guard is deleted: an absent results array now crashes with a TypeError, and check 11 asserts the refusal BY NAME, so a crash does not pass for a refusal',
+    edits: [["      if (!Array.isArray(t.results)) throw new Error(`readReport: ${JSON.stringify(spec.title)} has no results array`);\n", '']], broken: [11] },
   // ── layer3-live-probe.mjs ──
   { id: 'B1', target: 'l3', why: 'keyOf keeps the query string: its own check (1), the same-path-two-queries row (4: the key no longer matches) and the row count (9: 8 rows, not 6)',
     edits: [['return u.host + u.pathname; }', 'return u.host + u.pathname + u.search; }']], broken: [1, 4, 9] },

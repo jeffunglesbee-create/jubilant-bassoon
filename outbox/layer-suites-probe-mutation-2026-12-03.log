@@ -1,9 +1,9 @@
-control-l1  AS-DECLARED  scripts/layer1-baseurl-probe.mjs: 10 checks, all PASS
+control-l1  AS-DECLARED  scripts/layer1-baseurl-probe.mjs: 11 checks, all PASS
 control-l3  AS-DECLARED  scripts/layer3-live-probe.mjs: 9 checks, all PASS
 A1          AS-DECLARED  the pair anchor expects 4, not 5: the first transform throws before any check prints, so every check is broken (a crash, declared as such)
-            declared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   observed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+            declared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]   observed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 A2          AS-DECLARED  mode ad no longer replaces the pairs: its own "0 left" anchor must refuse the no-op (the "unique and applied" guard), crashing the self-test
-            declared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   observed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+            declared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]   observed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 A3          AS-DECLARED  the report reader stops recognising the D3 group: 4 found becomes 3 (check 8) and the outcome list loses one entry (check 9)
             declared: [8, 9]   observed: [8, 9]
 A4          AS-DECLARED  a skipped test is reported as failed: only the outcome list (check 9) sees it
@@ -16,6 +16,10 @@ A7          AS-DECLARED  the error text is the second line, not the first: check
             declared: [10]   observed: [10]
 A8          AS-DECLARED  the "__dirname present" anchor is removed: a file with no __dirname is no longer refused (check 7)
             declared: [7]   observed: [7]
+A9          AS-DECLARED  the report reader collapses an absent results array to an empty one again (the Rule 99 regression): a malformed report reads as "did not run" and only check 11 sees it
+            declared: [11]   observed: [11]
+A10         AS-DECLARED  the guard is deleted: an absent results array now crashes with a TypeError, and check 11 asserts the refusal BY NAME, so a crash does not pass for a refusal
+            declared: [11]   observed: [11]
 B1          AS-DECLARED  keyOf keeps the query string: its own check (1), the same-path-two-queries row (4: the key no longer matches) and the row count (9: 8 rows, not 6)
             declared: [1, 4, 9]   observed: [1, 4, 9]
 B2          AS-DECLARED  a row remembers no load numbers: loadsSeen is 1 for every row, so only the "2 of 2" check (4) breaks (the "1 of 2" check expects 1)
@@ -31,4 +35,4 @@ B6          AS-DECLARED  hostOf answers a non-empty string for a non-URL: check 
 B7          AS-DECLARED  keyOf returns an empty string for a non-URL: check 2 (the row for a console text line still exists, so checks 8 and 9 hold)
             declared: [2]   observed: [2]
 
-coverage: 17 of 17 runs (15 mutants, 2 controls); anchors unique and applied: 15 of 15; 17 of 17 behaved exactly as declared
+coverage: 19 of 19 runs (17 mutants, 2 controls); anchors unique and applied: 17 of 17; 19 of 19 behaved exactly as declared

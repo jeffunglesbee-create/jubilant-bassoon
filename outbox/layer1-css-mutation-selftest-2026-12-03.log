@@ -1,0 +1,23 @@
+control   AS-DECLARED  8 checks, all PASS
+W1        AS-DECLARED  the results guard is deleted: a spec with no results array now dies with a TypeError, and check 4 asserts the refusal BY NAME, so a crash does not pass for a refusal
+          declared: [4]   observed: [4]
+W2        AS-DECLARED  the Rule 99 regression: a missing results array is read as an empty one again, so a malformed report reads as "the test did not run" (no throw at all)
+          declared: [4]   observed: [4]
+W3        AS-DECLARED  every status is accepted: an unknown status (check 5) and a missing one (check 6) are no longer refused
+          declared: [5, 6]   observed: [5, 6]
+W4        AS-DECLARED  two tests under one id are accepted (the length test becomes "at least one"): check 7
+          declared: [7]   observed: [7]
+W5        AS-DECLARED  a test that never ran reads as an empty message instead of saying so: check 3
+          declared: [3]   observed: [3]
+W6        AS-DECLARED  a result with no error reads as an empty message instead of saying so: check 3
+          declared: [3]   observed: [3]
+W7        AS-DECLARED  the ANSI stripper is bypassed: the error line keeps its colour codes: check 3
+          declared: [3]   observed: [3]
+W8        AS-DECLARED  the status recorded is always "unexpected", whatever Playwright said: check 2 (the skipped and the expected rows)
+          declared: [2]   observed: [2]
+W9        AS-DECLARED  a leaf suite with no suites key is walked as if it had one: walk() crashes while the first report is built, before any check prints, so every check is broken (a crash, declared as such)
+          declared: [1, 2, 3, 4, 5, 6, 7, 8]   observed: [1, 2, 3, 4, 5, 6, 7, 8]
+W10       AS-DECLARED  the specs guard is deleted: a suite with no specs array dies with a TypeError, and check 8 asserts the refusal BY NAME
+          declared: [8]   observed: [8]
+
+coverage: 11 of 11 runs (10 mutants, 1 control); anchors unique and applied: 11 of 11; 11 of 11 behaved exactly as declared

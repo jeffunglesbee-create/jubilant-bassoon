@@ -1,7 +1,7 @@
 {
- "written": "2026-10-31",
+ "written": "2026-12-04",
  "heads": {
-  "jubilant-bassoon": "ba002242"
+  "jubilant-bassoon": "e011af80"
  },
  "repos": {
   "jubilant-bassoon": {
@@ -30,6 +30,7 @@
      "./src/legacy/field.js :: <div class=\"stream-row\">${window.innerWidth<=600?buildMobileSmartChip(g.streams):(_circadian==='PREVIEW'?streamsHTML(g.streams):streamsHTMLC",
      "./src/legacy/field.js :: await fetchStandingsForPrompt(topGame._sport || '').catch(()=>{});",
      "./src/legacy/field.js :: await reg.periodicSync.register('field-prewarm', { minInterval }).catch(() => {});",
+     "./src/legacy/field.js :: const _kickBackfill = () => runDramaBackfillDiscovery().catch(() => {});",
      "./src/legacy/field.js :: if (_dCard) { _dCard.removeAttribute('data-debrief-injected'); setTimeout(() => injectDebriefCards().catch(() => {}), 0); }",
      "./src/legacy/field.js :: if (eData?.state === 'in') injectLineupEdge(card, eData, sport).catch(()=>{});",
      "./src/legacy/field.js :: if (game?.sourceId) injectMLBPlatoon(card, eData, game).catch(()=>{});",
@@ -43,7 +44,6 @@
      "./src/legacy/field.js :: relayHealthCheck().catch(()=>{}); // RELAY health check — enables parallel NBA validation",
      "./src/legacy/field.js :: renderStakesBriefCard(card).catch(()=>{});",
      "./src/legacy/field.js :: renderWCTournamentBracket().catch(() => {});",
-     "./src/legacy/field.js :: runDramaBackfillDiscovery().catch(() => {});",
      "./src/legacy/field.js :: setTimeout(() => injectDebriefCards().catch(() => {}), 600);",
      "./src/legacy/field.js :: setTimeout(() => injectWikiChips().catch(() => {}), 1500); // wiki trending chips — guard unhandled rejection",
      "./src/legacy/field.js :: setTimeout(() => renderSeriesPreviewCard(card).catch(() => {}), delay);",
@@ -116,6 +116,10 @@
     ]
    },
    "suppressed": {
+    "|| []": [
+     "./outbox/layer-suites-probe-mutation-2026-12-03.mjs :: edits: [[\"      if (!Array.isArray(t.results)) throw new Error(`readReport: ${JSON.stringify(spec.title)} has no results array`);\\n      con",
+     "./outbox/layer1-css-mutation-selftest-2026-12-03.mjs :: edits: [[G_RESULTS, ''], [READ_LAST, 'error: resultMessage((t.results || [])[(t.results || []).length - 1])']], broken: [4] }, // absence-ok"
+    ],
     "catch-collapse": [
      "./scripts/mutate-forward-window-relay.mjs :: file: 'relay', anchor: REQ, replace: '      const res = await (globalThis.__relayQ = (globalThis.__relayQ || Promise.resolve()).catch(() => "
     ]

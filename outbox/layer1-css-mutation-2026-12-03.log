@@ -13,15 +13,15 @@ M-T2a     AS-DECLARED  the ambient panel is hidden in the 820-1199px bucket: T2-
             T2-01: Error: ambient panel at 1180px: {"top":0,"left":0,"bottom":0,"right":0,"width":0,"height":0,"display":"none"}
 M-T2b     AS-DECLARED  the 820-1199px bucket is made two columns instead of one: T2-02 fails (1180px is no longer one column) and L2-02 PASSES, which Playwright reports as unexpected, so the assertion can pass
           declared red: [L2-02, T2-02]   observed red: [L2-02, T2-02]
-            L2-02: 
+            L2-02: (no error: the test passed)
             T2-02: Error: second card top 248.9375 is not below the first card bottom 468.9375
 M-S1      AS-DECLARED  M-T2b with fadeIn starting 60px low, settleCards intact: both cards are measured at rest, L2-02 passes (unexpected under test.fail) and T2-02 fails, exactly as M-T2b
           declared red: [L2-02, T2-02]   observed red: [L2-02, T2-02]
-            L2-02: 
+            L2-02: (no error: the test passed)
             T2-02: Error: second card top 248.9375 is not below the first card bottom 468.9375
 M-S2      AS-DECLARED  M-S1 with settleCards neutralised: the second card is measured mid-entry, 30px+ below the first, so L2-02 stays an expected failure; only T2-02 is red. M-S1 against M-S2 differs in exactly the settle
           declared red: [T2-02]   observed red: [T2-02]
-            T2-02: Error: second card top 314.0304870605469 is not below the first card bottom 489.576171875
+            T2-02: Error: second card top 314.0316162109375 is not below the first card bottom 489.5823974609375
 M-D1      AS-DECLARED  the WHOLE FIELD left margin for the 380px panel is removed from #main at 1440px: D3-01
           declared red: [D3-01]   observed red: [D3-01]
             D3-01: Error: #main right edge 1440 reaches into the 380px panel (limit 1060)
