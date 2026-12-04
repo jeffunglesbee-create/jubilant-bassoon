@@ -161,11 +161,26 @@ async function domCase(browser, c) {
           mainRight: mr ? Math.round(mr.right) : null,
         };
       });
+      // A click that Playwright refuses is a FINDING, not the end of the case. The first line of its error says only "Timeout"; the lines after it
+      // (the "Call log") name what Playwright found: not visible, not stable, or "<element> intercepts pointer events". 2026-12-03 run 47231412923's
+      // artifact kept only the first line, so it recorded that the click timed out and not why. The log is Playwright's own verdict on whether a
+      // user's click would land, so it is recorded whole (16 lines, each cut at 240 characters).
+      const tryClick = async () => {
+        try { await page.click('#wf-toggle', { timeout: 5000 }); return { ok: true }; }
+        catch (e) { return { ok: false, log: String((e && e.message) || e).split('\n').slice(0, 16).map((l) => l.slice(0, 240)) }; }
+      };
       out.toggle = { before: await read() };
-      await page.click('#wf-toggle', { timeout: 5000 });
+      out.toggle.click1 = await tryClick();
       await page.waitForTimeout(400);
       out.toggle.afterClick = await read();
-      await page.click('#wf-toggle', { timeout: 5000 });
+      if (!out.toggle.click1.ok) {
+        // What the handler does when the click event is dispatched on the element itself, with no hit-testing: separates "the toggle does not work"
+        // from "something covers the toggle" (the call log above says which).
+        await page.evaluate(() => document.querySelector('#wf-toggle').click());
+        await page.waitForTimeout(400);
+        out.toggle.afterDispatchedClick = await read();
+      }
+      out.toggle.click2 = await tryClick();
       await page.waitForTimeout(400);
       out.toggle.afterSecondClick = await read();
     }
