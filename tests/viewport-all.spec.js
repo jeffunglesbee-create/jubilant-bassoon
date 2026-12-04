@@ -36,11 +36,31 @@ const IS_IPAD       = (id) => ['T1','T2'].includes(id);
 const IS_DESKTOP    = (id) => ['D1','D3'].includes(id);
 const IS_DESKTOP_WF = (id) => ['D2','D4'].includes(id);
 
-// awaitReady gates on window._fieldDataReady (set after first renderAll())
-// then buffers for async data (ESPN, relay overlay).
-async function awaitReady(page, bufferMs = 1500) {
+// awaitReady gates on window._fieldDataReady (set after the FIRST renderAll(), which is built from hardcoded data), then buffers
+// for async data (ESPN, relay overlay), then waits, bounded, for the cards the assertions read. The relay's schedule lands after
+// the first render: the desktop audits asserted with 0 game cards at that point (run 47175020328, D3 attempt 1), and run
+// 47300468101 read --cols as '' in WebKit while the same page gave '2' and '3' elsewhere. The wait is measured, not asserted: it
+// never throws on its bound (#2 asserts that cards render, and a throw here would turn every test on an empty slate red in
+// beforeEach), and each test records what it saw as the 'ready' annotation, which the JSON report carries per test. The cap is
+// 12 s because this hook shares the test's 30 s limit (viewport.playwright.config.js).
+// docs/CC-CMD-2026-12-04-viewport-all-spec-never-runs.md, Task 2b.
+async function awaitReady(page, bufferMs = 1500, cardWaitCapMs = 12000) {
   await page.waitForFunction(() => !!window._fieldDataReady, { timeout: 25000 });
   if (bufferMs > 0) await page.waitForTimeout(bufferMs);
+  const t0 = Date.now();
+  try {
+    await page.waitForFunction(() => document.querySelectorAll('.game-card').length > 0, null, { timeout: cardWaitCapMs, polling: 250 });
+  } catch (e) {
+    if (e.name !== 'TimeoutError') throw e;
+  }
+  const cardWaitMs = Date.now() - t0;
+  const seen = await page.evaluate(() => ({
+    cardsAtStart: document.querySelectorAll('.game-card').length,
+    hoverNone: matchMedia('(hover: none)').matches,
+    pointerCoarse: matchMedia('(pointer: coarse)').matches,
+    maxTouchPoints: navigator.maxTouchPoints,
+  }));
+  test.info().annotations.push({ type: 'ready', description: JSON.stringify({ ...seen, cardWaitMs }) });
 }
 
 // Capture uncaught JS errors during the page lifetime for assertion #1.
