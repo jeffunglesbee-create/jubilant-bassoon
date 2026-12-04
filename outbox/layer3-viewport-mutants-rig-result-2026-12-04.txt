@@ -1,0 +1,17 @@
+model page: index.html's <style> (244731 bytes), getPhoneCapability and initPhoneTier from src/legacy/field.js, one card; viewports read from field_browser.test.js: 414x896@3 667x375@1 932x430@1 1180x820@1, and 1280x720@1 for the F tests
+control as declared no script; red none (declared none); announced true
+N0      as declared a script that does nothing (the init-script path alone); red none (declared none); announced true; 1280x720@1 as the control left it
+V1      as declared P3-01: the page writes phone-large and it reads back as phone-standard; red P3-01 (declared P3-01); announced true; 1280x720@1 as the control left it
+V2      as declared L2-01: the page writes phone-landscape-wide and it reads back as phone-standard; red L2-01 (declared L2-01); announced true; 1280x720@1 as the control left it
+V3      as declared P3-01: window.devicePixelRatio reads 1, so the page's own getPhoneCapability cannot answer phone-large; red P3-01 (declared P3-01); announced true; 1280x720@1 as the control left it
+V4      as declared P3-02, L2-03: every .venue-line is display:none at every viewport; red P3-02 L2-03 (declared P3-02 L2-03); announced true
+V5      as declared P3-02: every .venue-line is display:none up to 500px wide (P3, 414); red P3-02 (declared P3-02); announced true; 1280x720@1 as the control left it
+V6      as declared L2-03: every .venue-line is display:none from 900px to 1000px wide (L2, 932); red L2-03 (declared L2-03); announced true; 1280x720@1 as the control left it
+V7      as declared P3-04, L1-02, L2-04, T2-03: every .card-drama-line is display:none at every viewport; red P3-04 L1-02 L2-04 T2-03 (declared P3-04 L1-02 L2-04 T2-03); announced true
+V8      as declared P3-04: every .card-drama-line is display:none up to 500px wide (P3, 414); red P3-04 (declared P3-04); announced true; 1280x720@1 as the control left it
+V9      as declared L1-02: every .card-drama-line is display:none from 600px to 800px wide (L1, 667); red L1-02 (declared L1-02); announced true; 1280x720@1 as the control left it
+V10     as declared L2-04: every .card-drama-line is display:none from 900px to 1000px wide (L2, 932); red L2-04 (declared L2-04); announced true; 1280x720@1 as the control left it
+V11     as declared T2-03: every .card-drama-line is display:none from 1100px to 1200px wide (T2, 1180); red T2-03 (declared T2-03); announced true; 1280x720@1 as the control left it
+V12     as declared the six line tests: both lines are visibility:hidden at every viewport; red P3-02 P3-04 L1-02 L2-03 L2-04 T2-03 (declared P3-02 P3-04 L1-02 L2-03 L2-04 T2-03); announced true
+V13     as declared the six line tests: both lines have no height at every viewport; red P3-02 P3-04 L1-02 L2-03 L2-04 T2-03 (declared P3-02 P3-04 L1-02 L2-03 L2-04 T2-03); announced true
+coverage: 15 of 15 variants as declared (the control, N0 and 13 mutants); 4 viewports x 15 variants read on a model page; tests shown red by an as-declared mutant: 8 of 8 (P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03); not shown: none

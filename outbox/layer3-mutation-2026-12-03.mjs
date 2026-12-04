@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Layer 3 mutation harness (Rule 90, MUTATE-FIRST-A): each Layer 3 assertion changed by docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md (F02 and F03 and F10's attribution of non-2xx
-// responses, F04, F05, F06, F14) is run against the DEPLOYED page with ONE script added to it, and must go red on exactly the edit that breaks what it asserts. A check that has only
+// responses, F04, F05, F06, F14, and the eight live viewport tests of Task 2: P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03) is run against the DEPLOYED page with ONE script added to it, and must go red on exactly the edit that breaks what it asserts. A check that has only
 // ever passed has proven nothing.
 //
 //   node outbox/layer3-mutation-2026-12-03.mjs --self-test                         no network, no browser (the engine: report reading, announcements, judging, the wrapper, the test file's coupling, the workflow copy)
@@ -9,7 +9,7 @@
 // HOW (revision 3, 2026-12-04). field_browser.test.js reads LAYER3_MUTANT and LAYER3_MUTANT_SCRIPT (unset in CI, where the suite tests the deployed URL as it always did). When they are set
 // it registers, for every test: a page.addInitScript of the mutant (it runs before ANY script of the page, on every navigation, whether the network or the service worker served the
 // document), a forward of the mutant's one console line to the test's stdout, and a page.route for the two paths the status mutants request. This harness runs `playwright test
-// field_browser.test.js --grep <the seven tests> --retries=0` once per mutant, so a red test is reported on its first attempt and none is hidden as flaky. First a CONTROL (the same
+// field_browser.test.js --grep <the tests under mutation> --retries=0` once per mutant, so a red test is reported on its first attempt and none is hidden as flaky. First a CONTROL (the same
 // registration, no script) and a NOOP mutant (a script that does nothing, which proves the init-script path alone turns nothing red).
 //
 // WHY NOT A COPY. Revisions 1 and 2 served a copy of the deployed page from http://127.0.0.1:PORT. Runs 47284449997 and 47286122151 found the control red on F02 F03 F04 F10 while the real Layer 3
@@ -18,7 +18,7 @@
 // tests a different page. NOT shown: why those two hosts refuse that origin (an allow-list, or an error answer without the header); the cause does not need it, the origin does.
 //
 // DECLARED BEFORE THE FIRST RUN OF REVISION 3 (from what each assertion reads, not from output; a mismatch is investigated, never re-declared, and the first run's files are kept). A mutant's
-// `red` is the EXACT set of the seven tests that must be red; skipped is NOT red (a test that skipped caught nothing). A test that is red in the control cannot be judged: its mutants are
+// `red` is the EXACT set of the tests under mutation that must be red; skipped is NOT red (a test that skipped caught nothing). A test that is red in the control cannot be judged: its mutants are
 // reported NOT JUDGED and the run fails, with the control's red tests named. NEW AT REVISION 3: a test that ran (passed, or red) without printing the mutant's announcement did not run the
 // mutant, so it shows nothing about it: the verdict is NOT APPLIED and the run fails. A skipped test needs no announcement (it caught nothing either way). Declared from the mechanism:
 //   control  no test red; F05 and F14 may skip (they need a card and a free game). Basis: run 47286109787 passed the real suite on this URL the same hour. The registration adds a route for
@@ -26,7 +26,22 @@
 //   N0       as the control, and every test that ran announces N0.
 //   A to K   the `red` sets in MUTANTS below, unchanged from revisions 1 and 2: each rests on what the assertion reads, which this revision does not change.
 //   B and C  ask page.route for 503 and 404. page.route does not see a request the SERVICE WORKER answers; sw.js answers only the shell and six API hosts, and in a fresh browser nothing controls
-//            the page at document start, where the mutants fire, so a /__mutant request reaches the route in every test that loads the page once (each of the seven does).
+//            the page at document start, where the mutants fire, so a /__mutant request reaches the route in every test that loads the page once (each test under mutation does).
+//
+// REVISION 4 (2026-12-04): the eight live viewport tests join the table (masked-reds CC-CMD, Task 2 and Done condition 4). They had no mutant, and the comment above their group in field_browser.test.js
+// said they had. V1 to V13 and their `red` sets were declared BEFORE their first run, from what each assertion reads and what the page's own rules do (index.html's `[data-phone-tier=...]` rules set
+// font-size, padding and the card grid and hide nothing, read 2026-12-04; `.venue-line` and `.card-drama-line` are hidden only by the mutants' own rules), not from output. The eight run at four viewports
+// (P3 414x896 at DPR 3, L1 667x375, L2 932x430, T2 1180x820); the seven F tests run at the Desktop Chrome default, 1280x720, which is outside every media window below.
+//   V1 V2   the tier the page writes is read back as phone-standard (a MutationObserver rewrites it in the microtask after the page's own write, and a test's read is a separate task, so it cannot see
+//           the page's value): P3-01 for phone-large, L2-01 for phone-landscape-wide. Each test is shown to check ITS tier, not any tier.
+//   V3      window.devicePixelRatio reads 1, so the page's OWN getPhoneCapability (the only reader of it in field.js besides a debug line) cannot answer phone-large: P3-01. The defect the old test had.
+//   V4 V7   every .venue-line (V4) or .card-drama-line (V7) is display:none at every viewport: the venue tests P3-02 L2-03, the drama tests P3-04 L1-02 L2-04 T2-03.
+//   V5 V6   the venue lines are hidden in ONE viewport's width window (up to 500px: P3 only; 900 to 1000px: L2 only): the venue test that runs there, and no other.
+//   V8 V11  the same for the drama lines, one window per viewport (up to 500px: P3; 600 to 800px: L1; 900 to 1000px: L2; 1100 to 1200px: T2). A test registered at the wrong viewport would not go
+//           red under its own window's mutant, and nothing else shows it.
+//   V12 V13 both lines are visibility:hidden (V12) or have no height (V13): the other two clauses of the shown predicate (`display` is V4 and V7), so each clause is load-bearing.
+// A viewport test whose page carries no line SKIPS (that is data, not layout). Skipped is not red, so a day with no `.card-drama-line` shows the drama tests NOT red and the run fails with the coverage line
+// naming them (Rule 91): re-run on a day that has one. Control, 2026-12-04 10:47Z (run 47318025562, job 144993235389): all eight passed, none skipped.
 //
 // Every injected script is classic JavaScript that runs in the top frame before the page's module script. NOT covered, stated so the gap is not inferred away (Rule 91): these are edits to the
 // page's BEHAVIOUR as a test sees it (a request, a console line, an error record, what is drawn in #field-arb and in the chips), not edits to field.js's source, so they show that each
@@ -41,7 +56,9 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 
 export const LIVE_ORIGIN = 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
-export const TESTS = ['F02', 'F03', 'F04', 'F05', 'F06', 'F10', 'F14'];
+export const TESTS = ['F02', 'F03', 'F04', 'F05', 'F06', 'F10', 'F14', 'P3-01', 'P3-02', 'P3-04', 'L1-02', 'L2-01', 'L2-03', 'L2-04', 'T2-03'];
+// The id at the start of a spec's title: F02 or S02b (a letter, two digits, an optional suffix) or P3-01 (the viewport tests: a letter, a digit, a hyphen, two digits). One pattern for every reader.
+export const SPEC_ID = /^([FS]\d\d\w?|[PLT]\d-\d\d)\b/;
 const TEST_FILE = 'field_browser.test.js';
 // The coupling with the test file's registration (checked by the self-test, proven by the runner): the two variables it reads, and the line a mutant's script prints once it has run.
 export const ENV_MUTANT = 'LAYER3_MUTANT';
@@ -52,6 +69,14 @@ export const MARK = '[layer3-mutant]';
 const arb = (inner) => `setInterval(function(){var e=document.getElementById('field-arb');if(e){e.style.display='block';e.innerHTML='${inner}';}},50);`;
 const pushError = (fn) => `setTimeout(function(){(window._fieldErrors=window._fieldErrors||[]).push({fn:'${fn}',msg:'mutant'});},2000);`;
 const GOOD_BAR = '<div class="arb-header">Watch Free Tonight</div><div class="arb-row">r</div>';
+// Revision 4 (the eight live viewport tests; see the header). A style rule is a constructed stylesheet adopted by the document: it needs no <head> (an init script runs before the document has one),
+// and the page never assigns document.adoptedStyleSheets (field.js has no such line, read 2026-12-04), so nothing of the page's replaces it. `html body` raises the selector over the page's own rules.
+const sheet = (css) => `var s=new CSSStyleSheet();s.replaceSync(${JSON.stringify(css)});document.adoptedStyleSheets=document.adoptedStyleSheets.concat([s]);`;
+const hide = (selector, media) => sheet(media ? `@media ${media}{html body ${selector}{display:none !important}}` : `html body ${selector}{display:none !important}`);
+// The page writes the tier into data-phone-tier on <body>. The observer rewrites it in the microtask after each write, so a test's read (a separate task) never sees the page's own value.
+const retier = (from, to) => `new MutationObserver(function(){var b=document.body;if(b&&b.dataset.phoneTier===${JSON.stringify(from)})b.dataset.phoneTier=${JSON.stringify(to)};}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-phone-tier']});`;
+const LINES = 'html body .venue-line,html body .card-drama-line';
+const WIDTH = { p3: '(max-width:500px)', l1: '(min-width:600px) and (max-width:800px)', l2: '(min-width:900px) and (max-width:1000px)', t2: '(min-width:1100px) and (max-width:1200px)' };
 export const MUTANTS = [
   { id: 'N0', what: 'a script that does nothing (the init-script path alone)', snippet: 'void 0;', red: [] },
   { id: 'A', what: 'F02: a request to a host that does not resolve (requestfailed)', snippet: "fetch('https://mutant-nxdomain.invalid/x').catch(function(){});", red: ['F02'] },
@@ -65,6 +90,20 @@ export const MUTANTS = [
   { id: 'I', what: 'F05: every broadcast chip says nothing', snippet: "new MutationObserver(function(){document.querySelectorAll('.stream-chip').forEach(function(c){if(c.textContent)c.textContent='';});}).observe(document,{subtree:true,childList:true,characterData:true});", red: ['F05'] },
   { id: 'J', what: 'F14: the free row counts 0 games (the bar is otherwise well formed, so F06 stays green)', snippet: arb(`${GOOD_BAR}<div class="arb-free"><strong>0 games FREE tonight</strong></div>`), red: ['F14'] },
   { id: 'K', what: 'F14: the free row does not read "N games FREE tonight"', snippet: arb(`${GOOD_BAR}<div class="arb-free"><strong>many games FREE tonight</strong></div>`), red: ['F14'] },
+  // REVISION 4: the eight live viewport tests. `red` is declared from the mechanism in the header, before the first run.
+  { id: 'V1', what: 'P3-01: the page writes phone-large and it reads back as phone-standard', snippet: retier('phone-large', 'phone-standard'), red: ['P3-01'] },
+  { id: 'V2', what: 'L2-01: the page writes phone-landscape-wide and it reads back as phone-standard', snippet: retier('phone-landscape-wide', 'phone-standard'), red: ['L2-01'] },
+  { id: 'V3', what: "P3-01: window.devicePixelRatio reads 1, so the page's own getPhoneCapability cannot answer phone-large", snippet: "Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1;},configurable:true});", red: ['P3-01'] },
+  { id: 'V4', what: 'P3-02, L2-03: every .venue-line is display:none at every viewport', snippet: hide('.venue-line'), red: ['P3-02', 'L2-03'] },
+  { id: 'V5', what: 'P3-02: every .venue-line is display:none up to 500px wide (P3, 414)', snippet: hide('.venue-line', WIDTH.p3), red: ['P3-02'] },
+  { id: 'V6', what: 'L2-03: every .venue-line is display:none from 900px to 1000px wide (L2, 932)', snippet: hide('.venue-line', WIDTH.l2), red: ['L2-03'] },
+  { id: 'V7', what: 'P3-04, L1-02, L2-04, T2-03: every .card-drama-line is display:none at every viewport', snippet: hide('.card-drama-line'), red: ['P3-04', 'L1-02', 'L2-04', 'T2-03'] },
+  { id: 'V8', what: 'P3-04: every .card-drama-line is display:none up to 500px wide (P3, 414)', snippet: hide('.card-drama-line', WIDTH.p3), red: ['P3-04'] },
+  { id: 'V9', what: 'L1-02: every .card-drama-line is display:none from 600px to 800px wide (L1, 667)', snippet: hide('.card-drama-line', WIDTH.l1), red: ['L1-02'] },
+  { id: 'V10', what: 'L2-04: every .card-drama-line is display:none from 900px to 1000px wide (L2, 932)', snippet: hide('.card-drama-line', WIDTH.l2), red: ['L2-04'] },
+  { id: 'V11', what: 'T2-03: every .card-drama-line is display:none from 1100px to 1200px wide (T2, 1180)', snippet: hide('.card-drama-line', WIDTH.t2), red: ['T2-03'] },
+  { id: 'V12', what: 'the six line tests: both lines are visibility:hidden at every viewport', snippet: sheet(`${LINES}{visibility:hidden !important}`), red: ['P3-02', 'P3-04', 'L1-02', 'L2-03', 'L2-04', 'T2-03'] },
+  { id: 'V13', what: 'the six line tests: both lines have no height at every viewport', snippet: sheet(`${LINES}{height:0 !important;min-height:0 !important;max-height:0 !important;padding:0 !important;margin:0 !important;border:0 !important;overflow:hidden !important}`), red: ['P3-02', 'P3-04', 'L1-02', 'L2-03', 'L2-04', 'T2-03'] },
 ];
 
 // ── the mutant's script (revision 3) ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -83,7 +122,7 @@ export function redTests(report) {
   const out = new Map();
   const walk = (s) => {
     for (const spec of s.specs || []) {
-      const m = /^([FS]\d\d\w?)\b/.exec(spec.title);
+      const m = SPEC_ID.exec(spec.title);
       const t = spec.tests && spec.tests[0];
       if (m && t) out.set(m[1], STATUS[t.status] || `unknown:${t.status}`);
     }
@@ -114,7 +153,7 @@ export function redReasons(report) {
   while (stack.length) {
     const s = stack.pop();
     for (const spec of s.specs || []) {
-      const m = /^([FS]\d\d\w?)\b/.exec(spec.title);
+      const m = SPEC_ID.exec(spec.title);
       const t = spec.tests && spec.tests[0];
       if (m && t && t.status === 'unexpected') out.set(m[1], reasonOf(t));
     }
@@ -134,7 +173,7 @@ export function appliedIds(report) {
   const out = new Map();
   const visit = (s) => {
     for (const spec of s.specs || []) {
-      const m = /^([FS]\d\d\w?)\b/.exec(spec.title);
+      const m = SPEC_ID.exec(spec.title);
       const t = spec.tests && spec.tests[0];
       if (!m || !t) continue;
       const texts = Array.isArray(t.results) ? t.results.flatMap((r) => r.stdout.map((o) => o.text)) : [];
@@ -355,6 +394,32 @@ async function selfTest() {
     return rdA.applied.get('F06').has('X') && rdA.observed.get('F06') === 'passed';
   });
 
+  // revision 4: the ids of the eight viewport tests (a letter, a digit, a hyphen, two digits) are read by every function that reads a spec's title, from one pattern (SPEC_ID)
+  const vspec = (title, status, stdout) => ({ title, tests: [{ status, results: [{ status: status === 'unexpected' ? 'failed' : 'passed', error: { message: 'why' }, stdout }] }] });
+  const repV = { errors: [], suites: [{ title: 'f', specs: [], suites: [{ title: 'Viewport contracts on live data', specs: [], suites: [
+    { title: 'P3', specs: [vspec('P3-01 — a', 'unexpected', [line('X')]), vspec('P3-02 — b', 'expected', [line('X')])], suites: [] },
+    { title: 'L1', specs: [vspec('L1-02 — c', 'skipped', [])], suites: [] },
+    { title: 'L2', specs: [vspec('L2-01 — d', 'unexpected', [line('X')]), vspec('L2-03 — e', 'expected', [line('X')]), vspec('L2-04 — f', 'flaky', [line('X')])], suites: [] },
+    { title: 'T2', specs: [vspec('T2-03 — g', 'expected', [line('X')])], suites: [] },
+  ] }] }] };
+  check('viewport ids: redTests reads P3-01 to T2-03 at every depth, one status each', () => {
+    const v = redTests(repV);
+    return v.get('P3-01') === 'red' && v.get('P3-02') === 'passed' && v.get('L1-02') === 'skipped' && v.get('L2-01') === 'red' && v.get('L2-03') === 'passed' && v.get('L2-04') === 'flaky' && v.get('T2-03') === 'passed' && v.size === 7;
+  });
+  check('viewport ids: redReasons reads them, and only the red ones have a reason', () => {
+    const v = redReasons(repV);
+    return v.size === 2 && v.get('P3-01') === 'why' && v.get('L2-01') === 'why';
+  });
+  check('viewport ids: appliedIds reads what each announced', () => {
+    const v = appliedIds(repV);
+    return v.size === 7 && ['P3-01', 'P3-02', 'L2-01', 'L2-03', 'L2-04', 'T2-03'].every((id) => v.get(id).has('X')) && v.get('L1-02').size === 0;
+  });
+  check('viewport ids: SPEC_ID takes the id at the start of a title, and nothing that is not one', () => {
+    const taken = (t) => { const r = SPEC_ID.exec(t); return r ? r[1] : null; };
+    return TESTS.every((id) => taken(`${id} — x`) === id) && taken('S02b — x') === 'S02b'
+      && ['P3-1 — x', 'P3-001 — x', 'p3-01 — x', 'P301 — x', 'X3-01 — x', 'F2 — x'].every((t) => taken(t) === null);
+  });
+
   // the mutant's script, run the way a browser runs it: in a context that has a window, and a console that records
   const runScript = (script, win) => { const logs = []; let threw = false; try { vm.runInNewContext(script, { window: win, console: { log: (x) => logs.push(x) } }); } catch { threw = true; } return { logs, threw }; };
   const topWin = {}; topWin.top = topWin;
@@ -385,8 +450,8 @@ async function selfTest() {
   check('test file: LIVE_URL is read from its constant and from nothing else', () => liveUrlOf("const LIVE_URL    = 'https://a.example';\nconst OTHER = 'https://b.example';") === 'https://a.example' && liveUrlOf("const OTHER = 'https://b.example';") === null);
 
   // the mutants' own shape
-  check('mutants: ids are unique and every declared red test is one of the seven', new Set(MUTANTS.map((x) => x.id)).size === MUTANTS.length && MUTANTS.every((x) => x.red.every((t) => TESTS.includes(t))));
-  check('mutants: every one of the seven tests is declared red by at least one mutant', TESTS.every((t) => MUTANTS.some((x) => x.red.includes(t))));
+  check('mutants: ids are unique and every declared red test is one of the tests under mutation', new Set(MUTANTS.map((x) => x.id)).size === MUTANTS.length && MUTANTS.every((x) => x.red.every((t) => TESTS.includes(t))));
+  check('mutants: every test under mutation is declared red by at least one mutant', TESTS.every((t) => MUTANTS.some((x) => x.red.includes(t))));
   check('mutants: every snippet wraps into a script that parses', () => MUTANTS.every((x) => { try { new vm.Script(wrapSnippet(x.id, x.snippet)); return true; } catch { return false; } }));
 
   // workflow copy fidelity (only where both workflow files exist: the self-test also runs from a tree without the new one)

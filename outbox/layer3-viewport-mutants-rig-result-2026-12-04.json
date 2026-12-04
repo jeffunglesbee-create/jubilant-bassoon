@@ -1,0 +1,489 @@
+{
+  "viewports": [
+    "414x896@3",
+    "667x375@1",
+    "932x430@1",
+    "1180x820@1"
+  ],
+  "cases": [
+    {
+      "id": "P3-01",
+      "kind": "expectTier",
+      "arg": "phone-large",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "dpr": 3
+      }
+    },
+    {
+      "id": "P3-02",
+      "kind": "expectLineShown",
+      "arg": ".venue-line",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "dpr": 3
+      }
+    },
+    {
+      "id": "P3-04",
+      "kind": "expectLineShown",
+      "arg": ".card-drama-line",
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "dpr": 3
+      }
+    },
+    {
+      "id": "L1-02",
+      "kind": "expectLineShown",
+      "arg": ".card-drama-line",
+      "viewport": {
+        "width": 667,
+        "height": 375,
+        "dpr": 1
+      }
+    },
+    {
+      "id": "L2-01",
+      "kind": "expectTier",
+      "arg": "phone-landscape-wide",
+      "viewport": {
+        "width": 932,
+        "height": 430,
+        "dpr": 1
+      }
+    },
+    {
+      "id": "L2-03",
+      "kind": "expectLineShown",
+      "arg": ".venue-line",
+      "viewport": {
+        "width": 932,
+        "height": 430,
+        "dpr": 1
+      }
+    },
+    {
+      "id": "L2-04",
+      "kind": "expectLineShown",
+      "arg": ".card-drama-line",
+      "viewport": {
+        "width": 932,
+        "height": 430,
+        "dpr": 1
+      }
+    },
+    {
+      "id": "T2-03",
+      "kind": "expectLineShown",
+      "arg": ".card-drama-line",
+      "viewport": {
+        "width": 1180,
+        "height": 820,
+        "dpr": 1
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": "control",
+      "what": "no script",
+      "declared": [],
+      "predictedRed": [],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": false,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "N0",
+      "what": "a script that does nothing (the init-script path alone)",
+      "declared": [],
+      "predictedRed": [],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V1",
+      "what": "P3-01: the page writes phone-large and it reads back as phone-standard",
+      "declared": [
+        "P3-01"
+      ],
+      "predictedRed": [
+        "P3-01"
+      ],
+      "status": {
+        "P3-01": "red",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V2",
+      "what": "L2-01: the page writes phone-landscape-wide and it reads back as phone-standard",
+      "declared": [
+        "L2-01"
+      ],
+      "predictedRed": [
+        "L2-01"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "red",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V3",
+      "what": "P3-01: window.devicePixelRatio reads 1, so the page's own getPhoneCapability cannot answer phone-large",
+      "declared": [
+        "P3-01"
+      ],
+      "predictedRed": [
+        "P3-01"
+      ],
+      "status": {
+        "P3-01": "red",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V4",
+      "what": "P3-02, L2-03: every .venue-line is display:none at every viewport",
+      "declared": [
+        "P3-02",
+        "L2-03"
+      ],
+      "predictedRed": [
+        "P3-02",
+        "L2-03"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "red",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "red",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": false,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V5",
+      "what": "P3-02: every .venue-line is display:none up to 500px wide (P3, 414)",
+      "declared": [
+        "P3-02"
+      ],
+      "predictedRed": [
+        "P3-02"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "red",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V6",
+      "what": "L2-03: every .venue-line is display:none from 900px to 1000px wide (L2, 932)",
+      "declared": [
+        "L2-03"
+      ],
+      "predictedRed": [
+        "L2-03"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "red",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V7",
+      "what": "P3-04, L1-02, L2-04, T2-03: every .card-drama-line is display:none at every viewport",
+      "declared": [
+        "P3-04",
+        "L1-02",
+        "L2-04",
+        "T2-03"
+      ],
+      "predictedRed": [
+        "P3-04",
+        "L1-02",
+        "L2-04",
+        "T2-03"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "red",
+        "L1-02": "red",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "red",
+        "T2-03": "red"
+      },
+      "announced": true,
+      "windowed": false,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V8",
+      "what": "P3-04: every .card-drama-line is display:none up to 500px wide (P3, 414)",
+      "declared": [
+        "P3-04"
+      ],
+      "predictedRed": [
+        "P3-04"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "red",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V9",
+      "what": "L1-02: every .card-drama-line is display:none from 600px to 800px wide (L1, 667)",
+      "declared": [
+        "L1-02"
+      ],
+      "predictedRed": [
+        "L1-02"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "red",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V10",
+      "what": "L2-04: every .card-drama-line is display:none from 900px to 1000px wide (L2, 932)",
+      "declared": [
+        "L2-04"
+      ],
+      "predictedRed": [
+        "L2-04"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "red",
+        "T2-03": "passed"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V11",
+      "what": "T2-03: every .card-drama-line is display:none from 1100px to 1200px wide (T2, 1180)",
+      "declared": [
+        "T2-03"
+      ],
+      "predictedRed": [
+        "T2-03"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "red"
+      },
+      "announced": true,
+      "windowed": true,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V12",
+      "what": "the six line tests: both lines are visibility:hidden at every viewport",
+      "declared": [
+        "P3-02",
+        "P3-04",
+        "L1-02",
+        "L2-03",
+        "L2-04",
+        "T2-03"
+      ],
+      "predictedRed": [
+        "P3-02",
+        "P3-04",
+        "L1-02",
+        "L2-03",
+        "L2-04",
+        "T2-03"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "red",
+        "P3-04": "red",
+        "L1-02": "red",
+        "L2-01": "passed",
+        "L2-03": "red",
+        "L2-04": "red",
+        "T2-03": "red"
+      },
+      "announced": true,
+      "windowed": false,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    },
+    {
+      "id": "V13",
+      "what": "the six line tests: both lines have no height at every viewport",
+      "declared": [
+        "P3-02",
+        "P3-04",
+        "L1-02",
+        "L2-03",
+        "L2-04",
+        "T2-03"
+      ],
+      "predictedRed": [
+        "P3-02",
+        "P3-04",
+        "L1-02",
+        "L2-03",
+        "L2-04",
+        "T2-03"
+      ],
+      "status": {
+        "P3-01": "passed",
+        "P3-02": "red",
+        "P3-04": "red",
+        "L1-02": "red",
+        "L2-01": "passed",
+        "L2-03": "red",
+        "L2-04": "red",
+        "T2-03": "red"
+      },
+      "announced": true,
+      "windowed": false,
+      "defaultKept": true,
+      "failed": [],
+      "ok": true
+    }
+  ],
+  "coverage": "coverage: 15 of 15 variants as declared (the control, N0 and 13 mutants); 4 viewports x 15 variants read on a model page; tests shown red by an as-declared mutant: 8 of 8 (P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03); not shown: none",
+  "ok": true
+}
