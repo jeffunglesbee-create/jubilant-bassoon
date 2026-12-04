@@ -1,0 +1,10 @@
+PASS  wiring: the dom probe completes with all 7 cases and the capture attached in all 7
+PASS  wiring: every dom case carries the three /fd/ requests with the outcome and call site the page produced
+PASS  wiring: the dom roll-up says 21 requests (7 failed, 14 responded) in 7 of 7 loads, and the coverage line ends with it
+PASS  wiring: the dom run log prints one fd: line per request, with the CORS error of the blocked one
+PASS  wiring: Playwright and the protocol agree on how many requests there were, and only the protocol says why the blocked one failed
+PASS  wiring: the attribution probe runs f02, f03 and f10, each with the three requests, its ready time and a roll-up in the coverage line
+PASS  wiring: the f02, f03 and f10 windows are the ones field_browser.test.js uses
+PASS  wiring: when the capture cannot attach, the dom probe says so in every case, reports 0 of 7, and exits 2
+
+coverage: 8 of 8 wiring checks passed, over 7 dom cases, 3 attribution loads and 1 run with the capture refused

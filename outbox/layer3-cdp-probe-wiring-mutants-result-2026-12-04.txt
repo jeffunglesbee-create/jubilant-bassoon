@@ -1,0 +1,27 @@
+control   AS-DECLARED  8 checks, all PASS
+P1        AS-DECLARED  domCase attaches the capture after page.goto: the request sent at parse time is missed
+          declared: [Playwright and the protocol agree on how | every dom case carries the three /fd/ re | the dom roll-up says 21 requests (7 fail | the dom run log prints one fd: line per ]
+          observed: [Playwright and the protocol agree on how | every dom case carries the three /fd/ re | the dom roll-up says 21 requests (7 fail | the dom run log prints one fd: line per ]
+P2        AS-DECLARED  domCase does not store the rows the capture returns
+          declared: [Playwright and the protocol agree on how | every dom case carries the three /fd/ re | the dom probe completes with all 7 cases | the dom roll-up says 21 requests (7 fail | the dom run log prints one fd: line per ]
+          observed: [Playwright and the protocol agree on how | every dom case carries the three /fd/ re | the dom probe completes with all 7 cases | the dom roll-up says 21 requests (7 fail | the dom run log prints one fd: line per ]
+P3        AS-DECLARED  probeDom reports complete without asking whether the capture was attached
+          declared: [when the capture cannot attach, the dom ]
+          observed: [when the capture cannot attach, the dom ]
+P4        AS-DECLARED  probeDom leaves the CDP roll-up out of its coverage line
+          declared: [the dom roll-up says 21 requests (7 fail | when the capture cannot attach, the dom ]
+          observed: [the dom roll-up says 21 requests (7 fail | when the capture cannot attach, the dom ]
+P5        AS-DECLARED  a case whose capture could not be attached prints nothing about it
+          declared: [when the capture cannot attach, the dom ]
+          observed: [when the capture cannot attach, the dom ]
+P6        AS-DECLARED  the attribution variants are the old two: f02 is not run
+          declared: [the attribution probe runs f02, f03 and ]
+          observed: [the attribution probe runs f02, f03 and ]
+P7        AS-DECLARED  the f02 window is 3000 ms, not the 4000 ms F02 waits
+          declared: [the f02, f03 and f10 windows are the one]
+          observed: [the f02, f03 and f10 windows are the one]
+P8        AS-DECLARED  an attribution load no longer records when the page was ready
+          declared: [the attribution probe runs f02, f03 and ]
+          observed: [the attribution probe runs f02, f03 and ]
+
+coverage: 9 of 9 runs (8 mutants of the probe's wiring, 1 control); anchors unique and applied: 9 of 9; 9 of 9 behaved exactly as declared; the proof has 8 checks

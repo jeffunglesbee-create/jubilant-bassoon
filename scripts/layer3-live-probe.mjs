@@ -100,6 +100,21 @@ async function launch() {
   return chromium.launch(exe ? { executablePath: exe } : {});
 }
 
+// The DevTools-protocol capture of the /fd/ requests (scripts/layer3-cdp-capture.mjs): what Chromium says about each one, which Playwright's events cannot (a blocked read emits no
+// 'response' and its 'requestfailed' says only ERR_FAILED). Attached BEFORE navigation. Imported when first needed, not at the top of the file: the --self-test mutation harness
+// (outbox/layer3-live-probe-selftest-mutation-2026-12-04.mjs) copies THIS file alone into a temp directory, where a static import would not resolve.
+// Returns the function that ends the capture and hands back { rows, coverage, raw }.
+async function startFdCapture(ctx, page, t0) {
+  const mod = await import('./layer3-cdp-capture.mjs');
+  const cap = await mod.attachCapture(ctx, page, { match: FD_TRACE, t0, max: 80 });
+  return async () => {
+    const summary = cap.summary();
+    await cap.detach();
+    return { rows: summary.rows, coverage: mod.cdpCoverage(summary), raw: cap.router.raw };
+  };
+}
+const oneLine = (e) => String((e && e.message) || e).split('\n')[0].slice(0, 200);
+
 // ── probe: dom ────────────────────────────────────────────────────────────────────────────────────────────────────
 async function domCase(browser, c) {
   const ctx = await browser.newContext({ viewport: { width: c.w, height: c.h }, deviceScaleFactor: c.dpr });
@@ -111,6 +126,9 @@ async function domCase(browser, c) {
   // time. F04 reads the list 2 s after the ready sentinel; the facts below are read after the first card and 3 s more.
   const t0 = Date.now();
   const at = () => Date.now() - t0;
+  // 2026-12-04, docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md section 2, Task 2a: the protocol's own account of each /fd/ request, next to Playwright's (fdTrace below).
+  let finishCapture = null;
+  try { finishCapture = await startFdCapture(ctx, page, t0); } catch (e) { out.fdCdpError = oneLine(e); }
   const fdTrace = [];
   const consoleErrors = [];
   let statusLines = 0;
@@ -235,6 +253,9 @@ async function domCase(browser, c) {
     out.fdTrace = fdTrace;
     out.consoleErrors = consoleErrors;
     out.statusLines = statusLines;
+    if (finishCapture) {
+      try { const r = await finishCapture(); out.fdCdp = r.rows; out.fdCdpCoverage = r.coverage; out.fdCdpRaw = r.raw; } catch (e) { out.fdCdpError = oneLine(e); }
+    }
     await ctx.close();
   }
   return out;
@@ -246,14 +267,28 @@ async function probeDom() {
   for (const c of DOM_CASES) cases.push(await domCase(browser, c));
   await browser.close();
   const done = cases.filter((c) => c.ok).length;
-  return { probe: 'layer3-dom-probe', liveUrl: LIVE_URL, cases, coverage: `coverage: ${done} of ${DOM_CASES.length} viewport cases completed (${cases.filter((c) => !c.ok).map((c) => c.id).join(', ') || 'none cut short'})`, complete: done === DOM_CASES.length };
+  const { cdpRollup } = await import('./layer3-cdp-capture.mjs');
+  const roll = cdpRollup(cases);
+  return {
+    probe: 'layer3-dom-probe', liveUrl: LIVE_URL, cases, cdp: roll.line,
+    coverage: `coverage: ${done} of ${DOM_CASES.length} viewport cases completed (${cases.filter((c) => !c.ok).map((c) => c.id).join(', ') || 'none cut short'}); ${roll.line}`,
+    complete: done === DOM_CASES.length && roll.complete,
+  };
 }
 
 // ── probe: attribution ────────────────────────────────────────────────────────────────────────────────────────────
+// What each test waits after the ready sentinel: F02 awaitReady(page, 4000), F03 3000, F10 500 (the /fd/ request goes out about 3 s after it, so F02 and F03 can see it and F10 cannot).
+// 2026-12-04: f02 joined the variants; the /fd/matches failure the suite may now be red on is F02's to see.
+const BUFFER_MS = { f02: 4000, f03: 3000, f10: 500 };
+export const ATTRIBUTION_VARIANTS = Object.keys(BUFFER_MS);
+
 async function attributionLoad(browser, variant, rep) {
   const ctx = await browser.newContext(); // fresh storage, no service worker: a first visit, like each Playwright test
   const page = await ctx.newPage();
   const load = { variant, rep, ok: false, console: [], responses: [], failed: [] };
+  const t0 = Date.now();
+  let finishCapture = null;
+  try { finishCapture = await startFdCapture(ctx, page, t0); } catch (e) { load.fdCdpError = oneLine(e); }
   page.on('console', (m) => { if (m.type() === 'error') load.console.push({ text: m.text().slice(0, 300), url: m.location().url || '' }); });
   const reads = []; // body reads in flight: awaited before the context closes, or the body is gone
   page.on('response', (r) => {
@@ -270,12 +305,16 @@ async function attributionLoad(browser, variant, rep) {
   try {
     await page.goto(variant === 'f10' ? `${LIVE_URL}?debug=1` : LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForFunction(() => !!window._fieldDataReady, { timeout: 20000 });
-    await page.waitForTimeout(variant === 'f10' ? 500 : 3000); // the buffers F10 and F03 use
+    load.dataReadyMs = Date.now() - t0;
+    await page.waitForTimeout(BUFFER_MS[variant]); // the buffer the test of that name uses
     load.ok = true;
   } catch (e) {
     load.error = String(e && e.message || e).split('\n')[0].slice(0, 300);
   } finally {
     await Promise.allSettled(reads);
+    if (finishCapture) {
+      try { const r = await finishCapture(); load.fdCdp = r.rows; load.fdCdpCoverage = r.coverage; load.fdCdpRaw = r.raw; } catch (e) { load.fdCdpError = oneLine(e); }
+    }
     await ctx.close();
   }
   return load;
@@ -284,14 +323,17 @@ async function attributionLoad(browser, variant, rep) {
 async function probeAttribution(reps) {
   const browser = await launch();
   const loads = [];
-  for (let rep = 1; rep <= reps; rep++) for (const variant of ['f03', 'f10']) loads.push(await attributionLoad(browser, variant, rep));
+  for (let rep = 1; rep <= reps; rep++) for (const variant of ATTRIBUTION_VARIANTS) loads.push(await attributionLoad(browser, variant, rep));
   await browser.close();
   const done = loads.filter((l) => l.ok).length;
+  const asked = reps * ATTRIBUTION_VARIANTS.length;
+  const { cdpRollup } = await import('./layer3-cdp-capture.mjs');
+  const roll = cdpRollup(loads);
   return {
-    probe: 'layer3-attribution-probe', liveUrl: LIVE_URL, reps, loads,
+    probe: 'layer3-attribution-probe', liveUrl: LIVE_URL, reps, loads, cdp: roll.line,
     summary: summarize(loads),
-    coverage: `coverage: ${done} of ${reps * 2} page loads completed (${reps} of f03 and ${reps} of f10 asked for)`,
-    complete: done === reps * 2,
+    coverage: `coverage: ${done} of ${asked} page loads completed (${reps} each of ${ATTRIBUTION_VARIANTS.join(', ')} asked for); ${roll.line}`,
+    complete: done === asked && roll.complete,
   };
 }
 
@@ -478,12 +520,20 @@ async function main() {
     const verdict = (r) => (r.answered ? String(r.status) : r.status === undefined ? 'NO ANSWER' : `REFUSED ${r.status}`);
     for (const r of result.rows) console.log(`${r.id.padEnd(28)} ${verdict(r).padEnd(11)} t=${String(r.sentAtMs).padStart(6)}ms  items=${r.items ?? '-'}  ${r.error ?? ''}`);
   } else if (probe === 'dom') {
+    const { describeCdpRow } = await import('./layer3-cdp-capture.mjs');
     for (const c of result.cases) {
       const f = c.facts || {};
       console.log(`${c.id.padEnd(13)} ${c.ok ? 'ok ' : 'CUT'} cards=${f.cards ?? '-'} tier=${f.phoneTier ?? '-'} drama=${f.dramaLines ? f.dramaLines.count : '-'} venueLine=${f.venueLines ? f.venueLines.count : '-'} chips=${f.chips ? f.chips.total : '-'} arb=${f.arb ? f.arb.display : '-'} ${c.error || ''}`);
+      if (c.fdCdpError) console.log(`    fd: CAPTURE NOT ATTACHED: ${c.fdCdpError}`);
+      for (const r of c.fdCdp || []) console.log(`    fd: ${describeCdpRow(r)}`);
     }
   } else {
+    const { describeCdpRow } = await import('./layer3-cdp-capture.mjs');
     for (const r of result.summary) console.log(`${r.variant} ${r.kind.padEnd(13)} ${r.what.padEnd(16)} ${String(r.loadsSeen)}/${r.loadsTotal} loads  ${r.key}`);
+    for (const l of result.loads) {
+      console.log(`${l.variant}#${l.rep} ${l.ok ? 'ok ' : 'CUT'} ready@${l.dataReadyMs ?? '-'}ms /fd/ requests: ${Array.isArray(l.fdCdp) ? l.fdCdp.length : 'CAPTURE NOT ATTACHED'} ${l.error || l.fdCdpError || ''}`);
+      for (const r of l.fdCdp || []) console.log(`    fd: ${describeCdpRow(r)}`);
+    }
   }
   console.log(result.coverage);
   process.exit(result.complete ? 0 : 2);
