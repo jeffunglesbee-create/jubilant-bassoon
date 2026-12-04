@@ -1,0 +1,102 @@
+name: Engine Probes
+# What the browser engines do, measured on a runner, because the sandbox has Chromium only and no route to the deployed page.
+#   1. scripts/engine-pageerror-probe.mjs: what Playwright's `pageerror` reports in WebKit and Chromium when the page's own fetch is refused by the CORS check, against loopback
+#      cases with controls and against the deployed page (docs/CC-CMD-2026-12-04-viewport-all-spec-never-runs.md, item 7: 11 of 11 WebKit viewports failed `#1` on
+#      the OpenF1 request in run 47303446515, none in Chromium).
+#   2. scripts/engine-hour-string-probe.mjs: the Eastern hour string `fieldTodayIso` reads, in WebKit, Chromium and Firefox
+#      (docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, Section 6, Task 5a).
+# Each script prints its own `coverage:` line and exits 2 when one of its controls did not fire (Rule 90, Rule 91); the artifacts are committed to outbox/ either way and checked to
+# have landed byte for byte (the check of viewport-all-probe.yml). The workflow changes nothing about the page or the suites.
+# Trigger: push to outbox/.trigger-engine-probes OR workflow_dispatch.
+
+on:
+  push:
+    paths: ['outbox/.trigger-engine-probes']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: engine-probes
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        # --ignore-scripts: `npm ci` runs the `prepare` script, which installs the developer's pre-commit hook on the runner, and the commit step below would then run it
+        # (run 47298183217, 2026-12-04: the hook's unit run failed on this Node and blocked the commit that carries the artifacts).
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps webkit chromium firefox
+
+      - name: Artifact stamp
+        # Date, run id and attempt: a name that two runs can share is a name two runs overwrite (see layer-suites-probe.yml, run 47243030377).
+        run: echo "STAMP=$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      - name: Page errors for a refused fetch, per engine (loopback cases with controls, then the deployed page)
+        run: |
+          set +e
+          ENGINES=webkit,chromium node scripts/engine-pageerror-probe.mjs --live https://jubilant-bassoon.jeffunglesbee.workers.dev/ \
+            --json-out "$GITHUB_WORKSPACE/outbox/engine-pageerror-probe-${STAMP}.json" 2>&1 | tee "$GITHUB_WORKSPACE/outbox/engine-pageerror-probe-${STAMP}.txt"
+          code=${PIPESTATUS[0]}
+          echo "engine-pageerror-probe exit code: $code (0 = every control fired, 2 = a control did not fire and no finding is read)"
+          exit "$code"
+
+      - name: Eastern hour strings, per engine
+        # A step of its own with `if: always()` so a failed first probe does not hide this one.
+        if: always()
+        run: |
+          set +e
+          ENGINES=webkit,chromium,firefox node scripts/engine-hour-string-probe.mjs \
+            --json-out "$GITHUB_WORKSPACE/outbox/engine-hour-string-probe-${STAMP}.json" 2>&1 | tee "$GITHUB_WORKSPACE/outbox/engine-hour-string-probe-${STAMP}.txt"
+          code=${PIPESTATUS[0]}
+          echo "engine-hour-string-probe exit code: $code (0 = every engine asked ran and every control read its hour, 2 = otherwise)"
+          exit "$code"
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.email "probe@field"
+          git config user.name "Engine Probes"
+          # Only what exists: a probe that stopped before writing its JSON still leaves its printed output, and one missing path would fail the whole `git add`.
+          for f in "outbox/engine-pageerror-probe-${STAMP}.json" "outbox/engine-pageerror-probe-${STAMP}.txt" "outbox/engine-hour-string-probe-${STAMP}.json" "outbox/engine-hour-string-probe-${STAMP}.txt"; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          # The files this run is about to commit, by name: what "landed" is judged against below.
+          git diff --cached --name-only > "$RUNNER_TEMP/probe-artifacts.txt"
+          git commit -m "engine probes result [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when EVERY attempt fails (its last command is `sleep`), so a lost artifact would read as a green step. What landed is read from
+          # the files: each one this run wrote must be on origin/main, byte for byte (the check of layer-suites-probe.yml, which run 47243030377 showed to be needed).
+          git fetch -q origin main
+          total=0; landed=0
+          while IFS= read -r f; do
+            total=$((total + 1))
+            if git cat-file -e "origin/main:$f" 2>/dev/null && git show "origin/main:$f" | cmp -s - "$f"; then
+              landed=$((landed + 1))
+            else
+              echo "FAIL: $f is not on origin/main as this run wrote it"
+            fi
+          done < "$RUNNER_TEMP/probe-artifacts.txt"
+          echo "coverage: ${landed} of ${total} artifact files are on origin/main byte for byte"
+          [ "$total" -gt 0 ] && [ "$landed" -eq "$total" ] \
+            || { echo "FAIL: the artifacts of this run did not land"; exit 1; }
