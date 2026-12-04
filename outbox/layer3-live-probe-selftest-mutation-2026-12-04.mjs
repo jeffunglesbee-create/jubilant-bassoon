@@ -38,6 +38,11 @@ const C_CONSOLE = 'summarize: a console line without a URL is kept as text';
 const C_ANS = 'answersTheQuestion: 200, 403, 404 and 500 answer; a 429 does not';
 const C_LIM = 'requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete';
 const C_WHOLE = 'requestsCoverage: every request answered, one of them a 404, reads complete with 0 refused';
+// Added with bodyShape (the OpenF1 client takes the LAST row of the list and the MLS client reads fields off the first: a 240-character prefix can say neither):
+const C_SASC = 'bodyShape: a session list reads its length, first and last start, and ascending order';
+const C_SDESC = 'bodyShape: a list whose starts fall reads startsAscending false';
+const C_SSCHED = 'bodyShape: a {schedule:[...]} body reads the list inside it and the keys of its first row';
+const C_SJSON = 'bodyShape: a body that is not JSON reads null, and an empty schedule reads length 0 with no keys';
 
 const A_KEEP = "for (const k of KEEP_HEADERS) if (Object.prototype.hasOwnProperty.call(h, k)) out[k] = String(h[k]).slice(0, 120);";
 const A_BOUND = "out[k] = String(h[k]).slice(0, 120);";
@@ -48,6 +53,11 @@ const A_ANS = "export function answersTheQuestion(status) { return status !== 42
 const A_ANSWERED = "const answered = rows.filter((r) => r.answered).length;";
 const A_COMPLETE = "complete: answered === asked,";
 const A_REFUSED = "const refused = rows.filter((r) => r.status === 429).length;";
+const A_ASC = "out.startsAscending = starts.every((v, i) => i === 0 || starts[i - 1] <= v);";
+const A_SCHED = "isObj && Array.isArray(j.schedule) ? j.schedule : ";
+const A_JSON = "try { j = JSON.parse(text); } catch { return null; }";
+const A_FIRST_START = "out.firstStart = starts[0];";
+const A_LAST_START = "out.lastStart = starts[starts.length - 1];";
 
 const MUTANTS = [
   { id: 'X1', why: 'pickHeaders keeps every header (the allow-list loop becomes a copy of all): a cookie or a credential would ride into a committed artifact',
@@ -60,11 +70,13 @@ const MUTANTS = [
   // the bare read throws in the very first summarize() call and the self-test stops there: every check printed AFTER it is broken, including the two pickHeaders
   // checks, which come last. The harness caught the declaration, not the code; it was corrected from the mechanism (the checks after the first summarize() call:
   // the ten below) and re-run, and this note keeps the miss on the record (Rule 90).
+  // The THIRD time, same cause: four bodyShape checks were appended after the requestsCoverage ones, so a crash in the first summarize() call keeps them from printing too:
+  // seventeen of twenty. Declared from the mechanism (every check printed after the crash) before the run, not copied from the observed list.
   // The SECOND miss on X4, same cause: three checks were appended to the end of the self-test (answersTheQuestion and the two requestsCoverage checks), and a crash in the first
   // summarize() call stops the self-test before ANY later check prints, so they are broken too: thirteen of sixteen. The harness reported MISMATCH on the first run after they were
   // added; the declaration was corrected from the mechanism (everything printed after the crash), and this note keeps the miss on the record (Rule 90).
-  { id: 'X4', why: 'a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, thirteen of sixteen',
-    edits: [[A_NULL, "sampleBody: sample.body,"]], broken: [C_SAME, C_404, C_APART, C_FAILED, C_CONSOLE, C_SIX, C_NULL, C_FIRST, C_DROP, C_BOUND, C_ANS, C_LIM, C_WHOLE] },
+  { id: 'X4', why: 'a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, seventeen of twenty',
+    edits: [[A_NULL, "sampleBody: sample.body,"]], broken: [C_SAME, C_404, C_APART, C_FAILED, C_CONSOLE, C_SIX, C_NULL, C_FIRST, C_DROP, C_BOUND, C_ANS, C_LIM, C_WHOLE, C_SASC, C_SDESC, C_SSCHED, C_SJSON] },
   { id: 'X5', why: 'the variant is dropped from the row key: f03 and f10 rows with the same URL merge (4 rows become 5 by construction: the f03 404 and the f10 404 on r.example/y become one)',
     edits: [[A_KEY, "const k = `${kind}|${what}|${keyOf(url)}`;"]], broken: [C_404, C_APART, C_SIX] },
   // X6-X9 declare from the mechanism: the two requestsCoverage checks pass literal `answered` flags and never call answersTheQuestion, so X6 reaches C_ANS alone; C_WHOLE has no 429 row and
@@ -77,6 +89,16 @@ const MUTANTS = [
     edits: [[A_COMPLETE, "complete: true,"]], broken: [C_LIM] },
   { id: 'X9', why: 'the refused count is fixed at 0: the coverage line would never say a request was refused',
     edits: [[A_REFUSED, "const refused = 0;"]], broken: [C_LIM] },
+  // X10-X13 declare from the mechanism: C_SSCHED has one row with no date_start, so `starts` is empty and startsAscending is never set (it reads undefined either way); C_SJSON asserts
+  // both the null for a non-JSON body and listLength 0 for an empty schedule, so losing the schedule branch breaks it too.
+  { id: 'X10', why: 'startsAscending is fixed true: a list that FALLS reads as ascending, and the ordering the OpenF1 client depends on would be reported wrongly',
+    edits: [[A_ASC, "out.startsAscending = true;"]], broken: [C_SDESC] },
+  { id: 'X11', why: 'a {schedule:[...]} body is no longer read as a list: the MLS season endpoint would show no rows and no keys (and an empty schedule no length)',
+    edits: [[A_SCHED, ""]], broken: [C_SSCHED, C_SJSON] },
+  { id: 'X12', why: 'a body that is not JSON no longer reads null: it comes back as a shape of "string", as if the vendor had sent data',
+    edits: [[A_JSON, "try { j = JSON.parse(text); } catch { j = text; }"]], broken: [C_SJSON] },
+  { id: 'X13', why: 'firstStart and lastStart are swapped: the first and last session would read the wrong way round',
+    edits: [[A_FIRST_START, "out.firstStart = starts[starts.length - 1];"], [A_LAST_START, "out.lastStart = starts[0];"]], broken: [C_SASC, C_SDESC] },
 ];
 
 const parseChecks = (stdout) => {

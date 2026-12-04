@@ -295,6 +295,29 @@ async function probeAttribution(reps) {
   };
 }
 
+// What a JSON body is made of, without keeping the body: whether a field the client reads exists on the first row, and how a list of sessions is ordered. 2026-12-04: the OpenF1
+// client takes sessions[sessions.length - 1] and the MLS client reads m.home_club.opta_id, and a 240-character body prefix can say neither (the first row's date is not the last's;
+// the keys of a row are cut off). Pure, so the self-test and the mutants reach it. Returns null for a body that is not JSON.
+export function bodyShape(text) {
+  let j;
+  try { j = JSON.parse(text); } catch { return null; }
+  const isObj = j !== null && typeof j === 'object' && !Array.isArray(j);
+  const list = Array.isArray(j) ? j : isObj && Array.isArray(j.schedule) ? j.schedule : isObj && Array.isArray(j.matches) ? j.matches : null;
+  const out = { top: Array.isArray(j) ? 'array' : isObj ? Object.keys(j).slice(0, 12) : typeof j };
+  if (list !== null) {
+    out.listLength = list.length;
+    const first = list[0];
+    if (first !== null && typeof first === 'object') out.firstKeys = Object.keys(first).slice(0, 40);
+    const starts = list.map((x) => (x !== null && typeof x === 'object' ? x.date_start : undefined)).filter((v) => typeof v === 'string');
+    if (starts.length > 1) {
+      out.firstStart = starts[0];
+      out.lastStart = starts[starts.length - 1];
+      out.startsAscending = starts.every((v, i) => i === 0 || starts[i - 1] <= v);
+    }
+  }
+  return out;
+}
+
 // ── probe: requests (direct from the runner, no browser) ─────────────────────────────────────────────────────────────
 // 2026-12-04. Two third-party answers that field_browser.test.js's KNOWN_RESPONSES table rests on, asked of the third party itself.
 //   OpenF1  The page's sessions request answers 404 {"detail":"No results found."} (6 of 6 loads, run 47238625528). Either that is the vendor's empty
@@ -328,6 +351,12 @@ export function directRequests(now) {
     { id: 'mls-matches-as-relayed', url: `${MLS}/v1/matches?match_date%5Bgte%5D=${usToday}&match_date%5Blte%5D=${usToday}&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100` },
     { id: 'mls-matches-bare', url: `${MLS}/v1/matches` },
     { id: 'mls-competitions-control', url: `${MLS}/competitions` },
+    // docs/CC-CMD-2026-07-19-fix-mls-live-endpoint.md orders the client onto /matches/seasons/{id}?match_date=D and checked only the top-level key. The client reads
+    // m.home_club.opta_id, m.home_club_match.score, m.is_final, m.period and m.minute_display, and the include= parameters that build home_club* belong to /v1/matches. The 2026
+    // season is over, so today's schedule is empty; three past Saturdays are asked, and the row's shape says which of those fields exist (an empty one says nothing, and says so).
+    { id: 'mls-season-matches-2026-10-17', url: `${MLS}/matches/seasons/MLS-SEA-0001KA?match_date=2026-10-17` },
+    { id: 'mls-season-matches-2026-10-24', url: `${MLS}/matches/seasons/MLS-SEA-0001KA?match_date=2026-10-24` },
+    { id: 'mls-season-matches-2026-11-07', url: `${MLS}/matches/seasons/MLS-SEA-0001KA?match_date=2026-11-07` },
     // /fd/matches: the request the page sends about 4.5 s after navigation (fdPrefetchSoccerLive: a plain GET with no custom header, so no preflight). The DOM probe saw it end as
     // requestfailed net::ERR_FAILED with NO response event in 6 of 7 loads (runs 47238625528 and 47240758919) and in 0 of 7 (47240253096). A response the page cannot READ is what a
     // missing Access-Control-Allow-Origin leaves, and relayFetch puts CORS on every response it builds, so the question is what the relay answers a runner asked with the page's
@@ -369,7 +398,7 @@ async function probeRequests() {
       const text = await res.text();
       let items = null; // the row count when the body is a JSON array, else null (an object or a non-JSON body has none)
       try { const j = JSON.parse(text); if (Array.isArray(j)) items = j.length; } catch { items = null; }
-      Object.assign(row, { answered: answersTheQuestion(res.status), status: res.status, headers: pickHeaders(Object.fromEntries(res.headers)), items, bodyPrefix: text.slice(0, 240) });
+      Object.assign(row, { answered: answersTheQuestion(res.status), status: res.status, headers: pickHeaders(Object.fromEntries(res.headers)), items, shape: bodyShape(text), bodyPrefix: text.slice(0, 240) });
     } catch (e) {
       row.error = String((e && e.message) || e).split('\n')[0].slice(0, 200);
     }
@@ -416,6 +445,13 @@ function selfTest() {
   check('requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete', limited.coverage.includes('1 of 2 direct requests answered') && limited.coverage.includes('1 refused') && limited.complete === false);
   const whole = requestsCoverage([{ answered: true, status: 404 }, { answered: true, status: 200 }], 2);
   check('requestsCoverage: every request answered, one of them a 404, reads complete with 0 refused', whole.coverage.includes('2 of 2 direct requests answered') && whole.coverage.includes('0 refused') && whole.complete === true);
+  const asc = bodyShape(JSON.stringify([{ date_start: '2026-12-05T10:00:00+00:00', k: 1 }, { date_start: '2026-12-06T10:00:00+00:00' }, { date_start: '2027-03-01T10:00:00+00:00' }]));
+  check('bodyShape: a session list reads its length, first and last start, and ascending order', asc.top === 'array' && asc.listLength === 3 && asc.firstStart.startsWith('2026-12-05') && asc.lastStart.startsWith('2027-03-01') && asc.startsAscending === true && asc.firstKeys.join() === 'date_start,k');
+  const desc = bodyShape(JSON.stringify([{ date_start: '2027-03-01T10:00:00+00:00' }, { date_start: '2026-12-05T10:00:00+00:00' }]));
+  check('bodyShape: a list whose starts fall reads startsAscending false', desc.startsAscending === false && desc.firstStart.startsWith('2027-03-01') && desc.lastStart.startsWith('2026-12-05'));
+  const sched = bodyShape(JSON.stringify({ schedule: [{ home_club: { opta_id: 1 }, is_final: true }], page: 1 }));
+  check('bodyShape: a {schedule:[...]} body reads the list inside it and the keys of its first row', Array.isArray(sched.top) && sched.top.join() === 'schedule,page' && sched.listLength === 1 && sched.firstKeys.join() === 'home_club,is_final' && sched.startsAscending === undefined);
+  check('bodyShape: a body that is not JSON reads null, and an empty schedule reads length 0 with no keys', bodyShape('Endpoint Not Found') === null && bodyShape('{"schedule":[]}').listLength === 0 && bodyShape('{"schedule":[]}').firstKeys === undefined);
   console.log(`coverage: self-test ran ${n} checks; ${n - bad} passed, ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }

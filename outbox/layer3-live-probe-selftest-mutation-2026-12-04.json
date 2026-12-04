@@ -1,5 +1,5 @@
 {
-  "coverage": "coverage: 10 of 10 runs (9 mutants, 1 control); anchors unique and applied: 9 of 9; 10 of 10 behaved exactly as declared",
+  "coverage": "coverage: 14 of 14 runs (13 mutants, 1 control); anchors unique and applied: 14 of 14; 14 of 14 behaved exactly as declared",
   "rows": [
     {
       "id": "control",
@@ -42,9 +42,13 @@
     },
     {
       "id": "X4",
-      "why": "a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, thirteen of sixteen",
+      "why": "a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, seventeen of twenty",
       "broken": [
         "answersTheQuestion: 200, 403, 404 and 500 answer; a 429 does not",
+        "bodyShape: a body that is not JSON reads null, and an empty schedule reads length 0 with no keys",
+        "bodyShape: a list whose starts fall reads startsAscending false",
+        "bodyShape: a session list reads its length, first and last start, and ascending order",
+        "bodyShape: a {schedule:[...]} body reads the list inside it and the keys of its first row",
         "pickHeaders bounds a long value to 120 characters",
         "pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)",
         "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete",
@@ -60,6 +64,10 @@
       ],
       "observed": [
         "answersTheQuestion: 200, 403, 404 and 500 answer; a 429 does not",
+        "bodyShape: a body that is not JSON reads null, and an empty schedule reads length 0 with no keys",
+        "bodyShape: a list whose starts fall reads startsAscending false",
+        "bodyShape: a session list reads its length, first and last start, and ascending order",
+        "bodyShape: a {schedule:[...]} body reads the list inside it and the keys of its first row",
         "pickHeaders bounds a long value to 120 characters",
         "pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)",
         "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete",
@@ -131,6 +139,54 @@
       ],
       "observed": [
         "requestsCoverage: a 429 row is counted as refused and not as answered, and the probe is not complete"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X10",
+      "why": "startsAscending is fixed true: a list that FALLS reads as ascending, and the ordering the OpenF1 client depends on would be reported wrongly",
+      "broken": [
+        "bodyShape: a list whose starts fall reads startsAscending false"
+      ],
+      "observed": [
+        "bodyShape: a list whose starts fall reads startsAscending false"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X11",
+      "why": "a {schedule:[...]} body is no longer read as a list: the MLS season endpoint would show no rows and no keys (and an empty schedule no length)",
+      "broken": [
+        "bodyShape: a body that is not JSON reads null, and an empty schedule reads length 0 with no keys",
+        "bodyShape: a {schedule:[...]} body reads the list inside it and the keys of its first row"
+      ],
+      "observed": [
+        "bodyShape: a body that is not JSON reads null, and an empty schedule reads length 0 with no keys",
+        "bodyShape: a {schedule:[...]} body reads the list inside it and the keys of its first row"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X12",
+      "why": "a body that is not JSON no longer reads null: it comes back as a shape of \"string\", as if the vendor had sent data",
+      "broken": [
+        "bodyShape: a body that is not JSON reads null, and an empty schedule reads length 0 with no keys"
+      ],
+      "observed": [
+        "bodyShape: a body that is not JSON reads null, and an empty schedule reads length 0 with no keys"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X13",
+      "why": "firstStart and lastStart are swapped: the first and last session would read the wrong way round",
+      "broken": [
+        "bodyShape: a list whose starts fall reads startsAscending false",
+        "bodyShape: a session list reads its length, first and last start, and ascending order"
+      ],
+      "observed": [
+        "bodyShape: a list whose starts fall reads startsAscending false",
+        "bodyShape: a session list reads its length, first and last start, and ascending order"
       ],
       "status": "AS-DECLARED"
     }
