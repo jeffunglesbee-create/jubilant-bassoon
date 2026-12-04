@@ -1,0 +1,184 @@
+{
+ "probe": "openf1-live-measure",
+ "queriedAtUtc": "2026-12-04T10:27:38.582Z",
+ "clockOverridden": false,
+ "runner": {
+  "event": "workflow_dispatch",
+  "runId": "47315958102",
+  "sha": "323f15368536c77feaa97be5c04da3b8d06085f2"
+ },
+ "referenceSessions": {
+  "readAt": "2026-12-04",
+  "method": "web fetch of https://api.openf1.org/v1/sessions?date_start>=2026-12-04&date_start<=2026-12-07",
+  "rows": [
+   {
+    "session_key": 11429,
+    "session_name": "Practice 1",
+    "session_type": "Practice",
+    "date_start": "2026-12-04T09:30:00+00:00",
+    "date_end": "2026-12-04T10:30:00+00:00"
+   },
+   {
+    "session_key": 11430,
+    "session_name": "Practice 2",
+    "session_type": "Practice",
+    "date_start": "2026-12-04T13:00:00+00:00",
+    "date_end": "2026-12-04T14:00:00+00:00"
+   },
+   {
+    "session_key": 11431,
+    "session_name": "Practice 3",
+    "session_type": "Practice",
+    "date_start": "2026-12-05T10:30:00+00:00",
+    "date_end": "2026-12-05T11:30:00+00:00"
+   },
+   {
+    "session_key": 11432,
+    "session_name": "Qualifying",
+    "session_type": "Qualifying",
+    "date_start": "2026-12-05T14:00:00+00:00",
+    "date_end": "2026-12-05T15:00:00+00:00"
+   },
+   {
+    "session_key": 11436,
+    "session_name": "Race",
+    "session_type": "Race",
+    "date_start": "2026-12-06T13:00:00+00:00",
+    "date_end": "2026-12-06T15:00:00+00:00"
+   }
+  ]
+ },
+ "phase": {
+  "phase": "running",
+  "session": {
+   "session_key": 11429,
+   "session_name": "Practice 1"
+  },
+  "minutesFromStart": 57.6,
+  "minutesToEnd": 2.4
+ },
+ "requests": [
+  {
+   "id": "sessions-latest",
+   "url": "https://api.openf1.org/v1/sessions?session_key=latest",
+   "queriedAtUtc": "2026-12-04T10:27:38.582Z",
+   "responded": true,
+   "status": 401,
+   "ok": false,
+   "headers": {
+    "content-type": "application/octet-stream, application/json",
+    "content-length": "214",
+    "server": "nginx"
+   },
+   "bytesRead": 214,
+   "truncated": false,
+   "bodyPrefix": "{\"detail\":\"Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https://buy.stripe.com/eVqcN41BPekP0iIalBcEw02\"}",
+   "shape": {
+    "kind": "object",
+    "keys": [
+     "detail"
+    ],
+    "detail": "Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https"
+   },
+   "elapsedMs": 625
+  },
+  {
+   "id": "sessions-window",
+   "url": "https://api.openf1.org/v1/sessions?date_start>=2026-12-03&date_start<=2026-12-06",
+   "queriedAtUtc": "2026-12-04T10:27:40.309Z",
+   "responded": true,
+   "status": 401,
+   "ok": false,
+   "headers": {
+    "content-type": "application/octet-stream, application/json",
+    "content-length": "214",
+    "server": "nginx"
+   },
+   "bytesRead": 214,
+   "truncated": false,
+   "bodyPrefix": "{\"detail\":\"Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https://buy.stripe.com/eVqcN41BPekP0iIalBcEw02\"}",
+   "shape": {
+    "kind": "object",
+    "keys": [
+     "detail"
+    ],
+    "detail": "Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https"
+   },
+   "elapsedMs": 99
+  },
+  {
+   "id": "drivers-latest",
+   "url": "https://api.openf1.org/v1/drivers?session_key=latest",
+   "queriedAtUtc": "2026-12-04T10:27:41.509Z",
+   "responded": true,
+   "status": 401,
+   "ok": false,
+   "headers": {
+    "content-type": "application/octet-stream, application/json",
+    "content-length": "214",
+    "server": "nginx"
+   },
+   "bytesRead": 214,
+   "truncated": false,
+   "bodyPrefix": "{\"detail\":\"Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https://buy.stripe.com/eVqcN41BPekP0iIalBcEw02\"}",
+   "shape": {
+    "kind": "object",
+    "keys": [
+     "detail"
+    ],
+    "detail": "Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https"
+   },
+   "elapsedMs": 99
+  },
+  {
+   "id": "position-latest",
+   "url": "https://api.openf1.org/v1/position?session_key=latest",
+   "queriedAtUtc": "2026-12-04T10:27:42.708Z",
+   "responded": true,
+   "status": 401,
+   "ok": false,
+   "headers": {
+    "content-type": "application/octet-stream, application/json",
+    "content-length": "214",
+    "server": "nginx"
+   },
+   "bytesRead": 214,
+   "truncated": false,
+   "bodyPrefix": "{\"detail\":\"Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https://buy.stripe.com/eVqcN41BPekP0iIalBcEw02\"}",
+   "shape": {
+    "kind": "object",
+    "keys": [
+     "detail"
+    ],
+    "detail": "Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https"
+   },
+   "elapsedMs": 99
+  },
+  {
+   "id": "race-control-latest",
+   "url": "https://api.openf1.org/v1/race_control?session_key=latest&date>=2026-12-04T10:17:38.582Z",
+   "queriedAtUtc": "2026-12-04T10:27:43.907Z",
+   "responded": true,
+   "status": 401,
+   "ok": false,
+   "headers": {
+    "content-type": "application/octet-stream, application/json",
+    "content-length": "214",
+    "server": "nginx"
+   },
+   "bytesRead": 214,
+   "truncated": false,
+   "bodyPrefix": "{\"detail\":\"Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https://buy.stripe.com/eVqcN41BPekP0iIalBcEw02\"}",
+   "shape": {
+    "kind": "object",
+    "keys": [
+     "detail"
+    ],
+    "detail": "Live F1 session in progress. Global API access (including past sessions) is restricted to authenticated users until the session ends. Get an API key here: https"
+   },
+   "elapsedMs": 100
+  }
+ ],
+ "coverage": "coverage: 5 of 5 requests got an HTTP response (0 with 2xx); phase running (Practice 1, 57.6 min from its start); sessions-latest: 401",
+ "complete": true
+}
