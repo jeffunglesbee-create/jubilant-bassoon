@@ -5,7 +5,9 @@ name: Layer Suites Probe
 #   A  scripts/layer1-baseurl-probe.mjs  the 17 BASE_URL tests of viewport_smoke.js AS WRITTEN at a pinned commit, twice: loaded the A-D way
 #                                        (network aborted, local file) and against the deployed page
 #   B  scripts/layer3-live-probe.mjs     the deployed page's DOM facts at the five viewports the 17 tests use
-#   C  scripts/layer3-live-probe.mjs     F03 and F10 as written, three loads each, every console error and non-2xx WITH its URL
+#   C  scripts/layer3-live-probe.mjs     F02, F03 and F10 as written (f02 joined 2026-12-04), three loads each, every console error and non-2xx WITH its URL
+#   B and C also record what Chromium says about every /fd/ request through the DevTools protocol (scripts/layer3-cdp-capture.mjs): the CORS error of a blocked read, the status the wire
+#   carried, connection reuse, the call site that sent it. That is the measurement docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, section 2, Task 2a, asks for.
 #   D  scripts/layer3-live-probe.mjs     the third-party answers C found, asked of the third party itself (OpenF1's 404, GitHub's 403, MLS's 404, and the relay's /fd/matches asked with the page's Origin): no browser,
 #                                        one request per 1.1 s (OpenF1 allows 3 a second), a 429 counted as REFUSED and never as an answer
 # Each probe prints its coverage (Rule 91) and the artifacts are committed to outbox/ so the numbers can be re-read without re-running.
@@ -51,6 +53,7 @@ jobs:
         run: |
           node scripts/layer1-baseurl-probe.mjs --self-test
           node scripts/layer3-live-probe.mjs --self-test
+          node scripts/layer3-cdp-capture.mjs --self-test
 
       - name: Artifact stamp
         # Date, run id and attempt: a name that two runs can share is a name two runs overwrite, and a run queued behind another (the concurrency group above) is checked out
@@ -67,7 +70,7 @@ jobs:
         if: always()
         run: node scripts/layer3-live-probe.mjs --probe dom --json-out "outbox/layer3-dom-probe-${STAMP}.json"
 
-      - name: Probe C - F03 and F10 with the URL of every console error and non-2xx
+      - name: Probe C - F02, F03 and F10 with the URL of every console error and non-2xx
         if: always()
         run: node scripts/layer3-live-probe.mjs --probe attribution --reps 3 --json-out "outbox/layer3-attribution-probe-${STAMP}.json"
 
