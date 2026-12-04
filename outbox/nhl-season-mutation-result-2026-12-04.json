@@ -1,0 +1,266 @@
+{
+ "verified": "2026-12-04",
+ "method": "smoke.js on edited copies of index.html; the failing A757 case ids read from its own output",
+ "coverage": "coverage: 13 variants (1 control, 12 mutants), each a full run of smoke.js on an edited copy of index.html; 13 of 13 as declared; anchors checked 13, each exactly once",
+ "rows": [
+  {
+   "id": "control",
+   "what": "the file as it is",
+   "declared": [],
+   "observed": [],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1198 passed, 0 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P0",
+   "what": "the source before the fix: the helper removed, the call site names the literal",
+   "declared": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "H9",
+    "F1",
+    "F2",
+    "F3",
+    "cov"
+   ],
+   "observed": [
+    "F1",
+    "F2",
+    "F3",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "H9",
+    "cov"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1185 passed, 13 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M1",
+   "what": "the league year turns over on July 2 (>= 7 becomes > 7)",
+   "declared": [
+    "H2",
+    "H7",
+    "F3"
+   ],
+   "observed": [
+    "F3",
+    "H2",
+    "H7"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1195 passed, 3 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M2",
+   "what": "the league year turns over on June 1 (>= 7 becomes >= 6)",
+   "declared": [
+    "H1",
+    "H6",
+    "F2"
+   ],
+   "observed": [
+    "F2",
+    "H1",
+    "H6"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1195 passed, 3 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M3",
+   "what": "the before-July months stop subtracting a year",
+   "declared": [
+    "H1",
+    "H4",
+    "H5",
+    "H6",
+    "H8",
+    "F2"
+   ],
+   "observed": [
+    "F2",
+    "H1",
+    "H4",
+    "H5",
+    "H6",
+    "H8"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1192 passed, 6 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M4",
+   "what": "the second year is start + 2",
+   "declared": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "observed": [
+    "F1",
+    "F2",
+    "F3",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1187 passed, 11 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M5",
+   "what": "the id is start * 1000 + (start + 1)",
+   "declared": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "observed": [
+    "F1",
+    "F2",
+    "F3",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1187 passed, 11 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M6",
+   "what": "a malformed date returns null instead of throwing",
+   "declared": [
+    "H9"
+   ],
+   "observed": [
+    "H9"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1197 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M7",
+   "what": "the month group accepts any two digits",
+   "declared": [
+    "H9"
+   ],
+   "observed": [
+    "H9"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1197 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M8",
+   "what": "the call site names the literal 20252026 again",
+   "declared": [
+    "F1",
+    "F3"
+   ],
+   "observed": [
+    "F1",
+    "F3"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1196 passed, 2 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M11",
+   "what": "the game type becomes 2",
+   "declared": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "observed": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1195 passed, 3 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M12",
+   "what": "the skater URL drops the season segment",
+   "declared": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "observed": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1195 passed, 3 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "M13",
+   "what": "the goalie URL names the literal 20252026",
+   "declared": [
+    "F1",
+    "F3"
+   ],
+   "observed": [
+    "F1",
+    "F3"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1196 passed, 2 failed ──────────────",
+   "ok": true
+  }
+ ]
+}

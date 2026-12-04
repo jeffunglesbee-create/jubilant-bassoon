@@ -1,0 +1,41 @@
+control  AS-DECLARED  the file as it is
+         declared: (none fail)    observed: (none fail)
+         smoke: ── Results: 1198 passed, 0 failed ──────────────
+P0       AS-DECLARED  the source before the fix: the helper removed, the call site names the literal
+         declared: H1 H2 H3 H4 H5 H6 H7 H8 H9 F1 F2 F3 cov    observed: F1 F2 F3 H1 H2 H3 H4 H5 H6 H7 H8 H9 cov
+         smoke: ── Results: 1185 passed, 13 failed ──────────────
+M1       AS-DECLARED  the league year turns over on July 2 (>= 7 becomes > 7)
+         declared: H2 H7 F3    observed: F3 H2 H7
+         smoke: ── Results: 1195 passed, 3 failed ──────────────
+M2       AS-DECLARED  the league year turns over on June 1 (>= 7 becomes >= 6)
+         declared: H1 H6 F2    observed: F2 H1 H6
+         smoke: ── Results: 1195 passed, 3 failed ──────────────
+M3       AS-DECLARED  the before-July months stop subtracting a year
+         declared: H1 H4 H5 H6 H8 F2    observed: F2 H1 H4 H5 H6 H8
+         smoke: ── Results: 1192 passed, 6 failed ──────────────
+M4       AS-DECLARED  the second year is start + 2
+         declared: H1 H2 H3 H4 H5 H6 H7 H8 F1 F2 F3    observed: F1 F2 F3 H1 H2 H3 H4 H5 H6 H7 H8
+         smoke: ── Results: 1187 passed, 11 failed ──────────────
+M5       AS-DECLARED  the id is start * 1000 + (start + 1)
+         declared: H1 H2 H3 H4 H5 H6 H7 H8 F1 F2 F3    observed: F1 F2 F3 H1 H2 H3 H4 H5 H6 H7 H8
+         smoke: ── Results: 1187 passed, 11 failed ──────────────
+M6       AS-DECLARED  a malformed date returns null instead of throwing
+         declared: H9    observed: H9
+         smoke: ── Results: 1197 passed, 1 failed ──────────────
+M7       AS-DECLARED  the month group accepts any two digits
+         declared: H9    observed: H9
+         smoke: ── Results: 1197 passed, 1 failed ──────────────
+M8       AS-DECLARED  the call site names the literal 20252026 again
+         declared: F1 F3    observed: F1 F3
+         smoke: ── Results: 1196 passed, 2 failed ──────────────
+M11      AS-DECLARED  the game type becomes 2
+         declared: F1 F2 F3    observed: F1 F2 F3
+         smoke: ── Results: 1195 passed, 3 failed ──────────────
+M12      AS-DECLARED  the skater URL drops the season segment
+         declared: F1 F2 F3    observed: F1 F2 F3
+         smoke: ── Results: 1195 passed, 3 failed ──────────────
+M13      AS-DECLARED  the goalie URL names the literal 20252026
+         declared: F1 F3    observed: F1 F3
+         smoke: ── Results: 1196 passed, 2 failed ──────────────
+
+coverage: 13 variants (1 control, 12 mutants), each a full run of smoke.js on an edited copy of index.html; 13 of 13 as declared; anchors checked 13, each exactly once

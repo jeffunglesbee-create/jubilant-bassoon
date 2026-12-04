@@ -9421,5 +9421,108 @@ assert(`A756/census — outside the OpenF1 section no code line uses OPENF1_BASE
 assert(`A756 — coverage: executed ${ofRun.results.length} of ${ofCases.length} designed cases and the census over ${ofCensus.error ? '?' : ofCensus.lines} code lines outside the section; ${ofSection.error ? 'EXTRACTION FAILED' : 'real OpenF1 section cut from the source (fetch and the timers stubbed)'}`,
   !ofRun.error && ofRun.results.length === ofCases.length && !ofCensus.error, ofRun.error || ofCensus.error);
 
+// ── A757 — the NHL playoff-leaders feed asks for the season of today's ET slate date, not for 20252026 (EXECUTED) ───────────────────────────────
+// fetchNHLPlayoffLeaders named the literal 20252026 from its first commit (6a543b7ca, 2026-06-01). Layer 3's F03 sees the page's two requests answered 403 by the relay
+// (docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, section 7), and field-relay-nba's vendor probe (nhl-leaders-probe, run 47332294760, 2026-12-04 12:13Z) read the vendor
+// itself: 20252026 game type 3 answers 200 with last season's playoff leaders, 20262027 game type 3 answers 200 with three empty arrays, `current` answers with the regular-season
+// leaders of the season in progress, and an unknown season is a 404. So the season the page names has to follow the date, and the request keeps game type 3: an empty 200 is "no
+// playoffs yet", which the builder turns into {} and the getter into no [PLAYOFF STATS:] tag. The relay's allow-list opens only after this is live (the relay CC-CMD, premise 8: the
+// getter has no playoff gate, so the old literal would carry last season's leaders into every NHL prompt of this season).
+// nhlSeasonIdForDate and fetchNHLPlayoffLeaders are RUN (the A750 idiom: the real declarations cut from the source, the builder and the cache beside them, fetch, localStorage and
+// captureFieldError stubbed). H1 to H8 are the boundary days of the function (the league year turns over on July 1, January 1 changes nothing, a leap day); H9 is its refusal of
+// six values that are not a YYYY-MM-DD date (each must throw the named error: the caller's catch records it). F1 to F3 run the fetcher with TODAY_ISO set and read both request URLs
+// whole: F1 a December day with the vendor's real empty answers (the builder gives {}, no error, two fetches, the second call served from the cache), F2 the last day of the old
+// league year with the vendor's real row shape (the key set the probe printed; the builder gives three teams and Vegas's four lines), F3 the first day of the new one.
+// Coverage is printed in the last assertion's own label (Rule 91).
+const nlSandbox = (() => {
+  try {
+    const cut = (from, to) => {
+      const i = html.indexOf(from);
+      if (i < 0) throw new Error('anchor missing: ' + from);
+      if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+      const j = html.indexOf(to, i);
+      if (j < 0) throw new Error('end anchor missing: ' + to);
+      return html.slice(i, j);
+    };
+    return { error: null, code: cut('const NHL_PLAYOFF_LEADERS_TTL = ', '// Sync getter — reads from warm cache.') };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const nlRow = (first, last, team, value) => ({ id: 8478000, firstName: { default: first }, lastName: { default: last }, sweaterNumber: 9, headshot: 'https://assets.nhle.com/mugs/nhl/20252026/' + team + '/8478000.png', teamAbbrev: team, teamName: { default: team }, teamLogo: 'https://assets.nhle.com/logos/nhl/svg/' + team + '_light.svg', position: 'C', value });
+const nlEmpty = { skater: { points: [], goals: [], assists: [] }, goalie: { wins: [], goalsAgainstAverage: [], savePctg: [] } };
+const nlRows = {
+  skater: { points: [nlRow('Mitch', 'Marner', 'VGK', 29)], goals: [nlRow('Brett', 'Howden', 'VGK', 14)], assists: [nlRow('Jack', 'Eichel', 'VGK', 20)] },
+  goalie: { wins: [nlRow('Carter', 'Hart', 'VGK', 14)], goalsAgainstAverage: [nlRow('Frederik', 'Andersen', 'CAR', 1.892931)], savePctg: [nlRow('Linus', 'Ullmark', 'OTT', 0.932331)] },
+};
+const nlCases = [
+  { id: 'H1', kind: 'season', date: '2026-06-30', want: 20252026, label: 'nhlSeasonIdForDate, the last day of the 2025-26 league year' },
+  { id: 'H2', kind: 'season', date: '2026-07-01', want: 20262027, label: 'nhlSeasonIdForDate, the first day of the 2026-27 league year' },
+  { id: 'H3', kind: 'season', date: '2026-12-04', want: 20262027, label: 'nhlSeasonIdForDate, a December day in the season' },
+  { id: 'H4', kind: 'season', date: '2027-01-01', want: 20262027, label: 'nhlSeasonIdForDate, January 1 does not turn the season over' },
+  { id: 'H5', kind: 'season', date: '2027-04-15', want: 20262027, label: 'nhlSeasonIdForDate, a day in the 2026-27 playoffs' },
+  { id: 'H6', kind: 'season', date: '2027-06-30', want: 20262027, label: 'nhlSeasonIdForDate, the last day of the 2026-27 league year' },
+  { id: 'H7', kind: 'season', date: '2027-07-01', want: 20272028, label: 'nhlSeasonIdForDate, the first day of the 2027-28 league year' },
+  { id: 'H8', kind: 'season', date: '2028-02-29', want: 20272028, label: 'nhlSeasonIdForDate, a leap day' },
+  { id: 'H9', kind: 'refuses', inputs: ['2026-7-1', '', '<undefined>', '20260701', '2026-13-01', '<null>'], label: 'nhlSeasonIdForDate, six values that are not a YYYY-MM-DD date' },
+  { id: 'F1', kind: 'fetch', today: '2026-12-04', answer: nlEmpty, label: 'fetchNHLPlayoffLeaders on a December day, the vendor answering with empty arrays',
+    want: { season: 20262027, fetches: 2, second: 2, errors: 0, teams: '', vgk: null } },
+  { id: 'F2', kind: 'fetch', today: '2026-06-30', answer: nlRows, label: 'fetchNHLPlayoffLeaders on the last day of the old league year, the vendor answering with rows',
+    want: { season: 20252026, fetches: 2, second: 2, errors: 0, teams: 'CAR|OTT|VGK', vgk: ['M. Marner 29 pts', 'B. Howden 14 G', 'J. Eichel 20 A', 'Hart 14W'] } },
+  { id: 'F3', kind: 'fetch', today: '2026-07-01', answer: nlEmpty, label: 'fetchNHLPlayoffLeaders on the first day of the new league year, the vendor answering with empty arrays',
+    want: { season: 20262027, fetches: 2, second: 2, errors: 0, teams: '', vgk: null } },
+];
+const nlRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    const errors = []; const urls = [];
+    const ctx = { NHL_RELAY: 'https://relay.test/nhl', FIELD_DEBUG: false, AbortSignal, TODAY_ISO: c.today,
+      localStorage: { getItem: () => null, setItem: () => {} },
+      captureFieldError(fn) { errors.push(fn); },
+      fetch: async (url) => { urls.push(String(url)); return { ok: true, status: 200, json: async () => (String(url).indexOf('skater-stats-leaders') >= 0 ? c.answer.skater : c.answer.goalie) }; } };
+    vm.createContext(ctx);
+    vm.runInContext(input.code + '\\n;globalThis.__x = { nhlSeasonIdForDate, fetchNHLPlayoffLeaders };', ctx);
+    if (c.kind === 'season') { out.push({ id: c.id, got: ctx.__x.nhlSeasonIdForDate(c.date) }); continue; }
+    if (c.kind === 'refuses') {
+      const threw = c.inputs.map((v) => {
+        const arg = v === '<undefined>' ? undefined : (v === '<null>' ? null : v);
+        try { ctx.__x.nhlSeasonIdForDate(arg); return false; } catch (e) { return String(e.message).indexOf('not a YYYY-MM-DD date') >= 0; }
+      });
+      out.push({ id: c.id, threw: threw.filter(Boolean).length, of: threw.length });
+      continue;
+    }
+    const first = await ctx.__x.fetchNHLPlayoffLeaders();
+    const afterFirst = urls.length;
+    await ctx.__x.fetchNHLPlayoffLeaders();
+    out.push({ id: c.id, urls: urls.slice(0, 2), fetches: afterFirst, second: urls.length, errors: errors.length,
+      teams: Object.keys(first).sort().join('|'), vgk: first.VGK === undefined ? null : first.VGK });
+  }
+  console.log(JSON.stringify(out));
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(2); });
+`;
+const nlRun = (() => {
+  if (nlSandbox.error) return { error: nlSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', nlRunner], {
+      input: JSON.stringify({ code: nlSandbox.code, cases: nlCases }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+const nlUrls = (season) => ['https://relay.test/nhl/v1/skater-stats-leaders/' + season + '/3?categories=points,goals,assists&limit=10', 'https://relay.test/nhl/v1/goalie-stats-leaders/' + season + '/3?categories=wins,goalsAgainstAverage,savePctg&limit=10'];
+for (const c of nlCases) {
+  const r = nlRun.results.find((x) => x.id === c.id) || null;
+  const w = c.want;
+  const say = c.kind === 'season' ? `${c.date} gives ${c.want}`
+    : c.kind === 'refuses' ? `${c.inputs.length} of ${c.inputs.length} throw the named error`
+      : `TODAY_ISO ${c.today}: season ${w.season} in both request URLs (game type 3, the page's categories and limit), ${w.fetches} fetches, ${w.second} after a second call, ${w.errors} recorded errors, teams ${JSON.stringify(w.teams)}${w.vgk ? ', Vegas lines ' + JSON.stringify(w.vgk) : ''}`;
+  const ok = !!r && (c.kind === 'season' ? r.got === c.want
+    : c.kind === 'refuses' ? r.threw === c.inputs.length && r.of === c.inputs.length
+      : JSON.stringify(r.urls) === JSON.stringify(nlUrls(w.season)) && r.fetches === w.fetches && r.second === w.second && r.errors === w.errors && r.teams === w.teams && JSON.stringify(r.vgk) === JSON.stringify(w.vgk));
+  assert(`A757/${c.id} — ${c.label}: ${say}`, ok, nlRun.error ? 'sandbox: ' + nlRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+assert(`A757 — coverage: executed ${nlRun.results.length} of ${nlCases.length} designed cases; ${nlSandbox.error ? 'EXTRACTION FAILED' : 'real nhlSeasonIdForDate and fetchNHLPlayoffLeaders cut from the source, with the builder and the cache beside them (fetch, localStorage and captureFieldError stubbed; NHL_RELAY, FIELD_DEBUG and TODAY_ISO supplied)'}`,
+  !nlRun.error && nlRun.results.length === nlCases.length, nlRun.error);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

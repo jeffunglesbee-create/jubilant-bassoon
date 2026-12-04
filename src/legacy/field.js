@@ -23628,7 +23628,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-04b';
+  const SW_VERSION = '2026-12-04c';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -30026,8 +30026,10 @@ function espnInjuriesPrefetch() {
 // Source: api-web.nhle.com v1 skater-stats-leaders + goalie-stats-leaders,
 // fetched via NHL_RELAY proxy (field-relay-nba /nhl/* → api-web.nhle.com/*).
 // ADR-001: COUNTERS — values change game-by-game, must come from feed.
-// Endpoints VERIFIED via cors-probe runs 20260601T194319Z (skater) +
-// 20260601T194440Z (goalie) — both returned 200 with documented shape:
+// Endpoints read from the VENDOR (api-web.nhle.com directly, not through the relay) by cors-probe runs 20260601T194319Z (skater) +
+// 20260601T194440Z (goalie): both 200 with this shape (their queries differed from this page's), and again on 2026-12-04 with this
+// page's own query (field-relay-nba nhl-leaders-probe, run 47332294760). Through the relay they are served only if its /nhl
+// allow-list lists them (field-relay-nba docs/CC-CMD-2026-12-04-nhl-leaders-allowlist.md):
 //   skater payload: { points:[…], goals:[…], assists:[…] }
 //   goalie payload: { wins:[…], goalsAgainstAverage:[…], savePctg:[…], shutouts:[…] }
 // Each entry has: { firstName.default, lastName.default, teamAbbrev, value }.
@@ -30092,6 +30094,17 @@ function buildNHLPlayoffLeadersByTeam(skater, goalie) {
   return out;
 }
 
+// The NHL season id for an ET slate date: the season whose playoffs are the latest or the ones under way (20252026 is the 2025-26
+// season). The league year turns over on July 1: 2026-06-30 is 20252026, 2026-07-01 is 20262027, and January 1 changes nothing.
+// The feed below asked for the literal 20252026 from the day it was written, so from July 1 it would have asked for last season's
+// playoffs. `iso` has TODAY_ISO's shape (YYYY-MM-DD); anything else throws, and the caller's catch records it.
+function nhlSeasonIdForDate(iso) {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(iso);
+  if (!m) throw new Error('nhlSeasonIdForDate: not a YYYY-MM-DD date: ' + String(iso));
+  const start = Number(m[2]) >= 7 ? Number(m[1]) : Number(m[1]) - 1;
+  return start * 10000 + (start + 1);
+}
+
 async function fetchNHLPlayoffLeaders() {
   const now = Date.now();
   if (_nhlPlayoffLeadersCache.data && (now - _nhlPlayoffLeadersCache.fetchedAt) < NHL_PLAYOFF_LEADERS_TTL) {
@@ -30111,7 +30124,7 @@ async function fetchNHLPlayoffLeaders() {
   if (_nhlPlayoffLeadersCache.inFlight) return _nhlPlayoffLeadersCache.inFlight;
   _nhlPlayoffLeadersCache.inFlight = (async () => {
     try {
-      const season = 20252026;
+      const season = nhlSeasonIdForDate(TODAY_ISO);
       const gameType = 3; // playoffs
       const base = (typeof NHL_RELAY !== 'undefined') ? NHL_RELAY : 'https://field-relay-nba.jeffunglesbee.workers.dev/nhl';
       const skUrl = `${base}/v1/skater-stats-leaders/${season}/${gameType}?categories=points,goals,assists&limit=10`;
