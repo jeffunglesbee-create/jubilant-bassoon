@@ -46,25 +46,39 @@ export function keyOf(url) {
   try { const u = new URL(url); return u.host + u.pathname; } catch { return String(url).slice(0, 120); }
 }
 
+// The headers that say who answered and why (Playwright lowercases names). Bounded: a header value is never copied whole.
+export const KEEP_HEADERS = ['content-type', 'x-relay-error', 'x-field-source', 'x-source', 'x-ratelimit-remaining', 'retry-after'];
+export function pickHeaders(h) {
+  const out = {};
+  for (const k of KEEP_HEADERS) if (Object.prototype.hasOwnProperty.call(h, k)) out[k] = String(h[k]).slice(0, 120);
+  return out;
+}
+
 // summarize(loads) -> rows: one per (kind, status-or-error, host+path), with how many loads (of loads.length) showed it.
-// loads: [{ variant, rep, console: [{ text, url }], responses: [{ status, url, type }], failed: [{ url, error }] }]
+// loads: [{ variant, rep, console: [{ text, url }], responses: [{ status, url, type, body?, headers? }], failed: [{ url, error }] }]
+// A response row carries the FIRST sample's body (a bounded prefix) and selected headers: what a 404, a 403 or a 502 SAYS is the evidence
+// that separates a documented answer from a fault (null when the load recorded none, e.g. an artifact from before this field existed).
 export function summarize(loads) {
   const map = new Map();
-  const add = (kind, what, url, variant, rep) => {
+  const add = (kind, what, url, variant, rep, sample) => {
     const k = `${variant}|${kind}|${what}|${keyOf(url)}`;
-    const row = map.get(k) || { variant, kind, what, key: keyOf(url), host: hostOf(url), loads: new Set(), count: 0, sampleUrl: url };
+    const row = map.get(k) || {
+      variant, kind, what, key: keyOf(url), host: hostOf(url), loads: new Set(), count: 0, sampleUrl: url,
+      sampleBody: sample !== undefined && typeof sample.body === 'string' ? sample.body : null,
+      sampleHeaders: sample !== undefined && sample.headers !== undefined ? sample.headers : null,
+    };
     row.loads.add(rep);
     row.count += 1;
     map.set(k, row);
   };
   for (const l of loads) {
-    for (const r of l.responses) add('response', String(r.status), r.url, l.variant, l.rep);
+    for (const r of l.responses) add('response', String(r.status), r.url, l.variant, l.rep, r);
     for (const f of l.failed) add('requestfailed', f.error || 'unknown', f.url, l.variant, l.rep);
     for (const c of l.console) add('console', c.url ? 'resource' : 'text', c.url || c.text.slice(0, 100), l.variant, l.rep);
   }
   const reps = (v) => new Set(loads.filter((l) => l.variant === v).map((l) => l.rep)).size;
   return [...map.values()]
-    .map((r) => ({ variant: r.variant, kind: r.kind, what: r.what, key: r.key, host: r.host, sampleUrl: r.sampleUrl, count: r.count, loadsSeen: r.loads.size, loadsTotal: reps(r.variant) }))
+    .map((r) => ({ variant: r.variant, kind: r.kind, what: r.what, key: r.key, host: r.host, sampleUrl: r.sampleUrl, sampleBody: r.sampleBody, sampleHeaders: r.sampleHeaders, count: r.count, loadsSeen: r.loads.size, loadsTotal: reps(r.variant) }))
     .sort((a, b) => (a.variant + a.kind + a.what + a.key).localeCompare(b.variant + b.kind + b.what + b.key));
 }
 
@@ -139,6 +153,8 @@ async function domCase(browser, c) {
         chips: { total: chips.length, cardsWithChip: cards.filter((el) => el.querySelector('.stream-chip')).length, firstTexts: chips.slice(0, 6).map((c) => c.textContent.trim().slice(0, 24)) },
         otw: { banner: !!q('#otw-banner'), bannerDisplay: cs(q('#otw-banner'), 'display'), watchBtn: qa('.otw-watch-btn').length },
         fieldErrors: (window._fieldErrors || []).length,
+        // what they are (captureFieldError's entry is { fn, err, ts }): F04 asserts the list is empty after 2 s, the probe waits longer
+        fieldErrorsDetail: (window._fieldErrors || []).slice(0, 8).map((e) => ({ fn: String(e.fn).slice(0, 80), err: String(e.err).slice(0, 160) })),
         // bare `typeof name`, as the tests write it: an undeclared name reads 'undefined' and does not throw
         pageGlobals: {
           resolveGameBroadcast: typeof resolveGameBroadcast, buildArbitrageReport: typeof buildArbitrageReport, renderArbitrageBar: typeof renderArbitrageBar,
@@ -208,7 +224,17 @@ async function attributionLoad(browser, variant, rep) {
   const page = await ctx.newPage();
   const load = { variant, rep, ok: false, console: [], responses: [], failed: [] };
   page.on('console', (m) => { if (m.type() === 'error') load.console.push({ text: m.text().slice(0, 300), url: m.location().url || '' }); });
-  page.on('response', (r) => { if (r.status() < 200 || r.status() >= 300) load.responses.push({ status: r.status(), url: r.url(), type: r.request().resourceType() }); });
+  const reads = []; // body reads in flight: awaited before the context closes, or the body is gone
+  page.on('response', (r) => {
+    const status = r.status();
+    if (status >= 200 && status < 300) return;
+    const row = { status, url: r.url(), type: r.request().resourceType(), body: null, headers: pickHeaders(r.headers()) };
+    load.responses.push(row);
+    reads.push(r.text().then(
+      (t) => { row.body = t.slice(0, 240); },
+      (e) => { row.body = `(unavailable: ${String((e && e.message) || e).split('\n')[0].slice(0, 80)})`; },
+    ));
+  });
   page.on('requestfailed', (r) => load.failed.push({ url: r.url(), error: (r.failure() && r.failure().errorText) || 'unknown' }));
   try {
     await page.goto(variant === 'f10' ? `${LIVE_URL}?debug=1` : LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -218,6 +244,7 @@ async function attributionLoad(browser, variant, rep) {
   } catch (e) {
     load.error = String(e && e.message || e).split('\n')[0].slice(0, 300);
   } finally {
+    await Promise.allSettled(reads);
     await ctx.close();
   }
   return load;
@@ -260,6 +287,15 @@ function selfTest() {
   check('summarize: a console line without a URL is kept as text, not dropped', rows.some((r) => r.variant === 'f10' && r.kind === 'console' && r.what === 'text'));
   // by construction: f03 console (x), f03 502 (x), f03 404 (y), f03 failed (z), f10 console text, f10 404 (y) = 6 rows
   check('summarize: exactly 6 distinct rows for the 3 synthetic loads', rows.length === 6);
+  check('summarize: a response recorded without a body reads null, not undefined and not a throw', r502 && r502.sampleBody === null && r502.sampleHeaders === null);
+  const bodied = summarize([
+    { variant: 'f03', rep: 1, console: [], responses: [{ status: 404, url: 'https://r.example/b?n=1', type: 'fetch', body: 'FIRST', headers: { 'content-type': 'a' } }], failed: [] },
+    { variant: 'f03', rep: 2, console: [], responses: [{ status: 404, url: 'https://r.example/b?n=2', type: 'fetch', body: 'SECOND', headers: { 'content-type': 'b' } }], failed: [] },
+  ]);
+  check('summarize: the FIRST sample\'s body and headers ride with the row, a later sample does not replace them', bodied.length === 1 && bodied[0].sampleBody === 'FIRST' && bodied[0].sampleHeaders['content-type'] === 'a' && bodied[0].count === 2);
+  const wide = pickHeaders({ 'content-type': 'application/json', 'x-relay-error': 'e', 'set-cookie': 'secret', authorization: 'Bearer x', 'x-ratelimit-remaining': '0' });
+  check('pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)', Object.keys(wide).sort().join(',') === 'content-type,x-ratelimit-remaining,x-relay-error');
+  check('pickHeaders bounds a long value to 120 characters', pickHeaders({ 'content-type': 'x'.repeat(500) })['content-type'].length === 120);
   console.log(`coverage: self-test ran ${n} checks; ${n - bad} passed, ${bad} failed`);
   process.exit(bad ? 1 : 0);
 }

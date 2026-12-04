@@ -1,0 +1,18 @@
+control   AS-DECLARED  13 checks, all PASS
+X1        AS-DECLARED  pickHeaders keeps every header (the allow-list loop becomes a copy of all): a cookie or a credential would ride into a committed artifact
+          declared: [pickHeaders keeps the named headers and drops ev]
+          observed: [pickHeaders keeps the named headers and drops ev]
+X2        AS-DECLARED  the 120-character bound is removed from pickHeaders
+          declared: [pickHeaders bounds a long value to 120 character]
+          observed: [pickHeaders bounds a long value to 120 character]
+X3        AS-DECLARED  the LAST sample wins instead of the first: the row would show the body of whichever response arrived last
+          declared: [summarize: the FIRST sample's body and headers r]
+          observed: [summarize: the FIRST sample's body and headers r]
+X4        AS-DECLARED  a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, ten of thirteen
+          declared: [pickHeaders bounds a long value to 120 character | pickHeaders keeps the named headers and drops ev | summarize: a 404 seen in 1 of 2 f03 loads reads  | summarize: a console line without a URL is kept  | summarize: a failed request keeps its error text | summarize: a response recorded without a body re | summarize: exactly 6 distinct rows for the 3 syn | summarize: f10 is counted apart from f03 for the | summarize: the FIRST sample's body and headers r | summarize: the same path with two different quer]
+          observed: [pickHeaders bounds a long value to 120 character | pickHeaders keeps the named headers and drops ev | summarize: a 404 seen in 1 of 2 f03 loads reads  | summarize: a console line without a URL is kept  | summarize: a failed request keeps its error text | summarize: a response recorded without a body re | summarize: exactly 6 distinct rows for the 3 syn | summarize: f10 is counted apart from f03 for the | summarize: the FIRST sample's body and headers r | summarize: the same path with two different quer]
+X5        AS-DECLARED  the variant is dropped from the row key: f03 and f10 rows with the same URL merge (4 rows become 5 by construction: the f03 404 and the f10 404 on r.example/y become one)
+          declared: [summarize: a 404 seen in 1 of 2 f03 loads reads  | summarize: exactly 6 distinct rows for the 3 syn | summarize: f10 is counted apart from f03 for the]
+          observed: [summarize: a 404 seen in 1 of 2 f03 loads reads  | summarize: exactly 6 distinct rows for the 3 syn | summarize: f10 is counted apart from f03 for the]
+
+coverage: 6 of 6 runs (5 mutants, 1 control); anchors unique and applied: 5 of 5; 6 of 6 behaved exactly as declared

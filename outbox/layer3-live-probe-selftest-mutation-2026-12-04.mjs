@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Mutation proof for the --self-test of scripts/layer3-live-probe.mjs (Rule 90, MUTATE-FIRST-A: a check that has only ever passed has proven nothing).
+//
+//   node outbox/layer3-live-probe-selftest-mutation-2026-12-04.mjs        (from the repo root; no browser, no network)
+//   OUT=<path.json> writes the rows. Exit 0 only if every run behaved exactly as declared.
+//
+// Why now: the probe gained body and header capture (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Task 5: what a 404, a 403 or a 502 SAYS is
+// what separates a documented answer from a fault) and four self-test checks for it. Each mutant is a COPY of the probe in a temp directory; nothing in the repo
+// is modified. A mutant is run ONLY if every anchor occurs exactly once and the edit changed the text; otherwise the harness aborts (exit 2) rather than report.
+// The checks a mutant must break are declared HERE, from the mechanism, before any run, and compared EXACTLY. "Broken" means "did not print PASS under its own
+// name": a crash that stops the self-test before a check prints breaks that check too, and the declaration says so where it happens.
+//
+// NOT mutated, stated so the gap is not inferred away (Rule 91): the browser half of the probe (attributionLoad's awaiting of the body reads, and the
+// fieldErrorsDetail line): it needs a browser and a deployed page, so it is proven by the runner's output, not here.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const REPO = process.cwd();
+const TARGET = path.join(REPO, 'scripts', 'layer3-live-probe.mjs');
+const OUT = process.env.OUT || null;
+
+// Check names are the text the self-test prints after PASS/FAIL; the declarations below name them by a unique prefix.
+const C_NULL = 'summarize: a response recorded without a body reads null';
+const C_FIRST = "summarize: the FIRST sample's body and headers ride with the row";
+const C_DROP = 'pickHeaders keeps the named headers and drops every other one';
+const C_BOUND = 'pickHeaders bounds a long value to 120 characters';
+const C_404 = 'summarize: a 404 seen in 1 of 2 f03 loads reads 1 of 2';
+const C_APART = 'summarize: f10 is counted apart from f03 for the same URL';
+const C_SIX = 'summarize: exactly 6 distinct rows for the 3 synthetic loads';
+const C_SAME = 'summarize: the same path with two different queries is one row';
+const C_FAILED = 'summarize: a failed request keeps its error text';
+const C_CONSOLE = 'summarize: a console line without a URL is kept as text';
+
+const A_KEEP = "for (const k of KEEP_HEADERS) if (Object.prototype.hasOwnProperty.call(h, k)) out[k] = String(h[k]).slice(0, 120);";
+const A_BOUND = "out[k] = String(h[k]).slice(0, 120);";
+const A_FIRST = "    row.loads.add(rep);\n    row.count += 1;";
+const A_NULL = "sampleBody: sample !== undefined && typeof sample.body === 'string' ? sample.body : null,";
+const A_KEY = "const k = `${variant}|${kind}|${what}|${keyOf(url)}`;";
+
+const MUTANTS = [
+  { id: 'X1', why: 'pickHeaders keeps every header (the allow-list loop becomes a copy of all): a cookie or a credential would ride into a committed artifact',
+    edits: [[A_KEEP, "for (const k of Object.keys(h)) out[k] = String(h[k]).slice(0, 120);"]], broken: [C_DROP] },
+  { id: 'X2', why: 'the 120-character bound is removed from pickHeaders',
+    edits: [[A_BOUND, "out[k] = String(h[k]);"]], broken: [C_BOUND] },
+  { id: 'X3', why: 'the LAST sample wins instead of the first: the row would show the body of whichever response arrived last',
+    edits: [[A_FIRST, "    if (sample !== undefined && typeof sample.body === 'string') row.sampleBody = sample.body;\n    row.loads.add(rep);\n    row.count += 1;"]], broken: [C_FIRST] },
+  // X4's FIRST declaration listed the five summarize checks and was WRONG: the run observed ten. The console and requestfailed rows are added with no sample, so
+  // the bare read throws in the very first summarize() call and the self-test stops there: every check printed AFTER it is broken, including the two pickHeaders
+  // checks, which come last. The harness caught the declaration, not the code; it was corrected from the mechanism (the checks after the first summarize() call:
+  // the ten below) and re-run, and this note keeps the miss on the record (Rule 90).
+  { id: 'X4', why: 'a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, ten of thirteen',
+    edits: [[A_NULL, "sampleBody: sample.body,"]], broken: [C_SAME, C_404, C_APART, C_FAILED, C_CONSOLE, C_SIX, C_NULL, C_FIRST, C_DROP, C_BOUND] },
+  { id: 'X5', why: 'the variant is dropped from the row key: f03 and f10 rows with the same URL merge (4 rows become 5 by construction: the f03 404 and the f10 404 on r.example/y become one)',
+    edits: [[A_KEY, "const k = `${kind}|${what}|${keyOf(url)}`;"]], broken: [C_404, C_APART, C_SIX] },
+];
+
+const parseChecks = (stdout) => {
+  const rows = [];
+  for (const line of String(stdout).split('\n')) {
+    const m = /^(PASS|FAIL)\s\s(.*)$/.exec(line);
+    if (m) rows.push({ ok: m[1] === 'PASS', name: m[2] });
+  }
+  return rows;
+};
+const count = (hay, needle) => hay.split(needle).length - 1;
+const src = fs.readFileSync(TARGET, 'utf8');
+const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'layer3-probe-selftest-mut-'));
+
+const runCopy = (id, text) => {
+  const dir = path.join(tmpRoot, id);
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'probe.mjs');
+  fs.writeFileSync(file, text);
+  const parse = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  if (parse.status !== 0) { console.error(`ABORT ${id}: the mutant does not parse: ${parse.stderr.split('\n').slice(0, 3).join(' | ')}`); process.exit(2); }
+  const r = spawnSync(process.execPath, [file, '--self-test'], { cwd: dir, encoding: 'utf8', timeout: 60000 });
+  return { checks: parseChecks(r.stdout), exit: r.status };
+};
+
+const control = runCopy('control', src);
+const names = control.checks.map((x) => x.name);
+if (control.checks.length === 0 || control.checks.some((x) => !x.ok) || control.exit !== 0) {
+  console.error(`ABORT: the control printed ${control.checks.length} checks, ${control.checks.filter((x) => !x.ok).length} not PASS, exit ${control.exit}`);
+  process.exit(2);
+}
+// every declared check name must resolve to exactly one printed check (a declaration that matches nothing would be an empty expectation)
+const resolve = (prefix) => {
+  const hits = names.filter((n) => n.startsWith(prefix));
+  if (hits.length !== 1) { console.error(`ABORT: the declared check "${prefix}" matches ${hits.length} printed checks, not 1`); process.exit(2); }
+  return hits[0];
+};
+const rows = [{ id: 'control', broken: [], observed: [], status: 'AS-DECLARED' }];
+let asDeclared = 1;
+let anchorsOk = 0;
+let anchorsTotal = 0;
+console.log(`control   AS-DECLARED  ${control.checks.length} checks, all PASS`);
+
+for (const m of MUTANTS) {
+  const declared = m.broken.map(resolve).sort();
+  let text = src;
+  for (const [find, repl] of m.edits) {
+    anchorsTotal += 1;
+    const n = count(text, find);
+    if (n !== 1) { console.error(`ABORT ${m.id}: anchor occurs ${n} times, not once: ${JSON.stringify(find).slice(0, 110)}`); process.exit(2); }
+    const next = text.replace(find, () => repl);
+    if (next === text) { console.error(`ABORT ${m.id}: the edit changed nothing`); process.exit(2); }
+    text = next;
+    anchorsOk += 1;
+  }
+  const r = runCopy(m.id, text);
+  const passed = new Set(r.checks.filter((x) => x.ok).map((x) => x.name));
+  const observed = names.filter((nm) => !passed.has(nm)).sort();
+  const same = JSON.stringify(observed) === JSON.stringify(declared);
+  if (same) asDeclared += 1;
+  rows.push({ id: m.id, why: m.why, broken: declared, observed, status: same ? 'AS-DECLARED' : 'MISMATCH' });
+  console.log(`${m.id.padEnd(9)} ${same ? 'AS-DECLARED' : 'MISMATCH   '}  ${m.why}`);
+  console.log(`          declared: [${declared.map((d) => d.slice(0, 48)).join(' | ')}]`);
+  console.log(`          observed: [${observed.map((d) => d.slice(0, 48)).join(' | ')}]`);
+}
+
+const total = rows.length;
+const line = `coverage: ${total} of ${total} runs (${MUTANTS.length} mutants, ${total - MUTANTS.length} control); anchors unique and applied: ${anchorsOk} of ${anchorsTotal}; ${asDeclared} of ${total} behaved exactly as declared`;
+console.log(`\n${line}`);
+if (OUT) fs.writeFileSync(OUT, `${JSON.stringify({ coverage: line, rows }, null, 2)}\n`);
+fs.rmSync(tmpRoot, { recursive: true, force: true });
+process.exit(asDeclared === total && anchorsOk === anchorsTotal ? 0 : 1);

@@ -1,0 +1,88 @@
+{
+  "coverage": "coverage: 6 of 6 runs (5 mutants, 1 control); anchors unique and applied: 5 of 5; 6 of 6 behaved exactly as declared",
+  "rows": [
+    {
+      "id": "control",
+      "broken": [],
+      "observed": [],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X1",
+      "why": "pickHeaders keeps every header (the allow-list loop becomes a copy of all): a cookie or a credential would ride into a committed artifact",
+      "broken": [
+        "pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)"
+      ],
+      "observed": [
+        "pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X2",
+      "why": "the 120-character bound is removed from pickHeaders",
+      "broken": [
+        "pickHeaders bounds a long value to 120 characters"
+      ],
+      "observed": [
+        "pickHeaders bounds a long value to 120 characters"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X3",
+      "why": "the LAST sample wins instead of the first: the row would show the body of whichever response arrived last",
+      "broken": [
+        "summarize: the FIRST sample's body and headers ride with the row, a later sample does not replace them"
+      ],
+      "observed": [
+        "summarize: the FIRST sample's body and headers ride with the row, a later sample does not replace them"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X4",
+      "why": "a response recorded without a body reads undefined instead of null (the typeof guard is replaced by a bare read): the console and requestfailed rows have no sample at all, so it throws in the first summarize() call and the self-test stops: every check printed after that call is broken, ten of thirteen",
+      "broken": [
+        "pickHeaders bounds a long value to 120 characters",
+        "pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)",
+        "summarize: a 404 seen in 1 of 2 f03 loads reads 1 of 2",
+        "summarize: a console line without a URL is kept as text, not dropped",
+        "summarize: a failed request keeps its error text",
+        "summarize: a response recorded without a body reads null, not undefined and not a throw",
+        "summarize: exactly 6 distinct rows for the 3 synthetic loads",
+        "summarize: f10 is counted apart from f03 for the same URL",
+        "summarize: the FIRST sample's body and headers ride with the row, a later sample does not replace them",
+        "summarize: the same path with two different queries is one row seen in 2 of 2 f03 loads"
+      ],
+      "observed": [
+        "pickHeaders bounds a long value to 120 characters",
+        "pickHeaders keeps the named headers and drops every other one (no cookie or credential is ever copied)",
+        "summarize: a 404 seen in 1 of 2 f03 loads reads 1 of 2",
+        "summarize: a console line without a URL is kept as text, not dropped",
+        "summarize: a failed request keeps its error text",
+        "summarize: a response recorded without a body reads null, not undefined and not a throw",
+        "summarize: exactly 6 distinct rows for the 3 synthetic loads",
+        "summarize: f10 is counted apart from f03 for the same URL",
+        "summarize: the FIRST sample's body and headers ride with the row, a later sample does not replace them",
+        "summarize: the same path with two different queries is one row seen in 2 of 2 f03 loads"
+      ],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "X5",
+      "why": "the variant is dropped from the row key: f03 and f10 rows with the same URL merge (4 rows become 5 by construction: the f03 404 and the f10 404 on r.example/y become one)",
+      "broken": [
+        "summarize: a 404 seen in 1 of 2 f03 loads reads 1 of 2",
+        "summarize: exactly 6 distinct rows for the 3 synthetic loads",
+        "summarize: f10 is counted apart from f03 for the same URL"
+      ],
+      "observed": [
+        "summarize: a 404 seen in 1 of 2 f03 loads reads 1 of 2",
+        "summarize: exactly 6 distinct rows for the 3 synthetic loads",
+        "summarize: f10 is counted apart from f03 for the same URL"
+      ],
+      "status": "AS-DECLARED"
+    }
+  ]
+}
