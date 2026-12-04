@@ -1,0 +1,22 @@
+real runs (Playwright 1.61.1): A {"expected":3,"unexpected":2,"skipped":3,"flaky":1} exit 1; B {"expected":2,"unexpected":0,"skipped":1,"flaky":0} exit 0
+baseline (the committed step and config): 23 of 23 assertions hold
+MATCH    M1 walk is not recursive: red = [A2 A3 A4 A5 A6 B1 B2 B4 E2 G2]
+MATCH    M2 classify by spec.ok first: red = [A2 A4 A5 A6 B1 B2 B4 E2 G2]
+MATCH    M3 flaky is a failure: red = [A2 A4 A5 A6]
+MATCH    M4 exit ignores a count mismatch: red = [C1 E1 F1 H1]
+MATCH    M5 guard compares totals only: red = [F1 F2]
+MATCH    M6 nothing counted is not a mismatch: red = [C1 C2]
+MATCH    M7 missing results file exits 0: red = [D1]
+MATCH    M8 no exit on failure (the original masking): red = [A1 C1 E1 F1 G1 H1]
+MATCH    M9 no ::notice line: red = [A4]
+MATCH    M10 no ::warning line for flaky tests: red = [A5]
+MATCH    M11 no FAILING TESTS heading: red = [A3]
+MATCH    M12 a failure is classified as a pass: red = [A2 A3 A4 A6 G1 G2]
+MATCH    M13 expected side is the step's own counts: red = [E1 E2 F1 F2 H1]
+MATCH    M14 an unknown status is skipped, not a failure: red = [G2]
+MATCH    M15 a skipped test is a failure: red = [A2 A4 A6 B1 B2 B3 B4 E2 F2]
+MATCH    M16 no missing-file message: red = [D2]
+MATCH    R1 CI reporters lose 'list': red = [K1]
+MATCH    R2 CI JSON path no longer the step's: red = [K2]
+coverage: 18 mutants applied (each anchor unique, each result different from the source, each step script parses); 23 of 23 assertions are turned red by at least one mutant; 8 cases from 2 real Playwright runs plus 5 edited copies and 1 missing file; the real field_browser.test.js report is not used (it needs the live URL)
+layer3-summary-step-mutation: 18 of 18 mutants matched their declared failing set exactly

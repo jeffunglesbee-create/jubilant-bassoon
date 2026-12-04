@@ -290,7 +290,7 @@ jobs:
           # GROUP 1 (Structural): always blocks — F01-F11
           # GROUP 2 (Data-dependent): skips gracefully when no games — F12-F15
           # Reporter: 'github' in CI → each failing test becomes a check-run annotation
-          # readable via GitHub API check-runs endpoint
+          # readable via GitHub API check-runs endpoint; 'list' names every test's outcome, skips included, in this log
           npx playwright test field_browser.test.js
         continue-on-error: true  # restored while blind — remove once annotations confirm green
 
@@ -305,20 +305,40 @@ jobs:
             process.exit(1);  // fail, not silent pass
           }
           const r = JSON.parse(fs.readFileSync(f,'utf8'));
-          const fail = [], pass = [], skip = [];
-          (r.suites||[]).forEach(s => (s.specs||[]).forEach(spec => {
+          const fail = [], pass = [], skip = [], flaky = [];
+          const clean = s => String(s).replace(/\u001b\[[0-9;]*m/g, '').split('\n')[0].slice(0, 200);
+          // Every test in field_browser.test.js sits inside test.describe(), and the JSON report nests a describe one suite
+          // deeper: walk every level. The step read the top level only and saw none of the 21 tests
+          // (outbox/layer3-surface-step-blindspot-2026-12-03.mjs).
+          const walk = (s, visit) => { (s.specs||[]).forEach(visit); (s.suites||[]).forEach(x => walk(x, visit)); };
+          (r.suites||[]).forEach(s => walk(s, spec => {
             const t = spec.tests?.[0];
             if (!t) return;
-            if (spec.ok) pass.push(spec.title);
-            else if (t.results?.[0]?.status === 'skipped') skip.push(spec.title);
-            else {
+            // Classify by the test's own status, never by spec.ok: spec.ok is true for a skipped test and for a flaky one
+            // (Playwright 1.61.1, measured 2026-12-04), so the old order counted every skip as a pass.
+            if (t.status === 'expected') pass.push(spec.title);
+            else if (t.status === 'skipped') skip.push(spec.title);
+            else if (t.status === 'flaky') {
+              const first = (t.results||[]).find(x => x.error)?.error?.message || '(no message)';
+              flaky.push({ title: spec.title, err: first.slice(0,300) });
+            } else {
               const err = t.results?.[0]?.error?.message || '(no message)';
               fail.push({ title: spec.title, err: err.slice(0,300) });
             }
           }));
+          // The walk is checked against Playwright's own totals (stats in the same report). A test the walk cannot see, a
+          // status it does not know, or a run that counted nothing is a failure of this step, not a quiet 0.
+          const st = r.stats || {};
+          const own = { pass: st.expected, fail: st.unexpected, skip: st.skipped, flaky: st.flaky };
+          const got = { pass: pass.length, fail: fail.length, skip: skip.length, flaky: flaky.length };
+          const counted = got.pass + got.fail + got.skip + got.flaky;
+          const differ = Object.keys(own).filter(k => own[k] !== got[k]);
+          const mismatch = counted === 0 || differ.length > 0;
           const md = [
             '## Layer 3 Test Results',
             `**${pass.length} pass · ${fail.length} fail · ${skip.length} skip**`,
+            `${flaky.length} flaky (failed, then passed on retry)${flaky.length ? ': ' + flaky.map(x => x.title).join('; ') : ''}`,
+            `Playwright's own totals: ${st.expected} expected · ${st.unexpected} unexpected · ${st.skipped} skipped · ${st.flaky} flaky`,
             '',
             ...fail.map(f => `### ❌ ${f.title}\n\`\`\`\n${f.err}\n\`\`\``),
             ...skip.map(s => `- ⏭️ ${s}`),
@@ -326,11 +346,16 @@ jobs:
           const sumPath = process.env.GITHUB_STEP_SUMMARY;
           if (sumPath) fs.writeFileSync(sumPath, md);
           else console.log(md);
+          console.log(`::notice title=Layer 3 summary step::${got.pass} pass · ${got.fail} fail · ${got.skip} skip · ${got.flaky} flaky; Playwright's own totals ${own.pass} expected · ${own.fail} unexpected · ${own.skip} skipped · ${own.flaky} flaky`);
+          flaky.forEach(x => console.log(`::warning title=Layer 3 flaky test::${x.title} failed, then passed on retry: ${clean(x.err)}`));
           if (fail.length > 0) {
             console.log('\nFAILING TESTS:');
             fail.forEach(f => console.log(`  ❌ ${f.title}\n     ${f.err.split('\n')[0]}`));
-            process.exit(1);
           }
+          if (mismatch) {
+            console.log(`❌ The step counted ${counted} tests and its counts ${JSON.stringify(got)} do not equal Playwright's own ${JSON.stringify(own)}${counted === 0 ? ' (nothing was counted)' : ' (' + differ.join(', ') + ' differ)'}`);
+          }
+          if (fail.length > 0 || mismatch) process.exit(1);
           JSEOF
 
       - name: Upload test results

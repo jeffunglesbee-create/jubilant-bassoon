@@ -11,8 +11,9 @@ module.exports = defineConfig({
   workers: 4,             // 4x speedup: 20 sequential tests → 5 parallel groups
   fullyParallel: true,    // all tests in all describe blocks run in parallel
   retries: 1,             // one retry on flake — CI network can be intermittent
+  // CI also lists every test, so the job log names each outcome (the skips included) next to the github reporter's annotations.
   reporter: process.env.CI
-    ? [['github'], ['json', { outputFile: '/tmp/field_browser_results.json' }]]
+    ? [['list'], ['github'], ['json', { outputFile: '/tmp/field_browser_results.json' }]]
     : [['list'], ['json', { outputFile: '/tmp/field_browser_results.json' }]],
   use: {
     headless: true,

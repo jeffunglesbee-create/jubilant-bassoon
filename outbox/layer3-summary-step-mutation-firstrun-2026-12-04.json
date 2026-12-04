@@ -1,0 +1,326 @@
+{
+  "playwright": "1.61.1",
+  "baselineFailing": [],
+  "assertions": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "C1",
+    "C2",
+    "D1",
+    "D2",
+    "E1",
+    "E2",
+    "F1",
+    "F2",
+    "G1",
+    "G2",
+    "H1",
+    "K1",
+    "K2"
+  ],
+  "rows": [
+    {
+      "id": "M1",
+      "what": "walk is not recursive",
+      "failed": [
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B4",
+        "E2",
+        "G2"
+      ],
+      "declared": [
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B4",
+        "E2",
+        "G2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M2",
+      "what": "classify by spec.ok first",
+      "failed": [
+        "A2",
+        "A4",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B4",
+        "E2",
+        "G2"
+      ],
+      "declared": [
+        "A2",
+        "A4",
+        "A5",
+        "A6",
+        "B1",
+        "B2",
+        "B4",
+        "E2",
+        "G2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M3",
+      "what": "flaky is a failure",
+      "failed": [
+        "A2",
+        "A4",
+        "A5",
+        "A6"
+      ],
+      "declared": [
+        "A2",
+        "A4",
+        "A5",
+        "A6"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M4",
+      "what": "exit ignores a count mismatch",
+      "failed": [
+        "C1",
+        "E1",
+        "F1",
+        "H1"
+      ],
+      "declared": [
+        "C1",
+        "E1",
+        "F1",
+        "H1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M5",
+      "what": "guard compares totals only",
+      "failed": [
+        "F1",
+        "F2"
+      ],
+      "declared": [
+        "F1",
+        "F2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M6",
+      "what": "nothing counted is not a mismatch",
+      "failed": [
+        "C1",
+        "C2"
+      ],
+      "declared": [
+        "C1",
+        "C2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M7",
+      "what": "missing results file exits 0",
+      "failed": [
+        "D1"
+      ],
+      "declared": [
+        "D1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M8",
+      "what": "no exit on failure (the original masking)",
+      "failed": [
+        "A1",
+        "C1",
+        "E1",
+        "F1",
+        "G1",
+        "H1"
+      ],
+      "declared": [
+        "A1",
+        "C1",
+        "E1",
+        "F1",
+        "G1",
+        "H1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M9",
+      "what": "no ::notice line",
+      "failed": [
+        "A4"
+      ],
+      "declared": [
+        "A4"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M10",
+      "what": "no ::warning line for flaky tests",
+      "failed": [
+        "A5"
+      ],
+      "declared": [
+        "A5"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M11",
+      "what": "no FAILING TESTS heading",
+      "failed": [
+        "A3"
+      ],
+      "declared": [
+        "A3"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M12",
+      "what": "a failure is classified as a pass",
+      "failed": [
+        "A2",
+        "A3",
+        "A4",
+        "A6",
+        "G1",
+        "G2"
+      ],
+      "declared": [
+        "A2",
+        "A3",
+        "A4",
+        "A6",
+        "G1",
+        "G2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M13",
+      "what": "expected side is the step's own counts",
+      "failed": [
+        "E1",
+        "E2",
+        "F1",
+        "F2",
+        "H1"
+      ],
+      "declared": [
+        "E1",
+        "E2",
+        "F1",
+        "F2",
+        "H1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M14",
+      "what": "an unknown status is skipped, not a failure",
+      "failed": [
+        "G2"
+      ],
+      "declared": [
+        "G2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M15",
+      "what": "a skipped test is a failure",
+      "failed": [
+        "A2",
+        "A4",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "E2",
+        "F2"
+      ],
+      "declared": [
+        "A2",
+        "A4",
+        "A6",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "E2",
+        "F2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "M16",
+      "what": "no missing-file message",
+      "failed": [
+        "D2"
+      ],
+      "declared": [
+        "D2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "R1",
+      "what": "CI reporters lose 'list'",
+      "failed": [
+        "K1"
+      ],
+      "declared": [
+        "K1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "R2",
+      "what": "CI JSON path no longer the step's",
+      "failed": [
+        "K2"
+      ],
+      "declared": [
+        "K2"
+      ],
+      "matched": true
+    }
+  ],
+  "matched": 18,
+  "total": 18,
+  "neverRed": []
+}
