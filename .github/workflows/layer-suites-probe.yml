@@ -11,12 +11,18 @@ name: Layer Suites Probe
 #   D  scripts/layer3-live-probe.mjs     the third-party answers C found, asked of the third party itself (OpenF1's 404, GitHub's 403, MLS's 404, and the relay's /fd/matches asked with the page's Origin): no browser,
 #                                        one request per 1.1 s (OpenF1 allows 3 a second), a 429 counted as REFUSED and never as an answer
 # Each probe prints its coverage (Rule 91) and the artifacts are committed to outbox/ so the numbers can be re-read without re-running.
-# Trigger: push to outbox/.trigger-layer-suites-probe OR workflow_dispatch
+# Trigger: push to outbox/.trigger-layer-suites-probe OR workflow_dispatch. A push runs probe C with 3 loads per variant; a dispatch may ask for more (`reps`), which
+# docs/CC-CMD-2026-12-04-relayfetch-cache-key.md asks for (DC3: F02 five times).
 
 on:
   push:
     paths: ['outbox/.trigger-layer-suites-probe']
   workflow_dispatch:
+    inputs:
+      reps:
+        description: 'Probe C page loads per variant (f02, f03, f10). 3 is the standing value and what a push to the trigger file runs.'
+        required: false
+        default: '3'
 
 permissions:
   contents: write
@@ -72,7 +78,11 @@ jobs:
 
       - name: Probe C - F02, F03 and F10 with the URL of every console error and non-2xx
         if: always()
-        run: node scripts/layer3-live-probe.mjs --probe attribution --reps 3 --json-out "outbox/layer3-attribution-probe-${STAMP}.json"
+        env:
+          REPS: ${{ inputs.reps || '3' }}
+        run: |
+          case "$REPS" in ''|*[!0-9]*|0) echo "FAIL: reps must be a positive whole number, got '$REPS'"; exit 2;; esac
+          node scripts/layer3-live-probe.mjs --probe attribution --reps "$REPS" --json-out "outbox/layer3-attribution-probe-${STAMP}.json"
 
       - name: Probe D - what OpenF1 and GitHub answer, asked directly (no browser)
         if: always()

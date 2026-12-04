@@ -1,0 +1,155 @@
+{
+  "workflow": ".github/workflows/layer-suites-probe.yml",
+  "step": "Probe C - F02, F03 and F10 with the URL of every console error and non-2xx",
+  "control": [
+    {
+      "id": "S1",
+      "ok": true,
+      "exit": 0,
+      "called": true,
+      "calls": [
+        "scripts/layer3-live-probe.mjs --probe attribution --reps 3 --json-out outbox/layer3-attribution-probe-STAMP.json"
+      ]
+    },
+    {
+      "id": "S2",
+      "ok": true,
+      "exit": 0,
+      "called": true,
+      "calls": [
+        "scripts/layer3-live-probe.mjs --probe attribution --reps 5 --json-out outbox/layer3-attribution-probe-STAMP.json"
+      ]
+    },
+    {
+      "id": "S3",
+      "ok": true,
+      "exit": 2,
+      "called": false,
+      "calls": []
+    },
+    {
+      "id": "S4",
+      "ok": true,
+      "exit": 2,
+      "called": false,
+      "calls": []
+    },
+    {
+      "id": "S5",
+      "ok": true,
+      "exit": 2,
+      "called": false,
+      "calls": []
+    },
+    {
+      "id": "S6",
+      "ok": true,
+      "exit": 2,
+      "called": false,
+      "calls": []
+    },
+    {
+      "id": "S7",
+      "ok": true,
+      "exit": 2,
+      "called": false,
+      "calls": []
+    },
+    {
+      "id": "S8",
+      "ok": true,
+      "exit": 0,
+      "called": true,
+      "calls": [
+        "scripts/layer3-live-probe.mjs --probe attribution --reps 05 --json-out outbox/layer3-attribution-probe-STAMP.json"
+      ]
+    }
+  ],
+  "mutants": [
+    {
+      "id": "M1",
+      "what": "the guard line is deleted",
+      "declared": [
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "broke": [
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "M2",
+      "what": "reps is hard-coded to 3 again",
+      "declared": [
+        "S2",
+        "S8"
+      ],
+      "broke": [
+        "S2",
+        "S8"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "M3",
+      "what": "the guard no longer rejects 0",
+      "declared": [
+        "S6"
+      ],
+      "broke": [
+        "S6"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "M4",
+      "what": "the guard no longer rejects the empty value",
+      "declared": [
+        "S3"
+      ],
+      "broke": [
+        "S3"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "M5",
+      "what": "the guard exits 0 instead of 2",
+      "declared": [
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "broke": [
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "M6",
+      "what": "the guard lets letters through",
+      "declared": [
+        "S4"
+      ],
+      "broke": [
+        "S4"
+      ],
+      "asDeclared": true
+    }
+  ],
+  "coverage": "coverage: 6 of 6 mutants behaved as declared; every scenario is broken by at least one mutant: true (S1 is the control)"
+}

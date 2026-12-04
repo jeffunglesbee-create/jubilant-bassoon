@@ -1,0 +1,8 @@
+control: the unedited step behaves as declared in 8 of 8 scenarios (S1 S2 S3 S4 S5 S6 S7 S8)
+M1 as declared: the guard line is deleted; broke S3 S4 S5 S6 S7 (declared S3 S4 S5 S6 S7)
+M2 as declared: reps is hard-coded to 3 again; broke S2 S8 (declared S2 S8)
+M3 as declared: the guard no longer rejects 0; broke S6 (declared S6)
+M4 as declared: the guard no longer rejects the empty value; broke S3 (declared S3)
+M5 as declared: the guard exits 0 instead of 2; broke S3 S4 S5 S6 S7 (declared S3 S4 S5 S6 S7)
+M6 as declared: the guard lets letters through; broke S4 (declared S4)
+coverage: 6 of 6 mutants behaved as declared; every scenario is broken by at least one mutant: true (S1 is the control)
