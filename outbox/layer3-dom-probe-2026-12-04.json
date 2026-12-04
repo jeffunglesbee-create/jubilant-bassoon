@@ -10,8 +10,8 @@
         "dpr": 1
       },
       "ok": true,
-      "dataReadyMs": 1284,
-      "firstCardMs": 2102,
+      "dataReadyMs": 1574,
+      "firstCardMs": 2405,
       "facts": {
         "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "innerW": 414,
@@ -34,13 +34,13 @@
         },
         "sportSectionGames": 0,
         "dramaLines": {
-          "count": 16,
-          "withTight": 16,
-          "firstText": "P1 09:25",
+          "count": 18,
+          "withTight": 18,
+          "firstText": "P2 17:19",
           "firstVariants": {
-            "tight": "P1 09:25",
-            "mid": "P1 09:25",
-            "full": "P1 09:25"
+            "tight": "P2 17:19",
+            "mid": "P2 17:19",
+            "full": "P2 17:19"
           }
         },
         "venueLines": {
@@ -124,7 +124,221 @@
           "openBottomSheet": "undefined"
         },
         "windowDataReady": true
-      }
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4568,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "request",
+          "at": 4589,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        }
+      ],
+      "consoleErrors": [
+        {
+          "at": 563,
+          "text": "Failed to load resource: the server responded with a status of 400 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=golf_401850982"
+        },
+        {
+          "at": 564,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910083"
+        },
+        {
+          "at": 589,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892840"
+        },
+        {
+          "at": 589,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910081"
+        },
+        {
+          "at": 590,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910084"
+        },
+        {
+          "at": 590,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910080"
+        },
+        {
+          "at": 590,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910085"
+        },
+        {
+          "at": 590,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910079"
+        },
+        {
+          "at": 591,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892842"
+        },
+        {
+          "at": 591,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910082"
+        },
+        {
+          "at": 591,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910088"
+        },
+        {
+          "at": 591,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910078"
+        },
+        {
+          "at": 591,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892841"
+        },
+        {
+          "at": 637,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/St.%20Louis"
+        },
+        {
+          "at": 638,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Spurs"
+        },
+        {
+          "at": 639,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Houston"
+        },
+        {
+          "at": 641,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/LAFC"
+        },
+        {
+          "at": 643,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/San%20Jose"
+        },
+        {
+          "at": 647,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Fulham"
+        },
+        {
+          "at": 1977,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2105,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2500,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2536,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2539,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2539,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 3780,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/user/state?userId=c8585932-2239-4f8c-8eac-f76114b9c744"
+        },
+        {
+          "at": 3912,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/archive/upsets"
+        },
+        {
+          "at": 4124,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/user/state?userId=c8585932-2239-4f8c-8eac-f76114b9c744"
+        },
+        {
+          "at": 4603,
+          "text": "Failed to load resource: the server responded with a status of 403 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/nhl/v1/skater-stats-leaders/20252026/3?categories=points,goals,assists&limit=10"
+        },
+        {
+          "at": 4606,
+          "text": "Failed to load resource: the server responded with a status of 403 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/nhl/v1/goalie-stats-leaders/20252026/3?categories=wins,goalsAgainstAverage,savePctg&limit=10"
+        },
+        {
+          "at": 4638,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 4639,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 4640,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hosts&md=f&max=1"
+        },
+        {
+          "at": 4641,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 4728,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 5221,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 5227,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 5251,
+          "text": "Failed to load resource: the server responded with a status of 429 ()",
+          "url": "https://live-golf-data.p.rapidapi.com/schedule?orgId=1&year=2026"
+        },
+        {
+          "at": 5272,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 5286,
+          "text": "Failed to load resource: the server responded with a status of 429 ()",
+          "url": "https://live-golf-data.p.rapidapi.com/schedule?orgId=1&year=2026"
+        }
+      ]
     },
     {
       "id": "P3-dpr3",
@@ -134,8 +348,8 @@
         "dpr": 3
       },
       "ok": true,
-      "dataReadyMs": 1237,
-      "firstCardMs": 2080,
+      "dataReadyMs": 1597,
+      "firstCardMs": 2428,
       "facts": {
         "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "innerW": 414,
@@ -150,7 +364,7 @@
           "paddingTop": "13.6px",
           "w": 382
         },
-        "card1TopMinusCard0Top": 333,
+        "card1TopMinusCard0Top": 332,
         "gamesLists": 6,
         "gamesList0": {
           "display": "flex",
@@ -158,8 +372,8 @@
         },
         "sportSectionGames": 0,
         "dramaLines": {
-          "count": 16,
-          "withTight": 16,
+          "count": 18,
+          "withTight": 18,
           "firstText": "Scout's Pick",
           "firstVariants": {
             "tight": "Scout's Pick",
@@ -235,13 +449,8 @@
           "bannerDisplay": "block",
           "watchBtn": 0
         },
-        "fieldErrors": 1,
-        "fieldErrorsDetail": [
-          {
-            "fn": "scores:fetch-fd-soccer",
-            "err": "Failed to fetch"
-          }
-        ],
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
         "pageGlobals": {
           "resolveGameBroadcast": "undefined",
           "buildArbitrageReport": "undefined",
@@ -253,7 +462,233 @@
           "openBottomSheet": "undefined"
         },
         "windowDataReady": true
-      }
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4595,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "request",
+          "at": 4610,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 5096,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 5096,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        }
+      ],
+      "consoleErrors": [
+        {
+          "at": 596,
+          "text": "Failed to load resource: the server responded with a status of 400 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=golf_401850982"
+        },
+        {
+          "at": 599,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892840"
+        },
+        {
+          "at": 625,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910078"
+        },
+        {
+          "at": 625,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892842"
+        },
+        {
+          "at": 625,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892841"
+        },
+        {
+          "at": 625,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910081"
+        },
+        {
+          "at": 626,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910079"
+        },
+        {
+          "at": 626,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910080"
+        },
+        {
+          "at": 628,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910088"
+        },
+        {
+          "at": 657,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910082"
+        },
+        {
+          "at": 663,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Fulham"
+        },
+        {
+          "at": 663,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/San%20Jose"
+        },
+        {
+          "at": 677,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/St.%20Louis"
+        },
+        {
+          "at": 699,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/LAFC"
+        },
+        {
+          "at": 716,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Spurs"
+        },
+        {
+          "at": 745,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910083"
+        },
+        {
+          "at": 753,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910084"
+        },
+        {
+          "at": 804,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910085"
+        },
+        {
+          "at": 840,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Houston"
+        },
+        {
+          "at": 2102,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2226,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2619,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2663,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2867,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2926,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 3026,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hosts&md=f&max=1"
+        },
+        {
+          "at": 3031,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 3100,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 3697,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/archive/upsets"
+        },
+        {
+          "at": 3832,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 3843,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 3857,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=finished&md=f&max=1"
+        },
+        {
+          "at": 3893,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=margin&md=f&max=1"
+        },
+        {
+          "at": 4001,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/user/state?userId=a3a18956-f9a1-4c49-96ba-d42504fc0817"
+        },
+        {
+          "at": 4070,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 4162,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 4177,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/user/state?userId=a3a18956-f9a1-4c49-96ba-d42504fc0817"
+        },
+        {
+          "at": 4192,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hosts&md=f&max=1"
+        },
+        {
+          "at": 4251,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 4261,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=munich&md=f&max=1"
+        }
+      ]
     },
     {
       "id": "L1",
@@ -263,8 +698,8 @@
         "dpr": 1
       },
       "ok": true,
-      "dataReadyMs": 1410,
-      "firstCardMs": 2237,
+      "dataReadyMs": 1439,
+      "firstCardMs": 2744,
       "facts": {
         "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "innerW": 667,
@@ -279,7 +714,7 @@
           "paddingTop": "0px",
           "w": 627
         },
-        "card1TopMinusCard0Top": 350,
+        "card1TopMinusCard0Top": 406,
         "gamesLists": 6,
         "gamesList0": {
           "display": "flex",
@@ -287,13 +722,13 @@
         },
         "sportSectionGames": 0,
         "dramaLines": {
-          "count": 16,
-          "withTight": 16,
-          "firstText": "Scout's Pick",
+          "count": 18,
+          "withTight": 18,
+          "firstText": "P2 17:12",
           "firstVariants": {
-            "tight": "Scout's Pick",
-            "mid": "Scout's Pick",
-            "full": "Scout's Pick"
+            "tight": "P2 17:12",
+            "mid": "P2 17:12",
+            "full": "P2 17:12"
           }
         },
         "venueLines": {
@@ -371,13 +806,8 @@
           "bannerDisplay": "block",
           "watchBtn": 0
         },
-        "fieldErrors": 1,
-        "fieldErrorsDetail": [
-          {
-            "fn": "scores:fetch-fd-soccer",
-            "err": "Failed to fetch"
-          }
-        ],
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
         "pageGlobals": {
           "resolveGameBroadcast": "undefined",
           "buildArbitrageReport": "undefined",
@@ -389,7 +819,233 @@
           "openBottomSheet": "undefined"
         },
         "windowDataReady": true
-      }
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4435,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 4479,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "request",
+          "at": 4523,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 4524,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        }
+      ],
+      "consoleErrors": [
+        {
+          "at": 640,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892840"
+        },
+        {
+          "at": 665,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910088"
+        },
+        {
+          "at": 679,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910081"
+        },
+        {
+          "at": 681,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910085"
+        },
+        {
+          "at": 686,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892842"
+        },
+        {
+          "at": 692,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910084"
+        },
+        {
+          "at": 693,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910078"
+        },
+        {
+          "at": 711,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910082"
+        },
+        {
+          "at": 722,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892841"
+        },
+        {
+          "at": 745,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910083"
+        },
+        {
+          "at": 749,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910080"
+        },
+        {
+          "at": 807,
+          "text": "Failed to load resource: the server responded with a status of 400 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=golf_401850982"
+        },
+        {
+          "at": 811,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910079"
+        },
+        {
+          "at": 822,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Fulham"
+        },
+        {
+          "at": 840,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Houston"
+        },
+        {
+          "at": 842,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/San%20Jose"
+        },
+        {
+          "at": 918,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Spurs"
+        },
+        {
+          "at": 1033,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/St.%20Louis"
+        },
+        {
+          "at": 1035,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/LAFC"
+        },
+        {
+          "at": 1831,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 1961,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2263,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=margin&md=f&max=1"
+        },
+        {
+          "at": 2269,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2273,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=finished&md=f&max=1"
+        },
+        {
+          "at": 2277,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 2282,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2283,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2355,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2358,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2359,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 3174,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hosts&md=f&max=1"
+        },
+        {
+          "at": 3181,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 3183,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 3194,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 3231,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 3442,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hosts&md=f&max=1"
+        },
+        {
+          "at": 3446,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=bayern&md=f&max=1"
+        },
+        {
+          "at": 3449,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=allianz&md=f&max=1"
+        },
+        {
+          "at": 3454,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=munich&md=f&max=1"
+        },
+        {
+          "at": 3460,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=paderborn&md=f&max=1"
+        }
+      ]
     },
     {
       "id": "L2",
@@ -399,8 +1055,8 @@
         "dpr": 1
       },
       "ok": true,
-      "dataReadyMs": 1289,
-      "firstCardMs": 2095,
+      "dataReadyMs": 1604,
+      "firstCardMs": 2398,
       "facts": {
         "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "innerW": 932,
@@ -423,8 +1079,8 @@
         },
         "sportSectionGames": 0,
         "dramaLines": {
-          "count": 16,
-          "withTight": 16,
+          "count": 18,
+          "withTight": 18,
           "firstText": "Scout's Pick",
           "firstVariants": {
             "tight": "Scout's Pick",
@@ -507,13 +1163,8 @@
           "bannerDisplay": "none",
           "watchBtn": 0
         },
-        "fieldErrors": 1,
-        "fieldErrorsDetail": [
-          {
-            "fn": "scores:fetch-fd-soccer",
-            "err": "Failed to fetch"
-          }
-        ],
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
         "pageGlobals": {
           "resolveGameBroadcast": "undefined",
           "buildArbitrageReport": "undefined",
@@ -525,7 +1176,233 @@
           "openBottomSheet": "undefined"
         },
         "windowDataReady": true
-      }
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4602,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "request",
+          "at": 4630,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 4666,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 4666,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        }
+      ],
+      "consoleErrors": [
+        {
+          "at": 641,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892840"
+        },
+        {
+          "at": 644,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892841"
+        },
+        {
+          "at": 644,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892842"
+        },
+        {
+          "at": 644,
+          "text": "Failed to load resource: the server responded with a status of 400 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=golf_401850982"
+        },
+        {
+          "at": 666,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910085"
+        },
+        {
+          "at": 667,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910080"
+        },
+        {
+          "at": 669,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910084"
+        },
+        {
+          "at": 670,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910079"
+        },
+        {
+          "at": 671,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910083"
+        },
+        {
+          "at": 671,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910088"
+        },
+        {
+          "at": 673,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910081"
+        },
+        {
+          "at": 673,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910082"
+        },
+        {
+          "at": 685,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910078"
+        },
+        {
+          "at": 714,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Houston"
+        },
+        {
+          "at": 718,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/San%20Jose"
+        },
+        {
+          "at": 728,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/LAFC"
+        },
+        {
+          "at": 799,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Spurs"
+        },
+        {
+          "at": 800,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/St.%20Louis"
+        },
+        {
+          "at": 817,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Fulham"
+        },
+        {
+          "at": 2012,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2129,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2442,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2442,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2442,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 2447,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=finished&md=f&max=1"
+        },
+        {
+          "at": 2448,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=margin&md=f&max=1"
+        },
+        {
+          "at": 2463,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2464,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2519,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2520,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2833,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=secured&md=f&max=1"
+        },
+        {
+          "at": 2835,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham%2C&md=f&max=1"
+        },
+        {
+          "at": 2836,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=resulting&md=f&max=1"
+        },
+        {
+          "at": 2841,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2842,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2902,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2904,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham%2C&md=f&max=1"
+        },
+        {
+          "at": 2904,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=secured&md=f&max=1"
+        },
+        {
+          "at": 2916,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=resulting&md=f&max=1"
+        },
+        {
+          "at": 2916,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        }
+      ]
     },
     {
       "id": "T2",
@@ -535,8 +1412,8 @@
         "dpr": 1
       },
       "ok": true,
-      "dataReadyMs": 1273,
-      "firstCardMs": 2104,
+      "dataReadyMs": 1478,
+      "firstCardMs": 2283,
       "facts": {
         "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "innerW": 1180,
@@ -559,8 +1436,8 @@
         },
         "sportSectionGames": 0,
         "dramaLines": {
-          "count": 16,
-          "withTight": 16,
+          "count": 18,
+          "withTight": 18,
           "firstText": "Scout's Pick",
           "firstVariants": {
             "tight": "Scout's Pick",
@@ -643,13 +1520,8 @@
           "bannerDisplay": "none",
           "watchBtn": 0
         },
-        "fieldErrors": 1,
-        "fieldErrorsDetail": [
-          {
-            "fn": "scores:fetch-fd-soccer",
-            "err": "Failed to fetch"
-          }
-        ],
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
         "pageGlobals": {
           "resolveGameBroadcast": "undefined",
           "buildArbitrageReport": "undefined",
@@ -661,7 +1533,233 @@
           "openBottomSheet": "undefined"
         },
         "windowDataReady": true
-      }
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4476,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 4530,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "request",
+          "at": 4632,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 4634,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        }
+      ],
+      "consoleErrors": [
+        {
+          "at": 639,
+          "text": "Failed to load resource: the server responded with a status of 400 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=golf_401850982"
+        },
+        {
+          "at": 642,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892840"
+        },
+        {
+          "at": 661,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910088"
+        },
+        {
+          "at": 662,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910083"
+        },
+        {
+          "at": 666,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892842"
+        },
+        {
+          "at": 666,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892841"
+        },
+        {
+          "at": 666,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910085"
+        },
+        {
+          "at": 667,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910079"
+        },
+        {
+          "at": 667,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910080"
+        },
+        {
+          "at": 667,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910081"
+        },
+        {
+          "at": 667,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910082"
+        },
+        {
+          "at": 667,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910078"
+        },
+        {
+          "at": 667,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910084"
+        },
+        {
+          "at": 736,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Houston"
+        },
+        {
+          "at": 745,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/St.%20Louis"
+        },
+        {
+          "at": 771,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Fulham"
+        },
+        {
+          "at": 771,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/San%20Jose"
+        },
+        {
+          "at": 780,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/LAFC"
+        },
+        {
+          "at": 789,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Spurs"
+        },
+        {
+          "at": 1872,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2003,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2285,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2298,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 2300,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2301,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=margin&md=f&max=1"
+        },
+        {
+          "at": 2319,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=finished&md=f&max=1"
+        },
+        {
+          "at": 2327,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2376,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2434,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2435,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2717,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=secured&md=f&max=1"
+        },
+        {
+          "at": 2717,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=resulting&md=f&max=1"
+        },
+        {
+          "at": 2718,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham%2C&md=f&max=1"
+        },
+        {
+          "at": 2718,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2723,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2777,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2778,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=secured&md=f&max=1"
+        },
+        {
+          "at": 2783,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham%2C&md=f&max=1"
+        },
+        {
+          "at": 2786,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2793,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=resulting&md=f&max=1"
+        }
+      ]
     },
     {
       "id": "D3",
@@ -671,8 +1769,8 @@
         "dpr": 1
       },
       "ok": true,
-      "dataReadyMs": 1233,
-      "firstCardMs": 2059,
+      "dataReadyMs": 1547,
+      "firstCardMs": 2406,
       "facts": {
         "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "innerW": 1440,
@@ -682,32 +1780,32 @@
         "bodyClass": "",
         "scrollW": 1440,
         "docScrollW": 1440,
-        "cards": 26,
+        "cards": 18,
         "card0": {
           "paddingTop": "0px",
           "w": 437
         },
-        "card1TopMinusCard0Top": 0,
-        "gamesLists": 6,
+        "card1TopMinusCard0Top": 320,
+        "gamesLists": 5,
         "gamesList0": {
           "display": "grid",
-          "gridTemplateColumns": "437.328px 437.328px 437.344px"
+          "gridTemplateColumns": "437.328px 437.328px 437.328px"
         },
         "sportSectionGames": 0,
         "dramaLines": {
-          "count": 16,
-          "withTight": 16,
-          "firstText": "Scout's Pick",
+          "count": 10,
+          "withTight": 10,
+          "firstText": "P2 17:08",
           "firstVariants": {
-            "tight": "Scout's Pick",
-            "mid": "Scout's Pick",
-            "full": "Scout's Pick"
+            "tight": "P2 17:08",
+            "mid": "P2 17:08",
+            "full": "P2 17:08"
           }
         },
         "venueLines": {
-          "count": 8,
-          "firstDisplay": "block",
-          "firstText": "WTA 125k Quito, Ecuador Women Singles"
+          "count": 0,
+          "firstDisplay": null,
+          "firstText": null
         },
         "venueBadges": 0,
         "ambient": {
@@ -763,29 +1861,17 @@
           "chip-free-badge": 0
         },
         "chips": {
-          "total": 48,
-          "cardsWithChip": 8,
-          "firstTexts": [
-            "Tennis ChannelTV loginCa",
-            "TC+SubscriptionTennis Ch",
-            "ESPN+$11.99/moSubscripti",
-            "FuboTV$82.99/moSubscript",
-            "YouTube TV$72.99/moSubsc",
-            "Sling TV$40.99/moSubscri"
-          ]
+          "total": 0,
+          "cardsWithChip": 0,
+          "firstTexts": []
         },
         "otw": {
           "banner": true,
           "bannerDisplay": "block",
           "watchBtn": 0
         },
-        "fieldErrors": 1,
-        "fieldErrorsDetail": [
-          {
-            "fn": "scores:fetch-fd-soccer",
-            "err": "Failed to fetch"
-          }
-        ],
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
         "pageGlobals": {
           "resolveGameBroadcast": "undefined",
           "buildArbitrageReport": "undefined",
@@ -871,7 +1957,7 @@
             "    - element is visible, enabled and stable",
             "    - scrolling into view if needed",
             "    - done scrolling",
-            "    - <div id=\"coverage-bar\" class=\"coverage-bar\">…</div> from <div role=\"dialog\" aria-modal=\"true\" id=\"setup-overlay\" class=\"setup-overlay\" aria-label=\"My Services setup\">…</div> subtree intercepts pointer events"
+            "    - <div class=\"drama-dial-wrap\">…</div> from <div role=\"dialog\" aria-modal=\"true\" id=\"setup-overlay\" class=\"setup-overlay\" aria-label=\"My Services setup\">…</div> subtree intercepts pointer events"
           ]
         },
         "afterSecondClick": {
@@ -885,7 +1971,233 @@
           },
           "mainRight": 1050
         }
-      }
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4546,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "request",
+          "at": 4640,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 5274,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 5274,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        }
+      ],
+      "consoleErrors": [
+        {
+          "at": 714,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910079"
+        },
+        {
+          "at": 715,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910083"
+        },
+        {
+          "at": 738,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892842"
+        },
+        {
+          "at": 758,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892840"
+        },
+        {
+          "at": 786,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910088"
+        },
+        {
+          "at": 790,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910084"
+        },
+        {
+          "at": 812,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910085"
+        },
+        {
+          "at": 827,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910082"
+        },
+        {
+          "at": 827,
+          "text": "Failed to load resource: the server responded with a status of 400 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=golf_401850982"
+        },
+        {
+          "at": 844,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/St.%20Louis"
+        },
+        {
+          "at": 855,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/LAFC"
+        },
+        {
+          "at": 857,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910081"
+        },
+        {
+          "at": 873,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Spurs"
+        },
+        {
+          "at": 877,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Fulham"
+        },
+        {
+          "at": 883,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910080"
+        },
+        {
+          "at": 898,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Houston"
+        },
+        {
+          "at": 902,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/San%20Jose"
+        },
+        {
+          "at": 967,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892841"
+        },
+        {
+          "at": 988,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910078"
+        },
+        {
+          "at": 1943,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2076,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2506,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=finished&md=f&max=1"
+        },
+        {
+          "at": 2520,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 2539,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=margin&md=f&max=1"
+        },
+        {
+          "at": 2539,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2539,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2587,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2604,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2770,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2793,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2855,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2864,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2894,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=resulting&md=f&max=1"
+        },
+        {
+          "at": 2905,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=secured&md=f&max=1"
+        },
+        {
+          "at": 2907,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham%2C&md=f&max=1"
+        },
+        {
+          "at": 2933,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=secured&md=f&max=1"
+        },
+        {
+          "at": 2934,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham%2C&md=f&max=1"
+        },
+        {
+          "at": 2939,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=resulting&md=f&max=1"
+        },
+        {
+          "at": 2940,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2940,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        }
+      ]
     },
     {
       "id": "default-1280",
@@ -895,8 +2207,8 @@
         "dpr": 1
       },
       "ok": true,
-      "dataReadyMs": 1273,
-      "firstCardMs": 2095,
+      "dataReadyMs": 1463,
+      "firstCardMs": 2270,
       "facts": {
         "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
         "innerW": 1280,
@@ -919,8 +2231,8 @@
         },
         "sportSectionGames": 0,
         "dramaLines": {
-          "count": 16,
-          "withTight": 16,
+          "count": 18,
+          "withTight": 18,
           "firstText": "Scout's Pick",
           "firstVariants": {
             "tight": "Scout's Pick",
@@ -1003,13 +2315,8 @@
           "bannerDisplay": "block",
           "watchBtn": 0
         },
-        "fieldErrors": 1,
-        "fieldErrorsDetail": [
-          {
-            "fn": "scores:fetch-fd-soccer",
-            "err": "Failed to fetch"
-          }
-        ],
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
         "pageGlobals": {
           "resolveGameBroadcast": "undefined",
           "buildArbitrageReport": "undefined",
@@ -1021,7 +2328,233 @@
           "openBottomSheet": "undefined"
         },
         "windowDataReady": true
-      }
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4459,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 4481,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "request",
+          "at": 4615,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        },
+        {
+          "ev": "response",
+          "at": 4616,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-04&dateTo=2026-12-04"
+        }
+      ],
+      "consoleErrors": [
+        {
+          "at": 588,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910083"
+        },
+        {
+          "at": 593,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910084"
+        },
+        {
+          "at": 593,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892840"
+        },
+        {
+          "at": 593,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910082"
+        },
+        {
+          "at": 595,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910080"
+        },
+        {
+          "at": 595,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910081"
+        },
+        {
+          "at": 595,
+          "text": "Failed to load resource: the server responded with a status of 400 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=golf_401850982"
+        },
+        {
+          "at": 596,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910085"
+        },
+        {
+          "at": 597,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910078"
+        },
+        {
+          "at": 600,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Houston"
+        },
+        {
+          "at": 602,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/San%20Jose"
+        },
+        {
+          "at": 608,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892841"
+        },
+        {
+          "at": 615,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/LAFC"
+        },
+        {
+          "at": 616,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Fulham"
+        },
+        {
+          "at": 617,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910079"
+        },
+        {
+          "at": 621,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/Spurs"
+        },
+        {
+          "at": 627,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fifa-rankings/St.%20Louis"
+        },
+        {
+          "at": 630,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401892842"
+        },
+        {
+          "at": 713,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/fifa.world/summary?event=401910088"
+        },
+        {
+          "at": 1835,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 1962,
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+        },
+        {
+          "at": 2097,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=margin&md=f&max=1"
+        },
+        {
+          "at": 2097,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=finished&md=f&max=1"
+        },
+        {
+          "at": 2098,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham&md=f&max=1"
+        },
+        {
+          "at": 2098,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2098,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2285,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2309,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2384,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=secured&md=f&max=1"
+        },
+        {
+          "at": 2384,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=resulting&md=f&max=1"
+        },
+        {
+          "at": 2384,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2386,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham%2C&md=f&max=1"
+        },
+        {
+          "at": 2391,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        },
+        {
+          "at": 2417,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2417,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=secured&md=f&max=1"
+        },
+        {
+          "at": 2418,
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-04&match_date%5Blte%5D=2026-12-04&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100"
+        },
+        {
+          "at": 2418,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=hotspur&md=f&max=1"
+        },
+        {
+          "at": 2419,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=resulting&md=f&max=1"
+        },
+        {
+          "at": 2419,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=fulham%2C&md=f&max=1"
+        },
+        {
+          "at": 2456,
+          "text": "Failed to load resource: the server responded with a status of 502 ()",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=tottenham&md=f&max=1"
+        }
+      ]
     }
   ],
   "coverage": "coverage: 7 of 7 viewport cases completed (none cut short)",
