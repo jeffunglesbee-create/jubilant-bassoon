@@ -1,0 +1,221 @@
+{
+  "baselineFailing": [],
+  "assertions": [
+    "S1.0",
+    "S1.1",
+    "S1.2",
+    "S1.3",
+    "S1.4",
+    "S1.5",
+    "S2.0",
+    "S2.1",
+    "S2.2",
+    "S3.0",
+    "S3.1",
+    "S3.2",
+    "S3.3",
+    "S4.0",
+    "S4.1",
+    "S4.2",
+    "S4.3",
+    "S5.0",
+    "S5.1",
+    "S6.0",
+    "S6.1",
+    "S6.2",
+    "S6.3"
+  ],
+  "rows": [
+    {
+      "id": "L1",
+      "what": "closing line back to the old template",
+      "failed": [
+        "S1.1",
+        "S1.2",
+        "S3.1",
+        "S5.1",
+        "S6.1",
+        "S6.2"
+      ],
+      "declared": [
+        "S1.1",
+        "S1.2",
+        "S3.1",
+        "S5.1",
+        "S6.1",
+        "S6.2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L2",
+      "what": "all-no-verdict branch can never hold",
+      "failed": [
+        "S1.1",
+        "S1.2",
+        "S5.1"
+      ],
+      "declared": [
+        "S1.1",
+        "S1.2",
+        "S5.1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L3",
+      "what": "empty set branch removed",
+      "failed": [
+        "S6.1"
+      ],
+      "declared": [
+        "S6.1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L4",
+      "what": "complete branch drops the did-not-run count",
+      "failed": [
+        "S3.1"
+      ],
+      "declared": [
+        "S3.1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L5",
+      "what": "no-verdict clause dropped",
+      "failed": [
+        "S5.1"
+      ],
+      "declared": [
+        "S5.1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L6",
+      "what": "summary icon ignores reviews that did not run",
+      "failed": [
+        "S1.3",
+        "S3.2",
+        "S6.3"
+      ],
+      "declared": [
+        "S1.3",
+        "S3.2",
+        "S6.3"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L7",
+      "what": "summary counts line drops did-not-run",
+      "failed": [
+        "S1.4",
+        "S3.3"
+      ],
+      "declared": [
+        "S1.4",
+        "S3.3"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L8",
+      "what": "ERROR counted as FAIL",
+      "failed": [
+        "S1.1",
+        "S1.2",
+        "S1.3",
+        "S1.4",
+        "S3.1",
+        "S3.2",
+        "S3.3",
+        "S5.1"
+      ],
+      "declared": [
+        "S1.1",
+        "S1.2",
+        "S1.3",
+        "S1.4",
+        "S3.1",
+        "S3.2",
+        "S3.3",
+        "S5.1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L9",
+      "what": "per-result cause line not printed",
+      "failed": [
+        "S1.5"
+      ],
+      "declared": [
+        "S1.5"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L11",
+      "what": "FAIL is never counted",
+      "failed": [
+        "S2.1",
+        "S2.2"
+      ],
+      "declared": [
+        "S2.1",
+        "S2.2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L12",
+      "what": "PASS is never counted",
+      "failed": [
+        "S2.1",
+        "S3.1",
+        "S3.3",
+        "S4.1",
+        "S4.2",
+        "S4.3"
+      ],
+      "declared": [
+        "S2.1",
+        "S3.1",
+        "S3.3",
+        "S4.1",
+        "S4.2",
+        "S4.3"
+      ],
+      "matched": true
+    },
+    {
+      "id": "L10",
+      "what": "exit becomes 1",
+      "failed": [
+        "S1.0",
+        "S2.0",
+        "S3.0",
+        "S4.0",
+        "S5.0",
+        "S6.0"
+      ],
+      "declared": [
+        "S1.0",
+        "S2.0",
+        "S3.0",
+        "S4.0",
+        "S5.0",
+        "S6.0"
+      ],
+      "matched": true
+    }
+  ],
+  "matched": 12,
+  "total": 12,
+  "neverRed": []
+}

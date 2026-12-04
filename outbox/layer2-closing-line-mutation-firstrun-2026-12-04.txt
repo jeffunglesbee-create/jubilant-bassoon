@@ -1,0 +1,13 @@
+baseline (the committed layer2_review.js): 23 of 23 assertions hold
+MATCH    L1 closing line back to the old template: red = [S1.1 S1.2 S3.1 S5.1 S6.1 S6.2]
+MATCH    L2 all-no-verdict branch can never hold: red = [S1.1 S1.2 S5.1]
+MATCH    L3 empty set branch removed: red = [S6.1]
+MATCH    L4 complete branch drops the did-not-run count: red = [S3.1]
+MATCH    L5 no-verdict clause dropped: red = [S5.1]
+MATCH    L6 summary icon ignores reviews that did not run: red = [S1.3 S3.2 S6.3]
+MATCH    L7 summary counts line drops did-not-run: red = [S1.4 S3.3]
+MATCH    L8 ERROR counted as FAIL: red = [S1.1 S1.2 S1.3 S1.4 S3.1 S3.2 S3.3 S5.1]
+MATCH    L9 per-result cause line not printed: red = [S1.5]
+MATCH    L10 exit becomes 1: red = [S1.0 S2.0 S3.0 S4.0 S5.0 S6.0]
+coverage: 10 mutants applied (each anchor unique, each result different from the source, each script parses); 18 of 23 assertions are turned red by at least one mutant (never red: S2.1 S2.2 S4.1 S4.2 S4.3); 6 scenarios, each the real layer2_review.js run in CI mode against a stubbed Courier (no network)
+layer2-closing-line-mutation: 10 of 10 mutants matched their declared failing set exactly

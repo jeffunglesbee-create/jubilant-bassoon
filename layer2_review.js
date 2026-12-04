@@ -107,14 +107,34 @@ async function reviewDirect(screenshots) {
   return results;
 }
 
-// ── Step summary markdown ─────────────────────────────────────────────────────
-function buildMarkdown(results, via) {
+// ── What a set of reviews amounts to ──────────────────────────────────────────
+// A result that is neither PASS nor FAIL (ERROR from the Courier, UNKNOWN, SKIP) is a review that gave no verdict. Counting it as
+// nothing made four ERRORs read "0 pass, 0 fail" under a green check (run 47204330599, 2026-12-03), so the closing line and the
+// step summary say how many reviews did not run.
+function tally(results) {
   const pass = results.filter(r => r.verdict === 'PASS').length;
   const fail = results.filter(r => r.verdict === 'FAIL').length;
-  const icon = fail > 0 ? '❌' : '✅';
+  const errored = results.filter(r => r.verdict === 'ERROR').length;
+  const n = results.length;
+  return { pass, fail, errored, noVerdict: n - pass - fail, n };
+}
+function closingLine(results, via) {
+  const { pass, fail, errored, noVerdict, n } = tally(results);
+  if (n === 0) return `── Layer 2 did not run: no reviews were returned (${via}) ──`;
+  if (noVerdict === n) {
+    const other = noVerdict - errored;
+    return `── Layer 2 did not run: ${errored} of ${n} reviews errored${other ? `, ${other} gave no verdict` : ''} (${via}) ──`;
+  }
+  return `── Layer 2 complete: ${pass} pass, ${fail} fail${noVerdict ? `, ${noVerdict} did not run` : ''} (${via}) ──`;
+}
+
+// ── Step summary markdown ─────────────────────────────────────────────────────
+function buildMarkdown(results, via) {
+  const { pass, fail, noVerdict, n } = tally(results);
+  const icon = fail > 0 ? '❌' : (n === 0 || noVerdict > 0) ? '⚠️' : '✅';
   const lines = [
     `## ${icon} FIELD Viewport AI Review (Layer 2)`,
-    `**${pass} pass · ${fail} fail** — via ${via} · Model: \`${MODEL}\``,
+    `**${pass} pass · ${fail} fail${noVerdict ? ` · ${noVerdict} did not run` : ''}** — via ${via} · Model: \`${MODEL}\``,
     `> Commit: \`${COMMIT_MSG.slice(0,80)}\``, '',
     '> _Qualitative review: "overlaid and sloppy?" — complements Layer 1 geometric invariants._', '',
   ];
@@ -183,9 +203,7 @@ async function main() {
     console.log('\n' + buildMarkdown(results, via));
   }
 
-  const fail = results.filter(r => r.verdict === 'FAIL').length;
-  const pass = results.filter(r => r.verdict === 'PASS').length;
-  console.log(`\n── Layer 2 complete: ${pass} pass, ${fail} fail (${via}) ──\n`);
+  console.log(`\n${closingLine(results, via)}\n`);
   process.exit(0); // non-blocking — remove to harden once baseline confirmed
 }
 
