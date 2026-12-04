@@ -294,16 +294,20 @@ for (const vp of VIEWPORTS) {
       });
     }
 
-    // ── #17 DESKTOP: 2-col grid at 1200+ ───────────────────────────────────
+    // ── #17 DESKTOP: --cols follows the tier (2 at 1200-1439, 3 at 1440+) ──
+    // index.html sets .games-list --cols:2 from 1200 px and --cols:3 from 1440 px (docs/VIEWPORT-V4-SPEC.md: D1 1200-1439,
+    // D3 1440-1919). The assertion used to expect '2' at D3 too and read '3' (run 47298183217). 'no-element' and 'unset' are
+    // named apart because the old read returned '' for both (run 47300468101, WebKit).
+    // docs/CC-CMD-2026-12-04-viewport-all-spec-never-runs.md, Task 3.
     if (IS_DESKTOP(vp.id)) {
-      test('#17 2-col game grid at 1200+', async ({ page }) => {
+      const wantCols = vp.w >= 1440 ? '3' : '2';
+      test('#17 --cols matches the tier (2 at 1200-1439, 3 at 1440+)', async ({ page }) => {
         const cols = await page.evaluate(() => {
           const el = document.querySelector('.games-list');
-          if (!el) return '';
-          const v = getComputedStyle(el).getPropertyValue('--cols').trim();
-          return v || '';
+          if (!el) return 'no-element';
+          return getComputedStyle(el).getPropertyValue('--cols').trim() || 'unset';
         });
-        expect(cols).toBe('2');
+        expect(cols).toBe(wantCols);
       });
     }
 
