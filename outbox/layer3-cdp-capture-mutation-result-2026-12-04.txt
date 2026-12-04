@@ -1,0 +1,156 @@
+control   AS-DECLARED  31 checks, all PASS
+X1        AS-DECLARED  pickWire keeps every header: a cookie or a credential would ride into a committed artifact
+          declared: [cdp: only the named response headers are]
+          observed: [cdp: only the named response headers are]
+X2        AS-DECLARED  the 120-character bound is removed from pickWire
+          declared: [cdp: only the named response headers are]
+          observed: [cdp: only the named response headers are]
+X3        AS-DECLARED  header names are no longer lower-cased: a header sent as "Server" or "Access-Control-Allow-Origin" is dropped by the allow-list
+          declared: [cdp: only the named response headers are | cdp: the rows carry the answer headers t]
+          observed: [cdp: only the named response headers are | cdp: the rows carry the answer headers t]
+X4        AS-DECLARED  a frame line is not made 1-based: every call site reads one line early
+          declared: [cdp: frames are flattened through async  | cdp: the call site is the innermost fram | describe: a failed row names its error,  | describe: a responded row names its stat]
+          observed: [cdp: frames are flattened through async  | cdp: the call site is the innermost fram | describe: a failed row names its error,  | describe: a responded row names its stat]
+X5        AS-DECLARED  a frame column is not made 1-based
+          declared: [cdp: frames are flattened through async  | cdp: the call site is the innermost fram | describe: a failed row names its error,  | describe: a responded row names its stat]
+          observed: [cdp: frames are flattened through async  | cdp: the call site is the innermost fram | describe: a failed row names its error,  | describe: a responded row names its stat]
+X6        AS-DECLARED  async parent stacks are not followed: the frames that say which function CALLED the one that fetched are lost
+          declared: [cdp: frames are flattened through async ]
+          observed: [cdp: frames are flattened through async ]
+X7        AS-DECLARED  the 5-frame bound is removed from the inner loop (the outer loop only checks between stacks): 7 frames come back
+          declared: [cdp: frames are flattened through async ]
+          observed: [cdp: frames are flattened through async ]
+X8        AS-DECLARED  the query string stays in a frame file name: "index.html?v=1" instead of "index.html"
+          declared: [cdp: the call site is the innermost fram | describe: a failed row names its error,  | describe: a responded row names its stat]
+          observed: [cdp: the call site is the innermost fram | describe: a failed row names its error,  | describe: a responded row names its stat]
+X9        AS-DECLARED  initiatorType is dropped: a request with no stack reads "initiator:unknown" and the parser/preflight/script distinction is lost
+          declared: [cdp: the call site is the innermost fram | describe: a row with no outcome says so]
+          observed: [cdp: the call site is the innermost fram | describe: a row with no outcome says so]
+X10       AS-DECLARED  the CORS error is dropped from a failed request: a blocked read would read as a bare ERR_FAILED, the ambiguity this module exists to remove
+          declared: [cdp: a blocked response reads failed, wi | cdp: a loadingFailed event copies errorT | describe: a failed row names its error, ]
+          observed: [cdp: a blocked response reads failed, wi | cdp: a loadingFailed event copies errorT | describe: a failed row names its error, ]
+X11       AS-DECLARED  blockedReason is dropped from a failed request
+          declared: [cdp: a loadingFailed event copies errorT]
+          observed: [cdp: a loadingFailed event copies errorT]
+X12       AS-DECLARED  canceled is dropped from a failed request: a page-initiated abort would read as a network failure
+          declared: [cdp: a loadingFailed event copies errorT]
+          observed: [cdp: a loadingFailed event copies errorT]
+X13       AS-DECLARED  the wire status is dropped from the extra-info event: "the answer was a 200" could no longer be told from "nothing arrived"
+          declared: [cdp: a blocked response reads failed, wi | describe: a failed row names its error,  | describe: a responded row names its stat]
+          observed: [cdp: a blocked response reads failed, wi | describe: a failed row names its error,  | describe: a responded row names its stat]
+X14       AS-DECLARED  connectionReused is dropped: the stale-connection hypothesis could not be read
+          declared: [cdp: a response that arrived reads respo | describe: a responded row names its stat]
+          observed: [cdp: a response that arrived reads respo | describe: a responded row names its stat]
+X15       AS-DECLARED  the protocol (h2/h3/http/1.1) is dropped
+          declared: [cdp: a response that arrived reads respo | describe: a responded row names its stat]
+          observed: [cdp: a response that arrived reads respo | describe: a responded row names its stat]
+X16       AS-DECLARED  a request that got headers and then failed reads responded (precedence reversed): a truncated body would read as success
+          declared: [cdp: headers and then a failure read fai]
+          observed: [cdp: headers and then a failure read fai]
+X17       AS-DECLARED  a request with no outcome reads responded: a request still in flight would read as answered (and the run-log line for it throws)
+          declared: [cdp: a request with no outcome reads non | describe: a row with no outcome says so | describe: the URL is shown as path and q | rollup: every load attached reads comple | rollup: the capture attached in 2 of 3 l | router: a later hop of a tracked request | router: a request whose URL does not mat | router: a response-side event that arriv | router: an early event for a hop that do | router: an event name this module does n | router: events released by an announceme | router: past the cap, events are not sto | router: the events of a matching request | router: the store for events that came e]
+          observed: [cdp: a request with no outcome reads non | describe: a row with no outcome says so | describe: the URL is shown as path and q | rollup: every load attached reads comple | rollup: the capture attached in 2 of 3 l | router: a later hop of a tracked request | router: a request whose URL does not mat | router: a response-side event that arriv | router: an early event for a hop that do | router: an event name this module does n | router: events released by an announceme | router: past the cap, events are not sto | router: the events of a matching request | router: the store for events that came e]
+X18       AS-DECLARED  the failure time is taken from the order of receipt, not the protocol clock: 500 ms where the protocol says 26
+          declared: [cdp: milliseconds after send come from t | describe: a failed row names its error, ]
+          observed: [cdp: milliseconds after send come from t | describe: a failed row names its error, ]
+X19       AS-DECLARED  the response time is taken from the order of receipt, not the protocol clock: 850 ms where the protocol says 200
+          declared: [cdp: milliseconds after send come from t | describe: a responded row names its stat]
+          observed: [cdp: milliseconds after send come from t | describe: a responded row names its stat]
+X20       AS-DECLARED  orphan events are no longer counted: the coverage line could not say events had no request
+          declared: [cdp: an event for a request never announ]
+          observed: [cdp: an event for a request never announ]
+X21       AS-DECLARED  a redirect is no longer counted: redirects stays 0
+          declared: [cdp: a redirect that re-announces the sa]
+          observed: [cdp: a redirect that re-announces the sa]
+X22       AS-DECLARED  the finished flag is never set
+          declared: [cdp: a response that arrived reads respo]
+          observed: [cdp: a response that arrived reads respo]
+X23       AS-DECLARED  a request whose URL is already seen is skipped (rows keyed by URL, the premise the whole design rests on: the page sends TWO identical requests): rows read 1 of 3 and the self-test crashes on the next check
+          declared: [cdp: a loadingFailed event copies errorT | cdp: a redirect that re-announces the sa | cdp: a request with no outcome reads non | cdp: a response that arrived reads respo | cdp: an event for a request never announ | cdp: an event this module does not use m | cdp: coverage counts failed, responded a | cdp: coverage with no dropped count read | cdp: frames are flattened through async  | cdp: headers and then a failure read fai | cdp: milliseconds after send come from t | cdp: only the named response headers are | cdp: the call site is the innermost fram | cdp: the rows carry the answer headers t | cdp: two requests for the same URL are t | describe: a failed row names its error,  | describe: a responded row names its stat | describe: a row with no outcome says so | describe: the URL is shown as path and q | rollup: every load attached reads comple | rollup: the capture attached in 2 of 3 l | router: a later hop of a tracked request | router: a request whose URL does not mat | router: a response-side event that arriv | router: an early event for a hop that do | router: an event name this module does n | router: events released by an announceme | router: past the cap, events are not sto | router: the events of a matching request | router: the store for events that came e]
+          observed: [cdp: a loadingFailed event copies errorT | cdp: a redirect that re-announces the sa | cdp: a request with no outcome reads non | cdp: a response that arrived reads respo | cdp: an event for a request never announ | cdp: an event this module does not use m | cdp: coverage counts failed, responded a | cdp: coverage with no dropped count read | cdp: frames are flattened through async  | cdp: headers and then a failure read fai | cdp: milliseconds after send come from t | cdp: only the named response headers are | cdp: the call site is the innermost fram | cdp: the rows carry the answer headers t | cdp: two requests for the same URL are t | describe: a failed row names its error,  | describe: a responded row names its stat | describe: a row with no outcome says so | describe: the URL is shown as path and q | rollup: every load attached reads comple | rollup: the capture attached in 2 of 3 l | router: a later hop of a tracked request | router: a request whose URL does not mat | router: a response-side event that arriv | router: an early event for a hop that do | router: an event name this module does n | router: events released by an announceme | router: past the cap, events are not sto | router: the events of a matching request | router: the store for events that came e]
+X24       AS-DECLARED  the failed and responded counts are swapped in the coverage line
+          declared: [cdp: coverage counts failed, responded a]
+          observed: [cdp: coverage counts failed, responded a]
+X25       AS-DECLARED  the wire-carried count is inverted: it counts the rows that carry NO wire answer
+          declared: [cdp: coverage counts failed, responded a]
+          observed: [cdp: coverage counts failed, responded a]
+X26       AS-DECLARED  the orphan and dropped counts trade places in the coverage line
+          declared: [cdp: coverage counts failed, responded a]
+          observed: [cdp: coverage counts failed, responded a]
+X27       AS-DECLARED  a summary with no dropped count prints "undefined event(s) dropped"
+          declared: [cdp: coverage with no dropped count read]
+          observed: [cdp: coverage with no dropped count read]
+X28       AS-DECLARED  the URL match is removed: every request in the page is kept, and the 200-event cap is spent on non-/fd/ traffic
+          declared: [router: a request whose URL does not mat | router: an early event for a hop that do]
+          observed: [router: a request whose URL does not mat | router: an early event for a hop that do]
+X29       AS-DECLARED  an event that arrives before its request is announced is not stored: the answer headers of a blocked request would be lost whenever the protocol delivers them first
+          declared: [router: a response-side event that arriv | router: events released by an announceme]
+          observed: [router: a response-side event that arriv | router: events released by an announceme]
+X30       AS-DECLARED  held events are released BEFORE the announcement: the summary would see them with no row and call them orphans
+          declared: [router: a response-side event that arriv | router: events released by an announceme]
+          observed: [router: a response-side event that arriv | router: events released by an announceme]
+X31       AS-DECLARED  held events are not deleted when the announcement arrives: an early event for a non-matching hop is carried into a later matching hop of the same request
+          declared: [router: an early event for a hop that do]
+          observed: [router: an early event for a hop that do]
+X32       AS-DECLARED  the held-events counter is not decremented on release: the bound becomes "ever held", and a long page load silently stops holding anything
+          declared: [router: events released by an announceme]
+          observed: [router: events released by an announceme]
+X33       AS-DECLARED  the cap is off by one: max + 1 events are stored
+          declared: [router: past the cap, events are not sto]
+          observed: [router: past the cap, events are not sto]
+X34       AS-DECLARED  events past the cap are dropped without being counted: the coverage line would read "0 dropped" over a truncated capture
+          declared: [router: past the cap, events are not sto]
+          observed: [router: past the cap, events are not sto]
+X35       AS-DECLARED  the bound on held events is removed: unbounded memory on a page with many early events
+          declared: [router: the store for events that came e]
+          observed: [router: the store for events that came e]
+X36       AS-DECLARED  events refused by the bound on held events are dropped without being counted
+          declared: [router: the store for events that came e]
+          observed: [router: the store for events that came e]
+X37       AS-DECLARED  a later hop of a tracked request is not kept: a redirect would vanish from the capture
+          declared: [router: a later hop of a tracked request]
+          observed: [router: a later hop of a tracked request]
+X38       AS-DECLARED  events that follow an announcement are not kept: a capture would hold every request with nothing after its first line
+          declared: [router: a later hop of a tracked request | router: past the cap, events are not sto | router: the events of a matching request]
+          observed: [router: a later hop of a tracked request | router: past the cap, events are not sto | router: the events of a matching request]
+X39       AS-DECLARED  an event name the module does not use maps to an empty object instead of null (inert in the router, which files it under an undefined id: only the mapping check can see it)
+          declared: [cdp: an event this module does not use m]
+          observed: [cdp: an event this module does not use m]
+X40       AS-DECLARED  a failed row no longer prints its CORS error: a blocked read would read as a bare ERR_FAILED in the run log, the ambiguity this module exists to remove
+          declared: [describe: a failed row names its error, ]
+          observed: [describe: a failed row names its error, ]
+X41       AS-DECLARED  the wire status is read from the response event, not the extra-info event: a blocked read (no response event) loses it
+          declared: [describe: a failed row names its error, ]
+          observed: [describe: a failed row names its error, ]
+X42       AS-DECLARED  a failed row prints the wire status where the response status belongs: "resp=200" over a request that got no response event
+          declared: [describe: a failed row names its error, ]
+          observed: [describe: a failed row names its error, ]
+X43       AS-DECLARED  the whole URL is printed, origin and all, instead of path and query
+          declared: [describe: a failed row names its error,  | describe: a responded row names its stat | describe: a row with no outcome says so | describe: the URL is shown as path and q]
+          observed: [describe: a failed row names its error,  | describe: a responded row names its stat | describe: a row with no outcome says so | describe: the URL is shown as path and q]
+X44       AS-DECLARED  the 90-character bound on the printed URL is removed
+          declared: [describe: the URL is shown as path and q]
+          observed: [describe: the URL is shown as path and q]
+X45       AS-DECLARED  the time of sending is read from the protocol clock (seconds, 100) instead of the probe's own (milliseconds, 4000)
+          declared: [describe: a failed row names its error,  | describe: a responded row names its stat | describe: a row with no outcome says so]
+          observed: [describe: a failed row names its error,  | describe: a responded row names its stat | describe: a row with no outcome says so]
+X46       AS-DECLARED  a row with no outcome is described as "none" instead of "no outcome"
+          declared: [describe: a row with no outcome says so]
+          observed: [describe: a row with no outcome says so]
+X47       AS-DECLARED  the roll-up reports complete whatever was attached: a run that could not attach the capture in some load would read as complete
+          declared: [rollup: the capture attached in 2 of 3 l]
+          observed: [rollup: the capture attached in 2 of 3 l]
+X48       AS-DECLARED  loads with a failed request are counted as failed REQUESTS: the intermittency rate would read 2 of 2 loads where it is 1 of 2
+          declared: [rollup: the capture attached in 2 of 3 l]
+          observed: [rollup: the capture attached in 2 of 3 l]
+X49       AS-DECLARED  the attached count is the number of loads asked for: a load with no capture would count as attached
+          declared: [rollup: the capture attached in 2 of 3 l]
+          observed: [rollup: the capture attached in 2 of 3 l]
+X50       AS-DECLARED  the failed and responded counts are swapped in the roll-up line
+          declared: [rollup: the capture attached in 2 of 3 l]
+          observed: [rollup: the capture attached in 2 of 3 l]
+X51       AS-DECLARED  the roll-up line says "attached in 2 of 2 loads" where 3 were asked for: the denominator is the attached count
+          declared: [rollup: the capture attached in 2 of 3 l]
+          observed: [rollup: the capture attached in 2 of 3 l]
+
+coverage: 52 of 52 runs (51 mutants, 1 control); anchors unique and applied: 51 of 51; 52 of 52 behaved exactly as declared; the self-test prints 31 checks

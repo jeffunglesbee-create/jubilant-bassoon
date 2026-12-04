@@ -1,0 +1,203 @@
+{
+  "verified": "2026-12-04",
+  "method": "local Chromium, two loopback servers on different ports",
+  "chromium": "158.0.8127.36",
+  "coverage": "coverage: 9 requests seen; 3 failed, 6 responded, 0 with no outcome; 8 of 9 carry the answer's status from the wire; 0 orphan event(s) ignored; 0 event(s) dropped at the cap",
+  "checks": [
+    {
+      "name": "capture: every matching request is seen and the non-matching one is not",
+      "ok": true
+    },
+    {
+      "name": "capture: a 200 with the allow-origin header reads responded",
+      "ok": true
+    },
+    {
+      "name": "capture: a 200 WITHOUT the allow-origin header reads failed",
+      "ok": true
+    },
+    {
+      "name": "capture: a connection closed with no answer reads failed",
+      "ok": true
+    },
+    {
+      "name": "capture: a 502 without the allow-origin header reads failed",
+      "ok": true
+    },
+    {
+      "name": "capture: a 502 with the allow-origin header reads responded",
+      "ok": true
+    },
+    {
+      "name": "capture: two identical requests are two rows",
+      "ok": true
+    },
+    {
+      "name": "capture: a CORS preflight is its own row",
+      "ok": true
+    },
+    {
+      "name": "capture: milliseconds after send are whole numbers",
+      "ok": true
+    },
+    {
+      "name": "capture: nothing is orphaned or dropped, over a capture that is not empty",
+      "ok": true
+    }
+  ],
+  "rows": [
+    {
+      "path": "/fd/ok",
+      "method": "GET",
+      "outcome": "responded",
+      "status": 200,
+      "wireStatus": 200,
+      "errorText": null,
+      "corsError": null,
+      "blockedReason": null,
+      "connectionReused": false,
+      "protocol": "http/1.1",
+      "initiatorType": "script",
+      "callSite": "fdOk@page.js:2:26",
+      "msAfterSend": 4,
+      "hasReceived": true,
+      "hasExtra": true
+    },
+    {
+      "path": "/fd/noacao",
+      "method": "GET",
+      "outcome": "failed",
+      "status": null,
+      "wireStatus": 200,
+      "errorText": "net::ERR_FAILED",
+      "corsError": "MissingAllowOriginHeader",
+      "blockedReason": null,
+      "connectionReused": null,
+      "protocol": null,
+      "initiatorType": "script",
+      "callSite": "fdNoAcao@page.js:3:30",
+      "msAfterSend": 8,
+      "hasReceived": false,
+      "hasExtra": true
+    },
+    {
+      "path": "/fd/reset",
+      "method": "GET",
+      "outcome": "failed",
+      "status": null,
+      "wireStatus": null,
+      "errorText": "net::ERR_EMPTY_RESPONSE",
+      "corsError": null,
+      "blockedReason": null,
+      "connectionReused": null,
+      "protocol": null,
+      "initiatorType": "script",
+      "callSite": "fdReset@page.js:4:29",
+      "msAfterSend": 11,
+      "hasReceived": false,
+      "hasExtra": false
+    },
+    {
+      "path": "/fd/bad502",
+      "method": "GET",
+      "outcome": "failed",
+      "status": null,
+      "wireStatus": 502,
+      "errorText": "net::ERR_FAILED",
+      "corsError": "MissingAllowOriginHeader",
+      "blockedReason": null,
+      "connectionReused": null,
+      "protocol": null,
+      "initiatorType": "script",
+      "callSite": "fd502@page.js:5:27",
+      "msAfterSend": 12,
+      "hasReceived": false,
+      "hasExtra": true
+    },
+    {
+      "path": "/fd/bad502cors",
+      "method": "GET",
+      "outcome": "responded",
+      "status": 502,
+      "wireStatus": 502,
+      "errorText": null,
+      "corsError": null,
+      "blockedReason": null,
+      "connectionReused": false,
+      "protocol": "http/1.1",
+      "initiatorType": "script",
+      "callSite": "fd502cors@page.js:6:31",
+      "msAfterSend": 13,
+      "hasReceived": true,
+      "hasExtra": true
+    },
+    {
+      "path": "/fd/same",
+      "method": "GET",
+      "outcome": "responded",
+      "status": 200,
+      "wireStatus": 200,
+      "errorText": null,
+      "corsError": null,
+      "blockedReason": null,
+      "connectionReused": false,
+      "protocol": "http/1.1",
+      "initiatorType": "script",
+      "callSite": "fdFirst@page.js:7:29",
+      "msAfterSend": 14,
+      "hasReceived": true,
+      "hasExtra": true
+    },
+    {
+      "path": "/fd/preflight",
+      "method": "GET",
+      "outcome": "responded",
+      "status": 200,
+      "wireStatus": 200,
+      "errorText": null,
+      "corsError": null,
+      "blockedReason": null,
+      "connectionReused": true,
+      "protocol": "http/1.1",
+      "initiatorType": "script",
+      "callSite": "fdPreflight@page.js:9:33",
+      "msAfterSend": 10,
+      "hasReceived": true,
+      "hasExtra": true
+    },
+    {
+      "path": "/fd/preflight",
+      "method": "OPTIONS",
+      "outcome": "responded",
+      "status": 204,
+      "wireStatus": 204,
+      "errorText": null,
+      "corsError": null,
+      "blockedReason": null,
+      "connectionReused": true,
+      "protocol": "http/1.1",
+      "initiatorType": "preflight",
+      "callSite": "initiator:preflight",
+      "msAfterSend": 3,
+      "hasReceived": true,
+      "hasExtra": true
+    },
+    {
+      "path": "/fd/same",
+      "method": "GET",
+      "outcome": "responded",
+      "status": 200,
+      "wireStatus": 200,
+      "errorText": null,
+      "corsError": null,
+      "blockedReason": null,
+      "connectionReused": true,
+      "protocol": "http/1.1",
+      "initiatorType": "script",
+      "callSite": "fdSecond@page.js:8:30",
+      "msAfterSend": 2,
+      "hasReceived": true,
+      "hasExtra": true
+    }
+  ]
+}

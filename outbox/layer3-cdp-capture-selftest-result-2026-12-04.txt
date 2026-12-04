@@ -1,0 +1,33 @@
+PASS  cdp: two requests for the same URL are two rows, told apart by requestId
+PASS  cdp: a blocked response reads failed, with the CORS error and the status the wire carried
+PASS  cdp: a response that arrived reads responded, with its status, protocol and connection reuse
+PASS  cdp: a request with no outcome reads none
+PASS  cdp: milliseconds after send come from the protocol timestamps, not from the order of receipt
+PASS  cdp: the call site is the innermost frame of the initiator stack, and a request with no stack names its initiator type
+PASS  cdp: the rows carry the answer headers that say who answered and whether a page could read it
+PASS  cdp: headers and then a failure read failed, and keep both the response and the failure
+PASS  cdp: a redirect that re-announces the same requestId is one row with redirects 1
+PASS  cdp: an event for a request never announced makes no row and is counted as an orphan
+PASS  cdp: frames are flattened through async parents and bounded to 5, 1-based, first frame first
+PASS  cdp: coverage counts failed, responded and none, how many carry the wire answer, the orphans and the events dropped at the cap
+PASS  cdp: coverage with no dropped count reads 0 dropped
+PASS  cdp: only the named response headers are kept, lower-cased, bounded to 120 characters
+PASS  cdp: a loadingFailed event copies errorText, canceled, blockedReason, corsError and failedParameter
+PASS  cdp: an event this module does not use maps to null
+PASS  describe: a failed row names its error, CORS error, blocked reason, wire status, response status and time
+PASS  describe: a responded row names its status, protocol, connection reuse, wire status and time
+PASS  describe: a row with no outcome says so
+PASS  describe: the URL is shown as path and query only, bounded to 90 characters
+PASS  rollup: the capture attached in 2 of 3 loads, 6 requests (2 failed, 3 responded, 1 none), a failed request in 1 of 2 loads, and the roll-up is not complete
+PASS  rollup: every load attached reads complete, and a load with no /fd/ request counts as attached
+PASS  router: a request whose URL does not match is ignored, with every later event for it
+PASS  router: the events of a matching request are kept, in arrival order
+PASS  router: a response-side event that arrives BEFORE its request is announced is kept, and follows the announcement
+PASS  router: an early event for a hop that does not match is discarded, not carried into a later matching hop of the same request
+PASS  router: a later hop of a tracked request is kept even when its URL does not match
+PASS  router: past the cap, events are not stored AND are counted as dropped
+PASS  router: the store for events that came early is bounded, and what it cannot hold is counted as dropped
+PASS  router: events released by an announcement free their place in the bounded store
+PASS  router: an event name this module does not use is ignored without being counted
+
+self-test: all checks passed

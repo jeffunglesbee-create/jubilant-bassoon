@@ -1,0 +1,24 @@
+control   AS-DECLARED  10 checks, all PASS
+B1        AS-DECLARED  Network.enable is not sent: the protocol emits nothing
+          declared: [a 200 WITHOUT the allow-origin header re | a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a 502 without the allow-origin header re | a CORS preflight is its own row | a connection closed with no answer reads | every matching request is seen and the n | milliseconds after send are whole number | nothing is orphaned or dropped, over a c | two identical requests are two rows]
+          observed: [a 200 WITHOUT the allow-origin header re | a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a 502 without the allow-origin header re | a CORS preflight is its own row | a connection closed with no answer reads | every matching request is seen and the n | milliseconds after send are whole number | nothing is orphaned or dropped, over a c | two identical requests are two rows]
+B2        AS-DECLARED  responseReceivedExtraInfo is not subscribed: the wire status and headers of every answer are lost
+          declared: [a 200 WITHOUT the allow-origin header re | a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a 502 without the allow-origin header re]
+          observed: [a 200 WITHOUT the allow-origin header re | a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a 502 without the allow-origin header re]
+B3        AS-DECLARED  loadingFailed is not subscribed: a blocked or reset request has no failure
+          declared: [a 200 WITHOUT the allow-origin header re | a 502 without the allow-origin header re | a connection closed with no answer reads]
+          observed: [a 200 WITHOUT the allow-origin header re | a 502 without the allow-origin header re | a connection closed with no answer reads]
+B4        AS-DECLARED  requestWillBeSent is not subscribed: no request is announced, so nothing is tracked
+          declared: [a 200 WITHOUT the allow-origin header re | a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a 502 without the allow-origin header re | a CORS preflight is its own row | a connection closed with no answer reads | every matching request is seen and the n | milliseconds after send are whole number | nothing is orphaned or dropped, over a c | two identical requests are two rows]
+          observed: [a 200 WITHOUT the allow-origin header re | a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a 502 without the allow-origin header re | a CORS preflight is its own row | a connection closed with no answer reads | every matching request is seen and the n | milliseconds after send are whole number | nothing is orphaned or dropped, over a c | two identical requests are two rows]
+B5        AS-DECLARED  responseReceived is not subscribed: an answered request has no response
+          declared: [a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a CORS preflight is its own row | two identical requests are two rows]
+          observed: [a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a CORS preflight is its own row | two identical requests are two rows]
+B6        AS-DECLARED  loadingFinished is not subscribed: no request ever reads finished
+          declared: [a 200 with the allow-origin header reads]
+          observed: [a 200 with the allow-origin header reads]
+B7        AS-DECLARED  the match option is not the one the caller passed: only /other/ requests are kept
+          declared: [a 200 WITHOUT the allow-origin header re | a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a 502 without the allow-origin header re | a CORS preflight is its own row | a connection closed with no answer reads | every matching request is seen and the n | two identical requests are two rows]
+          observed: [a 200 WITHOUT the allow-origin header re | a 200 with the allow-origin header reads | a 502 with the allow-origin header reads | a 502 without the allow-origin header re | a CORS preflight is its own row | a connection closed with no answer reads | every matching request is seen and the n | two identical requests are two rows]
+
+coverage: 8 of 8 runs (7 mutants of attachCapture's wiring, 1 control); anchors unique and applied: 7 of 7; 8 of 8 behaved exactly as declared; the proof prints 10 checks

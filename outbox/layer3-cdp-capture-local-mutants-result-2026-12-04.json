@@ -1,0 +1,154 @@
+{
+  "coverage": "coverage: 8 of 8 runs (7 mutants of attachCapture's wiring, 1 control); anchors unique and applied: 7 of 7; 8 of 8 behaved exactly as declared; the proof prints 10 checks",
+  "rows": [
+    {
+      "id": "control",
+      "status": "AS-DECLARED",
+      "broken": [],
+      "observed": []
+    },
+    {
+      "id": "B1",
+      "why": "Network.enable is not sent: the protocol emits nothing",
+      "status": "AS-DECLARED",
+      "broken": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a 502 without the allow-origin header reads failed",
+        "capture: a CORS preflight is its own row",
+        "capture: a connection closed with no answer reads failed",
+        "capture: every matching request is seen and the non-matching one is not",
+        "capture: milliseconds after send are whole numbers",
+        "capture: nothing is orphaned or dropped, over a capture that is not empty",
+        "capture: two identical requests are two rows"
+      ],
+      "observed": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a 502 without the allow-origin header reads failed",
+        "capture: a CORS preflight is its own row",
+        "capture: a connection closed with no answer reads failed",
+        "capture: every matching request is seen and the non-matching one is not",
+        "capture: milliseconds after send are whole numbers",
+        "capture: nothing is orphaned or dropped, over a capture that is not empty",
+        "capture: two identical requests are two rows"
+      ]
+    },
+    {
+      "id": "B2",
+      "why": "responseReceivedExtraInfo is not subscribed: the wire status and headers of every answer are lost",
+      "status": "AS-DECLARED",
+      "broken": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a 502 without the allow-origin header reads failed"
+      ],
+      "observed": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a 502 without the allow-origin header reads failed"
+      ]
+    },
+    {
+      "id": "B3",
+      "why": "loadingFailed is not subscribed: a blocked or reset request has no failure",
+      "status": "AS-DECLARED",
+      "broken": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 502 without the allow-origin header reads failed",
+        "capture: a connection closed with no answer reads failed"
+      ],
+      "observed": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 502 without the allow-origin header reads failed",
+        "capture: a connection closed with no answer reads failed"
+      ]
+    },
+    {
+      "id": "B4",
+      "why": "requestWillBeSent is not subscribed: no request is announced, so nothing is tracked",
+      "status": "AS-DECLARED",
+      "broken": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a 502 without the allow-origin header reads failed",
+        "capture: a CORS preflight is its own row",
+        "capture: a connection closed with no answer reads failed",
+        "capture: every matching request is seen and the non-matching one is not",
+        "capture: milliseconds after send are whole numbers",
+        "capture: nothing is orphaned or dropped, over a capture that is not empty",
+        "capture: two identical requests are two rows"
+      ],
+      "observed": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a 502 without the allow-origin header reads failed",
+        "capture: a CORS preflight is its own row",
+        "capture: a connection closed with no answer reads failed",
+        "capture: every matching request is seen and the non-matching one is not",
+        "capture: milliseconds after send are whole numbers",
+        "capture: nothing is orphaned or dropped, over a capture that is not empty",
+        "capture: two identical requests are two rows"
+      ]
+    },
+    {
+      "id": "B5",
+      "why": "responseReceived is not subscribed: an answered request has no response",
+      "status": "AS-DECLARED",
+      "broken": [
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a CORS preflight is its own row",
+        "capture: two identical requests are two rows"
+      ],
+      "observed": [
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a CORS preflight is its own row",
+        "capture: two identical requests are two rows"
+      ]
+    },
+    {
+      "id": "B6",
+      "why": "loadingFinished is not subscribed: no request ever reads finished",
+      "status": "AS-DECLARED",
+      "broken": [
+        "capture: a 200 with the allow-origin header reads responded"
+      ],
+      "observed": [
+        "capture: a 200 with the allow-origin header reads responded"
+      ]
+    },
+    {
+      "id": "B7",
+      "why": "the match option is not the one the caller passed: only /other/ requests are kept",
+      "status": "AS-DECLARED",
+      "broken": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a 502 without the allow-origin header reads failed",
+        "capture: a CORS preflight is its own row",
+        "capture: a connection closed with no answer reads failed",
+        "capture: every matching request is seen and the non-matching one is not",
+        "capture: two identical requests are two rows"
+      ],
+      "observed": [
+        "capture: a 200 WITHOUT the allow-origin header reads failed",
+        "capture: a 200 with the allow-origin header reads responded",
+        "capture: a 502 with the allow-origin header reads responded",
+        "capture: a 502 without the allow-origin header reads failed",
+        "capture: a CORS preflight is its own row",
+        "capture: a connection closed with no answer reads failed",
+        "capture: every matching request is seen and the non-matching one is not",
+        "capture: two identical requests are two rows"
+      ]
+    }
+  ]
+}

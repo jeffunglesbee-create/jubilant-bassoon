@@ -1,0 +1,22 @@
+PASS  capture: every matching request is seen and the non-matching one is not
+PASS  capture: a 200 with the allow-origin header reads responded
+PASS  capture: a 200 WITHOUT the allow-origin header reads failed
+PASS  capture: a connection closed with no answer reads failed
+PASS  capture: a 502 without the allow-origin header reads failed
+PASS  capture: a 502 with the allow-origin header reads responded
+PASS  capture: two identical requests are two rows
+PASS  capture: a CORS preflight is its own row
+PASS  capture: milliseconds after send are whole numbers
+PASS  capture: nothing is orphaned or dropped, over a capture that is not empty
+
+coverage: 9 requests seen; 3 failed, 6 responded, 0 with no outcome; 8 of 9 carry the answer's status from the wire; 0 orphan event(s) ignored; 0 event(s) dropped at the cap
+Chromium 158.0.8127.36; 9 rows; 10 of 10 checks passed
+  GET     /fd/ok           responded status=200 wire=200 cors=null err=null reused=false http/1.1 initiator=script site=fdOk@page.js:2:26 ms=4
+  GET     /fd/noacao       failed    status=null wire=200 cors=MissingAllowOriginHeader err=net::ERR_FAILED reused=null  initiator=script site=fdNoAcao@page.js:3:30 ms=8
+  GET     /fd/reset        failed    status=null wire=null cors=null err=net::ERR_EMPTY_RESPONSE reused=null  initiator=script site=fdReset@page.js:4:29 ms=11
+  GET     /fd/bad502       failed    status=null wire=502 cors=MissingAllowOriginHeader err=net::ERR_FAILED reused=null  initiator=script site=fd502@page.js:5:27 ms=12
+  GET     /fd/bad502cors   responded status=502 wire=502 cors=null err=null reused=false http/1.1 initiator=script site=fd502cors@page.js:6:31 ms=13
+  GET     /fd/same         responded status=200 wire=200 cors=null err=null reused=false http/1.1 initiator=script site=fdFirst@page.js:7:29 ms=14
+  GET     /fd/preflight    responded status=200 wire=200 cors=null err=null reused=true http/1.1 initiator=script site=fdPreflight@page.js:9:33 ms=10
+  OPTIONS /fd/preflight    responded status=204 wire=204 cors=null err=null reused=true http/1.1 initiator=preflight site=initiator:preflight ms=3
+  GET     /fd/same         responded status=200 wire=200 cors=null err=null reused=true http/1.1 initiator=script site=fdSecond@page.js:8:30 ms=2
