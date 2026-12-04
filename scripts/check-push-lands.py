@@ -34,7 +34,22 @@ import sys, re, glob, pathlib
 # A push-retry loop: a `for` loop whose body pushes and breaks. Shape-agnostic
 # on purpose — see the header.
 LOOP = re.compile(r'for\s+\w+\s+in\s+[^\n;]*;\s*do(?P<body>.*?)\bdone\b', re.S)
-LANDED = re.compile(r'merge-base\s+--is-ancestor|rev-parse\s+HEAD.*rev-parse\s+origin')
+LANDED = re.compile(
+    r'merge-base\s+--is-ancestor'
+    r'|rev-parse\s+HEAD.*rev-parse\s+origin'
+    # An artifact commit is judged by its files: each one read back from origin/main and compared byte for byte. The two forms above
+    # are VACUOUS there: after a conflicted rebase HEAD is the upstream tip, an ancestor of origin/main by definition, so run 47243030377
+    # passed them with nothing pushed (the reasoning is in .github/workflows/layer-suites-probe.yml, which carries this form).
+    r'|git\s+show\s+"?origin/main:[^\n|]*\|\s*cmp\s+-s')
+
+# A shell comment is a '#' that begins a word and runs to the end of the line. `$#`, `${#x}` and a '#' inside a word are not comments.
+COMMENT = re.compile(r'(?m)(^|\s)#[^\n]*')
+
+def code_only(text):
+    """The text with its shell comments removed. The gate searches CODE: a comment that names a check is not a check.
+    Measured 2026-12-04: 3 of 103 loops (layer-suites-probe, layer3-mutation, openf1-live-measure) were counted as guarded
+    only because a comment line contained the words `git merge-base --is-ancestor`."""
+    return COMMENT.sub(lambda m: m.group(1), text)
 
 def loop_spans(run):
     """(start, end) of every push-retry loop in a run block."""
@@ -47,8 +62,9 @@ def loop_spans(run):
 
 def guarded_after(run, end):
     """Is there a landing check AFTER this loop — not merely somewhere in the
-    file? A guard before the loop verifies the previous push, not this one."""
-    return bool(LANDED.search(run[end:]))
+    file? A guard before the loop verifies the previous push, not this one.
+    A comment is not a check: only the code after the loop is searched."""
+    return bool(LANDED.search(code_only(run[end:])))
 
 def scan(text):
     """-> (guarded, unguarded, loops) for one workflow's YAML text."""
@@ -82,8 +98,10 @@ def verdict(guarded, unguarded, parsed):
 
 if '--self-test' in sys.argv:
     bad = 0
+    total = 0
     def one(label, got, want, why):
-        global bad
+        global bad, total
+        total += 1
         if got == want:
             print(f'  PASS  {label} -> {got!r}  ({why})')
         else:
@@ -105,6 +123,36 @@ if '--self-test' in sys.argv:
     one('A GUARD BEFORE THE LOOP DOES NOT COUNT', guarded_after(BEFORE, loop_spans(BEFORE)[0][1]), False,
         'it verifies the PREVIOUS push; position is the whole point')
 
+    # An artifact commit is judged by its files, and a comment is not a check. Both were measured on 2026-12-04: layer-suites-probe.yml,
+    # layer3-mutation.yml and openf1-live-measure.yml carry the byte-for-byte check, which this gate did not recognise, and passed
+    # because a COMMENT in each named `git merge-base --is-ancestor`; viewport-all-probe.yml had the same check and no such comment, and failed.
+    LOOP_END = loop_spans(MULTI)[0][1]
+    def guarded_by(extra):
+        return guarded_after(MULTI + extra, LOOP_END)
+    BYTES = ('git fetch -q origin main\n'
+             'while IFS= read -r f; do\n'
+             '  git show "origin/main:$f" | cmp -s - "$f" || exit 1\n'
+             'done < list\n')
+    one('the byte-for-byte check is seen', guarded_by(BYTES), True,
+        'an artifact commit is judged by its files; the ancestry check is vacuous after a conflicted rebase (run 47243030377)')
+    one('a comment naming the ancestry check is not a check',
+        guarded_by('# git merge-base --is-ancestor HEAD origin/main\n'), False,
+        'three loops here passed on a comment alone')
+    one('a comment naming the byte-for-byte check is not a check',
+        guarded_by('# git show "origin/main:$f" | cmp -s - "$f"\n'), False,
+        'recognising the new form must not reopen the same hole')
+    one('a trailing comment is not a check',
+        guarded_by('git fetch -q origin main  # git merge-base --is-ancestor HEAD origin/main\n'), False,
+        'a comment can follow code on the same line')
+    one('a cmp that reads nothing from origin/main is not a landing check',
+        guarded_by('cmp -s a b\n'), False, 'the form is tied to what is on origin/main')
+    one('a byte comparison against HEAD is not a landing check',
+        guarded_by('git show "HEAD:$f" | cmp -s - "$f"\n'), False,
+        'HEAD is the local commit: it equals the file whether or not the push landed')
+    one('a real check after $# is still seen',
+        guarded_by('if [ $# -gt 0 ]; then git merge-base --is-ancestor HEAD origin/main || exit 1; fi\n'), True,
+        '$# is not a comment start, and stripping it would hide a real check')
+
     ONELINE = 'for i in 1 2 3; do git pull && git push origin main && break; sleep 5; done\n'
     one('the one-liner variant is found', len(loop_spans(ONELINE)), 1,
         '12 files used it; a shape-specific matcher missed them')
@@ -123,7 +171,7 @@ if '--self-test' in sys.argv:
     one('one unguarded fails the run', verdict(9, 1, 40), 'unguarded', 'a single silent loop is the defect')
     one('all guarded passes', verdict(10, 0, 40), 'all-guarded', 'the state after the sweep')
 
-    print(f'\n{bad} FAILED' if bad else '\nself-test: 12/12')
+    print(f'\n{bad} FAILED' if bad else f'\nself-test: {total}/{total}')
     print('COVERAGE: three pure predicates over enumerated text. It does NOT parse')
     print('the repo, and it cannot see a push outside a `for` loop — a bare `git push`')
     print('fails under set -e on its own and is out of scope.')

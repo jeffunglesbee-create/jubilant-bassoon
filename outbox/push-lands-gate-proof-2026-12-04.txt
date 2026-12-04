@@ -1,0 +1,61 @@
+push-lands gate: proof record, 2026-12-04
+Trigger: smoke-and-verify run 47298178632 (head 7c46e47b), job 'Smoke test (static)', step 12 'Every push-retry loop verifies the push landed' failed (check-run annotation .github:62).
+Gate: scripts/check-push-lands.py (+ scripts/mutate-push-lands.py). Each section below says whether its output was regenerated for this file or pasted from the terminal at the time.
+
+== 1. The premise, refuted or confirmed by one measurement (regenerated now, on HEAD's tree and the gate as it stood at HEAD) ==
+   claim under test: 'the byte-for-byte landing check is not recognised, and some loops pass only because a COMMENT names the ancestry check'
+   loops found 103 | guarded as the gate reads raw text 102 | guarded when whole-line comments are removed 99 | guarded ONLY by a comment line 3
+       .github/workflows/layer-suites-probe.yml
+       .github/workflows/layer3-mutation.yml
+       .github/workflows/openf1-live-measure.yml
+   (the viewport-all-probe.yml loop, the 103rd, has the byte-for-byte check and no comment naming the ancestry check: it is the 1 UNGUARDED of the old gate)
+
+== 2. Red first: the 7 new self-test cases run against the UNCHANGED gate (pasted from the terminal at the time) ==
+   DECLARED before running: FAIL = [byte-for-byte seen, comment-ancestry, trailing-comment] -> '3 FAILED'
+     FAIL  the byte-for-byte check is seen: got False want True
+     FAIL  a comment naming the ancestry check is not a check: got True want False
+     FAIL  a trailing comment is not a check: got True want False
+     3 FAILED   (exit 1)
+
+== 3. Self-test on the fixed gate (regenerated now) ==
+self-test: 19/19
+
+== 4. Mutation harness, FIRST run, verbatim (declared before running: 12 of 12 caught; matched) ==
+baseline: scripts/check-push-lands.py --self-test passes on clean source
+CAUGHT     P1 a loop is never unguarded
+CAUGHT     P2 only the one exact shape is a loop
+CAUGHT     P3 a guard ANYWHERE in the step counts
+CAUGHT     P4 zero loops reads as clean
+CAUGHT     P5 unguarded loops stop failing
+CAUGHT     P6 a push loop needs no break
+CAUGHT     P7 the byte-for-byte landing check is not recognised
+CAUGHT     P8 a comment counts as a check
+CAUGHT     P9 any cmp counts as a landing check
+CAUGHT     P10 any # starts a comment
+CAUGHT     P11 only whole-line comments are stripped
+CAUGHT     P12 the byte compare need not read origin/main
+12 of 12 mutations caught.
+COVERAGE: the four pure predicates (loop_spans, code_only, guarded_after, verdict) via --self-test.
+
+== 5. Live path, regenerated now: scratch copy of .github/workflows with layer-suites-probe.yml's byte-for-byte check REMOVED and its comment naming merge-base KEPT ==
+   DECLARED: OLD gate names viewport-all-probe.yml only (false fail on a real check) and MISSES the broken copy; NEW gate names layer-suites-probe.yml only
+   -- OLD gate (git show HEAD:scripts/check-push-lands.py):
+     loops GUARDED      : 102
+     loops UNGUARDED    : 1
+     verdict: unguarded
+         .github/workflows/viewport-all-probe.yml  ->  probe / Commit results
+   -- NEW gate:
+     loops GUARDED      : 102
+     loops UNGUARDED    : 1
+     verdict: unguarded
+         .github/workflows/layer-suites-probe.yml  ->  probe / Commit results
+
+== 6. The fixed gate on the real tree (regenerated now) ==
+  workflows parsed   : 144 of 144
+  loops GUARDED      : 103
+  loops UNGUARDED    : 0
+  verdict: all-guarded
+OK: all 103 push-retry loop(s) verify that the push landed.
+
+NOT SHOWN: the sibling copies of this gate in field-relay-nba (check-push-lands.mjs and .py) and field-laboratory (.py) were not read for the comment hole; they were not changed.
+NOT SHOWN: a run of smoke-and-verify on the commit that carries this fix (it is read after the push; see the session doc).
