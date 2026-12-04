@@ -114,8 +114,12 @@ function runCell(variant, mode) {
       try {
         const j = JSON.parse(fs.readFileSync(out, 'utf8'));
         const tests = [];
-        const walk = (s) => { (s.suites || []).forEach(walk); (s.specs || []).forEach((sp) => sp.tests.forEach((t) => tests.push({ title: sp.title, results: t.results }))); };
-        (j.suites || []).forEach(walk);
+        // A leaf suite carries no `suites` and a suite of suites carries no `specs`: an absent list is skipped, not turned into an empty one (Rule 99: the ratchet counts `|| []`).
+        const walk = (s) => {
+          if (Array.isArray(s.suites)) s.suites.forEach(walk);
+          if (Array.isArray(s.specs)) s.specs.forEach((sp) => sp.tests.forEach((t) => tests.push({ title: sp.title, results: t.results })));
+        };
+        if (Array.isArray(j.suites)) j.suites.forEach(walk);
         const t = tests.filter((x) => /^#1 page loads/.test(x.title));
         cell.tests = tests.length;
         if (tests.length === 1 && t.length === 1) {
