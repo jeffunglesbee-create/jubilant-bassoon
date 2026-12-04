@@ -13,6 +13,13 @@
 //  2. SCRIPT MUTANTS: one anchored edit of the assertion script, run over all scenarios; the scenarios whose result changes are the ones that KILL it, and that set must equal the one
 //     declared. A mutant no scenario kills is a check the scenarios cannot see (a survivor, reported as such and failing the harness).
 // The harness ABORTS (it does not report) unless every anchor occurs exactly once and the edit changed the text.
+//
+// REVISION 2 (2026-12-04, after run 47282563607). The first revision declared C4 as "every f02 load has a responded /fd/ request" and was run clean (16 scenarios, 12 mutants, as declared;
+// outbox/relay-cache-key-dc3-assert-mutation-result-2026-12-04.{txt,json}, kept). Run 47282563607 (real artifacts, REAL-C below) read FAIL (C4) on 4 of 5: the fifth f02 load's answer had not
+// come when F02's window closed 1003 ms after the request went out, and a relay cache miss takes 1115 to 2439 ms (outbox/relay-cache-key-dc3-lax-first-reading-2026-12-04.txt). C4 is now
+// "at least max(1, --min-reps minus 2) f02 loads responded". What that changes, declared here from the new definition before the second run: REAL-C is added (the real LAX pair: every check
+// passes, the colo does not: exit 3); X1a loses its C4 failure (with 3 required reps one failed load still leaves two that answered, so only C5 fails); X14 to X16 sit on the new boundary (3 of 5
+// answered passes, 2 of 5 fails, and with --min-reps 2 the floor of 1 holds); K5, K9, K10 and K12 gain the new scenarios they now change; K13 to K16 mutate the threshold itself.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,6 +33,8 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 
 const REAL_A = ['outbox/layer3-attribution-probe-2026-12-04-47261068445-1.json', 'outbox/layer3-dom-probe-2026-12-04-47261068445-1.json'];
 const REAL_B = ['outbox/layer3-attribution-probe-2026-12-04-47245634589-1.json', 'outbox/layer3-dom-probe-2026-12-04-47245634589-1.json'];
+// REAL-C: run 47282563607 on the deployed fix, answered at LAX, reps 5: 0 of 17 /fd/ requests failed, 10 responded (all the relay's own), 4 of 5 f02 loads responded and one was still pending.
+const REAL_C = ['outbox/layer3-attribution-probe-2026-12-04-47282563607-1.json', 'outbox/layer3-dom-probe-2026-12-04-47282563607-1.json'];
 
 const ownAnswer = (colo = 'IAD') => ({
   status: 200, protocol: 'h2', connectionReused: true, connectionId: '1', remoteIPAddress: '', fromServiceWorker: false, fromDiskCache: false, msAfterSend: 30,
@@ -46,14 +55,24 @@ function synthFixed() {
 }
 const f02Loads = (p) => p.attr.loads.filter((l) => l.variant === 'f02');
 const firstResponded = (l) => l.fdCdp.find((r) => r.outcome === 'responded');
+const pending = (r) => { r.outcome = 'none'; r.failed = null; r.received = null; r.extra = null; };
+// five f02 loads: F0's three plus clones of its first two, reps 5; loads whose entry in `outcomes` is 'none' are still pending when the capture ends.
+const five = (p, outcomes) => {
+  const f02 = f02Loads(p);
+  p.attr.loads.push(clone(f02[0]), clone(f02[1]));
+  p.attr.reps = 5;
+  f02Loads(p).forEach((l, i) => { if (outcomes[i] === 'none') l.fdCdp.forEach(pending); });
+  return p;
+};
 
 // id: [how the pair is made, the arguments, the checks that must FAIL, the exit status]. Declared from the definitions of C1-C6 in the script's header.
 const BASE_ARGS = ['--min-reps', '3', '--require-colo', 'IAD'];
 const SCEN = [
   { id: 'REAL-A', files: REAL_A, args: BASE_ARGS, fail: ['C3', 'C4', 'C5', 'C6'], exit: 1, why: 'run 47261068445: 3 f02 loads each with a failed request, 9 of 13 /fd/ requests failed, none responded' },
   { id: 'REAL-B', files: REAL_B, args: ['--min-reps', '3'], fail: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'], exit: 1, why: 'run 47245634589: no capture, no f02, no /fd/ rows at all' },
+  { id: 'REAL-C', files: REAL_C, args: ['--min-reps', '5', '--require-colo', 'IAD'], fail: [], exit: 3, why: 'run 47282563607 at LAX: every check passes (4 of 5 f02 loads responded, 3 required), and no row was answered at IAD: inconclusive' },
   { id: 'F0', make: (p) => p, args: BASE_ARGS, fail: [], exit: 0, why: 'the synthetic fixed pair: every check passes' },
-  { id: 'X1a', make: (p) => { f02Loads(p)[0].fdCdp[0].outcome = 'failed'; return p; }, args: BASE_ARGS, fail: ['C4', 'C5'], exit: 1, why: 'one f02 /fd/ request failed in the capture (the page list is clean): that load saw no response, and a request failed' },
+  { id: 'X1a', make: (p) => { f02Loads(p)[0].fdCdp[0].outcome = 'failed'; return p; }, args: BASE_ARGS, fail: ['C5'], exit: 1, why: 'one f02 /fd/ request failed in the capture (the page list is clean): a request failed; the other two f02 loads answered, and 1 is required with --min-reps 3' },
   { id: 'X1b', make: (p) => { f02Loads(p)[0].failed.push({ url: 'https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?x=1', error: 'net::ERR_FAILED' }); return p; }, args: BASE_ARGS, fail: ['C3'], exit: 1, why: 'one f02 load has a page-level requestfailed on the relay: F02 would print 1 failed request' },
   { id: 'X2', make: (p) => { delete firstResponded(f02Loads(p)[0]).received.headers['x-field-proxy']; return p; }, args: BASE_ARGS, fail: ['C6'], exit: 1, why: 'a responded /fd/ request without the relay stamp' },
   { id: 'X3', make: (p) => { firstResponded(f02Loads(p)[0]).received.headers['access-control-allow-origin'] = 'http://localhost'; return p; }, args: BASE_ARGS, fail: ['C6'], exit: 1, why: 'a responded /fd/ request answered with the origin echoed (run 47261068445\'s raw entry)' },
@@ -66,6 +85,9 @@ const SCEN = [
   { id: 'X11', make: (p) => { for (const l of [...p.attr.loads, ...p.dom.cases]) for (const r of l.fdCdp || []) if (r.outcome === 'responded') { r.outcome = 'none'; r.received = null; r.extra = null; } return p; }, args: BASE_ARGS, fail: ['C4', 'C6'], exit: 1, why: 'every /fd/ request has no outcome recorded' },
   { id: 'X12', make: (p) => { const r = firstResponded(p.dom.cases[2]); r.outcome = 'failed'; r.failed = { errorText: 'net::ERR_FAILED', corsError: 'AllowOriginMismatch' }; r.received = null; return p; }, args: BASE_ARGS, fail: ['C5'], exit: 1, why: 'one dom case has a failed /fd/ request; the f02 loads are clean' },
   { id: 'X13', make: (p) => { f02Loads(p)[0].failed.push({ url: 'https://api.openweathermap.org/data/2.5/weather?x=1', error: 'net::ERR_FAILED' }); return p; }, args: BASE_ARGS, fail: [], exit: 0, why: 'a failed request on a SOFT_FAIL_DOMAINS host is not one F02 counts: must stay green' },
+  { id: 'X14', make: (p) => five(p, ['responded', 'responded', 'responded', 'none', 'none']), args: ['--min-reps', '5', '--require-colo', 'IAD'], fail: [], exit: 0, why: 'five f02 loads, three answered and two still pending: exactly the 3 that --min-reps 5 requires, so every check passes' },
+  { id: 'X15', make: (p) => five(p, ['responded', 'responded', 'none', 'none', 'none']), args: ['--min-reps', '5', '--require-colo', 'IAD'], fail: ['C4'], exit: 1, why: 'five f02 loads, two answered and three pending: one short of the 3 required' },
+  { id: 'X16', make: (p) => { f02Loads(p).forEach((l) => l.fdCdp.forEach(pending)); return p; }, args: ['--min-reps', '2', '--require-colo', 'IAD'], fail: ['C4'], exit: 1, why: 'every f02 load pending with --min-reps 2: minus 2 would allow 0, the floor of 1 does not' },
 ];
 
 // id: [from, to, scenarios that must change result (killers)]. Declared from the checks' definitions.
@@ -74,14 +96,18 @@ const MUTANTS = [
   { id: 'K2', what: 'C6 stops requiring the relay stamp', from: " && hdr(r, 'x-field-proxy') && hdr(r, 'access-control-allow-origin')", to: " && hdr(r, 'access-control-allow-origin')", kills: ['X2'] },
   { id: 'K3', what: 'C6 stops requiring status 200', from: 'r.received && r.received.status === 200 && ', to: 'r.received && ', kills: ['X4'] },
   { id: 'K4', what: 'C3 counts failures on SOFT_FAIL_DOMAINS hosts too', from: 'const soft = (url) => SOFT.some((d) => String(url).includes(d));', to: 'const soft = () => false;', kills: ['X13'] },
-  { id: 'K5', what: 'C4 accepts any /fd/ row, not a response', from: "rowsOf(l).some((r) => r.outcome === 'responded')", to: 'rowsOf(l).length > 0', kills: ['REAL-A', 'X1a', 'X11'] },
+  { id: 'K5', what: 'C4 accepts any /fd/ row, not a response', from: "rowsOf(l).some((r) => r.outcome === 'responded')", to: 'rowsOf(l).length > 0', kills: ['REAL-A', 'X11', 'X15', 'X16'] },
   { id: 'K6', what: 'C5 passes when no /fd/ request was seen at all', from: "rows.length > 0 && n('failed') === 0", to: "n('failed') === 0", kills: ['REAL-B'] },
   { id: 'K7', what: 'C1 stops requiring the capture to be attached', from: 'attached === all.length && completed === all.length', to: 'completed === all.length', kills: ['REAL-B', 'X5'] },
   { id: 'K8', what: 'C3 counts an f02 load that did not complete as clean', from: 'l.ok && f02Failures(l).length === 0', to: 'f02Failures(l).length === 0', kills: ['X6'] },
-  { id: 'K9', what: 'the INCONCLUSIVE exit (3) is gone', from: 'process.exit(failed.length ? 1 : offColo ? 3 : 0);', to: 'process.exit(failed.length ? 1 : 0);', kills: ['X8'] },
-  { id: 'K10', what: '--min-reps is ignored (always 3)', from: "const minReps = Number(opt('--min-reps', '5'));", to: "const minReps = (Number(opt('--min-reps', '5')), 3);", kills: ['X9'] },
+  { id: 'K9', what: 'the INCONCLUSIVE exit (3) is gone', from: 'process.exit(failed.length ? 1 : offColo ? 3 : 0);', to: 'process.exit(failed.length ? 1 : 0);', kills: ['REAL-C', 'X8'] },
+  { id: 'K10', what: '--min-reps is ignored (always 3)', from: "const minReps = Number(opt('--min-reps', '5'));", to: "const minReps = (Number(opt('--min-reps', '5')), 3);", kills: ['X9', 'X15'] },
   { id: 'K11', what: 'C2 can no longer fail', from: "check('C2', 'reps', f02Ok >= minReps,", to: "check('C2', 'reps', true,", kills: ['REAL-B', 'X6', 'X9'] },
-  { id: 'K12', what: 'a request with no outcome (no wire headers) counts as off-colo', from: "rows.filter((r) => r.outcome !== 'none' && rowColo(r) !== requireColo).length", to: 'rows.filter((r) => rowColo(r) !== requireColo).length', kills: ['F0', 'X13'] },
+  { id: 'K12', what: 'a request with no outcome (no wire headers) counts as off-colo', from: "rows.filter((r) => r.outcome !== 'none' && rowColo(r) !== requireColo).length", to: 'rows.filter((r) => rowColo(r) !== requireColo).length', kills: ['F0', 'X13', 'X14'] },
+  { id: 'K13', what: 'C4 requires two fewer than the floor (minus 3)', from: 'const minSeen = Math.max(1, minReps - 2);', to: 'const minSeen = Math.max(1, minReps - 3);', kills: ['X15'] },
+  { id: 'K14', what: 'C4 requires every rep again (the first wording)', from: 'const minSeen = Math.max(1, minReps - 2);', to: 'const minSeen = Math.max(1, minReps);', kills: ['REAL-C', 'X1a', 'X9', 'X14'] },
+  { id: 'K15', what: 'C4 needs strictly more than the floor', from: 'f02Saw.length >= minSeen', to: 'f02Saw.length > minSeen', kills: ['X9', 'X14'] },
+  { id: 'K16', what: 'C4 loses its floor of 1', from: 'const minSeen = Math.max(1, minReps - 2);', to: 'const minSeen = minReps - 2;', kills: ['X16'] },
 ];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dc3-assert-'));

@@ -12,8 +12,13 @@
 //   C2 reps         at least --min-reps f02 loads completed (an artifact cannot hold more f02 loads than it asked for, so this also pins what the dispatch asked)
 //   C3 f02 clean    every f02 load is one F02 would pass with `0 failed request(s)`: completed, and no page `requestfailed` on a URL outside SOFT_FAIL_DOMAINS (read from
 //                   field_browser.test.js, the source, not a copy)
-//   C4 f02 saw it   every f02 load has at least one /fd/ request whose outcome is `responded` (F02 waits 4000 ms after data-ready; the request goes out about 3000 ms after it):
-//                   zero failures with zero requests seen would be a vacuous pass
+//   C4 f02 saw it   at least max(1, --min-reps minus 2) f02 loads have a /fd/ request whose outcome is `responded`: zero failures with zero answers seen would be a vacuous pass.
+//                   NOT every load. F02 stops watching 1003 ms after the request goes out (the request leaves at data-ready + about 2995 ms, the window is data-ready + 4000 ms); a relay
+//                   cache miss took 1115 to 2439 ms (6 of 6) and a hit 17 to 150 ms (12 of 12) in the relay probe run 47282560356, so a load that landed on a miss is still pending when
+//                   the capture ends (outcome `none`: neither failed nor answered, and it shows nothing either way). Loads of one variant were 12 s apart in run 47282563607 and the cache
+//                   lifetime is 60 s, so five loads cross at most one lifetime boundary: at most two are misses. Revised AFTER run 47282563607 read FAIL (C4) on the first wording, "every f02
+//                   load" (4 of 5, the fifth pending): the declaration was wrong about the mechanism, the page and the relay were not. The first reading is kept in
+//                   outbox/relay-cache-key-dc3-lax-first-reading-2026-12-04.txt, and the changed check has its own mutation proof (outbox/relay-cache-key-dc3-assert-mutation-rev2-result-2026-12-04.txt).
 //   C5 none failed  no /fd/ request in either artifact has outcome `failed`, and at least one was seen
 //   C6 relay's own  at least one /fd/ request `responded`, and every one that did was status 200 with `x-field-proxy` present and `access-control-allow-origin: *`, which is what
 //                   the relay's own answer carries and what the platform's raw fill of the vendor URL did not (run 47261068445: ACAO `http://localhost`, no stamp)
@@ -65,8 +70,9 @@ const f02Failures = (l) => (l.failed || []).filter((x) => !soft(x.url));
 const f02Clean = f02.filter((l) => l.ok && f02Failures(l).length === 0);
 check('C3', 'f02 clean', f02.length > 0 && f02Clean.length === f02.length, `${f02Clean.length} of ${f02.length} f02 loads had 0 failed request(s) outside SOFT_FAIL_DOMAINS (${SOFT.length} domains read from field_browser.test.js)`);
 
+const minSeen = Math.max(1, minReps - 2);
 const f02Saw = f02.filter((l) => rowsOf(l).some((r) => r.outcome === 'responded'));
-check('C4', 'f02 saw it', f02.length > 0 && f02Saw.length === f02.length, `${f02Saw.length} of ${f02.length} f02 loads recorded a /fd/ request that responded`);
+check('C4', 'f02 saw it', f02.length > 0 && f02Saw.length >= minSeen, `${f02Saw.length} of ${f02.length} f02 loads recorded a /fd/ request that responded (>= ${minSeen} required; a load whose answer came after F02's window closed has no outcome and is not counted)`);
 
 check('C5', 'none failed', rows.length > 0 && n('failed') === 0, `${n('failed')} of ${rows.length} /fd/ requests failed (${n('responded')} responded, ${n('none')} with no outcome)`);
 

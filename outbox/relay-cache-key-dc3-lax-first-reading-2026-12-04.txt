@@ -1,0 +1,54 @@
+# DC3 of field-relay-nba docs/CC-CMD-2026-12-04-relayfetch-cache-key.md, first reading: jubilant-bassoon layer-suites-probe run 47282563607 (dispatched 2026-12-04T06:35:53Z, reps=5)
+# Kept as the first reading (Rule 90): the assertion below is outbox/relay-cache-key-dc3-assert-2026-12-04.mjs AS COMMITTED IN f009c822, C4 reading "every f02 load".
+# Artifacts: outbox/layer3-attribution-probe-2026-12-04-47282563607-1.json and outbox/layer3-dom-probe-2026-12-04-47282563607-1.json
+# command: node outbox/relay-cache-key-dc3-assert-2026-12-04.mjs --require-colo IAD outbox/layer3-attribution-probe-2026-12-04-47282563607-1.json outbox/layer3-dom-probe-2026-12-04-47282563607-1.json
+
+PASS C1 capture: 22 of 22 page loads completed; the CDP capture was attached in 22 of 22
+PASS C2 reps: 5 of 5 f02 loads completed (>= 5 required; the attribution artifact asked for 5 loads per variant)
+PASS C3 f02 clean: 5 of 5 f02 loads had 0 failed request(s) outside SOFT_FAIL_DOMAINS (8 domains read from field_browser.test.js)
+FAIL C4 f02 saw it: 4 of 5 f02 loads recorded a /fd/ request that responded
+PASS C5 none failed: 0 of 17 /fd/ requests failed (10 responded, 7 with no outcome)
+PASS C6 relay's own: 10 of 10 responded /fd/ requests were status 200 with the relay's x-field-proxy stamp and access-control-allow-origin *
+coverage: 2 artifacts (layer3-attribution-probe-2026-12-04-47282563607-1.json, layer3-dom-probe-2026-12-04-47282563607-1.json); 22 page loads (15 attribution, 7 dom); 5 f02 loads; 17 /fd/ requests: 0 failed, 10 responded, 7 with no outcome
+colo(s) read from cf-ray: LAX
+verdict: FAIL (C4)
+# (exit 1)
+
+# One line per /fd/ record (printed by a scratch script, not committed; every field is read from the two artifacts above):
+# layer3-attribution-probe-2026-12-04-47282563607-1.json probe=layer3-attribution-probe reps=5 loads=15 complete=true
+# coverage: coverage: 15 of 15 page loads completed (5 each of f02, f03, f10 asked for); CDP capture attached in 15 of 15 loads; 10 /fd/ requests seen (0 failed, 4 responded, 6 with no outcome); 0 of 15 loads had a failed /fd/ request
+f02#1            ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=HIT age=43 
+f03#1            ok=true none      status=- colo=- fp=- acao=- cache=- age=- 
+f10#1            ok=true fdCdp rows=0
+f02#2            ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=HIT age=55 
+f03#2            ok=true none      status=- colo=- fp=- acao=- cache=- age=- 
+f10#2            ok=true fdCdp rows=0
+f02#3            ok=true none      status=- colo=- fp=- acao=- cache=- age=- 
+f03#3            ok=true none      status=- colo=- fp=- acao=- cache=- age=- 
+f10#3            ok=true fdCdp rows=0
+f02#4            ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=- age=- 
+f03#4            ok=true none      status=- colo=- fp=- acao=- cache=- age=- 
+f10#4            ok=true fdCdp rows=0
+f02#5            ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=HIT age=12 
+f03#5            ok=true none      status=- colo=- fp=- acao=- cache=- age=- 
+f10#5            ok=true fdCdp rows=0
+# layer3-dom-probe-2026-12-04-47282563607-1.json probe=layer3-dom-probe reps=- loads=7 complete=true
+# coverage: coverage: 7 of 7 viewport cases completed (none cut short); CDP capture attached in 7 of 7 loads; 7 /fd/ requests seen (0 failed, 6 responded, 1 with no outcome); 0 of 7 loads had a failed /fd/ request
+P3-dpr1          ok=true none      status=- colo=- fp=- acao=- cache=- age=- 
+P3-dpr3          ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=- age=- 
+L1               ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=HIT age=5 
+L2               ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=HIT age=10 
+T2               ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=HIT age=15 
+D3               ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=HIT age=21 
+default-1280     ok=true responded status=200 colo=LAX fp=relay-fd acao=* cache=HIT age=37 
+
+# Reading (what each fact rests on)
+# 1. COLO. Every /fd/ record that carries a cf-ray says LAX. The failure this CC-CMD is about was measured at IAD (run 47261068445: 9 of 9 outcomes refused, 13 seen). A run at LAX
+#    cannot show the fix at the colo that failed, whatever else it shows. DC3's own text says so ("a pass at SJC is not read as a pass at IAD").
+# 2. WHAT THE RUN SHOWS AT LAX. 0 of 17 /fd/ requests failed (15 attribution loads and 7 dom cases; 10 responded, 7 with no outcome); all 10 answers are status 200 with x-field-proxy
+#    relay-fd and access-control-allow-origin *; each f02 load sent ONE /fd/ request (5 of 5), the boot double-run fix live. 5 of 5 f02 loads had no failed request outside SOFT_FAIL_DOMAINS (C3).
+# 3. WHY C4 FAILED. f02 rep 3 sent its one /fd/ request at +2997 ms after data-ready (sentAt 4295, dataReadyMs 1298) and recorded no outcome: F02's capture window is data-ready + 4000 ms, so
+#    it closed 1003 ms after the request went out. A relay cache miss took 1115 to 2439 ms (6 of 6) in the relay probe run 47282560356 (outbox/fd-cors-lifecycle-probe-2026-12-04T0636Z-47282560356.json,
+#    elapsedMs of the rows with no cf-cache-status), a hit 17 to 150 ms (12 of 12). The other four f02 loads responded (three cache hits at ages 43, 55 and 12 s, one answered without a
+#    cf-cache-status in under the window). That load was neither failed nor answered when F02 stopped watching, so it showed nothing either way. The declaration "every f02 load has a
+#    responded request" was wrong about the mechanism; the page and the relay did nothing wrong in it. Revised in the same commit, with its own mutation proof.

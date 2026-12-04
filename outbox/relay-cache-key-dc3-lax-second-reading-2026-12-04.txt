@@ -1,0 +1,13 @@
+# Second reading of run 47282563607 (LAX): the same two artifacts, outbox/relay-cache-key-dc3-assert-2026-12-04.mjs with C4 revised (see the first reading, outbox/relay-cache-key-dc3-lax-first-reading-2026-12-04.txt, and the harness header).
+# command: node outbox/relay-cache-key-dc3-assert-2026-12-04.mjs --require-colo IAD outbox/layer3-attribution-probe-2026-12-04-47282563607-1.json outbox/layer3-dom-probe-2026-12-04-47282563607-1.json
+
+PASS C1 capture: 22 of 22 page loads completed; the CDP capture was attached in 22 of 22
+PASS C2 reps: 5 of 5 f02 loads completed (>= 5 required; the attribution artifact asked for 5 loads per variant)
+PASS C3 f02 clean: 5 of 5 f02 loads had 0 failed request(s) outside SOFT_FAIL_DOMAINS (8 domains read from field_browser.test.js)
+PASS C4 f02 saw it: 4 of 5 f02 loads recorded a /fd/ request that responded (>= 3 required; a load whose answer came after F02's window closed has no outcome and is not counted)
+PASS C5 none failed: 0 of 17 /fd/ requests failed (10 responded, 7 with no outcome)
+PASS C6 relay's own: 10 of 10 responded /fd/ requests were status 200 with the relay's x-field-proxy stamp and access-control-allow-origin *
+coverage: 2 artifacts (layer3-attribution-probe-2026-12-04-47282563607-1.json, layer3-dom-probe-2026-12-04-47282563607-1.json); 22 page loads (15 attribution, 7 dom); 5 f02 loads; 17 /fd/ requests: 0 failed, 10 responded, 7 with no outcome
+colo(s) read from cf-ray: LAX
+verdict: INCONCLUSIVE (10 of 17 /fd/ requests were not answered at IAD)
+# (exit 3)
