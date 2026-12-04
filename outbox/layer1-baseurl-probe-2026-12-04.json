@@ -1,0 +1,309 @@
+{
+  "probe": "layer1-baseurl-probe",
+  "source": {
+    "from": "git 67c4b13a",
+    "sha256": "0701be9ba649c69f0f3c267a7f442fd5058f382627467847cedd61d82d7e4d37"
+  },
+  "playwright": "1.65.2",
+  "liveUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev",
+  "modes": {
+    "ad": {
+      "found": 17,
+      "of": 17,
+      "counts": {
+        "passed": 6,
+        "failed": 11,
+        "did not run": 0,
+        "skipped": 0
+      },
+      "anchors": [
+        {
+          "name": "navigation pair",
+          "expected": 5,
+          "found": 5
+        },
+        {
+          "name": "FILE_URL line",
+          "expected": 1,
+          "found": 1
+        },
+        {
+          "name": "__dirname present",
+          "expected": 2,
+          "found": 2
+        },
+        {
+          "name": "navigation pair applied (0 left)",
+          "expected": 0,
+          "found": 0
+        },
+        {
+          "name": "BASE_URL applied (0 left)",
+          "expected": 0,
+          "found": 0
+        },
+        {
+          "name": "loadAndPrepare calls from the pairs",
+          "expected": 9,
+          "found": 9
+        },
+        {
+          "name": "__dirname applied (0 left)",
+          "expected": 0,
+          "found": 0
+        }
+      ],
+      "tests": [
+        {
+          "id": "D3-01",
+          "title": "D3-01 — LEFT column present at 1440px",
+          "outcome": "failed",
+          "error": "Error: LEFT column not found at 1440px"
+        },
+        {
+          "id": "D3-02",
+          "title": "D3-02 — ambient/RIGHT panel present",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "D3-03",
+          "title": "D3-03 — WHOLE FIELD toggle present and labelled",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "D3-04",
+          "title": "D3-04 — no horizontal overflow at 1440px",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "L1-01",
+          "title": "L1-01 — single-column layout (no 2-col grid)",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "L1-02",
+          "title": "L1-02 — drama line present (mid-tier upgrade)",
+          "outcome": "failed",
+          "error": "Error: No drama lines at L1"
+        },
+        {
+          "id": "L2-01",
+          "title": "L2-01 — data-phone-tier is phone-landscape-wide",
+          "outcome": "failed",
+          "error": "Error: Expected phone-landscape-wide, got: undefined"
+        },
+        {
+          "id": "L2-02",
+          "title": "L2-02 — sport-section-games has 2-column grid",
+          "outcome": "failed",
+          "error": "Error: 2-col grid not active at L2, columns: \"no-element\""
+        },
+        {
+          "id": "L2-03",
+          "title": "L2-03 — venue badge display:inline-flex",
+          "outcome": "failed",
+          "error": "Error: venue-badge display: no-element"
+        },
+        {
+          "id": "L2-04",
+          "title": "L2-04 — drama line present",
+          "outcome": "failed",
+          "error": "Error: No drama lines at L2"
+        },
+        {
+          "id": "P3-01",
+          "title": "P3-01 — data-phone-tier is phone-large",
+          "outcome": "failed",
+          "error": "Error: Expected phone-large, got: undefined"
+        },
+        {
+          "id": "P3-02",
+          "title": "P3-02 — venue badge display:inline-flex (NOT none)",
+          "outcome": "failed",
+          "error": "Error: venue-badge display: no-element"
+        },
+        {
+          "id": "P3-03",
+          "title": "P3-03 — game-card padding ≥ .85rem (13.6px)",
+          "outcome": "failed",
+          "error": "Error: card paddingTop: 12px"
+        },
+        {
+          "id": "P3-04",
+          "title": "P3-04 — drama line present on at least one card",
+          "outcome": "failed",
+          "error": "Error: No drama lines at P3"
+        },
+        {
+          "id": "T2-01",
+          "title": "T2-01 — ambient panel present (not yet at D1 threshold)",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "T2-02",
+          "title": "T2-02 — NO three-column layout (T2 is Enlarged T1, not D1)",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "T2-03",
+          "title": "T2-03 — drama line present (full tier expected)",
+          "outcome": "failed",
+          "error": "Error: No drama lines at T2"
+        }
+      ]
+    },
+    "live": {
+      "found": 17,
+      "of": 17,
+      "counts": {
+        "passed": 11,
+        "failed": 6,
+        "did not run": 0,
+        "skipped": 0
+      },
+      "anchors": [
+        {
+          "name": "navigation pair",
+          "expected": 5,
+          "found": 5
+        },
+        {
+          "name": "FILE_URL line",
+          "expected": 1,
+          "found": 1
+        },
+        {
+          "name": "__dirname present",
+          "expected": 2,
+          "found": 2
+        },
+        {
+          "name": "BASE_URL defined (1 declaration)",
+          "expected": 1,
+          "found": 1
+        },
+        {
+          "name": "navigation pair kept",
+          "expected": 5,
+          "found": 5
+        },
+        {
+          "name": "__dirname applied (0 left)",
+          "expected": 0,
+          "found": 0
+        }
+      ],
+      "tests": [
+        {
+          "id": "D3-01",
+          "title": "D3-01 — LEFT column present at 1440px",
+          "outcome": "failed",
+          "error": "Error: LEFT column not found at 1440px"
+        },
+        {
+          "id": "D3-02",
+          "title": "D3-02 — ambient/RIGHT panel present",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "D3-03",
+          "title": "D3-03 — WHOLE FIELD toggle present and labelled",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "D3-04",
+          "title": "D3-04 — no horizontal overflow at 1440px",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "L1-01",
+          "title": "L1-01 — single-column layout (no 2-col grid)",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "L1-02",
+          "title": "L1-02 — drama line present (mid-tier upgrade)",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "L2-01",
+          "title": "L2-01 — data-phone-tier is phone-landscape-wide",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "L2-02",
+          "title": "L2-02 — sport-section-games has 2-column grid",
+          "outcome": "failed",
+          "error": "Error: 2-col grid not active at L2, columns: \"no-element\""
+        },
+        {
+          "id": "L2-03",
+          "title": "L2-03 — venue badge display:inline-flex",
+          "outcome": "failed",
+          "error": "Error: venue-badge display: no-element"
+        },
+        {
+          "id": "L2-04",
+          "title": "L2-04 — drama line present",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "P3-01",
+          "title": "P3-01 — data-phone-tier is phone-large",
+          "outcome": "failed",
+          "error": "Error: Expected phone-large, got: phone-standard"
+        },
+        {
+          "id": "P3-02",
+          "title": "P3-02 — venue badge display:inline-flex (NOT none)",
+          "outcome": "failed",
+          "error": "Error: venue-badge display: no-element"
+        },
+        {
+          "id": "P3-03",
+          "title": "P3-03 — game-card padding ≥ .85rem (13.6px)",
+          "outcome": "failed",
+          "error": "Error: card paddingTop: 12px"
+        },
+        {
+          "id": "P3-04",
+          "title": "P3-04 — drama line present on at least one card",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "T2-01",
+          "title": "T2-01 — ambient panel present (not yet at D1 threshold)",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "T2-02",
+          "title": "T2-02 — NO three-column layout (T2 is Enlarged T1, not D1)",
+          "outcome": "passed",
+          "error": ""
+        },
+        {
+          "id": "T2-03",
+          "title": "T2-03 — drama line present (full tier expected)",
+          "outcome": "passed",
+          "error": ""
+        }
+      ]
+    }
+  },
+  "coverage": "coverage: mode ad: 17 of 17 tests found; passed 6, failed 11, did not run 0, skipped 0 | mode live: 17 of 17 tests found; passed 11, failed 6, did not run 0, skipped 0"
+}
