@@ -161,3 +161,30 @@ State explicitly: what field actually identifies the scoring team in a real
 soccer `keyEvents` entry (Task 3's stated gap, resolved or not), the real
 MLB inline-test result against event 401815989, and confirm no more than 3
 backfill POSTs fire per app session.
+
+---
+
+## ADDENDUM 2026-12-04: what the deployed loop does, measured by the Layer 3 attribution probe
+
+Added here and not filed as a new CC-CMD (BUILD-ON-A): this CC-CMD covers the function. Source: `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md`, Task 5 (F03 and F10 name the URL of every non-2xx response).
+
+**Status of this addendum: OPEN.** Nothing in this CC-CMD is reverted, held or voided. Task 4 is built (`runDramaBackfillDiscovery` and `_backfillOneDramaGame`, `src/legacy/field.js`); this records two defects in how it is wired, and the done condition that closes them.
+
+### Evidence (Rule 73: date, method, conditions)
+
+1. **Page side, 2026-12-04.** Playwright Chromium on a GitHub runner, 3 loads of the deployed page per variant (F03-shaped and F10-shaped), every response recorded with its URL: `outbox/layer3-attribution-probe-2026-12-04.json`, run 47244149848. Per load, 12 requests `GET /espn-summary/sports/soccer/fifa.world/summary?event=<numeric id>` answer **404** (`espn-summary returned 404`, `x-relay-error: espn-summary-404`) and 1 request with `event=golf_401850982` answers **400** (`espn-summary-400`): 36 and 3 over the 3 loads of each variant. Earlier runs the same day showed the same counts (run 47238625528 onward); only the artifact of 47244149848 was re-read for this addendum.
+2. **Source side, 2026-12-04.** D1 `field-archive`, the selection `/archive/drama-missing` uses (`field-relay-nba` `src/index.js` line 13745 at origin/main `33ca5628`): `SELECT sport, COUNT(*) FROM regular_season_games WHERE drama_peak IS NULL AND home_score IS NOT NULL GROUP BY sport` returns NBA 9, NHL 3, MLS 2, EPL 1, golf 1: 16 rows, all dated 2026-12-02 or 2026-12-03, and the golf row's `espn_event_id` is not numeric. The 12 404s a load are the NBA and NHL rows, the 400 is the golf row.
+3. **Code side, HEAD 2026-12-04.** `_backfillOneDramaGame(g)` sets `isMLB` from the row's sport and sends every other row to `fetchSoccerHistoricalStates(g.espn_event_id)` with no league, so the default slug `fifa.world`. The retroactive path has two state reconstructors only (`fetchMLBHistoricalStates`, `fetchSoccerHistoricalStates`) and `computeDramaRetroactive` is called with `'mlb'` or `'soccer'` and nothing else.
+
+### Defects
+
+- **D-1, sport routing.** A row of a sport with no reconstructor (NBA, NHL, golf today) is requested from the soccer summary path: 13 requests a load that cannot produce a score. `fetchSoccerHistoricalStates` already takes a `league` argument that its only caller never passes, so the MLS and EPL rows also go to `fifa.world`. Those three rows did not appear among the non-2xx responses, so ESPN answered them on that path; whether the arcs reconstructed from a slug that is not theirs are right is NOT shown.
+- **D-2, the cap is spent on rows nothing here can clear.** The route is `ORDER BY date DESC LIMIT min(20, N)` over every sport and the client asks for 20 (`?limit=20`, `slice(0, 20)`). This CC-CMD's Task 4 said 3, and the client's own comment above `runDramaBackfillDiscovery` still says "capped at 3". Today 16 rows are missing, which is under the cap, so nothing is crowded out yet. A row of a sport with no reconstructor can only be cleared by a live session that posted `drama_peak`, so each day's unscored NBA and NHL rows stay in the list and the newest 20 fill with rows this loop cannot clear. That is inferred from the selection and the daily flow of rows; it is NOT measured.
+
+### Recommendation (the owner's standing "go with Claude's best recommendation")
+
+Relay first (Rule 70, ATOMIC-A): `GET /archive/drama-missing?limit=N&sport=A,B` adds `AND sport IN (...)`, a selection with no computation, documented in `CONTRACTS.md`. Then the client asks for the sports it can reconstruct (MLB and the soccer leagues the archive holds), passes each row's league to `fetchSoccerHistoricalStates`, and does not request a row whose sport it does not know (`captureFieldError`, no fetch). A client-side filter of the unfiltered list is the band-aid Rule 64 describes and leaves D-2 in place.
+
+### Done condition (Rule 89: the artifact is a probe output, not a statement)
+
+`node scripts/layer3-live-probe.mjs --probe attribution --reps 3`, run on a runner by `layer-suites-probe.yml`, prints no `espn-summary` response with a status of 400 or more. The `KNOWN_RESPONSES` entries `drama-backfill-non-soccer-404` and `drama-backfill-non-numeric-id-400` in `field_browser.test.js` are DELETED in the same commit (they cannot be detected stale by the suite, because a soccer row legitimately answers 2xx on the same path), and F03 and F10 stay green without them.

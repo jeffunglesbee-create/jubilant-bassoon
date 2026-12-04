@@ -156,3 +156,26 @@ Expected: 664+/0 (660 baseline + 4 new assertions)
 
 Write findings to outbox/cc-client-features-2-2026-06-15.md.
 Commit outbox + all source changes. Push when complete.
+
+---
+
+## ADDENDUM 2026-12-04: `/archive/upsets` has never existed on the relay
+
+Added here and not filed as a new CC-CMD (BUILD-ON-A). Source: `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md`, Task 5 (Layer 3 names the URL of every non-2xx response).
+
+**Status of this addendum: OPEN, owner decision needed.** Nothing in this CC-CMD is reverted, held or voided. COMMIT 1 (Upset Archaeology) shipped and works through its own 404 fallback.
+
+### Evidence (Rule 73: date, method, conditions)
+
+- **Page side, 2026-12-04.** Playwright Chromium on a GitHub runner, 3 loads of the deployed page per variant: `GET https://field-relay-nba.jeffunglesbee.workers.dev/archive/upsets` answers **404**, body `Archive endpoint not found`, once a load, 3 of 3 loads (`outbox/layer3-attribution-probe-2026-12-04.json`, run 47244149848).
+- **Source side, 2026-12-04.** `git grep -a archive/upsets` over `src/` and `CONTRACTS.md` at `field-relay-nba` origin/main `33ca5628` finds nothing. The relay CC-CMD `CC-CMD-2026-10-19-cfb-saturday-coverage-and-join-probe.md` (Status DONE 2026-11-01) says the same: "no `/archive/upsets` route exists".
+- **This CC-CMD.** CONTEXT says Relay Prompt 3 "adds /archive/upsets" and lists it "(DEPLOYING)". It did not ship.
+- **Client side, HEAD 2026-12-04.** `loadUpsets()` asks `/archive/upsets` first and, on any failure, `/archive/query?limit=20`; `renderUpsets` filters whatever it gets with `_isUpset`. So the feature works, over the 20 most recent archive rows only.
+
+### Decision for the owner
+
+Build the route in the relay, or remove the first call and keep the fallback. Recommendation: **build the route** (`GET /archive/upsets?limit=N`, the games whose moneyline underdog won, from the archive's opening odds, pull only). The fallback sees only the 20 newest rows, so the section can show upsets only from the last few days; the route is what lets it use the archive's depth, which is what the section is called. It is a plain selection of stored facts, but it is a new relay route (provenance, CONTRACTS entry, mutation proof) and a product choice, so it is not built here.
+
+### Done condition (Rule 89)
+
+`node scripts/layer3-live-probe.mjs --probe attribution --reps 3` on a runner prints no response for `/archive/upsets` with a status of 400 or more, AND the `KNOWN_RESPONSES` entry `archive-upsets-no-route` in `field_browser.test.js` is deleted in the same commit. (The suite also fails by itself, naming the entry, once the route answers 2xx while the entry still stands.)
