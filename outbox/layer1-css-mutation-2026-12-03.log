@@ -1,0 +1,48 @@
+control   AS-DECLARED  all 9 ids 'expected' (L2-02 expected = its annotated failure)
+M-P3a     AS-DECLARED  the phone-large padding drops to .75rem (12px, the standard tier): P3-03 asks for at least 13px
+          declared red: [P3-03]   observed red: [P3-03]
+            P3-03: Error: card paddingTop with data-phone-tier=phone-large: 12px
+M-P3b     AS-DECLARED  the phone-large rule stops matching (tier name misspelt in the selector): the card keeps the 12px base padding (measured: no tier 12px, phone-large 13.6px), so P3-03 proves it reads the TIER rule
+          declared red: [P3-03]   observed red: [P3-03]
+            P3-03: Error: card paddingTop with data-phone-tier=phone-large: 12px
+M-L1      AS-DECLARED  two columns at 700px and below: the second card sits beside the first at 667px (L1-01)
+          declared red: [L1-01]   observed red: [L1-01]
+            L1-01: Error: second card top 250.15625 is not below the first card bottom 470.15625
+M-T2a     AS-DECLARED  the ambient panel is hidden in the 820-1199px bucket: T2-01 (L2-02 stays an expected failure: hiding the panel does not change the column count)
+          declared red: [T2-01]   observed red: [T2-01]
+            T2-01: Error: ambient panel at 1180px: {"top":0,"left":0,"bottom":0,"right":0,"width":0,"height":0,"display":"none"}
+M-T2b     AS-DECLARED  the 820-1199px bucket is made two columns instead of one: T2-02 fails (1180px is no longer one column) and L2-02 PASSES, which Playwright reports as unexpected, so the assertion can pass
+          declared red: [L2-02, T2-02]   observed red: [L2-02, T2-02]
+            L2-02: 
+            T2-02: Error: second card top 248.9375 is not below the first card bottom 468.9375
+M-S1      AS-DECLARED  M-T2b with fadeIn starting 60px low, settleCards intact: both cards are measured at rest, L2-02 passes (unexpected under test.fail) and T2-02 fails, exactly as M-T2b
+          declared red: [L2-02, T2-02]   observed red: [L2-02, T2-02]
+            L2-02: 
+            T2-02: Error: second card top 248.9375 is not below the first card bottom 468.9375
+M-S2      AS-DECLARED  M-S1 with settleCards neutralised: the second card is measured mid-entry, 30px+ below the first, so L2-02 stays an expected failure; only T2-02 is red. M-S1 against M-S2 differs in exactly the settle
+          declared red: [T2-02]   observed red: [T2-02]
+            T2-02: Error: second card top 314.0304870605469 is not below the first card bottom 489.576171875
+M-D1      AS-DECLARED  the WHOLE FIELD left margin for the 380px panel is removed from #main at 1440px: D3-01
+          declared red: [D3-01]   observed red: [D3-01]
+            D3-01: Error: #main right edge 1440 reaches into the 380px panel (limit 1060)
+M-D2a     AS-DECLARED  the WHOLE FIELD ambient panel is hidden at 1440px: D3-02
+          declared red: [D3-02]   observed red: [D3-02]
+            D3-02: Error: ambient panel in WHOLE FIELD at 1440px: {"top":0,"left":0,"bottom":0,"right":0,"width":0,"height":0,"display":"none"}
+M-D2b     AS-DECLARED  the WHOLE FIELD ambient panel is 360px wide at 1440px: D3-02 asserts 380
+          declared red: [D3-02]   observed red: [D3-02]
+            D3-02: Error: ambient panel width 360
+M-D2c     AS-DECLARED  the WHOLE FIELD ambient panel is 20px in from the right edge at 1440px: D3-02 asserts the right edge is 1440
+          declared red: [D3-02]   observed red: [D3-02]
+            D3-02: Error: ambient panel right edge 1420
+M-D3a     AS-DECLARED  the toggle is not shown until 1500px: D3-03 at 1440px
+          declared red: [D3-03]   observed red: [D3-03]
+            D3-03: Error: #wf-toggle is not shown at 1440px: {"display":"none","width":0,"height":0,"label":"ESSENTIALS"}
+M-D3b     AS-DECLARED  the toggle carries a label that is neither of its two: D3-03
+          declared red: [D3-03]   observed red: [D3-03]
+            D3-03: Error: #wf-toggle label "FULL"
+M-D4      AS-DECLARED  the body is forced 1600px wide: D3-04 sees the overflow, and #main stretches to the 1600px body so its right edge (1210 with the 390px margin) passes the 1061 limit of D3-01
+          declared red: [D3-01, D3-04]   observed red: [D3-01, D3-04]
+            D3-01: Error: #main right edge 1210 reaches into the 380px panel (limit 1060)
+            D3-04: Error: Horizontal overflow at 1440px: 1600px
+
+coverage: 15 of 15 runs (14 mutants, 1 control); 9 of 9 test ids found in every run; anchors unique and applied: 17 of 17; 15 of 15 behaved exactly as declared

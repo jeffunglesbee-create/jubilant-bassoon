@@ -1,0 +1,227 @@
+{
+  "coverage": "coverage: 15 of 15 runs (14 mutants, 1 control); 9 of 9 test ids found in every run; anchors unique and applied: 17 of 17; 15 of 15 behaved exactly as declared",
+  "ids": [
+    "P3-03",
+    "L1-01",
+    "L2-02",
+    "T2-01",
+    "T2-02",
+    "D3-01",
+    "D3-02",
+    "D3-03",
+    "D3-04"
+  ],
+  "rows": [
+    {
+      "id": "control",
+      "red": [],
+      "observed": [],
+      "status": "AS-DECLARED"
+    },
+    {
+      "id": "M-P3a",
+      "why": "the phone-large padding drops to .75rem (12px, the standard tier): P3-03 asks for at least 13px",
+      "red": [
+        "P3-03"
+      ],
+      "observed": [
+        "P3-03"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "P3-03": "Error: card paddingTop with data-phone-tier=phone-large: 12px"
+      }
+    },
+    {
+      "id": "M-P3b",
+      "why": "the phone-large rule stops matching (tier name misspelt in the selector): the card keeps the 12px base padding (measured: no tier 12px, phone-large 13.6px), so P3-03 proves it reads the TIER rule",
+      "red": [
+        "P3-03"
+      ],
+      "observed": [
+        "P3-03"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "P3-03": "Error: card paddingTop with data-phone-tier=phone-large: 12px"
+      }
+    },
+    {
+      "id": "M-L1",
+      "why": "two columns at 700px and below: the second card sits beside the first at 667px (L1-01)",
+      "red": [
+        "L1-01"
+      ],
+      "observed": [
+        "L1-01"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "L1-01": "Error: second card top 250.15625 is not below the first card bottom 470.15625"
+      }
+    },
+    {
+      "id": "M-T2a",
+      "why": "the ambient panel is hidden in the 820-1199px bucket: T2-01 (L2-02 stays an expected failure: hiding the panel does not change the column count)",
+      "red": [
+        "T2-01"
+      ],
+      "observed": [
+        "T2-01"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "T2-01": "Error: ambient panel at 1180px: {\"top\":0,\"left\":0,\"bottom\":0,\"right\":0,\"width\":0,\"height\":0,\"display\":\"none\"}"
+      }
+    },
+    {
+      "id": "M-T2b",
+      "why": "the 820-1199px bucket is made two columns instead of one: T2-02 fails (1180px is no longer one column) and L2-02 PASSES, which Playwright reports as unexpected, so the assertion can pass",
+      "red": [
+        "L2-02",
+        "T2-02"
+      ],
+      "observed": [
+        "L2-02",
+        "T2-02"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "L2-02": "",
+        "T2-02": "Error: second card top 248.9375 is not below the first card bottom 468.9375"
+      }
+    },
+    {
+      "id": "M-S1",
+      "why": "M-T2b with fadeIn starting 60px low, settleCards intact: both cards are measured at rest, L2-02 passes (unexpected under test.fail) and T2-02 fails, exactly as M-T2b",
+      "red": [
+        "L2-02",
+        "T2-02"
+      ],
+      "observed": [
+        "L2-02",
+        "T2-02"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "L2-02": "",
+        "T2-02": "Error: second card top 248.9375 is not below the first card bottom 468.9375"
+      }
+    },
+    {
+      "id": "M-S2",
+      "why": "M-S1 with settleCards neutralised: the second card is measured mid-entry, 30px+ below the first, so L2-02 stays an expected failure; only T2-02 is red. M-S1 against M-S2 differs in exactly the settle",
+      "red": [
+        "T2-02"
+      ],
+      "observed": [
+        "T2-02"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "T2-02": "Error: second card top 314.0304870605469 is not below the first card bottom 489.576171875"
+      }
+    },
+    {
+      "id": "M-D1",
+      "why": "the WHOLE FIELD left margin for the 380px panel is removed from #main at 1440px: D3-01",
+      "red": [
+        "D3-01"
+      ],
+      "observed": [
+        "D3-01"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "D3-01": "Error: #main right edge 1440 reaches into the 380px panel (limit 1060)"
+      }
+    },
+    {
+      "id": "M-D2a",
+      "why": "the WHOLE FIELD ambient panel is hidden at 1440px: D3-02",
+      "red": [
+        "D3-02"
+      ],
+      "observed": [
+        "D3-02"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "D3-02": "Error: ambient panel in WHOLE FIELD at 1440px: {\"top\":0,\"left\":0,\"bottom\":0,\"right\":0,\"width\":0,\"height\":0,\"display\":\"none\"}"
+      }
+    },
+    {
+      "id": "M-D2b",
+      "why": "the WHOLE FIELD ambient panel is 360px wide at 1440px: D3-02 asserts 380",
+      "red": [
+        "D3-02"
+      ],
+      "observed": [
+        "D3-02"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "D3-02": "Error: ambient panel width 360"
+      }
+    },
+    {
+      "id": "M-D2c",
+      "why": "the WHOLE FIELD ambient panel is 20px in from the right edge at 1440px: D3-02 asserts the right edge is 1440",
+      "red": [
+        "D3-02"
+      ],
+      "observed": [
+        "D3-02"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "D3-02": "Error: ambient panel right edge 1420"
+      }
+    },
+    {
+      "id": "M-D3a",
+      "why": "the toggle is not shown until 1500px: D3-03 at 1440px",
+      "red": [
+        "D3-03"
+      ],
+      "observed": [
+        "D3-03"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "D3-03": "Error: #wf-toggle is not shown at 1440px: {\"display\":\"none\",\"width\":0,\"height\":0,\"label\":\"ESSENTIALS\"}"
+      }
+    },
+    {
+      "id": "M-D3b",
+      "why": "the toggle carries a label that is neither of its two: D3-03",
+      "red": [
+        "D3-03"
+      ],
+      "observed": [
+        "D3-03"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "D3-03": "Error: #wf-toggle label \"FULL\""
+      }
+    },
+    {
+      "id": "M-D4",
+      "why": "the body is forced 1600px wide: D3-04 sees the overflow, and #main stretches to the 1600px body so its right edge (1210 with the 390px margin) passes the 1061 limit of D3-01",
+      "red": [
+        "D3-01",
+        "D3-04"
+      ],
+      "observed": [
+        "D3-01",
+        "D3-04"
+      ],
+      "status": "AS-DECLARED",
+      "messages": {
+        "D3-01": "Error: #main right edge 1210 reaches into the 380px panel (limit 1060)",
+        "D3-04": "Error: Horizontal overflow at 1440px: 1600px"
+      }
+    }
+  ]
+}
