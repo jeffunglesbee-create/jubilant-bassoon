@@ -1,0 +1,118 @@
+name: OpenF1 Live Measure
+# What does api.openf1.org answer to an ANONYMOUS client in the 30 minutes before an F1 session, while it runs, and in the 30 minutes after? docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md,
+# Section 1, says "measure before building": the fix design asks `sessions?session_key=latest` and nothing in hand shows what that answers inside the vendor's live window. The vendor says
+# "Real-time data requires a paid subscription" and "Data is considered live from 30 minutes before a session starts until 30 minutes after it ends" (openf1.org FAQ and /docs, read 2026-12-04),
+# so an unauthenticated 401, 402 or 403 inside the window is a possible answer, and it would end the question before any session picker is written. The sandbox cannot reach the host and no
+# real session runs anywhere near a working session, so this is a runner, on a clock: five paced requests a sample (scripts/openf1-live-measure.mjs), 17 samples over the Abu Dhabi weekend.
+#
+# The 17 schedule entries are in UTC and each is placed by the session list the script carries (read from the vendor 2026-12-04). At each entry:
+#   12-04  08:52 outside-before (P1)   09:07 lead-in (P1)   09:52 running (P1)   10:37 lead-out (P1)   11:07 outside-after (P1)
+#          12:37 lead-in (P2)          13:22 running (P2)   14:07 lead-out (P2)
+#   12-05  10:07 lead-in (P3)          10:52 running (P3)   11:37 lead-out (P3)
+#          13:37 lead-in (Qualifying)  14:22 running        15:07 lead-out
+#   12-06  12:37 lead-in (Race)        13:52 running        15:07 lead-out
+# GitHub delays scheduled runs under load, so the phase is NOT taken from this table: the script classifies the moment it actually ran, and the artifact and the summary say what phase each
+# sample really landed in. Minutes are :07, :22, :37 and :52, away from the top of the hour where the delay is worst. outbox/openf1-live-measure-workflow-proof-2026-12-04.mjs reads this file
+# back and proves the table, the guard dates and the commit step (Rule 90).
+#
+# It SELF-EXPIRES: the script is given the three UTC dates and asks 0 requests on any other day, so a yearly firing of these entries (same day and month) is a no-op that commits nothing.
+# The entries themselves are removed once the samples are read (CC-CMD Section 1 names that as the unblock step).
+# Trigger: the schedule below OR workflow_dispatch (one more sample now, under the same day guard)
+
+on:
+  schedule:
+    - cron: '52 8 4 12 *'
+    - cron: '7 9 4 12 *'
+    - cron: '52 9 4 12 *'
+    - cron: '37 10 4 12 *'
+    - cron: '7 11 4 12 *'
+    - cron: '37 12 4 12 *'
+    - cron: '22 13 4 12 *'
+    - cron: '7 14 4 12 *'
+    - cron: '7 10 5 12 *'
+    - cron: '52 10 5 12 *'
+    - cron: '37 11 5 12 *'
+    - cron: '37 13 5 12 *'
+    - cron: '22 14 5 12 *'
+    - cron: '7 15 5 12 *'
+    - cron: '37 12 6 12 *'
+    - cron: '52 13 6 12 *'
+    - cron: '7 15 6 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: openf1-live-measure
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Self-test (a probe is not trusted until its own checks pass)
+        run: node scripts/openf1-live-measure.mjs --self-test
+
+      - name: Artifact stamp
+        # Date, minute, run id and attempt: a name that two runs can share is a name two runs overwrite (run 47243030377, layer-suites-probe, 2026-12-04: success, artifacts lost).
+        run: echo "STAMP=$(date -u +%Y-%m-%dT%H%MZ)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      - name: Sample - five paced requests to api.openf1.org, no key
+        # Exit 0: every request got an HTTP response (a 401, 402, 403 or 429 is the answer being measured). Exit 2: at least one got none, which is a sample that failed to measure
+        # and turns this run red. On a day that is not listed the script asks 0 requests and writes no file.
+        run: node scripts/openf1-live-measure.mjs --only-on=2026-12-04,2026-12-05,2026-12-06 --json-out "outbox/openf1-live-sample-${STAMP}.json"
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.email "probe@field"
+          git config user.name "OpenF1 Live Measure"
+          git add --all -- outbox
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          # The files this run is about to commit, by name: what "landed" is judged against below.
+          git diff --cached --name-only > "$RUNNER_TEMP/probe-artifacts.txt"
+          git commit -m "openf1 live measure sample [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when EVERY attempt fails (its last command is `sleep`), so a lost artifact would read as a green step.
+          # A check on ancestry (`git merge-base --is-ancestor HEAD origin/main`) is VACUOUS after a conflicted rebase: the rebase stops with HEAD at the upstream tip, which is an ancestor
+          # of origin/main by definition (layer-suites-probe run 47243030377 passed it with nothing pushed). What landed is read from the files: each one this run wrote must be on
+          # origin/main, byte for byte.
+          git fetch -q origin main
+          total=0; landed=0
+          while IFS= read -r f; do
+            total=$((total + 1))
+            if git cat-file -e "origin/main:$f" 2>/dev/null && git show "origin/main:$f" | cmp -s - "$f"; then
+              landed=$((landed + 1))
+            else
+              echo "FAIL: $f is not on origin/main as this run wrote it"
+            fi
+          done < "$RUNNER_TEMP/probe-artifacts.txt"
+          echo "coverage: ${landed} of ${total} artifact files are on origin/main byte for byte"
+          [ "$total" -gt 0 ] && [ "$landed" -eq "$total" ] \
+            || { echo "FAIL: the artifacts of this run did not land"; exit 1; }
+
+      - name: Every sample taken so far, one line per request
+        if: always()
+        run: |
+          shopt -s nullglob
+          files=(outbox/openf1-live-sample-*.json)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "no samples on main yet"
+            exit 0
+          fi
+          { echo '```'; node scripts/openf1-live-measure.mjs --summarize "${files[@]}"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"

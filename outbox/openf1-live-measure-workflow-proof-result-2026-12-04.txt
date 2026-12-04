@@ -1,0 +1,57 @@
+control   AS-DECLARED  15 of 15 checks held: C1 C2 C3 C4 C5 C6 S10 S11 S2 S2b S3 S4 S6 S9 T1
+G1        AS-DECLARED  the landing check is the old ancestry guard  (13 of 15 checks evaluated)
+          declared: [S2, S2b, S3]   observed: [S2, S2b, S3]
+G2        AS-DECLARED  no landing check at all  (13 of 15 checks evaluated)
+          declared: [S2, S2b, S3, S4]   observed: [S2, S2b, S3, S4]
+G3        AS-DECLARED  the byte comparison always succeeds  (13 of 15 checks evaluated)
+          declared: [S2, S2b]   observed: [S2, S2b]
+G4        AS-DECLARED  the byte comparison always fails  (13 of 15 checks evaluated)
+          declared: [S3]   observed: [S3]
+G6        AS-DECLARED  the file list is recorded empty  (13 of 15 checks evaluated)
+          declared: [S3]   observed: [S3]
+G7        AS-DECLARED  the file list is empty and the total > 0 clause is gone  (13 of 15 checks evaluated)
+          declared: [S2, S2b, S3, S4]   observed: [S2, S2b, S3, S4]
+G11       AS-DECLARED  the attempt is dropped from the stamp  (13 of 15 checks evaluated)
+          declared: [T1]   observed: [T1]
+G12       AS-DECLARED  the run id is dropped from the stamp  (13 of 15 checks evaluated)
+          declared: [T1]   observed: [T1]
+G14       AS-DECLARED  git add --all becomes git add -u  (13 of 15 checks evaluated)
+          declared: [S2b, S3, S4]   observed: [S2b, S3, S4]
+G16       AS-DECLARED  the loop pushes without pulling  (13 of 15 checks evaluated)
+          declared: [S2, S2b, S3]   observed: [S2, S2b, S3]
+W1        AS-DECLARED  the 09:07 entry moves to 10:07  (13 of 15 checks evaluated)
+          declared: [C1]   observed: [C1]
+W2        AS-DECLARED  the 09:52 entry is duplicated  (13 of 15 checks evaluated)
+          declared: [C1, C4]   observed: [C1, C4]
+W3        AS-DECLARED  the last entry is removed  (13 of 15 checks evaluated)
+          declared: [C1]   observed: [C1]
+W4        AS-DECLARED  the Race's running entry is removed  (13 of 15 checks evaluated)
+          declared: [C1, C3]   observed: [C1, C3]
+W5        AS-DECLARED  the guard dates lose 2026-12-06  (15 of 15 checks evaluated)
+          declared: [C2]   observed: [C2]
+W6        AS-DECLARED  the last entry moves to 12-07  (13 of 15 checks evaluated)
+          declared: [C1, C2]   observed: [C1, C2]
+W7        AS-DECLARED  the 09:07 entry moves to 09:00  (13 of 15 checks evaluated)
+          declared: [C1, C4]   observed: [C1, C4]
+W8        AS-DECLARED  the summary glob is outbox/openf1-live-*.json  (13 of 15 checks evaluated)
+          declared: [C5]   observed: [C5]
+W9        AS-DECLARED  the Sample step writes outbox/openf1-live-measure-<stamp>  (15 of 15 checks evaluated)
+          declared: [C5]   observed: [C5]
+W10       AS-DECLARED  the Commit results step loses if: always()  (13 of 15 checks evaluated)
+          declared: [C6]   observed: [C6]
+W11       AS-DECLARED  the summary step loses if: always()  (13 of 15 checks evaluated)
+          declared: [C6]   observed: [C6]
+X1        AS-DECLARED  main() exits 0 whatever the sample's completeness  (15 of 15 checks evaluated)
+          declared: [S11]   observed: [S11]
+X2        AS-DECLARED  main() never writes the --json-out file  (15 of 15 checks evaluated)
+          declared: [S10, S11]   observed: [S10, S11]
+X3        AS-DECLARED  the artifact says complete: true regardless  (15 of 15 checks evaluated)
+          declared: [S11]   observed: [S11]
+X4        AS-DECLARED  the artifact carries phase: null  (15 of 15 checks evaluated)
+          declared: [S10, S11]   observed: [S10, S11]
+
+coverage: 26 of 26 runs (25 mutants, 1 control); 15 checks per control, S10 and S11 evaluated only for the 6 mutants that touch the Sample step or the script; anchors unique and applied: 26 of 26; 26 of 26 behaved exactly as declared; the runner clone in every commit-step check is shallow (depth 1); the vendor is stubbed in every run of the script
+
+real	1m22.427s
+user	0m13.104s
+sys	0m6.039s

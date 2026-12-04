@@ -1,0 +1,351 @@
+{
+  "verified": "2026-12-04",
+  "coverage": "coverage: 26 of 26 runs (25 mutants, 1 control); 15 checks per control, S10 and S11 evaluated only for the 6 mutants that touch the Sample step or the script; anchors unique and applied: 26 of 26; 26 of 26 behaved exactly as declared; the runner clone in every commit-step check is shallow (depth 1); the vendor is stubbed in every run of the script",
+  "rows": [
+    {
+      "id": "control",
+      "broken": [],
+      "observed": [],
+      "status": "AS-DECLARED",
+      "evaluated": 15
+    },
+    {
+      "id": "G1",
+      "why": "the landing check is the old ancestry guard",
+      "broken": [
+        "S2",
+        "S2b",
+        "S3"
+      ],
+      "observed": [
+        "S2",
+        "S2b",
+        "S3"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "G2",
+      "why": "no landing check at all",
+      "broken": [
+        "S2",
+        "S2b",
+        "S3",
+        "S4"
+      ],
+      "observed": [
+        "S2",
+        "S2b",
+        "S3",
+        "S4"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "G3",
+      "why": "the byte comparison always succeeds",
+      "broken": [
+        "S2",
+        "S2b"
+      ],
+      "observed": [
+        "S2",
+        "S2b"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "G4",
+      "why": "the byte comparison always fails",
+      "broken": [
+        "S3"
+      ],
+      "observed": [
+        "S3"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "G6",
+      "why": "the file list is recorded empty",
+      "broken": [
+        "S3"
+      ],
+      "observed": [
+        "S3"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "G7",
+      "why": "the file list is empty and the total > 0 clause is gone",
+      "broken": [
+        "S2",
+        "S2b",
+        "S3",
+        "S4"
+      ],
+      "observed": [
+        "S2",
+        "S2b",
+        "S3",
+        "S4"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "G11",
+      "why": "the attempt is dropped from the stamp",
+      "broken": [
+        "T1"
+      ],
+      "observed": [
+        "T1"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "G12",
+      "why": "the run id is dropped from the stamp",
+      "broken": [
+        "T1"
+      ],
+      "observed": [
+        "T1"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "G14",
+      "why": "git add --all becomes git add -u",
+      "broken": [
+        "S2b",
+        "S3",
+        "S4"
+      ],
+      "observed": [
+        "S2b",
+        "S3",
+        "S4"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "G16",
+      "why": "the loop pushes without pulling",
+      "broken": [
+        "S2",
+        "S2b",
+        "S3"
+      ],
+      "observed": [
+        "S2",
+        "S2b",
+        "S3"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "W1",
+      "why": "the 09:07 entry moves to 10:07",
+      "broken": [
+        "C1"
+      ],
+      "observed": [
+        "C1"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "W2",
+      "why": "the 09:52 entry is duplicated",
+      "broken": [
+        "C1",
+        "C4"
+      ],
+      "observed": [
+        "C1",
+        "C4"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "W3",
+      "why": "the last entry is removed",
+      "broken": [
+        "C1"
+      ],
+      "observed": [
+        "C1"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "W4",
+      "why": "the Race's running entry is removed",
+      "broken": [
+        "C1",
+        "C3"
+      ],
+      "observed": [
+        "C1",
+        "C3"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "W5",
+      "why": "the guard dates lose 2026-12-06",
+      "broken": [
+        "C2"
+      ],
+      "observed": [
+        "C2"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 15
+    },
+    {
+      "id": "W6",
+      "why": "the last entry moves to 12-07",
+      "broken": [
+        "C1",
+        "C2"
+      ],
+      "observed": [
+        "C1",
+        "C2"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "W7",
+      "why": "the 09:07 entry moves to 09:00",
+      "broken": [
+        "C1",
+        "C4"
+      ],
+      "observed": [
+        "C1",
+        "C4"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "W8",
+      "why": "the summary glob is outbox/openf1-live-*.json",
+      "broken": [
+        "C5"
+      ],
+      "observed": [
+        "C5"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "W9",
+      "why": "the Sample step writes outbox/openf1-live-measure-<stamp>",
+      "broken": [
+        "C5"
+      ],
+      "observed": [
+        "C5"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 15
+    },
+    {
+      "id": "W10",
+      "why": "the Commit results step loses if: always()",
+      "broken": [
+        "C6"
+      ],
+      "observed": [
+        "C6"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "W11",
+      "why": "the summary step loses if: always()",
+      "broken": [
+        "C6"
+      ],
+      "observed": [
+        "C6"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 13
+    },
+    {
+      "id": "X1",
+      "why": "main() exits 0 whatever the sample's completeness",
+      "broken": [
+        "S11"
+      ],
+      "observed": [
+        "S11"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 15
+    },
+    {
+      "id": "X2",
+      "why": "main() never writes the --json-out file",
+      "broken": [
+        "S10",
+        "S11"
+      ],
+      "observed": [
+        "S10",
+        "S11"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 15
+    },
+    {
+      "id": "X3",
+      "why": "the artifact says complete: true regardless",
+      "broken": [
+        "S11"
+      ],
+      "observed": [
+        "S11"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 15
+    },
+    {
+      "id": "X4",
+      "why": "the artifact carries phase: null",
+      "broken": [
+        "S10",
+        "S11"
+      ],
+      "observed": [
+        "S10",
+        "S11"
+      ],
+      "status": "AS-DECLARED",
+      "evaluated": 15
+    }
+  ]
+}
