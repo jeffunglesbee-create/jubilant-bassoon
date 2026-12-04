@@ -18,8 +18,12 @@
 // CI:  smoke-and-verify.yml browser-test job (needs: viewport-smoke, hard-fail)
 
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const nodePath = require('node:path'); // not `path`: knownEntryFor and judgeResponses destructure a local `path` (a URL's pathname) and would shadow it
 
-const LIVE_URL    = 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
+// LAYER3_URL aims the suite at a COPY of the page: the mutation harness (outbox/layer3-mutation-2026-12-03.mjs) serves one with a single edit in it and
+// requires the named tests to go red. It is unset in CI, where the suite tests the deployed URL.
+const LIVE_URL    = process.env.LAYER3_URL ?? 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
 const LOAD_WAIT_MS = 15000; // max timeout for waitForSelector — NOT used as fixed wait
 
 // Event-based load helper. Waits for window._fieldDataReady sentinel
@@ -66,6 +70,149 @@ const EXPECTED_CONSOLE_PATTERNS = [
   /404/i,                        // 404s from optional endpoints
 ];
 
+// ── Attribution of non-2xx responses (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Task 5) ─────────────────────────────────────────────
+// Chrome writes "Failed to load resource: the server responded with a status of 404 ()" to the console WITHOUT the URL, so a console assertion cannot name the request,
+// and the blanket mask above (/404/i) hides every one of them, a real defect among them. The page's own responses DO carry the URL, so F03 and F10 count those: every response
+// of status >= 400 must match an entry of KNOWN_RESPONSES (status, host and path together) or the test fails and names the status and the URL.
+//
+// Each entry has a class, and the evidence it rests on (verified 2026-12-04 unless it says otherwise):
+//   documented    the producer's contract says this status is the answer, so it is not a fault. The browser's console line for it cannot be made to go away.
+//   environment   a third party answers a CI runner this way; FIELD's code is not at fault. The entry names the host.
+//   known-defect  a real fault that is filed. It is carried so the suite is not red for something already on a CC-CMD, and it must be DELETED when the fix lands: where the
+//                 fix is observable (staleWhen: a path whose 2xx proves it) the test fails by itself on a stale entry; otherwise the CC-CMD's own done condition includes
+//                 deleting the entry.
+const RELAY_HOST = 'field-relay-nba.jeffunglesbee.workers.dev';
+const ADJACENT = 'docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md';
+const KNOWN_RESPONSES = [
+  // ── documented ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  { id: 'user-state-not-initialized', class: 'documented', status: 404, host: RELAY_HOST, path: /^\/user\/state$/,
+    why: 'The relay answers {"ok":false,"error":"not initialized"} (x-field-source do:USER_DO) for a visitor whose state was never written, and a fresh browser is one: 9 requests over 3 of 3 loads, 2026-12-04. fetchUserState reads it as "no state" (8a819da9).' },
+  { id: 'fifa-rankings-team-not-found', class: 'documented', status: 404, host: RELAY_HOST, path: /^\/fifa-rankings\/[^/]+$/,
+    why: 'The relay answers {"ok":false,"error":"team not found in rankings","tableSize":211} for a club outside its table: six clubs, 3 requests each, 2026-12-04. fetchTeamRank reads it as a definitive null (3ce42c40).' },
+
+  // ── environment ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  // Only f10 (?debug=1) asks: the debug panel's fetchMCPStatus() sends no credentials. Accounted for ONLY when the same response says the allowance is spent; a 403 for any other
+  // reason (a secondary limit, a blocked repository) is not this entry and fails the test.
+  { id: 'github-allowance-spent', class: 'environment', status: 403, host: 'api.github.com', path: /^\/repos\/[^/]+\/[^/]+\/actions\/runs$/,
+    when: (r) => r.headers['x-ratelimit-remaining'] === '0',
+    why: 'GitHub allows 60 unauthenticated requests an hour per IP and answers an exhausted allowance with 403 or 429 and x-ratelimit-remaining 0 (docs.github.com, read 2026-12-04); a runner\'s IP is shared. Seen as 403 x3 in 3 of 3 f10 loads at 93f708ab and in none at 5e83744d. Evidence recorded 2026-12-04, run 47245634589: those three responses carry x-ratelimit-remaining 0 and x-ratelimit-used 60 of 60, and the body says API rate limit exceeded for the runner IP; the same request asked directly (no browser) answered 200 with remaining 17 in run 47244149848 and 403 in run 47245634589, so the allowance was spent between the two runs.' },
+
+  // ── known-defect ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  { id: 'datamuse-egress-502', class: 'known-defect', status: 502, host: RELAY_HOST, path: /^\/datamuse\/words$/, staleWhen: /^\/datamuse\/words$/,
+    ref: 'field-relay-nba:docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md',
+    why: 'The relay answers 502 {"ok":false,"error":"datamuse HTTP 403"}: Datamuse refuses the worker\'s egress. 75 requests over 3 of 3 loads (25 a load), 2026-12-04, and 25 and 27 in the two attempts of F02 in run 47237603809. The source decision is the owner\'s (Rule 45).' },
+  { id: 'archive-upsets-no-route', class: 'known-defect', status: 404, host: RELAY_HOST, path: /^\/archive\/upsets$/, staleWhen: /^\/archive\/upsets$/, ref: 'docs/CC-CMD-2026-06-15-client-features-2.md',
+    why: 'The relay has no /archive/upsets route (grep of src/index.js, 2026-12-04): it answers 404 "Archive endpoint not found", 3 requests over 3 of 3 loads. loadUpsets() asks it first, so its primary call never succeeds and only the fallback runs. Build the route or remove the call: the owner\'s decision.' },
+  { id: 'drama-backfill-non-soccer-404', class: 'known-defect', status: 404, host: RELAY_HOST, path: /^\/espn-summary\/sports\/soccer\/fifa\.world\/summary$/, ref: 'docs/CC-CMD-2026-07-02-drama-backfill-client.md',
+    why: '_backfillOneDramaGame() sends every non-MLB row of an unfiltered /archive/drama-missing to the soccer summary path with the default slug fifa.world. The relay answers 404 "espn-summary returned 404" (x-relay-error espn-summary-404): 12 a load (NBA 9, NHL 3), 3 of 3 loads, 2026-12-04. Not stale-detectable (a soccer row would legitimately answer 2xx on that path): the CC-CMD\'s own done condition deletes this entry.' },
+  { id: 'drama-backfill-non-numeric-id-400', class: 'known-defect', status: 400, host: RELAY_HOST, path: /^\/espn-summary\/sports\/soccer\/fifa\.world\/summary$/, ref: 'docs/CC-CMD-2026-07-02-drama-backfill-client.md',
+    why: 'The same call for a golf row (id golf_401850982, not an ESPN event number): the relay answers 400 "espn-summary returned 400" (x-relay-error espn-summary-400), 1 a load, 3 of 3 loads, 2026-12-04. Deleted by the same CC-CMD.' },
+  { id: 'openf1-sessions-comma-query', class: 'known-defect', status: 404, host: 'api.openf1.org', path: /^\/v1\/sessions$/, staleWhen: /^\/v1\/sessions$/, ref: ADJACENT,
+    why: 'OpenF1 answers 404 {"detail":"No results found."} to the query the page sends, sessions?date_start>=<today>&session_type=Race,Qualifying,Sprint (fetchOpenF1CurrentSession): a comma-joined session_type matches nothing, so the same query from 2026-01-01, a window holding 65 Race sessions, is also 404, while the key repeated answers 200 with 70 rows from today (asked directly from a runner, 2026-12-04, runs 47244149848 and 47245634589). 2 requests a load over 6 of 6 F03 loads in each run. A well-formed query would still pick the last row of an ascending list, the 2027-12-12 session, so the F1 live engine cannot start. Fix design and owner gate: the CC-CMD, section 1. Deleted in the fix commit; the suite fails by itself once the page makes a 2xx call to /v1/sessions.' },
+  { id: 'mls-stats-v1-matches-not-found', class: 'known-defect', status: 404, host: RELAY_HOST, path: /^\/mls\/stats\/v1\/matches$/,
+    ref: 'docs/CC-CMD-2026-07-19-fix-mls-live-endpoint.md',
+    why: 'The vendor answers 404 {"message":"Endpoint Not Found"} for /v1/matches, asked directly from a runner as the relay forwards it and bare (2026-12-04, runs 47244149848 and 47245634589); /competitions answers 200 and the per-date schedule path 200. The page asks it through the relay: 12 requests over 3 of 3 F03 loads, none recorded in F10, 2026-12-04 (fetchMLSLive). No staleWhen: the request disappears when fixed, so deleting this entry is part of that CC-CMD done condition (addendum 2026-12-04).' },
+];
+
+// The browser's own console line for a failed request (Chromium wording). It has no URL; the responses recorded below do.
+const BROWSER_RESOURCE_LINE = /^Failed to load resource:/;
+
+// `headers` are the response's own (Playwright lowercases the names). A response the page's JS cannot read (a cross-origin answer with no Access-Control-Allow-Origin)
+// produces NO 'response' event at all, only 'requestfailed' (measured 2026-12-04, local Chromium: net::ERR_FAILED, and the page sees "Failed to fetch"): F02 watches those,
+// and what a response event can carry is only what the page's own requests got to read.
+function recordResponses(page) {
+  const all = [];
+  page.on('response', (res) => all.push({ status: res.status(), url: res.url(), headers: res.headers() }));
+  return all;
+}
+
+const hostAndPath = (url) => { const u = new URL(url); return { host: u.host, path: u.pathname }; };
+// An entry matches on status, host and path TOGETHER and, when it has one, on `when(response)`: evidence carried by the response itself. `when` is for a status that
+// means two different things (a 403 for a spent allowance, and a 403 for anything else): the entry accounts for the first only.
+const knownEntryFor = (r, table) => {
+  const { host, path } = hostAndPath(r.url);
+  return table.find((k) => k.status === r.status && k.host === host && k.path.test(path) && (k.when === undefined || k.when(r)));
+};
+
+// Pure (the table is a parameter so S01 below can judge synthetic responses against a synthetic table): which >= 400 responses no entry accounts for,
+// which known-defect entries a 2xx proves stale, and what was seen. A 3xx is not a failure.
+function judgeResponses(all, table = KNOWN_RESPONSES) {
+  const failed = all.filter((r) => r.status >= 400);
+  const unexplained = failed.filter((r) => knownEntryFor(r, table) === undefined);
+  const ok = all.filter((r) => r.status >= 200 && r.status < 300);
+  const stale = table.filter((k) => k.staleWhen !== undefined && ok.some((r) => {
+    const { host, path } = hostAndPath(r.url);
+    return host === k.host && k.staleWhen.test(path);
+  }));
+  const seen = table
+    .map((k) => ({ id: k.id, class: k.class, count: failed.filter((r) => knownEntryFor(r, table) === k).length }))
+    .filter((x) => x.count > 0);
+  return { unexplained, stale, seen };
+}
+
+function assertResponsesAccounted(all, windowMs) {
+  const verdict = judgeResponses(all);
+  const nonOk = all.filter((r) => r.status >= 400).length;
+  // Rule 91: a PASS says how much of the page's life it watched. The window is the caller's own awaitReady buffer.
+  console.log(`responses: ${all.length} recorded over data-ready + ${windowMs} ms, ${nonOk} with status >= 400, ${nonOk - verdict.unexplained.length} accounted for by KNOWN_RESPONSES, ${verdict.unexplained.length} not`);
+  for (const x of verdict.seen) console.log(`known non-2xx: ${x.id} (${x.class}) x${x.count}`);
+  expect(verdict.unexplained.map((r) => `${r.status} ${r.url}`),
+    'Non-2xx responses no KNOWN_RESPONSES entry accounts for (status url). Classify each with its evidence, or fix its cause:').toHaveLength(0);
+  expect(verdict.stale.map((k) => k.id),
+    'KNOWN_RESPONSES entries whose route now answers 2xx: the defect is fixed, delete the entry:').toHaveLength(0);
+}
+
+// Pure: every way a KNOWN_RESPONSES entry can fail to mean what it says, as `<id>: <rule>` strings. An entry is a mask over a blocking test, so a typo in one is not cosmetic:
+// an unanchored path covers routes it never named, a host written with its scheme covers nothing, a stale-detector aimed at another route never fires, and a known-defect with no
+// CC-CMD behind it is a hole nobody owns. `ctx.exists(rel)` and `ctx.text(rel)` read this repo's own files (S02 passes the real filesystem, S02b stubs). Every rule below has
+// ONE deliberately broken entry in S02b, so a rule that stopped firing turns S02b red.
+const ENTRY_CLASSES = ['documented', 'environment', 'known-defect'];
+const BARE_HOST = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d+)?$/;
+const DATED = /\b20\d\d-\d\d-\d\d\b/;
+const IN_REPO_REF = /^docs\/[A-Za-z0-9._-]+\.md$/;
+const RELAY_REF = /^field-relay-nba:docs\/[A-Za-z0-9._-]+\.md$/;
+function tableProblems(table, ctx) {
+  const out = [];
+  const ids = new Set();
+  const keys = new Set();
+  table.forEach((k, i) => {
+    const named = typeof k.id === 'string' && k.id !== '';
+    const label = named ? k.id : `entry[${i}]`;
+    const bad = (rule) => out.push(`${label}: ${rule}`);
+    const source = k.path instanceof RegExp ? k.path.source : String(k.path);
+    if (!named) bad('id-missing'); else if (ids.has(k.id)) bad('id-duplicate'); else ids.add(k.id);
+    if (!ENTRY_CLASSES.includes(k.class)) bad('class-unknown');
+    if (!Number.isInteger(k.status) || k.status < 400 || k.status > 599) bad('status-out-of-range');
+    if (typeof k.host !== 'string' || !BARE_HOST.test(k.host)) bad('host-not-bare');
+    if (!source.startsWith('^\\/') || !source.endsWith('$')) bad('path-not-anchored');
+    if (typeof k.why !== 'string' || k.why.trim() === '') bad('why-missing');
+    else if (!DATED.test(k.why)) bad('why-undated'); // Rule 73: a claim carries the date it was verified
+    if (k.class === 'environment' && k.host === RELAY_HOST) bad('environment-on-relay'); // a relay failure is FIELD's, whatever its cause upstream
+    if (k.staleWhen !== undefined && !(k.staleWhen instanceof RegExp && k.staleWhen.source === source)) bad('stale-aimed-elsewhere');
+    if (k.class === 'known-defect' && (typeof k.ref !== 'string' || k.ref === '')) bad('defect-without-ref');
+    if (typeof k.ref === 'string' && k.ref !== '') {
+      if (RELAY_REF.test(k.ref)) { /* another repo's file: offline, only its shape can be checked */ }
+      else if (!IN_REPO_REF.test(k.ref)) bad('ref-malformed');
+      else if (!ctx.exists(k.ref)) bad('ref-file-missing');
+      else if (!ctx.text(k.ref).includes(k.id)) bad('ref-lacks-id'); // the CC-CMD must name the entry it carries
+    }
+    const key = `${k.status}|${k.host}|${source}|${typeof k.when === 'function' ? String(k.when) : ''}`;
+    if (keys.has(key)) bad('key-shadowed'); else keys.add(key); // first match wins in knownEntryFor, so a second entry for the same key is never counted
+  });
+  return out;
+}
+
+// A card is on the page. Data-dependent tests skip, with a stated reason, when none is.
+async function cardsRendered(page) {
+  try { await page.waitForSelector('.game-card', { timeout: LOAD_WAIT_MS }); return true; } catch { return false; }
+}
+
+// window._fieldErrors is created by the first captureFieldError() call, so undefined means none was captured: [] is the answer there, not a stand-in for a missing one.
+async function fieldErrorsOf(page) {
+  const list = await page.evaluate(() => window._fieldErrors);
+  return list === undefined ? [] : list;
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // GROUP 1: STRUCTURAL — always blocking
 // These pass every day regardless of game schedule.
@@ -81,79 +228,104 @@ test.describe('Structural — always blocking', () => {
   });
 
   // F02 — Network: no critical request failures
+  // The 5xx half goes through KNOWN_RESPONSES, the table F03 and F10 use, instead of its own copy of "a 5xx is a failure": run 47237603809 (job 144725636471) failed F02 with
+  // 25 and 27 502s from the relay's /datamuse/words, a filed defect (docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md in field-relay-nba), which F03 and F10 could
+  // name and F02 could not. A 5xx from a host in SOFT_FAIL_DOMAINS is still not counted, as before. The requestfailed half is unchanged.
   test('F02 — no critical network failures', async ({ page }) => {
     const failures = [];
+    const responses = recordResponses(page);
 
     page.on('requestfailed', req => {
       const url = req.url();
       if (!SOFT_FAIL_DOMAINS.some(d => url.includes(d)))
         failures.push({ url, err: req.failure()?.errorText || 'unknown' });
     });
-    page.on('response', res => {
-      if (res.status() >= 500 && !SOFT_FAIL_DOMAINS.some(d => res.url().includes(d)))
-        failures.push({ url: res.url(), status: res.status() });
-    });
 
     // FIELD polls ESPN/MLB/AFL APIs continuously — networkidle is never reached.
     // Use domcontentloaded + bounded 8s wait to capture the initial API burst.
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await awaitReady(page, 4000); // sentinel + 4s for API burst
+    const WINDOW_MS = 4000; // sentinel + 4s for API burst
+    await awaitReady(page, WINDOW_MS);
 
-    expect(failures, `Critical network failures: ${JSON.stringify(failures)}`).toHaveLength(0);
+    const serverErrors = responses.filter((r) => r.status >= 500 && !SOFT_FAIL_DOMAINS.some((d) => r.url.includes(d)));
+    const unexplained = judgeResponses(serverErrors).unexplained.map((r) => ({ url: r.url, status: r.status }));
+    console.log(`F02: ${responses.length} responses recorded over data-ready + ${WINDOW_MS} ms, ${serverErrors.length} server errors on hosts not soft-failed, ${serverErrors.length - unexplained.length} accounted for by KNOWN_RESPONSES; ${failures.length} failed request(s)`);
+
+    expect([...failures, ...unexplained], `Critical network failures: ${JSON.stringify([...failures, ...unexplained])}`).toHaveLength(0);
   });
 
-  // F03 — Runtime: no unexpected console errors
-  test('F03 — no unexpected console errors after load', async ({ page }) => {
+  // F03 — Runtime: no unexpected console errors, and every non-2xx response is accounted for (by URL: the browser's console line for one has none)
+  test('F03 — no unexpected console errors after load; every non-2xx response is accounted for', async ({ page }) => {
     const errors = [];
+    const responses = recordResponses(page);
     page.on('console', msg => {
       if (msg.type() === 'error') {
         const text = msg.text();
+        if (BROWSER_RESOURCE_LINE.test(text)) return; // counted by URL through `responses`
         if (!EXPECTED_CONSOLE_PATTERNS.some(p => p.test(text))) errors.push(text);
       }
     });
 
+    const WINDOW_MS = 3000; // sentinel + 3s for async settle
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await awaitReady(page, 3000); // sentinel + 3s for async settle
+    await awaitReady(page, WINDOW_MS);
 
     expect(errors, `Unexpected console errors: ${errors.join('; ')}`).toHaveLength(0);
+    assertResponsesAccounted(responses, WINDOW_MS);
   });
 
   // F04 — Runtime: captureFieldError() queue empty
+  // What this does not see (layer3-dom-probe, 2026-12-04, 14 loads): the page's football-data prefetch sends /fd/matches 2991 to 2999 ms after the ready sentinel, and this test
+  // reads at sentinel + 2000 ms. A failure of that call (scores:fetch-fd-soccer "Failed to fetch", 0 to 6 of 7 loads per probe run, cause open) therefore lands AFTER this test has
+  // read the list. The window is unchanged here and is printed below (Rule 91): docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, sections 2 and 3.
   test('F04 — window._fieldErrors empty after full load', async ({ page }) => {
+    const WINDOW_MS = 2000; // sentinel + 2s buffer
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await awaitReady(page, 2000); // sentinel + 2s buffer
+    await awaitReady(page, WINDOW_MS);
 
     const errs = await page.evaluate(() => window._fieldErrors || []);
+    console.log(`F04: window._fieldErrors read at data-ready + ${WINDOW_MS} ms: ${errs.length} entries`);
     expect(errs, `_fieldErrors: ${JSON.stringify(errs)}`).toHaveLength(0);
   });
 
-  // F05 — Pipeline B deployed: resolveGameBroadcast defined
-  // Verifies that Pipeline B (Stage 3 of enrichGame()) is live in the deployed bundle.
-  // If this fails: the Pipeline B commit did not deploy correctly.
-  test('F05 — Pipeline B deployed: resolveGameBroadcast() defined', async ({ page }) => {
+  // F05 — Pipeline B deployed: the broadcast it resolves reaches the card as a provider name.
+  // BEFORE: `typeof resolveGameBroadcast === 'function'` read as a page global. The deployed page is an ES module (scripts/build-bundle.mjs, format 'esm'), so no function
+  // declaration is a global and that could never pass (layer3-dom-probe: typeof resolveGameBroadcast 'undefined'). What Pipeline B produces on the deployed page is the chip text
+  // on the card. F13 asserts chips EXIST; this asserts they say who is broadcasting. If this fails: Pipeline B did not deploy, or the SR registry renders empty chips.
+  test('F05 — Pipeline B deployed: broadcast chips on game cards name a provider', async ({ page }) => {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    if (!(await cardsRendered(page))) { test.skip(true, 'No game cards — skip broadcast provider test'); return; }
+    await awaitReady(page, 2000);
 
-    const defined = await page.evaluate(() => typeof resolveGameBroadcast === 'function');
-    expect(defined, 'resolveGameBroadcast should be defined — Pipeline B not deployed?').toBe(true);
+    const names = await page.locator('.game-card .stream-chip').evaluateAll(
+      els => els.map(el => el.textContent.trim()).filter(t => t.length > 0));
+    expect(names.length, 'No broadcast chip on any card names a provider — Pipeline B or the SR registry is not rendering').toBeGreaterThan(0);
   });
 
-  // F06 — Arbitrage Finder deployed: buildArbitrageReport defined + callable
-  // Verifies the Arbitrage Finder is live and its core function runs without error.
-  test('F06 — Arbitrage Finder deployed: buildArbitrageReport() defined and callable', async ({ page }) => {
+  // F06 — Arbitrage Finder deployed: #field-arb is either hidden or fully rendered, and no arbitrage error was captured.
+  // BEFORE: `typeof buildArbitrageReport` as a page global (never true in a module bundle; see F05). renderArbitrageBar() in src/legacy/field.js either hides the bar
+  // (display:none) or shows it with a 'Watch Free Tonight' header and at least one .arb-row. A fresh browser has no My Services, so the bar shows only when a game is free:
+  // on a day with none, only the error record is checked, and that is stated in the test's own output.
+  test('F06 — Arbitrage Finder deployed: #field-arb is hidden or fully rendered, no arbitrage error captured', async ({ page }) => {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await awaitReady(page, 2000);
 
-    const result = await page.evaluate(() => {
-      if (typeof buildArbitrageReport !== 'function') return { err: 'not defined' };
-      try {
-        const r = buildArbitrageReport();
-        // Report may be null if allData not loaded yet — that is OK
-        return { ok: true, hasStructure: r === null || typeof r === 'object' };
-      } catch(e) {
-        return { err: e.message };
-      }
+    const bar = await page.evaluate(() => {
+      const el = document.getElementById('field-arb');
+      if (!el) return null;
+      const header = el.querySelector('.arb-header');
+      return { shown: getComputedStyle(el).display !== 'none', header: header ? header.textContent.trim() : null, rows: el.querySelectorAll('.arb-row').length };
     });
-    expect(result.err, `buildArbitrageReport error: ${result.err}`).toBeUndefined();
-    expect(result.hasStructure, 'buildArbitrageReport should return object or null').toBe(true);
+    expect(bar, '#field-arb is missing from the deployed DOM').not.toBeNull();
+
+    const errs = (await fieldErrorsOf(page)).filter(e => /arbitrage/i.test(e.fn));
+    expect(errs, `arbitrage errors captured by captureFieldError: ${JSON.stringify(errs)}`).toHaveLength(0);
+
+    console.log(`F06: #field-arb ${bar.shown ? `shown with ${bar.rows} row(s)` : 'hidden (no free game and no My Services): only the error record was checked'}`);
+    if (bar.shown) {
+      expect(bar.header, '#field-arb is shown without its header').toBe('Watch Free Tonight');
+      expect(bar.rows, '#field-arb is shown with no row').toBeGreaterThan(0);
+    }
   });
 
   // F07 — DOM structure: key FIELD elements present
@@ -224,19 +396,23 @@ test.describe('Structural — always blocking', () => {
     ).toBe('none');
   });
 
-  // F10 — ?debug=1 panel renders (existing test — kept)
-  test('F10 — ?debug=1 panel renders without error', async ({ page }) => {
+  // F10 — ?debug=1 panel renders (existing test — kept). Console errors stay at zero (no filter, as before) except the browser's own URL-less line for a failed
+  // request, which the responses below account for by URL (Task 5).
+  test('F10 — ?debug=1 panel renders without error; every non-2xx response is accounted for', async ({ page }) => {
     const errors = [];
+    const responses = recordResponses(page);
     page.on('console', msg => {
-      if (msg.type() === 'error') errors.push(msg.text());
+      if (msg.type() === 'error' && !BROWSER_RESOURCE_LINE.test(msg.text())) errors.push(msg.text());
     });
 
+    const WINDOW_MS = 500; // debug panel is static HTML
     await page.goto(LIVE_URL + '?debug=1', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await awaitReady(page, 500); // debug panel is static HTML
+    await awaitReady(page, WINDOW_MS);
 
     const visible = await page.locator('#fhp-overlay').isVisible();
     expect(visible, 'Debug panel should be visible at ?debug=1').toBe(true);
     expect(errors, `Console errors at ?debug=1: ${errors.join('; ')}`).toHaveLength(0);
+    assertResponsesAccounted(responses, WINDOW_MS);
   });
 
   // F11 — ESPN polling: no startup errors
@@ -297,41 +473,26 @@ test.describe('Data-dependent — skip if no games', () => {
       .toBeGreaterThan(0);
   });
 
-  // F14 — Arbitrage report has game data after load
-  // After data loads, buildArbitrageReport() should return non-null with totalGames > 0.
-  test('F14 — buildArbitrageReport() returns game data after schedule loads', async ({ page }) => {
+  // F14 — The arbitrage bar counts free games when the schedule has any.
+  // BEFORE: `buildArbitrageReport().totalGames > 0` through a page global (never true in a module bundle; see F05 and F06). The report's only output on the page is #field-arb:
+  // renderArbitrageBar() draws a 'N games FREE tonight' row iff the report holds a free game (a fresh browser has no My Services, so nothing else shows the bar). On a day with
+  // no free game the bar is hidden by design and the report has no DOM output to check: the test says so and skips, it does not pass.
+  test('F14 — Arbitrage bar counts free games when the schedule has any', async ({ page }) => {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    if (!(await cardsRendered(page))) { test.skip(true, 'No game data — skip arbitrage report data test'); return; }
+    await awaitReady(page, 2000); // allData populates before the sentinel; the bar renders with it
 
-    let hasCards = false;
-    try {
-      await page.waitForSelector('.game-card', { timeout: LOAD_WAIT_MS });
-      hasCards = true;
-    } catch { /* no games */ }
-
-    if (!hasCards) {
-      test.skip(true, 'No game data — skip arbitrage report data test');
-      return;
-    }
-
-    await awaitReady(page, 0); // allData populates before sentinel fires
-
-    const result = await page.evaluate(() => {
-      try {
-        const r = buildArbitrageReport();
-        if (!r) return { skipped: true, reason: 'allData not ready' };
-        return { totalGames: r.totalGames, freeCount: r.freeCount };
-      } catch(e) {
-        return { err: e.message };
-      }
+    const row = await page.evaluate(() => {
+      const el = document.querySelector('#field-arb .arb-free strong');
+      return el ? el.textContent.replace(/\s+/g, ' ').trim() : null;
     });
-
-    if (result.skipped) {
-      test.skip(true, result.reason);
+    if (row === null) {
+      test.skip(true, 'No free game on the schedule today: renderArbitrageBar hides the bar (freeCount 0 and no My Services), so the report has no DOM output to check');
       return;
     }
-    expect(result.err, `buildArbitrageReport threw on real data: ${result.err}`).toBeUndefined();
-    expect(result.totalGames, 'Expected totalGames > 0 when game cards are present')
-      .toBeGreaterThan(0);
+    const m = /^(\d+) games? FREE tonight$/.exec(row);
+    expect(m, `the free row does not read "N games FREE tonight": "${row}"`).not.toBeNull();
+    expect(Number(m[1]), `the bar counts ${m[1]} free games`).toBeGreaterThan(0);
   });
 
   // F15 — FREE filter pill exists in filter bar
@@ -465,66 +626,15 @@ test.describe('Data-dependent — skip if no games', () => {
     }
   });
 
-  test('F21 — Bottom sheet renders #bsd-pitch for WC games with bsdEventId', async ({ page }) => {
-    await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await awaitReady(page, 3000);
-
-    // Find a WC game in allData whose eData carries bsdEventId. Skips when:
-    //  • No FIFA section (off-day for WC)
-    //  • No espnScores entry matched (V2 wc26 ingest not populated)
-    //  • Matched entry has no bsdEventId (relay STEP 1 not flowing yet)
-    const target = await page.evaluate(() => {
-      if (typeof allData === 'undefined' || typeof espnScores === 'undefined') return null;
-      for (const sec of (allData.sports || [])) {
-        if (!/wc26|world cup|fifa/i.test(sec.sport || '')) continue;
-        for (const g of (sec.games || [])) {
-          const h = (g.home || '').toLowerCase().slice(0, 6);
-          const a = (g.away || '').toLowerCase().slice(0, 6);
-          if (!h || !a) continue;
-          const eData = Object.values(espnScores).find(e => {
-            const eh = (e.homeName || '').toLowerCase();
-            const ea = (e.awayName || '').toLowerCase();
-            return eh.includes(h) || ea.includes(a);
-          });
-          if (eData?.bsdEventId) {
-            return { gameId: g._id, state: eData.state || 'unknown', bsdEventId: eData.bsdEventId };
-          }
-        }
-      }
-      return null;
-    });
-
-    if (!target) {
-      test.skip(true, 'No WC games with bsdEventId in espnScores — data dependency unmet');
-      return;
-    }
-
-    // Open the sheet imperatively (avoid card-click flakiness across viewports)
-    const opened = await page.evaluate(gid => {
-      if (typeof openBottomSheet !== 'function') return false;
-      try { openBottomSheet(gid); return true; } catch (_) { return false; }
-    }, target.gameId);
-    expect(opened, 'openBottomSheet should be callable').toBe(true);
-
-    // bs-content is rebuilt synchronously inside openBottomSheet, so the pitch
-    // div is already in DOM by the time the call returns. Verify presence.
-    const pitchCount = await page.locator('#bs-content #bsd-pitch').count();
-    expect(
-      pitchCount,
-      `#bsd-pitch should render in bs-content for WC games with bsdEventId (state=${target.state}, bsdEventId=${target.bsdEventId})`
-    ).toBe(1);
-
-    // For post-game finals, the R2 fetch fires immediately after innerHTML.
-    // Wait for the SVG to populate. Skip the strict SVG check if the relay
-    // doesn't return a shotmap (could happen for newly-finalized games).
-    if (target.state === 'post') {
-      await page.waitForTimeout(2000); // 2s budget for /bsd/r2/read round-trip
-      const svgCount = await page.locator('#bs-content #bsd-pitch svg').count();
-      if (svgCount === 0) {
-        console.warn(`F21 SVG render skipped — R2 may not have stats.json for bsdEventId=${target.bsdEventId} yet`);
-      }
-    }
-  });
+  // F21 — STAGED (Rule 74). Bottom sheet renders #bsd-pitch for WC games with bsdEventId.
+  //   Staged:        a DOM-driven version (open the sheet from a World Cup card, assert #bs-content #bsd-pitch).
+  //   Why the old one could not run: it read `allData` and `openBottomSheet` as page globals, and a module bundle does not expose them (layer3-dom-probe: typeof allData
+  //                  'undefined', typeof openBottomSheet 'undefined'). It therefore returned null and skipped on EVERY run, under a reason ('data dependency unmet') that was not true.
+  //   Blocked by:    no World Cup match on the schedule outside the tournament (the bsdEventId it needs comes only from a WC game), and the DOM markup of a BSD-covered card
+  //                  has never been observed here: writing the DOM test now would be a guess (DO NOT INVENT), and a test that has never run proves nothing (Rule 90).
+  //   Unblocked when: the schedule holds a World Cup game that carries a bsdEventId (WC 2026 ended in July; the next one is outside this CC-CMD).
+  //   Verify then:   extend scripts/layer3-live-probe.mjs --probe dom with a WC card (its markup, its sheet), write the DOM test against that, mutate it (remove #bsd-pitch from a copy).
+  test.fixme('F21 — Bottom sheet renders #bsd-pitch for WC games with bsdEventId (STAGED: see the comment above)', async () => {});
 
   test('F20 — Editorial sections NOT in left pane on iPad (migrated to right)', async ({ page }) => {
     await page.setViewportSize({ width: 820, height: 1180 });
@@ -558,4 +668,163 @@ test.describe('Data-dependent — skip if no games', () => {
     }
   });
 
+});
+
+// =====================================================================================================================================
+// GROUP 3: VIEWPORT CONTRACTS ON LIVE DATA
+// Ported from viewport_smoke.js (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Task 2). Eight of that suite's tests asserted things a local file with its network
+// aborted cannot show, so they never ran for the right reason: a tier that script sets, and lines that live data builds. They run here, where both exist. What changed:
+//   P3-01 / L2-01  the tier. P3 needs a device pixel ratio of 3 (getPhoneCapability: phone-large iff width >= 414 and dpr >= 3); the old test ran at 1 and could not pass.
+//   P3-02 / L2-03  asserted `.venue-badge` is inline-flex. That class is gone (index.html defines `.venue-line` only; layer3-dom-probe: 0 .venue-badge, 8 .venue-line shown).
+//                  It now asserts a venue line is shown.
+//   P3-04 L1-02 L2-04 T2-03  'a drama line is present'. Whether a card HAS one is data (a live moment or period, a final score, series text); what a viewport decides is
+//                  whether it is SHOWN. So: when the page carries any, at least one is shown at this viewport. When it carries none, the test skips and says so.
+// Each of the eight is broken on purpose in outbox/layer3-mutation-2026-12-03.mjs (Rule 90); a test is trusted only for what its mutant turned red.
+// =====================================================================================================================================
+test.describe('Viewport contracts on live data', () => {
+
+  // How many elements matching `selector` exist, and how many of them are shown (not display:none, not visibility:hidden, with height).
+  async function linesAt(page, selector) {
+    return page.evaluate((sel) => {
+      const els = Array.from(document.querySelectorAll(sel));
+      const shown = els.filter((el) => {
+        const cs = getComputedStyle(el);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 0;
+      });
+      return { total: els.length, shown: shown.length };
+    }, selector);
+  }
+
+  async function expectLineShown(page, selector) {
+    await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    if (!(await cardsRendered(page))) { test.skip(true, 'No game cards — off-season or load failure'); return; }
+    await awaitReady(page, 3000); // sentinel + 3s: ESPN state patches the drama line in
+    const { total, shown } = await linesAt(page, selector);
+    if (total === 0) { test.skip(true, `no ${selector} on any card today: that is data, not layout`); return; }
+    expect(shown, `${total} ${selector} element(s) exist and none is shown at this viewport`).toBeGreaterThan(0);
+  }
+
+  async function expectTier(page, tier) {
+    await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await awaitReady(page, 0);
+    await expect.poll(() => page.evaluate(() => document.body.dataset.phoneTier),
+      { timeout: 5000, message: `data-phone-tier should become ${tier}` }).toBe(tier);
+  }
+
+  test.describe('414x896 at 3x: Phone Large (P3)', () => {
+    test.use({ viewport: { width: 414, height: 896 }, deviceScaleFactor: 3 });
+    test('P3-01 — data-phone-tier is phone-large (needs DPR 3)', async ({ page }) => { await expectTier(page, 'phone-large'); });
+    test('P3-02 — a venue line is shown', async ({ page }) => { await expectLineShown(page, '.venue-line'); });
+    test('P3-04 — a drama line is shown', async ({ page }) => { await expectLineShown(page, '.card-drama-line'); });
+  });
+
+  test.describe('667x375 landscape: Phone Landscape (L1)', () => {
+    test.use({ viewport: { width: 667, height: 375 } });
+    test('L1-02 — a drama line is shown', async ({ page }) => { await expectLineShown(page, '.card-drama-line'); });
+  });
+
+  test.describe('932x430 landscape: Phone Landscape Wide (L2)', () => {
+    test.use({ viewport: { width: 932, height: 430 } });
+    test('L2-01 — data-phone-tier is phone-landscape-wide', async ({ page }) => { await expectTier(page, 'phone-landscape-wide'); });
+    test('L2-03 — a venue line is shown', async ({ page }) => { await expectLineShown(page, '.venue-line'); });
+    test('L2-04 — a drama line is shown', async ({ page }) => { await expectLineShown(page, '.card-drama-line'); });
+  });
+
+  test.describe('1180x820 landscape: iPad Landscape (T2)', () => {
+    test.use({ viewport: { width: 1180, height: 820 } });
+    test('T2-03 — a drama line is shown', async ({ page }) => { await expectLineShown(page, '.card-drama-line'); });
+  });
+
+});
+
+// =====================================================================================================================================
+// SELF-CHECK OF THE SUITE'S OWN LOGIC (no network, no page)
+// F03 and F10 trust judgeResponses(). A judge that cannot tell a covered response from an uncovered one would make both vacuous, and neither could show it. S01 feeds it synthetic
+// responses against a synthetic table and requires each distinction. It is mutated on purpose, one rule at a time, in outbox/layer3-mutation-2026-12-03.mjs.
+// =====================================================================================================================================
+test.describe('Attribution logic (no network)', () => {
+  const T = [
+    { id: 'documented-a', class: 'documented', status: 404, host: 'h.example', path: /^\/a$/ },
+    { id: 'defect-b', class: 'known-defect', status: 502, host: 'h.example', path: /^\/b$/, staleWhen: /^\/b$/ },
+    { id: 'conditional-c', class: 'environment', status: 403, host: 'h.example', path: /^\/c$/, when: (r) => r.headers['x-ratelimit-remaining'] === '0' },
+  ];
+  const R = (status, path, host = 'h.example', headers = {}) => ({ status, url: `https://${host}${path}`, headers });
+
+  test('S01 — judgeResponses tells covered, uncovered, wrong-status, wrong-host, stale and not-stale apart', () => {
+    const j = (all) => judgeResponses(all, T);
+    expect(j([R(404, '/a')]).unexplained, 'a response an entry covers is explained').toHaveLength(0);
+    expect(j([R(404, '/a')]).seen.map((x) => x.id), 'and it is counted under its entry').toEqual(['documented-a']);
+    expect(j([R(404, '/zzz')]).unexplained, 'a path no entry names is NOT explained').toHaveLength(1);
+    expect(j([R(500, '/a')]).unexplained, 'the same path with another status is NOT explained').toHaveLength(1);
+    expect(j([R(404, '/a', 'other.example')]).unexplained, 'the same path on another host is NOT explained').toHaveLength(1);
+    expect(j([R(404, '/b')]).unexplained, 'a known-defect entry covers only its own status').toHaveLength(1);
+    expect(j([R(502, '/b'), R(200, '/b')]).stale.map((k) => k.id), 'a 2xx on a known-defect entry\'s route proves it stale').toEqual(['defect-b']);
+    expect(j([R(502, '/b')]).stale, 'the defect alone, with no 2xx, is not stale').toHaveLength(0);
+    expect(j([R(502, '/b'), R(500, '/b')]).stale, 'a 5xx is not a 2xx: not stale').toHaveLength(0);
+    expect(j([R(200, '/a')]).stale, 'a 2xx on an entry with no staleWhen proves nothing').toHaveLength(0);
+    expect(j([R(301, '/zzz'), R(304, '/zzz')]).unexplained, 'a redirect or a not-modified is not a failure').toHaveLength(0);
+    // an entry with a `when` is evidence-gated: the same status and path mean two things, and only the response's own headers say which
+    const SPENT = { 'x-ratelimit-remaining': '0' };
+    expect(j([R(403, '/c', 'h.example', SPENT)]).unexplained, 'a response whose own headers satisfy the entry\'s `when` is explained').toHaveLength(0);
+    expect(j([R(403, '/c', 'h.example', SPENT)]).seen.map((x) => x.id), 'and it is counted under that entry').toEqual(['conditional-c']);
+    expect(j([R(403, '/c', 'h.example', { 'x-ratelimit-remaining': '41' })]).unexplained, 'the same status and path with headers that say otherwise is NOT explained').toHaveLength(1);
+    expect(j([R(403, '/c')]).unexplained, 'the same status and path with no such header is NOT explained').toHaveLength(1);
+  });
+
+  // The table is a mask over a blocking test; S02 requires that no entry means less or more than it says, and S02b that the checker can tell.
+  test('S02 — every KNOWN_RESPONSES entry is dated, anchored, host-bare, and (known-defect) filed in a CC-CMD that names it', () => {
+    const problems = tableProblems(KNOWN_RESPONSES, {
+      exists: (rel) => fs.existsSync(nodePath.join(__dirname, rel)),
+      text: (rel) => fs.readFileSync(nodePath.join(__dirname, rel), 'utf8'),
+    });
+    console.log(`S02: ${KNOWN_RESPONSES.length} of ${KNOWN_RESPONSES.length} KNOWN_RESPONSES entries checked, ${problems.length} problem(s)`);
+    expect(problems, 'KNOWN_RESPONSES entries that do not mean what they say (id: rule):').toEqual([]);
+  });
+
+  // One entry per rule of tableProblems, each broken in exactly that one way; `control` is clean. The expected list is written from the rules, in table order.
+  test('S02b — tableProblems flags exactly the one defect each deliberately broken entry has', () => {
+    const base = { class: 'documented', status: 404, host: 'h.example', why: 'verified 2026-12-04, three loads' };
+    const BAD = [
+      { ...base, id: 'control', path: /^\/control$/ },
+      { ...base, id: 'control', path: /^\/dup-id$/ },                                           // id-duplicate
+      { ...base, id: undefined, path: /^\/no-id$/ },                                           // id-missing (labelled by position)
+      { ...base, id: 'k-class', class: 'sometimes', path: /^\/k-class$/ },                      // class-unknown
+      { ...base, id: 'k-status', status: 302, path: /^\/k-status$/ },                           // status-out-of-range
+      { ...base, id: 'k-host', host: 'https://h.example', path: /^\/k-host$/ },                 // host-not-bare
+      { ...base, id: 'k-anchor', path: /\/k-anchor/ },                                          // path-not-anchored
+      { ...base, id: 'k-why', why: '', path: /^\/k-why$/ },                                     // why-missing
+      { ...base, id: 'k-date', why: 'seen in three loads', path: /^\/k-date$/ },                // why-undated
+      { ...base, id: 'k-env', class: 'environment', host: RELAY_HOST, path: /^\/k-env$/ },      // environment-on-relay
+      { ...base, id: 'k-stale', staleWhen: /^\/elsewhere$/, path: /^\/k-stale$/ },              // stale-aimed-elsewhere
+      { ...base, id: 'k-noref', class: 'known-defect', path: /^\/k-noref$/ },                   // defect-without-ref
+      { ...base, id: 'k-badref', ref: 'notes/where.txt', path: /^\/k-badref$/ },               // ref-malformed
+      { ...base, id: 'k-gone', ref: 'docs/gone.md', path: /^\/k-gone$/ },                       // ref-file-missing
+      { ...base, id: 'k-unnamed', ref: 'docs/exists.md', path: /^\/k-unnamed$/ },               // ref-lacks-id
+      { ...base, id: 'k-named', ref: 'docs/exists.md', path: /^\/k-named$/ },                   // clean: its CC-CMD names it
+      { ...base, id: 'k-relay', ref: 'field-relay-nba:docs/CC-CMD-x.md', path: /^\/k-relay$/ }, // clean: another repo's file, shape only
+      { ...base, id: 'k-shadow', path: /^\/control$/ },                                         // key-shadowed (same status, host and path as `control`)
+    ];
+    const problems = tableProblems(BAD, {
+      exists: (rel) => rel === 'docs/exists.md',
+      text: () => 'this CC-CMD names k-named and nothing else',
+    });
+    console.log(`S02b: ${BAD.length} synthetic entries, ${problems.length} flagged`);
+    expect(problems).toEqual([
+      'control: id-duplicate',
+      'entry[2]: id-missing',
+      'k-class: class-unknown',
+      'k-status: status-out-of-range',
+      'k-host: host-not-bare',
+      'k-anchor: path-not-anchored',
+      'k-why: why-missing',
+      'k-date: why-undated',
+      'k-env: environment-on-relay',
+      'k-stale: stale-aimed-elsewhere',
+      'k-noref: defect-without-ref',
+      'k-badref: ref-malformed',
+      'k-gone: ref-file-missing',
+      'k-unnamed: ref-lacks-id',
+      'k-shadow: key-shadowed',
+    ]);
+  });
 });
