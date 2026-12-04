@@ -4,19 +4,22 @@
 // of field_browser.test.js, and the console and network assertions F03 and F10 all make claims about the DEPLOYED page. A sandbox cannot reach
 // the deployed page, so this runs on a runner (.github/workflows/layer-suites-probe.yml) and writes what it saw, in JSON, to outbox/.
 //
-// Two probes, one browser launch each. Both OBSERVE; neither asserts anything about the app.
+// Three probes (dom and attribution: one browser launch each; requests: no browser). All OBSERVE; none asserts anything about the app.
 //   dom          Per viewport (the five of the 17 tests, 414 portrait at DPR 1 and at DPR 3): the facts each assertion reads. Phone tier,
 //                game-card count and padding, drama-line / venue-line / venue-badge counts, the .games-list columns, the ambient panel, the
 //                WHOLE FIELD toggle before and after a click, overflow, the arbitrage bar's markup, stream chips, and whether the page's
 //                own functions are page globals (they are not, in a module bundle: F05, F06, F14 and F21 depend on that).
 //   attribution  F03 and F10 as written, three times each, with the URL the existing assertions drop: every console error WITH the
 //                resource URL the browser attached, every non-2xx response (status, URL, resource type), every failed request.
+//   requests     The third-party answers the KNOWN_RESPONSES table rests on, asked of the third party directly from the runner: OpenF1's sessions
+//                request as the page sends it and in the other multi-value shape, and GitHub's rate-limit state and the debug panel's exact request.
 //
 // Its own verdict is coverage only (Rule 91): the last line says how many of the viewport cases and how many attribution loads it completed
 // out of how many it was asked for, and the exit code is 2 when a case was cut short. Exit 0 means "it looked at everything", whatever it saw.
 //
 //   node scripts/layer3-live-probe.mjs --probe dom --json-out outbox/layer3-dom-probe-2026-12-03.json
 //   node scripts/layer3-live-probe.mjs --probe attribution --reps 3 --json-out outbox/layer3-attribution-probe-2026-12-03.json
+//   node scripts/layer3-live-probe.mjs --probe requests --json-out outbox/layer3-requests-probe-2026-12-04.json
 //   node scripts/layer3-live-probe.mjs --self-test
 //
 //   PROBE_LIVE_URL  the deployed URL (default: the production worker)
@@ -49,7 +52,8 @@ export function keyOf(url) {
 }
 
 // The headers that say who answered and why (Playwright lowercases names). Bounded: a header value is never copied whole.
-export const KEEP_HEADERS = ['content-type', 'x-relay-error', 'x-field-source', 'x-source', 'x-ratelimit-remaining', 'retry-after'];
+export const KEEP_HEADERS = ['content-type', 'x-relay-error', 'x-field-source', 'x-source', 'x-ratelimit-remaining', 'retry-after',
+  'x-ratelimit-limit', 'x-ratelimit-used', 'x-ratelimit-reset', 'x-ratelimit-resource'];
 export function pickHeaders(h) {
   const out = {};
   for (const k of KEEP_HEADERS) if (Object.prototype.hasOwnProperty.call(h, k)) out[k] = String(h[k]).slice(0, 120);
@@ -279,6 +283,55 @@ async function probeAttribution(reps) {
   };
 }
 
+// ── probe: requests (direct from the runner, no browser) ─────────────────────────────────────────────────────────────
+// 2026-12-04. Two third-party answers that field_browser.test.js's KNOWN_RESPONSES table rests on, asked of the third party itself.
+//   OpenF1  The page's sessions request answers 404 {"detail":"No results found."} (6 of 6 loads, run 47238625528). Either that is the vendor's empty
+//           result for a valid filter (third-party write-ups say so), or its misleading answer to a filter it does not understand (the maintainer's own
+//           words on br-g/openf1 issue 400: "The error returned by OpenF1 is misleading here"). The client sends session_type=Race,Qualifying,Sprint
+//           (comma-joined); a repeated parameter is the other shape. The same wide date range with each shape separates the two: a valid filter over
+//           a range that holds sessions answers 200 with rows.
+//   GitHub  The debug panel's unauthenticated request answered 403 in 3 of 3 f10 loads at 93f708ab and in none at 5e83744d. GitHub documents 403 or 429
+//           with x-ratelimit-remaining 0 for a spent allowance (60 per hour per IP, unauthenticated; docs.github.com, read 2026-12-04). GET /rate_limit is
+//           free and says what this runner's IP has left; the exact panel request is asked too, with the headers that say why it would be refused.
+export function directRequests(today) {
+  const OF = 'https://api.openf1.org/v1/sessions';
+  const GH = { Accept: 'application/vnd.github+json' };
+  return [
+    { id: 'openf1-as-sent', url: `${OF}?date_start>=${today}&session_type=Race,Qualifying,Sprint` },
+    { id: 'openf1-comma-wide-range', url: `${OF}?date_start>=2026-01-01&session_type=Race,Qualifying,Sprint` },
+    { id: 'openf1-single-wide-range', url: `${OF}?date_start>=2026-01-01&session_type=Race` },
+    { id: 'openf1-repeated-wide-range', url: `${OF}?date_start>=2026-01-01&session_type=Race&session_type=Qualifying&session_type=Sprint` },
+    { id: 'openf1-repeated-today', url: `${OF}?date_start>=${today}&session_type=Race&session_type=Qualifying&session_type=Sprint` },
+    { id: 'github-rate-limit', url: 'https://api.github.com/rate_limit', headers: GH },
+    { id: 'github-actions-runs', url: 'https://api.github.com/repos/jeffunglesbee-create/jubilant-bassoon/actions/runs?per_page=3', headers: GH },
+  ];
+}
+
+async function probeRequests() {
+  const today = new Date().toISOString().slice(0, 10);
+  const asked = directRequests(today);
+  const rows = [];
+  for (const q of asked) {
+    const row = { id: q.id, url: q.url, answered: false };
+    try {
+      const res = await fetch(q.url, { headers: q.headers, signal: AbortSignal.timeout(20000) });
+      const text = await res.text();
+      let items = null; // the row count when the body is a JSON array, else null (an object or a non-JSON body has none)
+      try { const j = JSON.parse(text); if (Array.isArray(j)) items = j.length; } catch { items = null; }
+      Object.assign(row, { answered: true, status: res.status, headers: pickHeaders(Object.fromEntries(res.headers)), items, bodyPrefix: text.slice(0, 240) });
+    } catch (e) {
+      row.error = String((e && e.message) || e).split('\n')[0].slice(0, 200);
+    }
+    rows.push(row);
+  }
+  const done = rows.filter((r) => r.answered).length;
+  return {
+    probe: 'layer3-requests-probe', asOf: today, rows,
+    coverage: `coverage: ${done} of ${asked.length} direct requests answered (an HTTP error status is an answer)`,
+    complete: done === asked.length,
+  };
+}
+
 // ── self-test (Rule 90): the pure part, against synthetic input ──────────────────────────────────────────────────
 function selfTest() {
   let bad = 0; let n = 0;
@@ -321,11 +374,13 @@ async function main() {
   const arg = (name, dflt) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : dflt; };
   const probe = arg('--probe', null);
   const jsonOut = arg('--json-out', null);
-  if (probe !== 'dom' && probe !== 'attribution') { console.error('usage: --probe dom|attribution [--reps N] [--json-out file] | --self-test'); process.exit(64); }
-  const result = probe === 'dom' ? await probeDom() : await probeAttribution(Number(arg('--reps', '3')));
+  if (probe !== 'dom' && probe !== 'attribution' && probe !== 'requests') { console.error('usage: --probe dom|attribution|requests [--reps N] [--json-out file] | --self-test'); process.exit(64); }
+  const result = probe === 'dom' ? await probeDom() : probe === 'requests' ? await probeRequests() : await probeAttribution(Number(arg('--reps', '3')));
   result.generatedBy = 'scripts/layer3-live-probe.mjs';
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(result, null, 2) + '\n');
-  if (probe === 'dom') {
+  if (probe === 'requests') {
+    for (const r of result.rows) console.log(`${r.id.padEnd(28)} ${r.answered ? String(r.status) : 'NO ANSWER'}  items=${r.items ?? '-'}  ${r.answered ? '' : r.error}`);
+  } else if (probe === 'dom') {
     for (const c of result.cases) {
       const f = c.facts || {};
       console.log(`${c.id.padEnd(13)} ${c.ok ? 'ok ' : 'CUT'} cards=${f.cards ?? '-'} tier=${f.phoneTier ?? '-'} drama=${f.dramaLines ? f.dramaLines.count : '-'} venueLine=${f.venueLines ? f.venueLines.count : '-'} chips=${f.chips ? f.chips.total : '-'} arb=${f.arb ? f.arb.display : '-'} ${c.error || ''}`);
