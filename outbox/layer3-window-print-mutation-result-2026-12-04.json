@@ -1,0 +1,205 @@
+{
+ "verified": "2026-12-04",
+ "method": "playwright over a mutated scratch copy of field_browser.test.js",
+ "coverage": "coverage: 15 of 15 runs (14 mutants, 1 control); anchors unique and applied: 14 of 14; 15 of 15 behaved exactly as declared; each run executed the 2 no-network tests (S04, S04b); 1 equivalent mutant(s) survive by design",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "ran": 2,
+   "failed": []
+  },
+  {
+   "id": "W1",
+   "what": "the helper's line drops the window",
+   "applied": true,
+   "declared": [
+    "S04"
+   ],
+   "observed": [
+    "S04"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W2",
+   "what": "the helper prints a hard-coded 3000",
+   "applied": true,
+   "declared": [
+    "S04"
+   ],
+   "observed": [
+    "S04"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W3",
+   "what": "F03 passes 0 to the helper",
+   "applied": true,
+   "declared": [
+    "S04b"
+   ],
+   "observed": [
+    "S04b"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W4",
+   "what": "F10 waits 600 and prints 500",
+   "applied": true,
+   "declared": [
+    "S04b"
+   ],
+   "observed": [
+    "S04b"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W5",
+   "what": "F04's own line drops the window",
+   "applied": true,
+   "declared": [
+    "S04b"
+   ],
+   "observed": [
+    "S04b"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W6",
+   "what": "F02's own line drops the window",
+   "applied": true,
+   "declared": [
+    "S04b"
+   ],
+   "observed": [
+    "S04b"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W7",
+   "what": "F03's constant renamed WINDOW_X",
+   "applied": true,
+   "declared": [
+    "S04b"
+   ],
+   "observed": [
+    "S04b"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W8",
+   "what": "a fifth caller of the helper in F05's body",
+   "applied": true,
+   "declared": [
+    "S04b"
+   ],
+   "observed": [
+    "S04b"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W9",
+   "what": "F03's window 3000 -> 3500",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 2,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "W10",
+   "what": "the line's prefix `responses:` -> `resp:`",
+   "applied": true,
+   "declared": [
+    "S04"
+   ],
+   "observed": [
+    "S04"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W11",
+   "what": "the helper's console.log removed",
+   "applied": true,
+   "declared": [
+    "S04"
+   ],
+   "observed": [
+    "S04"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W12",
+   "what": "F10's call of the helper removed",
+   "applied": true,
+   "declared": [
+    "S04b"
+   ],
+   "observed": [
+    "S04b"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W13",
+   "what": "F04 waits 2500 and prints 2000",
+   "applied": true,
+   "declared": [
+    "S04b"
+   ],
+   "observed": [
+    "S04b"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W14",
+   "what": "F03 gets a second WINDOW_MS in a nested block",
+   "applied": true,
+   "declared": [
+    "S04b"
+   ],
+   "observed": [
+    "S04b"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  }
+ ]
+}

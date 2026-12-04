@@ -1,0 +1,45 @@
+control   AS-DECLARED  2 tests ran (S04, S04b); failing: []
+W1        AS-DECLARED  the helper's line drops the window
+          declared: [S04]
+          observed: [S04]  (2 tests ran)
+W2        AS-DECLARED  the helper prints a hard-coded 3000
+          declared: [S04]
+          observed: [S04]  (2 tests ran)
+W3        AS-DECLARED  F03 passes 0 to the helper
+          declared: [S04b]
+          observed: [S04b]  (2 tests ran)
+W4        AS-DECLARED  F10 waits 600 and prints 500
+          declared: [S04b]
+          observed: [S04b]  (2 tests ran)
+W5        AS-DECLARED  F04's own line drops the window
+          declared: [S04b]
+          observed: [S04b]  (2 tests ran)
+W6        AS-DECLARED  F02's own line drops the window
+          declared: [S04b]
+          observed: [S04b]  (2 tests ran)
+W7        AS-DECLARED  F03's constant renamed WINDOW_X
+          declared: [S04b]
+          observed: [S04b]  (2 tests ran)
+W8        AS-DECLARED  a fifth caller of the helper in F05's body
+          declared: [S04b]
+          observed: [S04b]  (2 tests ran)
+W9        AS-DECLARED  F03's window 3000 -> 3500  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (2 tests ran)
+W10       AS-DECLARED  the line's prefix `responses:` -> `resp:`
+          declared: [S04]
+          observed: [S04]  (2 tests ran)
+W11       AS-DECLARED  the helper's console.log removed
+          declared: [S04]
+          observed: [S04]  (2 tests ran)
+W12       AS-DECLARED  F10's call of the helper removed
+          declared: [S04b]
+          observed: [S04b]  (2 tests ran)
+W13       AS-DECLARED  F04 waits 2500 and prints 2000
+          declared: [S04b]
+          observed: [S04b]  (2 tests ran)
+W14       AS-DECLARED  F03 gets a second WINDOW_MS in a nested block
+          declared: [S04b]
+          observed: [S04b]  (2 tests ran)
+
+coverage: 15 of 15 runs (14 mutants, 1 control); anchors unique and applied: 14 of 14; 15 of 15 behaved exactly as declared; each run executed the 2 no-network tests (S04, S04b); 1 equivalent mutant(s) survive by design

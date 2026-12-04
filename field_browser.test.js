@@ -867,3 +867,56 @@ test.describe('Attribution logic (no network)', () => {
     console.log(`S03: 6 expectations against the real table of ${KNOWN_RESPONSES.length} entries, over 2 recorded responses (404, 429 on the sent URL) and 3 neighbours (503 on it, 429 on /v1/laps, 200 on it)`);
   });
 });
+
+// ══════════════════════════════════════════════════════════════════════════════
+// GROUP 5: OBSERVATION WINDOWS (no network)
+// Rule 91: a PASS says how much of the page's life it watched, in its own printed line. F03 and F10 print the window through assertResponsesAccounted; F02 and F04 print their own.
+// Until 2026-12-04 nothing pinned that, so a refactor that dropped the window from the line, or let a test wait one number and print another, kept every test green while the
+// denominator disappeared (docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, Section 3). The numbers are not pinned (widening a window is a legitimate change); what is
+// pinned is that the printed window IS the one the test waited. Each rule is broken on purpose in outbox/layer3-window-print-mutation-2026-12-04.mjs (Rule 90).
+// ══════════════════════════════════════════════════════════════════════════════
+test.describe('Observation windows (no network)', () => {
+  test('S04 — assertResponsesAccounted prints the window it was given, whatever number that is', () => {
+    const windows = [3000, 500, 1234];
+    const logged = [];
+    const realLog = console.log;
+    console.log = (...args) => { logged.push(args.join(' ')); };
+    try { for (const w of windows) assertResponsesAccounted([], w); } finally { console.log = realLog; }
+    const lines = logged.filter((l) => l.startsWith('responses: '));
+    expect(lines, 'one printed line per call').toHaveLength(windows.length);
+    // the trailing comma keeps `+ 3000 ms,` from being found inside `+ 30000 ms,`
+    windows.forEach((w, i) => expect(lines[i], `the line for a ${w} ms window`).toContain(`recorded over data-ready + ${w} ms,`));
+    console.log(`S04: ${windows.length} windows passed in (${windows.join(', ')}), ${lines.length} lines printed, each carrying its own window`);
+  });
+
+  // The four tests that watch the page for a stated time (F02, F03, F04, F10) each define ONE `WINDOW_MS`, wait it with awaitReady, and print that same constant: F03 and F10 by
+  // passing it to assertResponsesAccounted, F02 and F04 inside their own line. This test reads this file's source because the four tests need a browser and cannot be run here.
+  test('S04b — F02, F03, F04 and F10 each wait one WINDOW_MS and print that same constant', () => {
+    const src = fs.readFileSync(__filename, 'utf8');
+    const bodyOf = (id) => {
+      const from = src.indexOf(`test('${id} — `);
+      expect(from, `${id} is in this file`).toBeGreaterThanOrEqual(0);
+      const next = src.indexOf('\n  test(', from + 1); // the next test at the same indent ends this one
+      return src.slice(from, next < 0 ? src.length : next);
+    };
+    const ids = ['F02', 'F03', 'F04', 'F10'];
+    const rows = ids.map((id) => {
+      const body = bodyOf(id);
+      return {
+        id,
+        defined: [...body.matchAll(/const WINDOW_MS = \d+;/g)].length,
+        waits: body.includes('await awaitReady(page, WINDOW_MS);'),
+        prints: body.includes('assertResponsesAccounted(responses, WINDOW_MS);') || body.includes('data-ready + ${WINDOW_MS} ms'),
+        calls: [...body.matchAll(/assertResponsesAccounted\(/g)].length,
+      };
+    });
+    const bad = rows.filter((r) => r.defined !== 1 || !r.waits || !r.prints).map((r) => `${r.id}: WINDOW_MS defined ${r.defined}x, waited ${r.waits}, printed ${r.prints}`);
+    expect(bad, 'tests whose printed window is not the window they waited').toEqual([]);
+    // a fifth caller of assertResponsesAccounted outside these four would print a window nobody pins: add it to `ids`. Counted over the source BEFORE this group only: S04 calls the
+    // function too, and S04b's own text names it, so a count over the whole file would never match.
+    const beforeThisGroup = src.slice(0, src.indexOf("test.describe('Observation windows (no network)'"));
+    const allCalls = [...beforeThisGroup.matchAll(/assertResponsesAccounted\(/g)].length - 1; // minus the function's own declaration
+    expect(allCalls, 'every call of assertResponsesAccounted is inside one of the four tests above').toBe(rows.reduce((n, r) => n + r.calls, 0));
+    console.log(`S04b: ${rows.length} observing tests read (${ids.join(', ')}), each defines one WINDOW_MS, waits it and prints it; ${allCalls} calls of assertResponsesAccounted, all inside them`);
+  });
+});
