@@ -293,9 +293,12 @@ async function probeAttribution(reps) {
 //   GitHub  The debug panel's unauthenticated request answered 403 in 3 of 3 f10 loads at 93f708ab and in none at 5e83744d. GitHub documents 403 or 429
 //           with x-ratelimit-remaining 0 for a spent allowance (60 per hour per IP, unauthenticated; docs.github.com, read 2026-12-04). GET /rate_limit is
 //           free and says what this runner's IP has left; the exact panel request is asked too, with the headers that say why it would be refused.
-export function directRequests(today) {
+export function directRequests(now) {
   const OF = 'https://api.openf1.org/v1/sessions';
   const GH = { Accept: 'application/vnd.github+json' };
+  const MLS = 'https://stats-api.mlssoccer.com';
+  const today = now.toISOString().slice(0, 10);
+  const usToday = new Date(now.getTime() - 5 * 3600 * 1000).toISOString().slice(0, 10); // the US Eastern calendar day (EST, UTC-5: this runs in December), the date the page asks the MLS route for
   return [
     { id: 'openf1-as-sent', url: `${OF}?date_start>=${today}&session_type=Race,Qualifying,Sprint` },
     { id: 'openf1-comma-wide-range', url: `${OF}?date_start>=2026-01-01&session_type=Race,Qualifying,Sprint` },
@@ -304,12 +307,20 @@ export function directRequests(today) {
     { id: 'openf1-repeated-today', url: `${OF}?date_start>=${today}&session_type=Race&session_type=Qualifying&session_type=Sprint` },
     { id: 'github-rate-limit', url: 'https://api.github.com/rate_limit', headers: GH },
     { id: 'github-actions-runs', url: 'https://api.github.com/repos/jeffunglesbee-create/jubilant-bassoon/actions/runs?per_page=3', headers: GH },
+    // MLS: the page's matches request reaches the relay as /mls/stats/v1/matches?match_date%5Bgte%5D=D&match_date%5Blte%5D=D&include=...&per_page=100 and the
+    // relay forwards path and query to stats-api.mlssoccer.com. That host answered 404 {"message":"Endpoint Not Found"} (12 of 12, 3 of 3 loads).
+    // Three questions in one: does the forwarded URL fail; does the bare path fail (a dead PATH, not a bad query); does a path the relay also allows
+    // answer at all (a host that rejects every request would say the same thing).
+    { id: 'mls-matches-as-relayed', url: `${MLS}/v1/matches?match_date%5Bgte%5D=${usToday}&match_date%5Blte%5D=${usToday}&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100` },
+    { id: 'mls-matches-bare', url: `${MLS}/v1/matches` },
+    { id: 'mls-competitions-control', url: `${MLS}/competitions` },
   ];
 }
 
 async function probeRequests() {
-  const today = new Date().toISOString().slice(0, 10);
-  const asked = directRequests(today);
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const asked = directRequests(now);
   const rows = [];
   for (const q of asked) {
     const row = { id: q.id, url: q.url, answered: false };
