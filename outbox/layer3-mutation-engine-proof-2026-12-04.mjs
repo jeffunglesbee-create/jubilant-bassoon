@@ -18,7 +18,18 @@
 // (which reads /, /index.html and /?debug=1) makes two of them under E19, so the counter read 3 where it expected 1. A real coupling between two checks of the self-test, found by
 // the mutation; the check now counts from where it starts, and the declaration stays one check.
 //
+// REVISION 2 (2026-12-04, after run 47284449997 found the control red and the harness could not say why): E24 to E36 prove the reasons it now keeps (reasonOf, redReasons, strayReds,
+// reasonLines, readReport). FIRST RUN OF THE REVISION (outbox/layer3-mutation-engine-proof-rev2-firstrun-2026-12-04.{txt,json}): 35 of 36 as declared; E6 ('unexpected' reads as passed)
+// declared one failing check and two failed. Investigated, not re-declared on sight: the second is the new 'readReport: every red test has a reason' check, which asserts
+// observed.get('F02') === 'red' ON PURPOSE (without it the check passes vacuously when no test reads as red: `every` over an empty set is true). So under E6 it must fail; the
+// declaration had left out a dependency the new check introduced, and E6 now names it. The same four checks as in the earlier result were never seen failing; one of them guards a real
+// engine function (judge: a declared test that stayed green), so E37 was declared for it. The second run is outbox/layer3-mutation-engine-proof-rev2-secondrun-2026-12-04.{txt,json}
+// (37 of 37 as declared). THIRD RUN (outbox/layer3-mutation-engine-proof-rev2-thirdrun-2026-12-04.{txt,json}): the Rule 99 ratchet rejected one line the second run had proven,
+// `(t.results || [])[0]` in reasonOf (a new `|| []` beside a `.results` read, 14 sites against a baseline of 13). It was rewritten by code, not baselined: optional chaining, and an absence
+// that is STATED (NO_REASON) rather than collapsed. E25's anchor lost its trailing `;` with the rewrite (the join now sits inside a ternary); its declared set did not change.
+//
 // NOT covered, stated so the gap is not inferred away (Rule 91): runAll (the control, the eleven mutants and the Playwright runs; it needs a runner, and the runner's result is its proof),
+// including how runAll prints and stores what these functions return (reasonLines and strayReds lines, the `reasons` field of each row): the next runner run shows it,
 // runPlaywright, listen, and the literal text of the mutants' snippets (what each snippet makes the page do is what the runner run shows, not this).
 import fs from 'node:fs';
 import os from 'node:os';
@@ -50,7 +61,7 @@ const MUTANTS = [
   { id: 'E3', what: 'judge: an extra red test is no longer a mismatch', from: 'const same = red.length === declared.length && declared.every((t) => red.includes(t));', to: 'const same = declared.every((t) => red.includes(t));', fails: ['an extra red test is a mismatch'] },
   { id: 'E4', what: 'judge: a test that did not run is no longer a mismatch', from: "  if (missing.length) return { verdict: 'mismatch', detail: `did not run: ${missing.join(' ')}` };\n", to: '', fails: ['a test that did not run is a mismatch'] },
   { id: 'E5', what: 'redTests: does not descend into nested suites', from: '    for (const x of s.suites || []) walk(x);\n', to: '', fails: ['redTests reads specs at every depth'] },
-  { id: 'E6', what: "redTests: 'unexpected' reads as passed", from: "unexpected: 'red'", to: "unexpected: 'passed'", fails: ['redTests reads specs at every depth'] },
+  { id: 'E6', what: "redTests: 'unexpected' reads as passed", from: "unexpected: 'red'", to: "unexpected: 'passed'", fails: ['redTests reads specs at every depth', 'every red test has a reason'] }, // the second name added at revision 2, see the header
   { id: 'E7', what: 'redTests: a global error in the report is ignored', from: 'report.errors.length > 0', to: 'report.errors.length > 99', fails: ['redTests refuses a report with a global error'] },
   { id: 'E8', what: 'inject: the applied-exactly-once guard is gone', from: 'if (out.split(marker).length !== 2 || out.length !== html.length + tag.length) throw', to: 'if (false) throw', fails: ['same mutant twice'] },
   { id: 'E9', what: 'inject: a <head> after the first script is accepted', from: '(firstScript >= 0 && head > firstScript) || ', to: '', fails: ['comes after the first script'] },
@@ -68,6 +79,24 @@ const MUTANTS = [
   { id: 'E21', what: 'inject: the script goes at the start of <head>, not after the tag', from: "const at = head + '<head>'.length;", to: 'const at = head;', fails: ['puts the script right after <head> and nothing else changes'] },
   { id: 'E22', what: 'inject: a page with no <head> is accepted', from: "if (head < 0) throw new Error('no <head> in the page');", to: '', fails: ['refuses a page with no <head>'] },
   { id: 'E23', what: 'judge: the same number of red tests is enough (the set is not compared)', from: 'const same = red.length === declared.length && declared.every((t) => red.includes(t));', to: 'const same = red.length === declared.length;', fails: ['a different test red instead of the declared one is a mismatch'] },
+  // REVISION 2 (2026-12-04): the reasons a red test is red (reasonOf, redReasons, strayReds, reasonLines, readReport), added after run 47284449997's control was red and the harness could not
+  // say why. E24 to E36 and their declared sets were written BEFORE the first run of this revision; the run's files are outbox/layer3-mutation-engine-proof-rev2-firstrun-2026-12-04.{txt,json}.
+  { id: 'E24', what: 'reasonOf: terminal colour codes are not stripped', from: "msg.replace(ANSI, '')", to: 'msg', fails: ['ANSI colour codes are stripped'] },
+  { id: 'E25', what: 'reasonOf: the lines are joined without the separator', from: ".filter(Boolean).join(' | ')", to: ".filter(Boolean).join(' ')", fails: ['lines are joined with'] },
+  { id: 'E26', what: 'reasonOf: blank lines are kept', from: '.map((s) => s.trim()).filter(Boolean)', to: '.map((s) => s.trim())', fails: ['lines are joined with'] },
+  { id: 'E27', what: 'reasonOf: a long message is not cut', from: 'return one.length > REASON_MAX ? `${one.slice(0, REASON_MAX)}…` : one;', to: 'return one;', fails: ['cut at REASON_MAX'] },
+  { id: 'E28', what: 'reasonOf: the cut is not marked', from: '`${one.slice(0, REASON_MAX)}…`', to: '`${one.slice(0, REASON_MAX)}`', fails: ['cut at REASON_MAX'] },
+  { id: 'E29', what: 'reasonOf: no error message reads as an empty reason', from: 'if (!one) return NO_REASON;', to: "if (!one) return '';", fails: ['never an empty reason'] },
+  { id: 'E30', what: 'redReasons: every test has one, not only the red ones', from: "t.status === 'unexpected') out.set(m[1], reasonOf(t));", to: 't.status !== undefined) out.set(m[1], reasonOf(t));', fails: ['only red tests have one'] },
+  { id: 'E31', what: 'redReasons: does not descend into nested suites', from: '    stack.push(...(s.suites || []));\n', to: '', fails: ['only red tests have one', 'every red test has a reason'] },
+  { id: 'E32', what: "strayReds: a test that is red in the control still counts", from: "&& !controlRed.has(t) && observed.get(t) === 'red');", to: "&& observed.get(t) === 'red');", fails: ['stray:'] },
+  { id: 'E33', what: 'strayReds: a declared test still counts', from: '!declared.includes(t) && !controlRed.has(t)', to: '!controlRed.has(t)', fails: ['stray:'] },
+  { id: 'E34', what: "reasonLines: the control's lines come in the Set's order, not TESTS order", from: 'return TESTS.filter((t) => controlRed.has(t)).map((t) => {', to: 'return [...controlRed].map((t) => {', fails: ['control lines'] },
+  { id: 'E35', what: 'reasonLines: a red test with no reason is no longer an error', from: 'if (!reasons.has(t)) throw new Error(', to: 'if (false) throw new Error(', fails: ['control lines'] },
+  { id: 'E36', what: 'readReport: the reasons are dropped', from: 'return { observed: redTests(report), reasons: redReasons(report) };', to: 'return { observed: redTests(report), reasons: new Map() };', fails: ['every red test has a reason'] },
+  // E37 is declared at the same revision for a check the earlier proof never saw failing ('a declared test that stayed green is a mismatch'): the mirror of E3 (a missing red test is not compared).
+  // Declared from the mechanism before the second run: with only "every red test is declared" compared, a declared test that stayed green reads as declared, and so does a declared test that skipped.
+  { id: 'E37', what: 'judge: a declared test that stayed green (or skipped) is no longer a mismatch', from: 'const same = red.length === declared.length && declared.every((t) => red.includes(t));', to: 'const same = red.every((t) => declared.includes(t));', fails: ['a declared test that stayed green is a mismatch', 'SKIPPED caught nothing'] },
 ];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'l3-engine-'));

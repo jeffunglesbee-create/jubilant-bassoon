@@ -67,6 +67,50 @@ export function redTests(report) {
   return out;
 }
 
+// ── why a test is red (added 2026-12-04, after the first run) ──────────────────────────────────────────────────────────────────────────────────────
+// The first run (run 47284449997, outbox/layer3-mutation-result-2026-12-04-47284449997-1.{txt,json}) found the control red on F02 F04 F10 and could say only WHICH tests: this file kept
+// statuses and no message, and the job log cannot be fetched from the sandbox. A reading that cannot say why is not yet an investigation (Rule 77), so each red test's first error
+// message is kept: the custom `expect` message is the first line of Playwright's `error.message` (F02's carries the failing URLs, F04's the _fieldErrors entries, F10's the console
+// errors), with terminal colour codes in it even when no terminal is attached (measured 2026-12-04, v1.61.1). This changes what is REPORTED; what is JUDGED is unchanged.
+const ANSI = /\u001b\[[0-9;]*m/g;
+export const REASON_MAX = 1200;
+export const NO_REASON = '(the report carries no error message for this test)';
+export function reasonOf(t) {
+  const msg = t.results?.[0]?.error?.message;
+  const one = typeof msg === 'string' ? msg.replace(ANSI, '').split('\n').map((s) => s.trim()).filter(Boolean).join(' | ') : '';
+  if (!one) return NO_REASON;
+  return one.length > REASON_MAX ? `${one.slice(0, REASON_MAX)}…` : one;
+}
+// Only a test the report calls `unexpected` (red) has one: passed, skipped and flaky are not red. An explicit stack, not redTests's recursion, so the two stay independently provable.
+export function redReasons(report) {
+  const out = new Map();
+  const stack = [...(report.suites || [])];
+  while (stack.length) {
+    const s = stack.pop();
+    for (const spec of s.specs || []) {
+      const m = /^([FS]\d\d\w?)\b/.exec(spec.title);
+      const t = spec.tests && spec.tests[0];
+      if (m && t && t.status === 'unexpected') out.set(m[1], reasonOf(t));
+    }
+    stack.push(...(s.suites || []));
+  }
+  return out;
+}
+export function readReport(report) {
+  return { observed: redTests(report), reasons: redReasons(report) };
+}
+// Red, not declared for this mutant, and not red in the control either: the tests a MISMATCH row is about.
+export function strayReds(declared, observed, controlRed) {
+  return TESTS.filter((t) => !declared.includes(t) && !controlRed.has(t) && observed.get(t) === 'red');
+}
+// One line per test that is red in the control, in TESTS order. A red test with no reason is an error, not an empty line: readReport guarantees one.
+export function reasonLines(controlRed, reasons) {
+  return TESTS.filter((t) => controlRed.has(t)).map((t) => {
+    if (!reasons.has(t)) throw new Error(`${t} is red in the control and the report gave no reason`);
+    return `control ${t} red: ${reasons.get(t)}`;
+  });
+}
+
 // ── injection ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export function inject(html, snippet, id) {
   const head = html.indexOf('<head>');
@@ -172,20 +216,22 @@ async function runAll({ jsonOut, txtOut }) {
     const reportFile = path.join(dir, `${id}.json`);
     const r = await runPlaywright(url, reportFile);
     if (!fs.existsSync(reportFile)) throw new Error(`${id}: Playwright wrote no report (exit ${r.code}): ${r.err}`);
-    return { observed: redTests(JSON.parse(fs.readFileSync(reportFile, 'utf8'))), exit: r.code };
+    return { ...readReport(JSON.parse(fs.readFileSync(reportFile, 'utf8'))), exit: r.code };
   };
   const show = (m) => TESTS.map((t) => `${t} ${m.get(t)}`).join(', ');
 
   const control = await once('control', null);
   const controlRed = new Set(TESTS.filter((t) => control.observed.get(t) === 'red'));
   lines.push(`control: ${show(control.observed)}`);
-  rows.push({ id: 'control', statuses: Object.fromEntries(control.observed), exit: control.exit });
+  lines.push(...reasonLines(controlRed, control.reasons));
+  rows.push({ id: 'control', statuses: Object.fromEntries(control.observed), reasons: Object.fromEntries(control.reasons), exit: control.exit });
 
   for (const m of MUTANTS) {
     const r = await once(m.id, m.snippet);
     const j = judgeMutant(m.red, r.observed, controlRed);
-    rows.push({ id: m.id, what: m.what, declared: m.red, verdict: j.verdict, detail: j.detail, statuses: Object.fromEntries(r.observed), exit: r.exit });
+    rows.push({ id: m.id, what: m.what, declared: m.red, verdict: j.verdict, detail: j.detail, statuses: Object.fromEntries(r.observed), reasons: Object.fromEntries(r.reasons), exit: r.exit });
     lines.push(`${m.id.padEnd(3)} ${j.verdict === 'as-declared' ? 'as declared' : j.verdict === 'not-judged' ? 'NOT JUDGED ' : 'MISMATCH    '} ${m.what}; ${j.detail}; ${show(r.observed)}`);
+    for (const t of strayReds(m.red, r.observed, controlRed)) lines.push(`      ${m.id} ${t} red, not declared: ${r.reasons.get(t)}`);
   }
   server.close();
   fs.rmSync(dir, { recursive: true, force: true });
@@ -240,6 +286,26 @@ async function selfTest() {
   check('judge: a different test red instead of the declared one is a mismatch (same count, different set)', judgeMutant(['F02'], all({ F03: 'red' }), none).verdict === 'mismatch');
   const partial = all({}); partial.delete('F10');
   check('judge: a test that did not run is a mismatch', judgeMutant([], partial, none).verdict === 'mismatch');
+
+  // why a test is red (added 2026-12-04): the first run's control was red and the harness could say only which tests
+  const failing = (message) => ({ status: 'unexpected', results: [{ status: 'failed', error: { message } }] });
+  const rspec = (title, t) => ({ title, tests: [t] });
+  check('reason: ANSI colour codes are stripped', !/\u001b/.test(reasonOf(failing('Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m)'))) && reasonOf(failing('Error: \u001b[31mx\u001b[39m')) === 'Error: x');
+  check('reason: lines are joined with " | " and blank lines dropped', reasonOf(failing('a\n\n  b  \n\nc')) === 'a | b | c', reasonOf(failing('a\n\n  b  \n\nc')));
+  const long = reasonOf(failing('x'.repeat(REASON_MAX + 500)));
+  check('reason: a long message is cut at REASON_MAX and says so', long.length === REASON_MAX + 1 && long.endsWith('…') && long.startsWith('x'.repeat(REASON_MAX)), `length ${long.length}`);
+  check('reason: a red test whose report carries no error message says so, never an empty reason', reasonOf({ status: 'unexpected', results: [] }) === NO_REASON && reasonOf(failing('')) === NO_REASON && reasonOf({ status: 'unexpected' }) === NO_REASON);
+  const rep2 = { errors: [], suites: [{ title: 'f', specs: [rspec('F02 — a', failing('boom 2')), rspec('F04 — b', { status: 'expected', results: [{ status: 'passed' }] })], suites: [{ title: 'deep', specs: [rspec('F06 — c', failing('boom 6')), rspec('F05 — d', { status: 'skipped', results: [{ status: 'skipped' }] }), rspec('F14 — e', { status: 'flaky', results: [{ status: 'failed', error: { message: 'flake' } }, { status: 'passed' }] })], suites: [] }] }] };
+  const rr = redReasons(rep2);
+  check('reasons: only red tests have one, at every depth', rr.size === 2 && rr.get('F02') === 'boom 2' && rr.get('F06') === 'boom 6', JSON.stringify([...rr]));
+  const stray = strayReds(['F04'], all({ F02: 'red', F03: 'red', F04: 'red' }), new Set(['F02']));
+  check('stray: red, not declared and not red in the control', stray.length === 1 && stray[0] === 'F03', JSON.stringify(stray));
+  const rmap = new Map([['F10', 'r10'], ['F02', 'r2'], ['F04', 'r4']]);
+  const rl = reasonLines(new Set(['F10', 'F02']), rmap);
+  let rlThrew = false; try { reasonLines(new Set(['F03']), rmap); } catch { rlThrew = true; }
+  check('control lines: one per red control test in TESTS order, and a red test with no reason is an error', rl.length === 2 && rl[0] === 'control F02 red: r2' && rl[1] === 'control F10 red: r10' && rlThrew, JSON.stringify(rl));
+  const rd = readReport(rep2);
+  check('readReport: every red test has a reason (statuses and reasons agree)', [...rd.observed].filter(([, s]) => s === 'red').every(([id]) => rd.reasons.has(id)) && rd.observed.get('F02') === 'red' && rd.reasons.get('F02') === 'boom 2');
 
   // the copy's server, with the deployed origin stubbed
   let fetched = 0;
