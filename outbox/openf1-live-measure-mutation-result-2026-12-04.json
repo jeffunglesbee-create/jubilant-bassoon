@@ -1,0 +1,352 @@
+{
+ "verified": "2026-12-04",
+ "method": "the self-test of a mutated scratch copy of scripts/openf1-live-measure.mjs, TZ=Pacific/Kiritimati, fetch stubbed",
+ "coverage": "coverage: 24 of 24 runs (23 mutants, 1 control); anchors unique and applied: 24 of 24; 24 of 24 behaved exactly as declared; each run executed the 29 checks of the self-test",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "passed": 29,
+   "broken": []
+  },
+  {
+   "id": "M1",
+   "what": "live margin 30 -> 20 min",
+   "applied": true,
+   "declared": [
+    "P30",
+    "P25",
+    "PLO30"
+   ],
+   "observed": [
+    "P30",
+    "P25",
+    "PLO30"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M2",
+   "what": "the lead-out phase can never be chosen",
+   "applied": true,
+   "declared": [
+    "PLO",
+    "PLO30"
+   ],
+   "observed": [
+    "PLO",
+    "PLO30"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M3",
+   "what": "the start belongs to lead-in, not running",
+   "applied": true,
+   "declared": [
+    "PS"
+   ],
+   "observed": [
+    "PS"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M4",
+   "what": "the end belongs to lead-out, not running",
+   "applied": true,
+   "declared": [
+    "PE"
+   ],
+   "observed": [
+    "PE"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M5",
+   "what": "exactly 30 min before the start is outside",
+   "applied": true,
+   "declared": [
+    "P30"
+   ],
+   "observed": [
+    "P30"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M6",
+   "what": "exactly 30 min after the end is outside",
+   "applied": true,
+   "declared": [
+    "PLO30"
+   ],
+   "observed": [
+    "PLO30"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M7",
+   "what": "no window holds the moment: the first session",
+   "applied": true,
+   "declared": [
+    "P31",
+    "FAR"
+   ],
+   "observed": [
+    "P31",
+    "FAR"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M8",
+   "what": "the reducer keeps the farthest session",
+   "applied": true,
+   "declared": [
+    "P31",
+    "FAR",
+    "EARLY",
+    "OVER"
+   ],
+   "observed": [
+    "P31",
+    "FAR",
+    "EARLY",
+    "OVER"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M9",
+   "what": "utcDate reads the local date",
+   "applied": true,
+   "declared": [
+    "ON1",
+    "BR",
+    "MAIN"
+   ],
+   "observed": [
+    "ON1",
+    "MAIN",
+    "BR"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M10",
+   "what": "an array's length is reported one short",
+   "applied": true,
+   "declared": [
+    "SH1",
+    "SUM"
+   ],
+   "observed": [
+    "SH1",
+    "SUM"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M11",
+   "what": "a truncated body is no longer marked truncated",
+   "applied": true,
+   "declared": [
+    "SH5"
+   ],
+   "observed": [
+    "SH5"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M12",
+   "what": "the byte cap is never reached",
+   "applied": true,
+   "declared": [
+    "RC1"
+   ],
+   "observed": [
+    "RC1"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M13",
+   "what": "the pacing sleeps 0 ms",
+   "applied": true,
+   "declared": [
+    "RM2"
+   ],
+   "observed": [
+    "RM2"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M14",
+   "what": "a sleep before the first request too",
+   "applied": true,
+   "declared": [
+    "RM2"
+   ],
+   "observed": [
+    "RM2"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M15",
+   "what": "a thrown fetch is rethrown, not recorded",
+   "applied": true,
+   "declared": [
+    "RM1",
+    "RM2",
+    "RM3",
+    "RM4",
+    "RM5",
+    "COV",
+    "SUM",
+    "CMP",
+    "MAIN",
+    "BR"
+   ],
+   "observed": [
+    "RM1",
+    "RM2",
+    "RM3",
+    "RM4",
+    "RM5",
+    "COV",
+    "SUM",
+    "CMP",
+    "MAIN",
+    "BR"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M16",
+   "what": "ok means status < 500",
+   "applied": true,
+   "declared": [
+    "RM3",
+    "COV"
+   ],
+   "observed": [
+    "RM3",
+    "COV"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M17",
+   "what": "every header is kept",
+   "applied": true,
+   "declared": [
+    "RM5"
+   ],
+   "observed": [
+    "RM5"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M18",
+   "what": "position carries a date filter",
+   "applied": true,
+   "declared": [
+    "BR"
+   ],
+   "observed": [
+    "BR"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M19",
+   "what": "the reference-session note is inverted",
+   "applied": true,
+   "declared": [
+    "SUM"
+   ],
+   "observed": [
+    "SUM"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M20",
+   "what": "\"responded\" counts only the 2xx",
+   "applied": true,
+   "declared": [
+    "COV"
+   ],
+   "observed": [
+    "COV"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M21",
+   "what": "complete when SOME request responded",
+   "applied": true,
+   "declared": [
+    "CMP"
+   ],
+   "observed": [
+    "CMP"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M22",
+   "what": "an empty sample is complete",
+   "applied": true,
+   "declared": [
+    "CMP"
+   ],
+   "observed": [
+    "CMP"
+   ],
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "id": "M23",
+   "what": "the day guard is inverted",
+   "applied": true,
+   "declared": [
+    "MAIN"
+   ],
+   "observed": [
+    "MAIN"
+   ],
+   "exit": 1,
+   "ok": true
+  }
+ ]
+}

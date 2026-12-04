@@ -1,0 +1,72 @@
+control   AS-DECLARED  29 checks passed of 29; exit 0; broken: []
+M1        AS-DECLARED  live margin 30 -> 20 min
+          declared: [P30, P25, PLO30]
+          observed: [P30, P25, PLO30]  (exit 1)
+M2        AS-DECLARED  the lead-out phase can never be chosen
+          declared: [PLO, PLO30]
+          observed: [PLO, PLO30]  (exit 1)
+M3        AS-DECLARED  the start belongs to lead-in, not running
+          declared: [PS]
+          observed: [PS]  (exit 1)
+M4        AS-DECLARED  the end belongs to lead-out, not running
+          declared: [PE]
+          observed: [PE]  (exit 1)
+M5        AS-DECLARED  exactly 30 min before the start is outside
+          declared: [P30]
+          observed: [P30]  (exit 1)
+M6        AS-DECLARED  exactly 30 min after the end is outside
+          declared: [PLO30]
+          observed: [PLO30]  (exit 1)
+M7        MISMATCH     no window holds the moment: the first session
+          declared: [FAR]
+          observed: [P31, FAR]  (exit 1)
+M8        MISMATCH     the reducer keeps the farthest session
+          declared: [FAR, EARLY, OVER]
+          observed: [P31, FAR, EARLY, OVER]  (exit 1)
+M9        AS-DECLARED  utcDate reads the local date
+          declared: [ON1, BR, MAIN]
+          observed: [ON1, MAIN, BR]  (exit 1)
+M10       AS-DECLARED  an array's length is reported one short
+          declared: [SH1, SUM]
+          observed: [SH1, SUM]  (exit 1)
+M11       AS-DECLARED  a truncated body is no longer marked truncated
+          declared: [SH5]
+          observed: [SH5]  (exit 1)
+M12       AS-DECLARED  the byte cap is never reached
+          declared: [RC1]
+          observed: [RC1]  (exit 1)
+M13       AS-DECLARED  the pacing sleeps 0 ms
+          declared: [RM2]
+          observed: [RM2]  (exit 1)
+M14       AS-DECLARED  a sleep before the first request too
+          declared: [RM2]
+          observed: [RM2]  (exit 1)
+M15       AS-DECLARED  a thrown fetch is rethrown, not recorded
+          declared: [RM1, RM2, RM3, RM4, RM5, COV, SUM, CMP, MAIN, BR]
+          observed: [RM1, RM2, RM3, RM4, RM5, COV, SUM, CMP, MAIN, BR]  (exit 1)
+M16       AS-DECLARED  ok means status < 500
+          declared: [RM3, COV]
+          observed: [RM3, COV]  (exit 1)
+M17       AS-DECLARED  every header is kept
+          declared: [RM5]
+          observed: [RM5]  (exit 1)
+M18       AS-DECLARED  position carries a date filter
+          declared: [BR]
+          observed: [BR]  (exit 1)
+M19       AS-DECLARED  the reference-session note is inverted
+          declared: [SUM]
+          observed: [SUM]  (exit 1)
+M20       AS-DECLARED  "responded" counts only the 2xx
+          declared: [COV]
+          observed: [COV]  (exit 1)
+M21       AS-DECLARED  complete when SOME request responded
+          declared: [CMP]
+          observed: [CMP]  (exit 1)
+M22       AS-DECLARED  an empty sample is complete
+          declared: [CMP]
+          observed: [CMP]  (exit 1)
+M23       AS-DECLARED  the day guard is inverted
+          declared: [MAIN]
+          observed: [MAIN]  (exit 1)
+
+coverage: 24 of 24 runs (23 mutants, 1 control); anchors unique and applied: 24 of 24; 22 of 24 behaved exactly as declared; each run executed the 29 checks of the self-test
