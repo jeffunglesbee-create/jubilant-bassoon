@@ -1,0 +1,238 @@
+{
+ "verified": "2026-12-04",
+ "method": "the real #1 test of tests/viewport-all.spec.js against a synthetic page, Chromium only",
+ "coverage": "coverage: 7 variants x 4 modes = 28 runs of the real #1 test (viewport P2, Chromium only); 28 of 28 cells as declared; 7 of 7 variants as declared; anchors unique and applied: 12 of 12",
+ "rows": [
+  {
+   "id": "old",
+   "what": "the spec at a72e8e97: Playwright's pageerror",
+   "declared": "pffp",
+   "observed": "pffp",
+   "ok": true,
+   "cells": [
+    {
+     "mode": "quiet",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    },
+    {
+     "mode": "throw",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 3 | - Array []"
+    },
+    {
+     "mode": "reject",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 3 | - Array []"
+    },
+    {
+     "mode": "handled-cors",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    }
+   ]
+  },
+  {
+   "id": "new",
+   "what": "the spec as it is: the page-side recorder",
+   "declared": "pffp",
+   "observed": "pffp",
+   "ok": true,
+   "cells": [
+    {
+     "mode": "quiet",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    },
+    {
+     "mode": "throw",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 6 | - Array []"
+    },
+    {
+     "mode": "reject",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 6 | - Array []"
+    },
+    {
+     "mode": "handled-cors",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    }
+   ]
+  },
+  {
+   "id": "N1",
+   "what": "the init script is never installed",
+   "declared": "ffff",
+   "observed": "ffff",
+   "ok": true,
+   "cells": [
+    {
+     "mode": "quiet",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined"
+    },
+    {
+     "mode": "throw",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined"
+    },
+    {
+     "mode": "reject",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined"
+    },
+    {
+     "mode": "handled-cors",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined"
+    }
+   ]
+  },
+  {
+   "id": "N2",
+   "what": "the recorder's error listener is registered under another event name",
+   "declared": "ppfp",
+   "observed": "ppfp",
+   "ok": true,
+   "cells": [
+    {
+     "mode": "quiet",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    },
+    {
+     "mode": "throw",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    },
+    {
+     "mode": "reject",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 6 | - Array []"
+    },
+    {
+     "mode": "handled-cors",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    }
+   ]
+  },
+  {
+   "id": "N3",
+   "what": "the recorder's unhandledrejection listener is registered under another event name",
+   "declared": "pfpp",
+   "observed": "pfpp",
+   "ok": true,
+   "cells": [
+    {
+     "mode": "quiet",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    },
+    {
+     "mode": "throw",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 6 | - Array []"
+    },
+    {
+     "mode": "reject",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    },
+    {
+     "mode": "handled-cors",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    }
+   ]
+  },
+  {
+   "id": "N4",
+   "what": "the assertion is weakened to toBeDefined()",
+   "declared": "pppp",
+   "observed": "pppp",
+   "ok": true,
+   "cells": [
+    {
+     "mode": "quiet",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    },
+    {
+     "mode": "throw",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    },
+    {
+     "mode": "reject",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    },
+    {
+     "mode": "handled-cors",
+     "status": "passed",
+     "tests": 1,
+     "first": ""
+    }
+   ]
+  },
+  {
+   "id": "N5",
+   "what": "the init script is installed after the navigation",
+   "declared": "ffff",
+   "observed": "ffff",
+   "ok": true,
+   "cells": [
+    {
+     "mode": "quiet",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined"
+    },
+    {
+     "mode": "throw",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined"
+    },
+    {
+     "mode": "reject",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined"
+    },
+    {
+     "mode": "handled-cors",
+     "status": "failed",
+     "tests": 1,
+     "first": "Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined"
+    }
+   ]
+  }
+ ]
+}

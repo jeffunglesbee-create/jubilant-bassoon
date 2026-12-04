@@ -1,0 +1,29 @@
+old  AS-DECLARED  the spec at a72e8e97: Playwright's pageerror
+      declared: quiet=PASS throw=FAIL reject=FAIL handled-cors=PASS
+      observed: quiet=PASS throw=FAIL reject=FAIL handled-cors=PASS
+      first failure (throw): Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 3 | - Array []
+new  AS-DECLARED  the spec as it is: the page-side recorder
+      declared: quiet=PASS throw=FAIL reject=FAIL handled-cors=PASS
+      observed: quiet=PASS throw=FAIL reject=FAIL handled-cors=PASS
+      first failure (throw): Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 6 | - Array []
+N1   AS-DECLARED  the init script is never installed
+      declared: quiet=FAIL throw=FAIL reject=FAIL handled-cors=FAIL
+      observed: quiet=FAIL throw=FAIL reject=FAIL handled-cors=FAIL
+      first failure (quiet): Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined
+N2   AS-DECLARED  the recorder's error listener is registered under another event name
+      declared: quiet=PASS throw=PASS reject=FAIL handled-cors=PASS
+      observed: quiet=PASS throw=PASS reject=FAIL handled-cors=PASS
+      first failure (reject): Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 6 | - Array []
+N3   AS-DECLARED  the recorder's unhandledrejection listener is registered under another event name
+      declared: quiet=PASS throw=FAIL reject=PASS handled-cors=PASS
+      observed: quiet=PASS throw=FAIL reject=PASS handled-cors=PASS
+      first failure (throw): Error: expect(received).toEqual(expected) // deep equality | - Expected  - 1 | + Received  + 6 | - Array []
+N4   AS-DECLARED  the assertion is weakened to toBeDefined()
+      declared: quiet=PASS throw=PASS reject=PASS handled-cors=PASS
+      observed: quiet=PASS throw=PASS reject=PASS handled-cors=PASS
+N5   AS-DECLARED  the init script is installed after the navigation
+      declared: quiet=FAIL throw=FAIL reject=FAIL handled-cors=FAIL
+      observed: quiet=FAIL throw=FAIL reject=FAIL handled-cors=FAIL
+      first failure (quiet): Error: expect(received).toEqual(expected) // deep equality | Expected: [] | Received: undefined
+
+coverage: 7 variants x 4 modes = 28 runs of the real #1 test (viewport P2, Chromium only); 28 of 28 cells as declared; 7 of 7 variants as declared; anchors unique and applied: 12 of 12

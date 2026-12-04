@@ -63,11 +63,21 @@ async function awaitReady(page, bufferMs = 1500, cardWaitCapMs = 12000) {
   test.info().annotations.push({ type: 'ready', description: JSON.stringify({ ...seen, cardWaitMs }) });
 }
 
-// Capture uncaught JS errors during the page lifetime for assertion #1.
-function trackJSErrors(page) {
-  const errors = [];
-  page.on('pageerror', err => errors.push(err.message || String(err)));
-  return errors;
+// What the PAGE sees of an uncaught error, for assertion #1: window `error` events and unhandled promise rejections, recorded by a script
+// that runs before the page's own. It replaces Playwright's `pageerror`, which WebKit over-reports: on a runner (run 47308016485,
+// Playwright 1.61.1, WebKit 26.5) a fetch the page makes, has refused by the CORS check and CATCHES itself was one `pageerror` in WebKit
+// and none in Chromium, and the page's own listeners saw nothing in either; an uncaught throw and an unhandled rejection were seen by
+// both instruments in both engines (6 of 6 controls). That is the error that failed #1 at 11 of 11 WebKit viewports of run 47303446515
+// and at none in Chromium: the page's OpenF1 request, which fetchOpenF1CurrentSession catches. These are the listeners of
+// scripts/engine-pageerror-probe.mjs. A document replaced during a test starts a new, empty list.
+// docs/CC-CMD-2026-12-04-viewport-all-spec-never-runs.md, item 7.
+const UNCAUGHT_RECORDER = `
+  window.__uncaught = [];
+  addEventListener('error', function (e) { window.__uncaught.push({ kind: 'error', message: String(e.message) }); });
+  addEventListener('unhandledrejection', function (e) { window.__uncaught.push({ kind: 'unhandledrejection', reason: String((e.reason && e.reason.message) || e.reason) }); });
+`;
+async function trackJSErrors(page) {
+  await page.addInitScript(UNCAUGHT_RECORDER);
 }
 
 // Enable WHOLE FIELD mode by clicking #wf-toggle (D2 / D4 only).
@@ -80,8 +90,6 @@ async function enableWholeField(page) {
 for (const vp of VIEWPORTS) {
   test.describe(`${vp.id} — ${vp.name} (${vp.w}x${vp.h})`, () => {
 
-    let jsErrors;
-
     // The touch tiers are touch devices. locator.tap() is refused on a context without hasTouch ("The page does not support
     // tap. Use hasTouch context option to enable touch support."), which failed all 18 tap runs of run 47298183217 (#6, #11,
     // #12 and #16, in two browsers). hasTouch also switches the page's @media(hover:none) rules on, as on a phone or an iPad.
@@ -90,7 +98,7 @@ for (const vp of VIEWPORTS) {
     if (IS_PHONE(vp.id) || IS_PHONE_LAND(vp.id) || IS_IPAD(vp.id)) test.use({ hasTouch: true });
 
     test.beforeEach(async ({ page }) => {
-      jsErrors = trackJSErrors(page);
+      await trackJSErrors(page);
       await page.setViewportSize({ width: vp.w, height: vp.h });
       await page.goto(LIVE_URL);
       await awaitReady(page);
@@ -98,8 +106,9 @@ for (const vp of VIEWPORTS) {
     });
 
     // ── #1 UNIVERSAL: no uncaught JS exceptions ────────────────────────────
-    test('#1 page loads without uncaught JS errors', async () => {
-      expect(jsErrors).toEqual([]);
+    test('#1 page loads without uncaught JS errors', async ({ page }) => {
+      // `undefined` (the recorder never reached the page) is not `[]`, so that case fails here instead of passing.
+      expect(await page.evaluate(() => window.__uncaught)).toEqual([]);
     });
 
     // ── #2 UNIVERSAL: at least one .game-card renders ──────────────────────
