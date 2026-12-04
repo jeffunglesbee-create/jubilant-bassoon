@@ -51,3 +51,44 @@ Cliche detection is based on measuring word-commonness directly (reusing the exi
 - Real test coverage against survey sample, retry-prompt specificity preserved, all three suites clean (15 pts)
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop.
+
+---
+
+## Addendum, 2026-12-04: TASK 1's premise does not hold at HEAD, and TASK 2 cannot measure anything until the relay route answers
+
+Added by the Layer 1/3 session (BUILD-ON-A: a finding on an existing CC-CMD is added to it, not filed as a new one). Nothing in this
+CC-CMD is undone, worked around or built by this addendum, and no source was changed.
+
+**TASK 1 says to confirm that the existing Datamuse freshness "still works as described above". At HEAD it does not.**
+
+| claim | measurement | when, how |
+|---|---|---|
+| the relay route answers | `GET /datamuse/words` answered **502 on 60 of 60** requests (about 20 a load, three loads of the deployed page) | 2026-12-03; `outbox/layer3-attribution-probe-2026-12-03.json`, run 47228779700 |
+| why | the route's own body is `{"ok":false,"error":"datamuse HTTP 403"}`: Datamuse's CloudFront answers the Worker's egress 403, while a GitHub runner is served 200 for the same URL | 2026-12-03; relay `docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md` (OPEN, one owner decision, Rule 45), re-runnable with its `datamuse-egress-probe.yml` |
+| what `scoreProse` then computes | each per-word read falls to `50` (the 502 body is an object, so `d[0]` is undefined), and the freshness term is `100 - 50/3` = **83.33 for every text** | 2026-12-04; the term's own arithmetic run with `node -e` on that measured body; the runner's 200 body for the word "about" (`f:963.5`) gives 0.00 through the same read, so the term has a range only when the route answers |
+
+Not re-measured on 2026-12-04: `/datamuse/words` is not on the `probe_relay_route` allow-list and the sandbox cannot reach
+`*.workers.dev`; the 502 is one day old. The freshness code path was not exercised against the 502 in a run of its own: the line above
+is the term's arithmetic on the measured body, not a read of a score the page printed.
+
+Two comments in `scoreProse` are contradicted by this measurement and are left as written (TOUCH-ONLY; the source of Datamuse data is
+the owner's decision): "verified live: real Datamuse data" and "there is no 'Datamuse blocked' case left to fall back for". The term
+today fails silently neutral, which is neither of the two explicit choices this CC-CMD requires ("decide and state whether the check
+should fail open ... or fall back to the old list-based check").
+
+**What this does to the tasks.** TASK 2 compares `hasCliche()` against a per-span freshness measured through this route. Through a
+route that answers 502 every span measures `50`, so the comparison would be between `hasCliche()` and a constant, and its result
+would validate nothing about the premise. TASK 3 and TASK 4 build on TASK 2. None of the three can be executed honestly until the route
+answers with real frequencies, or the owner chooses another source for the frequencies (the relay CC-CMD's Task 1).
+
+**Unblocked when** the relay answers a frequency read with a 200 and an `f:` tag. **Verify** from a runner (the sandbox cannot reach the
+Worker; the relay's `datamuse-egress-probe.yml` reads the route in its rows `relay-route-about` and `relay-route-tottenham`):
+
+```
+curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/datamuse/words?sp=about&md=f&max=1" \
+  | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.assert(Array.isArray(d)&&(d[0].tags||[]).some(t=>t.startsWith("f:")),"no f: tag"); console.log("ok")'
+```
+
+**Not shown:** whether this CC-CMD was ever executed. The findings file it names (`outbox/cc-cliche-freshness-scoring-2026-07-12.md`)
+is absent from `outbox/` and `docs/outbox/`, and no other document in `docs/`, `outbox/` or `HANDOFF.md` names this CC-CMD (searched by
+name on 2026-12-04); Drive was not searched.
