@@ -48,3 +48,15 @@ The grid-template values in the 820-950 rows are declared and inert: the element
 | A | delete the dead `.sport-section-games` rule | L2-02 asserts one column; remove `test.fail` | edit the L2 row |
 | B | one new rule for 700-819px landscape | L2-02 moves to 780x375; remove `test.fail` | none |
 | C | B plus remove the 950-1199px suppression | L2-02 as B, plus a 1100x700 assertion | none |
+
+## A second consumer of the same question (added 2026-12-04)
+
+`tests/viewport-all.spec.js` assertion #10 ("L2 renders 2-col grid", 780x420) reads `gridTemplateColumns` of `.sport-section-games, .games-list` and fails in both of its browsers with `Expected: >= 2`, `Received: 0` (run 47298183217, `outbox/viewport-all-probe-readback-47298183217-2026-12-04.txt`). That suite has never run to completion before; its other failures and what is wired to run it are in `docs/CC-CMD-2026-12-04-viewport-all-spec-never-runs.md` (Task 5 there points here and files nothing new). The answer changes #10 as follows, and nothing else in this proposal:
+
+| answer | `viewport-all.spec.js` #10 |
+|---|---|
+| A | assert one column, or drop the assertion, in the same change that edits the spec row |
+| B | passes as written once `.games-list` resolves to two tracks at 780x420 (to be read from the next full probe, not assumed) |
+| C | as B at 780x420 |
+
+The Status of this proposal is unchanged: OWNER DECISION NEEDED.

@@ -1,0 +1,72 @@
+viewport-all probe, run 47298183217 (workflow_dispatch, head 7c46e47b, 2026-12-04 08:30Z), webkit and chromium, tests/viewport-all.spec.js as written.
+Sections 1 and 2 are copied from the job log (job 144922819823, read through GET /actions/jobs/{id}/logs on 2026-12-04); sections 3 and 4 are regenerated.
+The JSON report the read-back step reads was NOT committed: the Commit results step failed (section 2), so this log is the artifact for this run.
+
+== 1. the read-back step's output, verbatim (coverage line first: Rule 91) ==
+coverage: 186 tests in the report across 2 project(s) (webkit, chromium); this read {"expected":164,"unexpected":22,"skipped":0,"flaky":0}; Playwright's own totals {"expected":164,"unexpected":22,"skipped":0,"flaky":0}
+UNEXPECTED  [webkit] P1 — Phone Compact (360x640) > #6 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [chromium] P1 — Phone Compact (360x640) > #6 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [webkit] P2 — Phone Standard (390x844) > #6 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [chromium] P2 — Phone Standard (390x844) > #6 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [webkit] P3 — Phone Large (430x932) > #6 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [chromium] P3 — Phone Large (430x932) > #6 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [webkit] L1 — Phone Landscape (640x360) > #11 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [chromium] L1 — Phone Landscape (640x360) > #11 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [webkit] L2 — Landscape Wide (780x420) > #10 L2 renders 2-col grid: Error: expect(received).toBeGreaterThanOrEqual(expected) | Expected: >= 2 | Received:    0
+UNEXPECTED  [webkit] L2 — Landscape Wide (780x420) > #11 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [chromium] L2 — Landscape Wide (780x420) > #10 L2 renders 2-col grid: Error: expect(received).toBeGreaterThanOrEqual(expected) | Expected: >= 2 | Received:    0
+UNEXPECTED  [chromium] L2 — Landscape Wide (780x420) > #11 bottom sheet opens on card tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [webkit] T1 — iPad Portrait (820x1180) > #12 bottom sheet opens on card tap (V3 reverted): Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [webkit] T1 — iPad Portrait (820x1180) > #16 Journal activates body.journalism-mode on single tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [chromium] T1 — iPad Portrait (820x1180) > #12 bottom sheet opens on card tap (V3 reverted): Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [chromium] T1 — iPad Portrait (820x1180) > #16 Journal activates body.journalism-mode on single tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [webkit] T2 — iPad Landscape (1180x820) > #12 bottom sheet opens on card tap (V3 reverted): Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [webkit] T2 — iPad Landscape (1180x820) > #16 Journal activates body.journalism-mode on single tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [chromium] T2 — iPad Landscape (1180x820) > #12 bottom sheet opens on card tap (V3 reverted): Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [chromium] T2 — iPad Landscape (1180x820) > #16 Journal activates body.journalism-mode on single tap: Error: locator.tap: The page does not support tap. Use hasTouch context option to enable touch support.
+UNEXPECTED  [webkit] D3 — Desktop ESSENTIALS (1920x1080) > #17 2-col game grid at 1200+: Error: expect(received).toBe(expected) // Object.is equality | Expected: "2" | Received: "3"
+UNEXPECTED  [chromium] D3 — Desktop ESSENTIALS (1920x1080) > #17 2-col game grid at 1200+: Error: expect(received).toBe(expected) // Object.is equality | Expected: "2" | Received: "3"
+
+== 2. the Commit results step failure, verbatim excerpt ==
+║  CHECKS FAILED — commit blocked                          ║
+║  ❌ Units    — run: node field_unit.js                   ║
+║  Rule 16: bypass = git commit --no-verify                ║
+║           MUST include [no-verify: reason] in msg        ║
+── Results: 102 passed, 1 failed ─────────────
+##[error]Process completed with exit code 1.
+(the hook is installed on the runner by npm ci: package.json scripts.prepare = "git config core.hooksPath scripts")
+
+== 3. field_unit.js under the runner's Node and under Node 22 (regenerated; Node 20.20.2 installed from npm into a scratch directory) ==
+-- node v20.20.2:
+  ❌ fieldTodayIso: the ET date until 4am ET, a calendar day back before it, across DST — fieldTodayIso at 2027-01-01T05:30:00Z (00:30 EST 01-01)
+── Results: 102 passed, 1 failed ─────────────
+-- node v22.23.5:
+── Results: 103 passed, 0 failed ─────────────
+
+== 4. the hour string fieldTodayIso reads (hour12:false), by engine (regenerated) ==
+node v20.20.2 | ICU 78.2 | unicode 17.0 | v8 11.3.244.8-node.38
+2026-10-20T03:30:00Z | hour12:false -> "23" | hourCycle h23 -> "23" | en-CA day 2026-10-19
+2026-10-20T07:59:00Z | hour12:false -> "03" | hourCycle h23 -> "03" | en-CA day 2026-10-20
+2026-10-20T08:00:00Z | hour12:false -> "04" | hourCycle h23 -> "04" | en-CA day 2026-10-20
+2026-11-01T06:30:00Z | hour12:false -> "01" | hourCycle h23 -> "01" | en-CA day 2026-11-01
+2026-11-01T09:00:00Z | hour12:false -> "04" | hourCycle h23 -> "04" | en-CA day 2026-11-01
+2027-01-01T05:30:00Z | hour12:false -> "24" | hourCycle h23 -> "00" | en-CA day 2027-01-01
+2027-03-14T07:30:00Z | hour12:false -> "03" | hourCycle h23 -> "03" | en-CA day 2027-03-14
+2027-03-15T04:30:00Z | hour12:false -> "24" | hourCycle h23 -> "00" | en-CA day 2027-03-15
+2028-03-01T05:30:00Z | hour12:false -> "24" | hourCycle h23 -> "00" | en-CA day 2028-03-01
+node v22.23.5 | ICU 78.3 | unicode 17.0 | v8 12.4.254.21-node.57
+2026-10-20T03:30:00Z | hour12:false -> "23" | hourCycle h23 -> "23" | en-CA day 2026-10-19
+2026-10-20T07:59:00Z | hour12:false -> "03" | hourCycle h23 -> "03" | en-CA day 2026-10-20
+2026-10-20T08:00:00Z | hour12:false -> "04" | hourCycle h23 -> "04" | en-CA day 2026-10-20
+2026-11-01T06:30:00Z | hour12:false -> "01" | hourCycle h23 -> "01" | en-CA day 2026-11-01
+2026-11-01T09:00:00Z | hour12:false -> "04" | hourCycle h23 -> "04" | en-CA day 2026-11-01
+2027-01-01T05:30:00Z | hour12:false -> "00" | hourCycle h23 -> "00" | en-CA day 2027-01-01
+2027-03-14T07:30:00Z | hour12:false -> "03" | hourCycle h23 -> "03" | en-CA day 2027-03-14
+2027-03-15T04:30:00Z | hour12:false -> "00" | hourCycle h23 -> "00" | en-CA day 2027-03-15
+2028-03-01T05:30:00Z | hour12:false -> "00" | hourCycle h23 -> "00" | en-CA day 2028-03-01
+chromium | Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.
+    2027-01-01T05:30:00Z | hour12:false -> "00" | h23 -> "00"
+    2027-03-15T04:30:00Z | hour12:false -> "00" | h23 -> "00"
+    2028-03-01T05:30:00Z | hour12:false -> "00" | h23 -> "00"
+    2026-10-20T03:30:00Z | hour12:false -> "23" | h23 -> "23"
+webkit and firefox: NOT MEASURED here (their Playwright builds are not installed in this sandbox).
