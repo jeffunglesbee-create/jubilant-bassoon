@@ -5,12 +5,18 @@ name: Viewport All Probe
 # SAME command, in the same environment as viewport-tests.yml (Node 20, npm ci, webkit and chromium), and changes only the reporter: the JSON
 # report is committed to outbox/ so every result can be re-read without re-running (Rule 91: the coverage line below is the denominator).
 # It changes nothing about the suite and it does not replace viewport-tests.yml.
-# Trigger: push to outbox/.trigger-viewport-all-probe OR workflow_dispatch.
+# Trigger: push to outbox/.trigger-viewport-all-probe OR workflow_dispatch (optional `grep`: a Playwright --grep pattern, so the commit path can be
+# proved in a minute and a subset can be read; the coverage line says how many tests ran).
 
 on:
   push:
     paths: ['outbox/.trigger-viewport-all-probe']
   workflow_dispatch:
+    inputs:
+      grep:
+        description: 'Playwright --grep pattern. Empty runs the whole suite (186 tests).'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -32,7 +38,12 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm ci
+        # --ignore-scripts: `npm ci` runs the `prepare` script (`git config core.hooksPath scripts`), which installs the developer's pre-commit hook on the
+        # runner, and the commit step below then ran it. Run 47298183217 (2026-12-04): the hook's unit run failed on this job's Node 20.20.2
+        # (`102 passed, 1 failed`: fieldTodayIso reads "24" for the hour at 00:30 ET there, "00" on Node 22) and the hook blocked the commit that carries the report.
+        # Evidence capture must not depend on the product's unit tests, and the probe needs nothing a lifecycle script builds (the desktop audits
+        # and standings-source-probe.yml install the same way). The Node 20 defect itself is recorded in docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md.
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps webkit chromium
@@ -43,10 +54,14 @@ jobs:
 
       - name: Run tests/viewport-all.spec.js as written, JSON report
         # The report path is absolute: a relative PLAYWRIGHT_JSON_OUTPUT_NAME is resolved against the config's directory (tests/), not the workspace.
+        env:
+          GREP: ${{ inputs.grep }}
         run: |
           set +e
+          ARGS=()
+          if [ -n "$GREP" ]; then ARGS+=(--grep "$GREP"); echo "subset: --grep \"$GREP\" (the coverage line of the next step says how many tests ran)"; fi
           PLAYWRIGHT_JSON_OUTPUT_NAME="$GITHUB_WORKSPACE/outbox/viewport-all-report-${STAMP}.json" \
-            npx playwright test tests/viewport-all.spec.js --config=tests/viewport.playwright.config.js --reporter=json \
+            npx playwright test tests/viewport-all.spec.js --config=tests/viewport.playwright.config.js --reporter=json "${ARGS[@]}" \
             > "$RUNNER_TEMP/pw-stdout.txt" 2> "$RUNNER_TEMP/pw-stderr.txt"
           code=$?
           echo "playwright exit code: $code (0 = every test passed, 1 = at least one did not; the report is the artifact either way)"
