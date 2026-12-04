@@ -1,0 +1,127 @@
+{
+ "verified": "2026-12-04",
+ "method": "playwright over a mutated scratch copy of field_browser.test.js",
+ "coverage": "coverage: 9 of 9 runs (8 mutants, 1 control); anchors unique and applied: 8 of 8; 9 of 9 behaved exactly as declared; each run executed the 4 no-network tests (S01, S02, S02b, S03)",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "ran": 4,
+   "failed": []
+  },
+  {
+   "id": "M1",
+   "what": "the 429 entry deleted",
+   "applied": true,
+   "declared": [
+    "S03"
+   ],
+   "observed": [
+    "S03"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M2",
+   "what": "the entry's status 429 -> 503",
+   "applied": true,
+   "declared": [
+    "S03"
+   ],
+   "observed": [
+    "S03"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M3",
+   "what": "the entry's path widened to any /v1/ route",
+   "applied": true,
+   "declared": [
+    "S03"
+   ],
+   "observed": [
+    "S03"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M4",
+   "what": "the entry's staleWhen removed",
+   "applied": true,
+   "declared": [
+    "S03"
+   ],
+   "observed": [
+    "S03"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M5",
+   "what": "the entry's host openf1.org",
+   "applied": true,
+   "declared": [
+    "S03"
+   ],
+   "observed": [
+    "S03"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M6",
+   "what": "the entry's id renamed",
+   "applied": true,
+   "declared": [
+    "S02",
+    "S03"
+   ],
+   "observed": [
+    "S02",
+    "S03"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M7",
+   "what": "the entry's class known-defect -> environment",
+   "applied": true,
+   "declared": [
+    "S03"
+   ],
+   "observed": [
+    "S03"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M8",
+   "what": "the sibling entry's class known-defect -> environment",
+   "applied": true,
+   "declared": [
+    "S03"
+   ],
+   "observed": [
+    "S03"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  }
+ ]
+}

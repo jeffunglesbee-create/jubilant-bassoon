@@ -109,6 +109,8 @@ const KNOWN_RESPONSES = [
     why: 'The same call for a golf row (id golf_401850982, not an ESPN event number): the relay answers 400 "espn-summary returned 400" (x-relay-error espn-summary-400), 1 a load, 3 of 3 loads, 2026-12-04. Deleted by the same CC-CMD.' },
   { id: 'openf1-sessions-comma-query', class: 'known-defect', status: 404, host: 'api.openf1.org', path: /^\/v1\/sessions$/, staleWhen: /^\/v1\/sessions$/, ref: ADJACENT,
     why: 'OpenF1 answers 404 {"detail":"No results found."} to the query the page sends, sessions?date_start>=<today>&session_type=Race,Qualifying,Sprint (fetchOpenF1CurrentSession): a comma-joined session_type matches nothing, so the same query from 2026-01-01, a window holding 65 Race sessions, is also 404, while the key repeated answers 200 with 70 rows from today (asked directly from a runner, 2026-12-04, runs 47244149848 and 47245634589). 2 requests a load over 6 of 6 F03 loads in each run. A well-formed query would still pick the last row of an ascending list, the 2027-12-12 session, so the F1 live engine cannot start. Fix design and owner gate: the CC-CMD, section 1. Deleted in the fix commit; the suite fails by itself once the page makes a 2xx call to /v1/sessions.' },
+  { id: 'openf1-sessions-rate-limited', class: 'known-defect', status: 429, host: 'api.openf1.org', path: /^\/v1\/sessions$/, staleWhen: /^\/v1\/sessions$/, ref: ADJACENT,
+    why: 'The request the entry above names, answered 429 once: the first attempt of F03 in run 47248699389 (946d1193, 2026-12-04) recorded 177 responses, 30 with status >= 400, and two of them were for this URL, a 404 (counted under the entry above) and the 429 (the one unexplained); the retry of F03 and F10 each recorded 404 x2 and no 429. A 429 is the status a rate limit answers with, and OpenF1 documents "The free tier allows 3 req/s and 30 req/min" (openf1.org FAQ, read 2026-12-04). Measured: the page sent this request twice a load because fetchSchedule() ran twice at boot (local Chromium, 2026-12-04; fixed in 1aefa8dc, pinned by smoke A754), and that run executed 32 tests on 4 workers in one job. NOT measured: which of the two limits answered, what the vendor keys its limit on, and whether one request a load stays under it. If a 429 comes back after the fix, this entry stays until the request itself is fixed (the CC-CMD, section 1). Deleted in the same commit as its sibling; the suite fails by itself once the page makes a 2xx call to /v1/sessions.' },
   { id: 'mls-stats-v1-matches-not-found', class: 'known-defect', status: 404, host: RELAY_HOST, path: /^\/mls\/stats\/v1\/matches$/,
     ref: 'docs/CC-CMD-2026-07-19-fix-mls-live-endpoint.md',
     why: 'The vendor answers 404 {"message":"Endpoint Not Found"} for /v1/matches, asked directly from a runner as the relay forwards it and bare (2026-12-04, runs 47244149848 and 47245634589); /competitions answers 200 and the per-date schedule path 200. The page asks it through the relay: 12 requests over 3 of 3 F03 loads, none recorded in F10, 2026-12-04 (fetchMLSLive). No staleWhen: the request disappears when fixed, so deleting this entry is part of that CC-CMD done condition (addendum 2026-12-04).' },
@@ -826,5 +828,24 @@ test.describe('Attribution logic (no network)', () => {
       'k-unnamed: ref-lacks-id',
       'k-shadow: key-shadowed',
     ]);
+  });
+
+  // S01 judges a synthetic table, so it cannot show that an entry written by hand matches what the page actually sent (a percent-encoded `>=`, a comma-joined list). S03 feeds the
+  // REAL URL, copied from the F03 log of run 47248699389 (946d1193, 2026-12-04), to the REAL table: that one URL was answered 404 and 429 within a single load, and both are entries.
+  test('S03 — the real KNOWN_RESPONSES table accounts for the OpenF1 404 and 429 recorded in run 47248699389, each under its own entry, and for no other status or route on that host', () => {
+    const SENT = 'https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint';
+    const OTHER = 'https://api.openf1.org/v1/laps?session_key=9999';
+    const mk = (status, url) => ({ status, url, headers: {} });
+    const j = (all) => judgeResponses(all);
+    // `id (class)` is the form F03's log prints. The class is pinned because only a known-defect entry must name a CC-CMD that contains its id (S02), so relabelling one `environment`
+    // would drop that obligation and every other check here would still pass.
+    const as = (x) => `${x.id} (${x.class})`;
+    expect(j([mk(404, SENT)]).seen.map(as), 'the recorded 404 is counted under its entry, as a known-defect').toEqual(['openf1-sessions-comma-query (known-defect)']);
+    expect(j([mk(429, SENT)]).seen.map(as), 'the recorded 429 is counted under its own entry, as a known-defect').toEqual(['openf1-sessions-rate-limited (known-defect)']);
+    expect(j([mk(404, SENT), mk(429, SENT)]).unexplained, 'the pair F03 recorded leaves nothing unexplained').toHaveLength(0);
+    expect(j([mk(503, SENT)]).unexplained, 'another status on the same URL is NOT explained').toHaveLength(1);
+    expect(j([mk(429, OTHER)]).unexplained, 'a 429 from another OpenF1 route is NOT explained').toHaveLength(1);
+    expect(j([mk(429, SENT), mk(200, SENT)]).stale.map((k) => k.id).sort(), 'a 2xx on /v1/sessions proves both entries stale').toEqual(['openf1-sessions-comma-query', 'openf1-sessions-rate-limited']);
+    console.log(`S03: 6 expectations against the real table of ${KNOWN_RESPONSES.length} entries, over 2 recorded responses (404, 429 on the sent URL) and 3 neighbours (503 on it, 429 on /v1/laps, 200 on it)`);
   });
 });

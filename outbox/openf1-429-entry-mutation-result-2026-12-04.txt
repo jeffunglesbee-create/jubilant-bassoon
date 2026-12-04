@@ -1,0 +1,27 @@
+control   AS-DECLARED  4 tests ran (S01, S02, S02b, S03); failing: []
+M1        AS-DECLARED  the 429 entry deleted
+          declared: [S03]
+          observed: [S03]  (4 tests ran)
+M2        AS-DECLARED  the entry's status 429 -> 503
+          declared: [S03]
+          observed: [S03]  (4 tests ran)
+M3        AS-DECLARED  the entry's path widened to any /v1/ route
+          declared: [S03]
+          observed: [S03]  (4 tests ran)
+M4        AS-DECLARED  the entry's staleWhen removed
+          declared: [S03]
+          observed: [S03]  (4 tests ran)
+M5        AS-DECLARED  the entry's host openf1.org
+          declared: [S03]
+          observed: [S03]  (4 tests ran)
+M6        AS-DECLARED  the entry's id renamed
+          declared: [S02, S03]
+          observed: [S02, S03]  (4 tests ran)
+M7        AS-DECLARED  the entry's class known-defect -> environment
+          declared: [S03]
+          observed: [S03]  (4 tests ran)
+M8        AS-DECLARED  the sibling entry's class known-defect -> environment
+          declared: [S03]
+          observed: [S03]  (4 tests ran)
+
+coverage: 9 of 9 runs (8 mutants, 1 control); anchors unique and applied: 8 of 8; 9 of 9 behaved exactly as declared; each run executed the 4 no-network tests (S01, S02, S02b, S03)
