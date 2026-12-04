@@ -15245,6 +15245,10 @@ async function fetchPrerenderedJournalism() {
     });
     if (!r.ok) { captureFieldError('journalism:prerendered-fetch', new Error('HTTP ' + r.status), true); return null; }
     const data = await r.json();
+    // The relay's own answer when it holds no brief for the FIELD date is 200 {brief:null,generatedAt:null} (field-relay-nba /journalism/tonight, KV key absent). The key is
+    // first written by the first live-hours cycle after the 04:00 ET rollover, so the answer is given from the rollover until then: "no brief yet", not a fault. Only that
+    // exact body is accepted as such; any other 200 without a usable brief is still recorded (F04 recorded the empty answer on 2026-12-04, run 47308003821).
+    if (data?.brief === null && data?.generatedAt === null) return null;
     if (!data?.brief) { captureFieldError('journalism:prerendered-fetch', new Error('relay 200 but no usable data.brief'), true); return null; }
     _journalismCache = data;
     _journalismFetchedAt = now;
@@ -23616,7 +23620,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-03h';
+  const SW_VERSION = '2026-12-04a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)

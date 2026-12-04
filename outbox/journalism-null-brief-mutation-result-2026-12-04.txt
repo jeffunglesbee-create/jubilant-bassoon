@@ -1,0 +1,44 @@
+control  AS-DECLARED  the file as it is
+         declared: (none fail)    observed: (none fail)
+         smoke: ── Results: 1180 passed, 0 failed ──────────────
+P        AS-DECLARED  the empty-answer line removed (the source before the fix)
+         declared: M1    observed: M1
+         smoke: ── Results: 1179 passed, 1 failed ──────────────
+Q        AS-DECLARED  the brief line stops recording its error
+         declared: E1 E2 E3 E4 E5    observed: E1 E2 E3 E4 E5
+         smoke: ── Results: 1175 passed, 5 failed ──────────────
+R        AS-DECLARED  the empty-answer test drops its generatedAt half
+         declared: E2    observed: E2
+         smoke: ── Results: 1179 passed, 1 failed ──────────────
+T        AS-DECLARED  the empty-answer test drops its brief half
+         declared: E4    observed: E4
+         smoke: ── Results: 1179 passed, 1 failed ──────────────
+U        AS-DECLARED  the empty-answer test becomes !brief && !generatedAt
+         declared: E1 E3 E4 E5    observed: E1 E3 E4 E5
+         smoke: ── Results: 1176 passed, 4 failed ──────────────
+V        AS-DECLARED  the empty-answer line sits after the error line
+         declared: M1    observed: M1
+         smoke: ── Results: 1179 passed, 1 failed ──────────────
+W        AS-DECLARED  the empty answer returns {} instead of null
+         declared: M1    observed: M1
+         smoke: ── Results: 1179 passed, 1 failed ──────────────
+X        AS-DECLARED  the empty answer is stored in the client cache
+         declared: M1    observed: M1
+         smoke: ── Results: 1179 passed, 1 failed ──────────────
+Y        AS-DECLARED  the brief line's error message is changed
+         declared: E1 E2 E3 E4 E5    observed: E1 E2 E3 E4 E5
+         smoke: ── Results: 1175 passed, 5 failed ──────────────
+Z        AS-DECLARED  the brief line's error is recorded under another label
+         declared: E1 E2 E3 E4 E5    observed: E1 E2 E3 E4 E5
+         smoke: ── Results: 1175 passed, 5 failed ──────────────
+N        AS-DECLARED  the cache store of a usable brief removed
+         declared: H1    observed: H1
+         smoke: ── Results: 1179 passed, 1 failed ──────────────
+S        AS-DECLARED  the !r.ok line stops recording its error
+         declared: E6    observed: E6
+         smoke: ── Results: 1179 passed, 1 failed ──────────────
+C        AS-DECLARED  the catch block stops recording its error
+         declared: E7 E8    observed: E7 E8
+         smoke: ── Results: 1178 passed, 2 failed ──────────────
+
+coverage: 14 variants (1 control, 13 mutants), each a full run of smoke.js on an edited copy of index.html; 14 of 14 as declared; anchors unique and applied: 13 of 13

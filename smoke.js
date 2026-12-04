@@ -9252,5 +9252,90 @@ assert(`A754 — coverage: executed ${bootRestoreRun.results.length} of ${bootRe
   !bootSandbox.error && !bootRestoreRun.error && !bootKickRun.error && bootRestoreRun.results.length === bootRestoreCases.length && bootKickRun.results.length === bootKickCases.length,
   bootSandbox.error || bootRestoreRun.error || bootKickRun.error);
 
+// ── A755 — fetchPrerenderedJournalism, EXECUTED over the relay's real answers ─────────────────────────────────────────────────────
+// field_browser.test.js F04 ("window._fieldErrors empty after full load") failed on the live page with journalism:prerendered-fetch
+// "relay 200 but no usable data.brief" in both attempts of run 47308003821 (job 144958962276, 2026-12-04, 09:43Z = 04:43 ET); the same test
+// had passed at 08:47Z in run 47299414431. The relay answers 200 {brief:null,generatedAt:null} when FIELD_JOURNALISM holds no
+// `journalism:<date>` key (field-relay-nba src/index.js, the /journalism/tonight route), and a probe of that route at 09:52Z the same morning returned exactly
+// that body. The date is getFieldDateKey(): ET, rolling at 04:00 ET (09:00Z in December). The only writer, handleJournalismCycle, writes the key in live hours
+// only (`isLiveHours = hour >= 10 || hour <= 2`, UTC) and with a 24-hour expiry (`expirationTtl: 86400`; JOURNALISM_TTL_SECS = 900 is the response's
+// Cache-Control budget, not the key's life), so from the rollover until the first live-hours cycle the key does not exist: on 2026-12-04 the stored
+// generatedAt, read at about 10:05Z, was 10:00:22.971Z, and F04 reported a pass at 10:01:47Z (run 47310908329). fetchPrerenderedJournalism recorded the
+// empty answer as a field error. The pass at 08:47Z reads from the same source (03:47 ET is before the rollover, so the previous date's key, written the
+// evening before, was still being served); that is a reading of the source, not a measurement at 08:47Z.
+//
+// The function is RUN (the A750 idiom: the real declarations cut from the source, fetch and captureFieldError stubbed, each case called twice, so
+// errors and fetches are totals over two calls). Designed cases: the relay's own empty answer is "no brief now" with no error and is not cached
+// (0 errors, 2 fetches); a usable brief is returned, then served from the 5-minute client cache (0 errors, 1 fetch). Every other answer that
+// carries no usable brief is still an error, each with its own message: an empty object, a null brief with a generatedAt, an empty string, a
+// missing brief with a null generatedAt, a JSON null body, a 503 (the relay's 'not configured'), a body that is not JSON, a thrown fetch.
+// M1 fails on the pre-fix source; E1 to E5 fail on a fix that swallows more than the relay's own answer. Coverage is printed in the last
+// assertion's own label (Rule 91).
+const jrSandbox = (() => {
+  try {
+    const i = html.indexOf('let _journalismCache = null;');
+    if (i < 0) throw new Error('anchor missing: let _journalismCache = null;');
+    if (html.indexOf('let _journalismCache = null;', i + 1) >= 0) throw new Error('anchor not unique: let _journalismCache = null;');
+    const j = html.indexOf('// Layer 3: delta hash', i);
+    if (j < 0) throw new Error('end anchor missing: // Layer 3: delta hash');
+    return { error: null, code: html.slice(i, j) };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const jrBrief = { brief: 'Tonight: a full slate.', generatedAt: 1796377433432, contextHash: 'abc123', cycle: 7 };
+const jrCases = [
+  { id: 'M1', label: "200 {brief:null,generatedAt:null}, the relay's own empty answer", status: 200, body: { brief: null, generatedAt: null }, want: { value: null, errors: 0, fetches: 2, message: null } },
+  { id: 'H1', label: '200 with a usable brief, then the 5-minute client cache', status: 200, body: jrBrief, want: { value: jrBrief.brief, errors: 0, fetches: 1, message: null } },
+  { id: 'E1', label: '200 {} (an answer the relay does not give)', status: 200, body: {}, want: { value: null, errors: 2, fetches: 2, message: 'relay 200 but no usable data.brief' } },
+  { id: 'E2', label: '200 {brief:null} with a generatedAt, which is not the relay\'s empty answer', status: 200, body: { brief: null, generatedAt: 1796377433432 }, want: { value: null, errors: 2, fetches: 2, message: 'relay 200 but no usable data.brief' } },
+  { id: 'E3', label: "200 {brief:''}", status: 200, body: { brief: '' }, want: { value: null, errors: 2, fetches: 2, message: 'relay 200 but no usable data.brief' } },
+  { id: 'E4', label: '200 {generatedAt:null} with no brief key', status: 200, body: { generatedAt: null }, want: { value: null, errors: 2, fetches: 2, message: 'relay 200 but no usable data.brief' } },
+  { id: 'E5', label: '200 with a JSON null body', status: 200, body: null, want: { value: null, errors: 2, fetches: 2, message: 'relay 200 but no usable data.brief' } },
+  { id: 'E6', label: "503 {error:'not configured'}, the relay's answer when FIELD_JOURNALISM is unbound", status: 503, body: { error: 'not configured' }, want: { value: null, errors: 2, fetches: 2, message: 'HTTP 503' } },
+  { id: 'E7', label: '200 with a body that is not JSON', status: 200, body: undefined, want: { value: null, errors: 2, fetches: 2, message: 'Unexpected token <' } },
+  { id: 'E8', label: 'the fetch itself throws (timeout, offline)', throws: true, want: { value: null, errors: 2, fetches: 2, message: 'network' } },
+];
+const jrRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    const errors = []; let fetches = 0;
+    const ctx = { JOURNALISM_RELAY: 'https://relay.test/journalism/tonight', FIELD_DEBUG: false, AbortSignal,
+      captureFieldError(fn, e) { errors.push({ fn, message: e && e.message }); },
+      fetch: async () => {
+        fetches++;
+        if (c.throws) throw new Error('network');
+        return { ok: c.status >= 200 && c.status < 300, status: c.status,
+          json: async () => { if (c.body === undefined) throw new SyntaxError('Unexpected token <'); return c.body; } };
+      } };
+    vm.createContext(ctx);
+    vm.runInContext(input.code + '\\n;globalThis.__x = { fetchPrerenderedJournalism };', ctx);
+    const first = await ctx.__x.fetchPrerenderedJournalism();
+    await ctx.__x.fetchPrerenderedJournalism();
+    out.push({ id: c.id, value: first === null ? null : first.brief, errors: errors.length, fetches, message: errors.length ? errors[0].message : null,
+      fns: [...new Set(errors.map((x) => x.fn))] });
+  }
+  console.log(JSON.stringify(out));
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(2); });
+`;
+const jrRun = (() => {
+  if (jrSandbox.error) return { error: jrSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', jrRunner], {
+      input: JSON.stringify({ code: jrSandbox.code, cases: jrCases }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of jrCases) {
+  const r = jrRun.results.find((x) => x.id === c.id) || null;
+  const w = c.want;
+  assert(`A755/${c.id} — fetchPrerenderedJournalism, ${c.label}: first call returns ${JSON.stringify(w.value)}; over two calls ${w.errors} recorded error(s)${w.message ? ' (' + JSON.stringify(w.message) + ')' : ''} and ${w.fetches} fetch(es)`,
+    !!r && r.value === w.value && r.errors === w.errors && r.fetches === w.fetches && r.message === w.message && (w.errors === 0 || JSON.stringify(r.fns) === JSON.stringify(['journalism:prerendered-fetch'])),
+    jrRun.error ? 'sandbox: ' + jrRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+assert(`A755 — coverage: executed ${jrRun.results.length} of ${jrCases.length} designed cases; ${jrSandbox.error ? 'EXTRACTION FAILED' : 'real fetchPrerenderedJournalism cut from the source (fetch and captureFieldError stubbed; JOURNALISM_RELAY and FIELD_DEBUG supplied)'}`,
+  !jrRun.error && jrRun.results.length === jrCases.length, jrRun.error);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);
