@@ -1,0 +1,436 @@
+{
+  "script": "outbox/relay-cache-key-dc3-assert-2026-12-04.mjs",
+  "scenarios": [
+    {
+      "id": "REAL-A",
+      "why": "run 47261068445: 3 f02 loads each with a failed request, 9 of 13 /fd/ requests failed, none responded",
+      "declared": {
+        "fail": [
+          "C3",
+          "C4",
+          "C5",
+          "C6"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C3",
+          "C4",
+          "C5",
+          "C6"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "REAL-B",
+      "why": "run 47245634589: no capture, no f02, no /fd/ rows at all",
+      "declared": {
+        "fail": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "F0",
+      "why": "the synthetic fixed pair: every check passes",
+      "declared": {
+        "fail": [],
+        "exit": 0
+      },
+      "observed": {
+        "fail": [],
+        "exit": 0
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X1a",
+      "why": "one f02 /fd/ request failed in the capture (the page list is clean): that load saw no response, and a request failed",
+      "declared": {
+        "fail": [
+          "C4",
+          "C5"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C4",
+          "C5"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X1b",
+      "why": "one f02 load has a page-level requestfailed on the relay: F02 would print 1 failed request",
+      "declared": {
+        "fail": [
+          "C3"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C3"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X2",
+      "why": "a responded /fd/ request without the relay stamp",
+      "declared": {
+        "fail": [
+          "C6"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C6"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X3",
+      "why": "a responded /fd/ request answered with the origin echoed (run 47261068445's raw entry)",
+      "declared": {
+        "fail": [
+          "C6"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C6"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X4",
+      "why": "a responded /fd/ request with status 500",
+      "declared": {
+        "fail": [
+          "C6"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C6"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X5",
+      "why": "one f03 load has no capture",
+      "declared": {
+        "fail": [
+          "C1"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C1"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X6",
+      "why": "one f02 load did not complete: not all loads completed, 2 of 3 f02 loads is under the 3 required, and that load is not clean",
+      "declared": {
+        "fail": [
+          "C1",
+          "C2",
+          "C3"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C1",
+          "C2",
+          "C3"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X7",
+      "why": "no f02 load saw a /fd/ request (zero failures out of zero requests); the dom artifact still has rows",
+      "declared": {
+        "fail": [
+          "C4"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C4"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X8",
+      "why": "one responded /fd/ request was answered at SJC: every check passes, the colo does not",
+      "declared": {
+        "fail": [],
+        "exit": 3
+      },
+      "observed": {
+        "fail": [],
+        "exit": 3
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X9",
+      "why": "the default --min-reps 5 against a 3-rep artifact",
+      "declared": {
+        "fail": [
+          "C2"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C2"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X11",
+      "why": "every /fd/ request has no outcome recorded",
+      "declared": {
+        "fail": [
+          "C4",
+          "C6"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C4",
+          "C6"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X12",
+      "why": "one dom case has a failed /fd/ request; the f02 loads are clean",
+      "declared": {
+        "fail": [
+          "C5"
+        ],
+        "exit": 1
+      },
+      "observed": {
+        "fail": [
+          "C5"
+        ],
+        "exit": 1
+      },
+      "asDeclared": true
+    },
+    {
+      "id": "X13",
+      "why": "a failed request on a SOFT_FAIL_DOMAINS host is not one F02 counts: must stay green",
+      "declared": {
+        "fail": [],
+        "exit": 0
+      },
+      "observed": {
+        "fail": [],
+        "exit": 0
+      },
+      "asDeclared": true
+    }
+  ],
+  "mutants": [
+    {
+      "id": "K1",
+      "what": "C6 stops requiring access-control-allow-origin *",
+      "declared": [
+        "X3"
+      ],
+      "killedBy": [
+        "X3"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K2",
+      "what": "C6 stops requiring the relay stamp",
+      "declared": [
+        "X2"
+      ],
+      "killedBy": [
+        "X2"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K3",
+      "what": "C6 stops requiring status 200",
+      "declared": [
+        "X4"
+      ],
+      "killedBy": [
+        "X4"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K4",
+      "what": "C3 counts failures on SOFT_FAIL_DOMAINS hosts too",
+      "declared": [
+        "X13"
+      ],
+      "killedBy": [
+        "X13"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K5",
+      "what": "C4 accepts any /fd/ row, not a response",
+      "declared": [
+        "REAL-A",
+        "X1a",
+        "X11"
+      ],
+      "killedBy": [
+        "REAL-A",
+        "X1a",
+        "X11"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K6",
+      "what": "C5 passes when no /fd/ request was seen at all",
+      "declared": [
+        "REAL-B"
+      ],
+      "killedBy": [
+        "REAL-B"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K7",
+      "what": "C1 stops requiring the capture to be attached",
+      "declared": [
+        "REAL-B",
+        "X5"
+      ],
+      "killedBy": [
+        "REAL-B",
+        "X5"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K8",
+      "what": "C3 counts an f02 load that did not complete as clean",
+      "declared": [
+        "X6"
+      ],
+      "killedBy": [
+        "X6"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K9",
+      "what": "the INCONCLUSIVE exit (3) is gone",
+      "declared": [
+        "X8"
+      ],
+      "killedBy": [
+        "X8"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K10",
+      "what": "--min-reps is ignored (always 3)",
+      "declared": [
+        "X9"
+      ],
+      "killedBy": [
+        "X9"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K11",
+      "what": "C2 can no longer fail",
+      "declared": [
+        "REAL-B",
+        "X6",
+        "X9"
+      ],
+      "killedBy": [
+        "REAL-B",
+        "X6",
+        "X9"
+      ],
+      "asDeclared": true
+    },
+    {
+      "id": "K12",
+      "what": "a request with no outcome (no wire headers) counts as off-colo",
+      "declared": [
+        "F0",
+        "X13"
+      ],
+      "killedBy": [
+        "F0",
+        "X13"
+      ],
+      "asDeclared": true
+    }
+  ],
+  "coverage": "mutants: 12 of 12 as declared; each of C1-C6 failed by at least one scenario: true"
+}
