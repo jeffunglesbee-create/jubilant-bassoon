@@ -1,0 +1,1658 @@
+{
+ "verified": "2026-12-04",
+ "method": "loopback pages and the deployed page, driven by Playwright",
+ "coverage": "coverage: 12 loopback runs (6 cases x 2 engines: webkit, chromium); controls fired 6 of 6; live page loads 6",
+ "valid": true,
+ "controls": [
+  {
+   "engine": "webkit",
+   "id": "quiet page: pageerror and the page both see nothing",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "uncaught throw: pageerror sees it and the page sees an `error` event",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "unhandled rejection: pageerror sees it and the page sees an `unhandledrejection` event",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "quiet page: pageerror and the page both see nothing",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "uncaught throw: pageerror sees it and the page sees an `error` event",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "unhandled rejection: pageerror sees it and the page sees an `unhandledrejection` event",
+   "ok": true
+  }
+ ],
+ "findings": [
+  {
+   "engine": "webkit",
+   "case": "handled-fetch-no-acao",
+   "reached": true,
+   "caughtByThePage": "TypeError",
+   "statusSeenByThePage": null,
+   "pageerrorCount": 1,
+   "pageSeesUncaught": 0,
+   "firstPageerror": "Fetch API cannot load http | /127.0.0.1:34011/noacao due to access control checks.",
+   "consoleTexts": [
+    "error: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200",
+    "error: Failed to load resource: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+   ],
+   "requestsFailed": [
+    {
+     "url": "http://127.0.0.1:34011/noacao",
+     "failure": "Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "case": "handled-fetch-no-acao-timeout-signal",
+   "reached": true,
+   "caughtByThePage": "TypeError",
+   "statusSeenByThePage": null,
+   "pageerrorCount": 1,
+   "pageSeesUncaught": 0,
+   "firstPageerror": "Fetch API cannot load http | /127.0.0.1:34011/noacao due to access control checks.",
+   "consoleTexts": [
+    "error: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200",
+    "error: Failed to load resource: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+   ],
+   "requestsFailed": [
+    {
+     "url": "http://127.0.0.1:34011/noacao",
+     "failure": "Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "case": "handled-fetch-acao-404",
+   "reached": true,
+   "caughtByThePage": null,
+   "statusSeenByThePage": 404,
+   "pageerrorCount": 0,
+   "pageSeesUncaught": 0,
+   "firstPageerror": null,
+   "consoleTexts": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "requestsFailed": []
+  },
+  {
+   "engine": "chromium",
+   "case": "handled-fetch-no-acao",
+   "reached": true,
+   "caughtByThePage": "TypeError",
+   "statusSeenByThePage": null,
+   "pageerrorCount": 0,
+   "pageSeesUncaught": 0,
+   "firstPageerror": null,
+   "consoleTexts": [
+    "error: Access to fetch at 'http://127.0.0.1:34011/noacao' from origin 'http://127.0.0.1:45943' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "error: Failed to load resource: net::ERR_FAILED"
+   ],
+   "requestsFailed": [
+    {
+     "url": "http://127.0.0.1:34011/noacao",
+     "failure": "net::ERR_FAILED"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "case": "handled-fetch-no-acao-timeout-signal",
+   "reached": true,
+   "caughtByThePage": "TypeError",
+   "statusSeenByThePage": null,
+   "pageerrorCount": 0,
+   "pageSeesUncaught": 0,
+   "firstPageerror": null,
+   "consoleTexts": [
+    "error: Access to fetch at 'http://127.0.0.1:34011/noacao' from origin 'http://127.0.0.1:45943' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "error: Failed to load resource: net::ERR_FAILED"
+   ],
+   "requestsFailed": [
+    {
+     "url": "http://127.0.0.1:34011/noacao",
+     "failure": "net::ERR_FAILED"
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "case": "handled-fetch-acao-404",
+   "reached": true,
+   "caughtByThePage": null,
+   "statusSeenByThePage": 404,
+   "pageerrorCount": 0,
+   "pageSeesUncaught": 0,
+   "firstPageerror": null,
+   "consoleTexts": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "requestsFailed": []
+  }
+ ],
+ "results": [
+  {
+   "engine": "webkit",
+   "case": "quiet",
+   "reached": true,
+   "pageerrors": [],
+   "consoles": [],
+   "failed": [],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [],
+    "caught": null,
+    "status": null
+   }
+  },
+  {
+   "engine": "webkit",
+   "case": "control-uncaught-throw",
+   "reached": true,
+   "pageerrors": [
+    {
+     "name": "Error",
+     "message": "control-uncaught-throw",
+     "stackHead": "Error: control-uncaught-throw |     at unknown (http://127.0.0.1:45943/case/control-uncaught-throw:5:105)"
+    }
+   ],
+   "consoles": [],
+   "failed": [],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [
+     {
+      "kind": "error",
+      "message": "Error: control-uncaught-throw"
+     }
+    ],
+    "caught": null,
+    "status": null
+   }
+  },
+  {
+   "engine": "webkit",
+   "case": "control-unhandled-rejection",
+   "reached": true,
+   "pageerrors": [
+    {
+     "name": "Unhandled Promise Rejection",
+     "message": "Error: control-unhandled-rejection",
+     "stackHead": ""
+    }
+   ],
+   "consoles": [],
+   "failed": [],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [
+     {
+      "kind": "unhandledrejection",
+      "reason": "control-unhandled-rejection"
+     }
+    ],
+    "caught": null,
+    "status": null
+   }
+  },
+  {
+   "engine": "webkit",
+   "case": "handled-fetch-no-acao",
+   "reached": true,
+   "pageerrors": [
+    {
+     "name": "Fetch API cannot load http",
+     "message": "/127.0.0.1:34011/noacao due to access control checks.",
+     "stackHead": ""
+    }
+   ],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+    }
+   ],
+   "failed": [
+    {
+     "url": "http://127.0.0.1:34011/noacao",
+     "failure": "Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [],
+    "caught": "TypeError",
+    "status": null
+   }
+  },
+  {
+   "engine": "webkit",
+   "case": "handled-fetch-no-acao-timeout-signal",
+   "reached": true,
+   "pageerrors": [
+    {
+     "name": "Fetch API cannot load http",
+     "message": "/127.0.0.1:34011/noacao due to access control checks.",
+     "stackHead": ""
+    }
+   ],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+    }
+   ],
+   "failed": [
+    {
+     "url": "http://127.0.0.1:34011/noacao",
+     "failure": "Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [],
+    "caught": "TypeError",
+    "status": null
+   }
+  },
+  {
+   "engine": "webkit",
+   "case": "handled-fetch-acao-404",
+   "reached": true,
+   "pageerrors": [],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+   ],
+   "failed": [],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [],
+    "caught": null,
+    "status": 404
+   }
+  },
+  {
+   "engine": "chromium",
+   "case": "quiet",
+   "reached": true,
+   "pageerrors": [],
+   "consoles": [],
+   "failed": [],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [],
+    "caught": null,
+    "status": null
+   }
+  },
+  {
+   "engine": "chromium",
+   "case": "control-uncaught-throw",
+   "reached": true,
+   "pageerrors": [
+    {
+     "name": "Error",
+     "message": "control-uncaught-throw",
+     "stackHead": "Error: control-uncaught-throw |     at http://127.0.0.1:45943/case/control-uncaught-throw:5:70"
+    }
+   ],
+   "consoles": [],
+   "failed": [],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [
+     {
+      "kind": "error",
+      "message": "Uncaught Error: control-uncaught-throw"
+     }
+    ],
+    "caught": null,
+    "status": null
+   }
+  },
+  {
+   "engine": "chromium",
+   "case": "control-unhandled-rejection",
+   "reached": true,
+   "pageerrors": [
+    {
+     "name": "Error",
+     "message": "control-unhandled-rejection",
+     "stackHead": "Error: control-unhandled-rejection |     at http://127.0.0.1:45943/case/control-unhandled-rejection:5:54 |     at http://127.0.0.1:45943/case/control-unhandled-rejection:5:154"
+    }
+   ],
+   "consoles": [],
+   "failed": [],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [
+     {
+      "kind": "unhandledrejection",
+      "reason": "control-unhandled-rejection"
+     }
+    ],
+    "caught": null,
+    "status": null
+   }
+  },
+  {
+   "engine": "chromium",
+   "case": "handled-fetch-no-acao",
+   "reached": true,
+   "pageerrors": [],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Access to fetch at 'http://127.0.0.1:34011/noacao' from origin 'http://127.0.0.1:45943' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: net::ERR_FAILED"
+    }
+   ],
+   "failed": [
+    {
+     "url": "http://127.0.0.1:34011/noacao",
+     "failure": "net::ERR_FAILED"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [],
+    "caught": "TypeError",
+    "status": null
+   }
+  },
+  {
+   "engine": "chromium",
+   "case": "handled-fetch-no-acao-timeout-signal",
+   "reached": true,
+   "pageerrors": [],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Access to fetch at 'http://127.0.0.1:34011/noacao' from origin 'http://127.0.0.1:45943' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: net::ERR_FAILED"
+    }
+   ],
+   "failed": [
+    {
+     "url": "http://127.0.0.1:34011/noacao",
+     "failure": "net::ERR_FAILED"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [],
+    "caught": "TypeError",
+    "status": null
+   }
+  },
+  {
+   "engine": "chromium",
+   "case": "handled-fetch-acao-404",
+   "reached": true,
+   "pageerrors": [],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+   ],
+   "failed": [],
+   "openf1": [],
+   "inPage": {
+    "uncaught": [],
+    "caught": null,
+    "status": 404
+   }
+  }
+ ],
+ "live": [
+  {
+   "engine": "webkit",
+   "load": 1,
+   "reached": true,
+   "cardWaitMs": 3,
+   "pageerrors": [
+    {
+     "name": "Fetch API cannot load https",
+     "message": "/api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint due to access control checks.",
+     "stackHead": ""
+    }
+   ],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Viewport argument key \"interactive-widget\" not recognized and ignored."
+    },
+    {
+     "type": "warning",
+     "text": "Parsing application manifest data:application/manifest+json,%7B%22name%22%3A%22FIELD%20%5Cu2014%20Global%20Sports%20Intelligence%22%2C%22short_name%22%3A%22FIELD%22%2C%22description%22%3A%22Live%20scores%2C%20schedules%2C%20streaming%2C%20and%20drama%20intelli"
+    },
+    {
+     "type": "error",
+     "text": "Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 429 (Unknown Error)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    }
+   ],
+   "failed": [
+    {
+     "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint",
+     "failure": "Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": []
+   }
+  },
+  {
+   "engine": "webkit",
+   "load": 2,
+   "reached": true,
+   "cardWaitMs": 3,
+   "pageerrors": [
+    {
+     "name": "Fetch API cannot load https",
+     "message": "/api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint due to access control checks.",
+     "stackHead": ""
+    }
+   ],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Viewport argument key \"interactive-widget\" not recognized and ignored."
+    },
+    {
+     "type": "warning",
+     "text": "Parsing application manifest data:application/manifest+json,%7B%22name%22%3A%22FIELD%20%5Cu2014%20Global%20Sports%20Intelligence%22%2C%22short_name%22%3A%22FIELD%22%2C%22description%22%3A%22Live%20scores%2C%20schedules%2C%20streaming%2C%20and%20drama%20intelli"
+    },
+    {
+     "type": "error",
+     "text": "Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 429 (Unknown Error)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    }
+   ],
+   "failed": [
+    {
+     "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint",
+     "failure": "Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": []
+   }
+  },
+  {
+   "engine": "webkit",
+   "load": 3,
+   "reached": true,
+   "cardWaitMs": 81,
+   "pageerrors": [
+    {
+     "name": "Fetch API cannot load https",
+     "message": "/api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint due to access control checks.",
+     "stackHead": ""
+    }
+   ],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Viewport argument key \"interactive-widget\" not recognized and ignored."
+    },
+    {
+     "type": "warning",
+     "text": "Parsing application manifest data:application/manifest+json,%7B%22name%22%3A%22FIELD%20%5Cu2014%20Global%20Sports%20Intelligence%22%2C%22short_name%22%3A%22FIELD%22%2C%22description%22%3A%22Live%20scores%2C%20schedules%2C%20streaming%2C%20and%20drama%20intelli"
+    },
+    {
+     "type": "error",
+     "text": "Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 429 (Unknown Error)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    }
+   ],
+   "failed": [
+    {
+     "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint",
+     "failure": "Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": []
+   }
+  },
+  {
+   "engine": "chromium",
+   "load": 1,
+   "reached": true,
+   "cardWaitMs": 2,
+   "pageerrors": [],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+     "type": "error",
+     "text": "Access to fetch at 'https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint' from origin 'https://jubilant-bassoon.jeffunglesbee.workers.dev' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is pr"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 ()"
+    }
+   ],
+   "failed": [
+    {
+     "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint",
+     "failure": "net::ERR_FAILED"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": []
+   }
+  },
+  {
+   "engine": "chromium",
+   "load": 2,
+   "reached": true,
+   "cardWaitMs": 3,
+   "pageerrors": [],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+     "type": "error",
+     "text": "Access to fetch at 'https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint' from origin 'https://jubilant-bassoon.jeffunglesbee.workers.dev' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is pr"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 ()"
+    }
+   ],
+   "failed": [
+    {
+     "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint",
+     "failure": "net::ERR_FAILED"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": []
+   }
+  },
+  {
+   "engine": "chromium",
+   "load": 3,
+   "reached": true,
+   "cardWaitMs": 2,
+   "pageerrors": [],
+   "consoles": [
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 400 ()"
+    },
+    {
+     "type": "error",
+     "text": "Access to fetch at 'https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint' from origin 'https://jubilant-bassoon.jeffunglesbee.workers.dev' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is pr"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 429 ()"
+    },
+    {
+     "type": "error",
+     "text": "Failed to load resource: the server responded with a status of 403 ()"
+    }
+   ],
+   "failed": [
+    {
+     "url": "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint",
+     "failure": "net::ERR_FAILED"
+    }
+   ],
+   "openf1": [],
+   "inPage": {
+    "uncaught": []
+   }
+  }
+ ]
+}

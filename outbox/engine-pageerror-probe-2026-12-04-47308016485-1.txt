@@ -1,0 +1,53 @@
+engines: webkit, chromium  (playwright 1.61.1)
+
+CONTROLS (each must fire, or the run is INVALID):
+  fired      [webkit] quiet page: pageerror and the page both see nothing
+  fired      [webkit] uncaught throw: pageerror sees it and the page sees an `error` event
+  fired      [webkit] unhandled rejection: pageerror sees it and the page sees an `unhandledrejection` event
+  fired      [chromium] quiet page: pageerror and the page both see nothing
+  fired      [chromium] uncaught throw: pageerror sees it and the page sees an `error` event
+  fired      [chromium] unhandled rejection: pageerror sees it and the page sees an `unhandledrejection` event
+
+FINDINGS (a page that CATCHES the refused fetch; what each instrument saw):
+  [webkit] handled-fetch-no-acao: page caught=TypeError status=null; pageerror x1; page-visible uncaught x0
+      first pageerror: Fetch API cannot load http | /127.0.0.1:34011/noacao due to access control checks.
+      console error: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200
+      console error: Failed to load resource: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200
+      requestfailed Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200 http://127.0.0.1:34011/noacao
+  [webkit] handled-fetch-no-acao-timeout-signal: page caught=TypeError status=null; pageerror x1; page-visible uncaught x0
+      first pageerror: Fetch API cannot load http | /127.0.0.1:34011/noacao due to access control checks.
+      console error: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200
+      console error: Failed to load resource: Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200
+      requestfailed Origin http://127.0.0.1:45943 is not allowed by Access-Control-Allow-Origin. Status code: 200 http://127.0.0.1:34011/noacao
+  [webkit] handled-fetch-acao-404: page caught=null status=404; pageerror x0; page-visible uncaught x0
+      console error: Failed to load resource: the server responded with a status of 404 (Not Found)
+  [chromium] handled-fetch-no-acao: page caught=TypeError status=null; pageerror x0; page-visible uncaught x0
+      console error: Access to fetch at 'http://127.0.0.1:34011/noacao' from origin 'http://127.0.0.1:45943' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+      console error: Failed to load resource: net::ERR_FAILED
+      requestfailed net::ERR_FAILED http://127.0.0.1:34011/noacao
+  [chromium] handled-fetch-no-acao-timeout-signal: page caught=TypeError status=null; pageerror x0; page-visible uncaught x0
+      console error: Access to fetch at 'http://127.0.0.1:34011/noacao' from origin 'http://127.0.0.1:45943' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+      console error: Failed to load resource: net::ERR_FAILED
+      requestfailed net::ERR_FAILED http://127.0.0.1:34011/noacao
+  [chromium] handled-fetch-acao-404: page caught=null status=404; pageerror x0; page-visible uncaught x0
+      console error: Failed to load resource: the server responded with a status of 404 (Not Found)
+
+LIVE PAGE (https://jubilant-bassoon.jeffunglesbee.workers.dev/?wpt at 390x844, 3 loads per engine; the OpenF1 request is the page's own, 3 s after ready):
+  [webkit] load 1: reached=true cardWaitMs=3; pageerror x1; page-visible uncaught x0; openf1 answers: no answer recorded; openf1 requestfailed x1
+      pageerror Fetch API cannot load https | /api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint due to access control checks.
+      requestfailed Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401
+  [webkit] load 2: reached=true cardWaitMs=3; pageerror x1; page-visible uncaught x0; openf1 answers: no answer recorded; openf1 requestfailed x1
+      pageerror Fetch API cannot load https | /api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint due to access control checks.
+      requestfailed Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401
+  [webkit] load 3: reached=true cardWaitMs=81; pageerror x1; page-visible uncaught x0; openf1 answers: no answer recorded; openf1 requestfailed x1
+      pageerror Fetch API cannot load https | /api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint due to access control checks.
+      requestfailed Origin https://jubilant-bassoon.jeffunglesbee.workers.dev is not allowed by Access-Control-Allow-Origin. Status code: 401
+  [chromium] load 1: reached=true cardWaitMs=2; pageerror x0; page-visible uncaught x0; openf1 answers: no answer recorded; openf1 requestfailed x1
+      requestfailed net::ERR_FAILED
+  [chromium] load 2: reached=true cardWaitMs=3; pageerror x0; page-visible uncaught x0; openf1 answers: no answer recorded; openf1 requestfailed x1
+      requestfailed net::ERR_FAILED
+  [chromium] load 3: reached=true cardWaitMs=2; pageerror x0; page-visible uncaught x0; openf1 answers: no answer recorded; openf1 requestfailed x1
+      requestfailed net::ERR_FAILED
+
+coverage: 12 loopback runs (6 cases x 2 engines: webkit, chromium); controls fired 6 of 6; live page loads 6
+VALID: every control fired
