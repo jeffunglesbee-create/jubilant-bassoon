@@ -62,6 +62,13 @@ for (const vp of VIEWPORTS) {
 
     let jsErrors;
 
+    // The touch tiers are touch devices. locator.tap() is refused on a context without hasTouch ("The page does not support
+    // tap. Use hasTouch context option to enable touch support."), which failed all 18 tap runs of run 47298183217 (#6, #11,
+    // #12 and #16, in two browsers). hasTouch also switches the page's @media(hover:none) rules on, as on a phone or an iPad.
+    // No isMobile: nothing here needs the mobile viewport meta.
+    // docs/CC-CMD-2026-12-04-viewport-all-spec-never-runs.md, Task 2.
+    if (IS_PHONE(vp.id) || IS_PHONE_LAND(vp.id) || IS_IPAD(vp.id)) test.use({ hasTouch: true });
+
     test.beforeEach(async ({ page }) => {
       jsErrors = trackJSErrors(page);
       await page.setViewportSize({ width: vp.w, height: vp.h });
