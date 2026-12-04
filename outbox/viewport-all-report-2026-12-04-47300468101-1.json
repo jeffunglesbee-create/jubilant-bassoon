@@ -1,0 +1,567 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/20.20.2/x64/bin/node",
+      "/home/runner/work/jubilant-bassoon/jubilant-bassoon/node_modules/.bin/playwright",
+      "test",
+      "tests/viewport-all.spec.js",
+      "--config=tests/viewport.playwright.config.js",
+      "--reporter=json",
+      "--grep",
+      "#17"
+    ],
+    "configFile": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport.playwright.config.js",
+    "rootDir": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/jeffunglesbee-create/jubilant-bassoon/commit/d4d2cc8affdfb6ce9e4dcf3399b0e3bbc2b1a839",
+        "commitHash": "d4d2cc8affdfb6ce9e4dcf3399b0e3bbc2b1a839",
+        "buildHref": "https://github.com/jeffunglesbee-create/jubilant-bassoon/actions/runs/47300468101"
+      },
+      "gitCommit": {
+        "shortHash": "d4d2cc8",
+        "hash": "d4d2cc8affdfb6ce9e4dcf3399b0e3bbc2b1a839",
+        "subject": "ci: viewport-all-probe.yml installs without lifecycle scripts and takes a grep input",
+        "body": "ci: viewport-all-probe.yml installs without lifecycle scripts and takes a grep input\n\nRun 47298183217 (2026-12-04) ran the whole suite (186 tests, webkit and\nchromium; its read-back step printed all 22 failures) and then failed at\n\"Commit results\". `npm ci` runs the `prepare` script (`git config core.hooksPath\nscripts`), which installs the developer's pre-commit hook on the runner, and the\nhook's unit run failed on this job's Node 20.20.2 (`102 passed, 1 failed`) and\nblocked the commit that carries the report. Read from the job log, then\nreproduced locally: field_unit.js on Node 20.20.2 gives 102 passed, 1 failed\n(fieldTodayIso at 00:30 EST on 2027-01-01: the hour string is \"24\" on Node 20 and\n\"00\" on Node 22.23.5); on Node 22 it gives 103 passed.\n\nEvidence capture must not depend on the product's unit tests, so the install now\npasses --ignore-scripts, which never installs the hook (the desktop audits and\nstandings-source-probe.yml install the same way). Of the 48 workflow jobs that\ninstall dependencies and commit, 47 run lifecycle scripts, 45 of those on Node\n22; the two on Node 20 are this one and mlbn-schedule, which installs puppeteer\nunder /tmp/puppeteer with --prefix rather than the repo's dependencies.\n\nAlso adds an optional grep input, so the commit path can be proved in a minute\nand a subset can be read; the read-back step's coverage line says how many tests\nran.\n\nNot shown: that the commit now lands. That is read from a dispatch after the\npush, and the fieldTodayIso engine difference is recorded separately.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01CggeNbCfJwZGqP88Ttq7r2\n",
+        "author": {
+          "name": "FIELD CI",
+          "email": "claude@field.dev",
+          "time": 1796373970000
+        },
+        "committer": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1796373970000
+        },
+        "branch": "main"
+      },
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/jeffunglesbee-create/jubilant-bassoon/commit/d4d2cc8affdfb6ce9e4dcf3399b0e3bbc2b1a839",
+            "commitHash": "d4d2cc8affdfb6ce9e4dcf3399b0e3bbc2b1a839",
+            "buildHref": "https://github.com/jeffunglesbee-create/jubilant-bassoon/actions/runs/47300468101"
+          },
+          "gitCommit": {
+            "shortHash": "d4d2cc8",
+            "hash": "d4d2cc8affdfb6ce9e4dcf3399b0e3bbc2b1a839",
+            "subject": "ci: viewport-all-probe.yml installs without lifecycle scripts and takes a grep input",
+            "body": "ci: viewport-all-probe.yml installs without lifecycle scripts and takes a grep input\n\nRun 47298183217 (2026-12-04) ran the whole suite (186 tests, webkit and\nchromium; its read-back step printed all 22 failures) and then failed at\n\"Commit results\". `npm ci` runs the `prepare` script (`git config core.hooksPath\nscripts`), which installs the developer's pre-commit hook on the runner, and the\nhook's unit run failed on this job's Node 20.20.2 (`102 passed, 1 failed`) and\nblocked the commit that carries the report. Read from the job log, then\nreproduced locally: field_unit.js on Node 20.20.2 gives 102 passed, 1 failed\n(fieldTodayIso at 00:30 EST on 2027-01-01: the hour string is \"24\" on Node 20 and\n\"00\" on Node 22.23.5); on Node 22 it gives 103 passed.\n\nEvidence capture must not depend on the product's unit tests, so the install now\npasses --ignore-scripts, which never installs the hook (the desktop audits and\nstandings-source-probe.yml install the same way). Of the 48 workflow jobs that\ninstall dependencies and commit, 47 run lifecycle scripts, 45 of those on Node\n22; the two on Node 20 are this one and mlbn-schedule, which installs puppeteer\nunder /tmp/puppeteer with --prefix rather than the repo's dependencies.\n\nAlso adds an optional grep input, so the commit path can be proved in a minute\nand a subset can be read; the read-back step's coverage line says how many tests\nran.\n\nNot shown: that the commit now lands. That is read from a dispatch after the\npush, and the fieldTodayIso engine difference is recorded separately.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01CggeNbCfJwZGqP88Ttq7r2\n",
+            "author": {
+              "name": "FIELD CI",
+              "email": "claude@field.dev",
+              "time": 1796373970000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1796373970000
+            },
+            "branch": "main"
+          },
+          "actualWorkers": 2
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "viewport-all.spec.js"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/jeffunglesbee-create/jubilant-bassoon/commit/d4d2cc8affdfb6ce9e4dcf3399b0e3bbc2b1a839",
+            "commitHash": "d4d2cc8affdfb6ce9e4dcf3399b0e3bbc2b1a839",
+            "buildHref": "https://github.com/jeffunglesbee-create/jubilant-bassoon/actions/runs/47300468101"
+          },
+          "gitCommit": {
+            "shortHash": "d4d2cc8",
+            "hash": "d4d2cc8affdfb6ce9e4dcf3399b0e3bbc2b1a839",
+            "subject": "ci: viewport-all-probe.yml installs without lifecycle scripts and takes a grep input",
+            "body": "ci: viewport-all-probe.yml installs without lifecycle scripts and takes a grep input\n\nRun 47298183217 (2026-12-04) ran the whole suite (186 tests, webkit and\nchromium; its read-back step printed all 22 failures) and then failed at\n\"Commit results\". `npm ci` runs the `prepare` script (`git config core.hooksPath\nscripts`), which installs the developer's pre-commit hook on the runner, and the\nhook's unit run failed on this job's Node 20.20.2 (`102 passed, 1 failed`) and\nblocked the commit that carries the report. Read from the job log, then\nreproduced locally: field_unit.js on Node 20.20.2 gives 102 passed, 1 failed\n(fieldTodayIso at 00:30 EST on 2027-01-01: the hour string is \"24\" on Node 20 and\n\"00\" on Node 22.23.5); on Node 22 it gives 103 passed.\n\nEvidence capture must not depend on the product's unit tests, so the install now\npasses --ignore-scripts, which never installs the hook (the desktop audits and\nstandings-source-probe.yml install the same way). Of the 48 workflow jobs that\ninstall dependencies and commit, 47 run lifecycle scripts, 45 of those on Node\n22; the two on Node 20 are this one and mlbn-schedule, which installs puppeteer\nunder /tmp/puppeteer with --prefix rather than the repo's dependencies.\n\nAlso adds an optional grep input, so the commit path can be proved in a minute\nand a subset can be read; the read-back step's coverage line says how many tests\nran.\n\nNot shown: that the commit now lands. That is read from a dispatch after the\npush, and the fieldTodayIso engine difference is recorded separately.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01CggeNbCfJwZGqP88Ttq7r2\n",
+            "author": {
+              "name": "FIELD CI",
+              "email": "claude@field.dev",
+              "time": 1796373970000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1796373970000
+            },
+            "branch": "main"
+          },
+          "actualWorkers": 2
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "viewport-all.spec.js"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.61.1",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "viewport-all.spec.js",
+      "file": "viewport-all.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "D1 — Laptop ESSENTIALS (1366x768)",
+          "file": "viewport-all.spec.js",
+          "line": 61,
+          "column": 8,
+          "specs": [
+            {
+              "title": "#17 2-col game grid at 1200+",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 6275,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"\"\u001b[39m\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22",
+                        "location": {
+                          "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                          "column": 22,
+                          "line": 279
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 277 |\u001b[39m           \u001b[36mreturn\u001b[39m v \u001b[33m||\u001b[39m \u001b[32m''\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 278 |\u001b[39m         })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 279 |\u001b[39m         expect(cols)\u001b[33m.\u001b[39mtoBe(\u001b[32m'2'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 280 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 281 |\u001b[39m     }\n \u001b[90m 282 |\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                            "column": 22,
+                            "line": 279
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"\"\u001b[39m\n\n  277 |           return v || '';\n  278 |         });\n> 279 |         expect(cols).toBe('2');\n      |                      ^\n  280 |       });\n  281 |     }\n  282 |\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-04T08:48:10.668Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D1-—-Laptop-E-9e2fe-17-2-col-game-grid-at-1200--webkit/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D1-—-Laptop-E-9e2fe-17-2-col-game-grid-at-1200--webkit/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                        "column": 22,
+                        "line": 279
+                      }
+                    },
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 6939,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"\"\u001b[39m\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22",
+                        "location": {
+                          "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                          "column": 22,
+                          "line": 279
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 277 |\u001b[39m           \u001b[36mreturn\u001b[39m v \u001b[33m||\u001b[39m \u001b[32m''\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 278 |\u001b[39m         })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 279 |\u001b[39m         expect(cols)\u001b[33m.\u001b[39mtoBe(\u001b[32m'2'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 280 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 281 |\u001b[39m     }\n \u001b[90m 282 |\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                            "column": 22,
+                            "line": 279
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"\"\u001b[39m\n\n  277 |           return v || '';\n  278 |         });\n> 279 |         expect(cols).toBe('2');\n      |                      ^\n  280 |       });\n  281 |     }\n  282 |\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-04T08:48:19.172Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D1-—-Laptop-E-9e2fe-17-2-col-game-grid-at-1200--webkit-retry1/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D1-—-Laptop-E-9e2fe-17-2-col-game-grid-at-1200--webkit-retry1/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                        "column": 22,
+                        "line": 279
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2d5871c9201296306fb5-bc67b1ebe66bbcfb6bf8",
+              "file": "viewport-all.spec.js",
+              "line": 272,
+              "column": 7
+            },
+            {
+              "title": "#17 2-col game grid at 1200+",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3394,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-04T08:48:27.465Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2d5871c9201296306fb5-1034e82ee41ec6dd486e",
+              "file": "viewport-all.spec.js",
+              "line": 272,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "D3 — Desktop ESSENTIALS (1920x1080)",
+          "file": "viewport-all.spec.js",
+          "line": 61,
+          "column": 8,
+          "specs": [
+            {
+              "title": "#17 2-col game grid at 1200+",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "failed",
+                      "duration": 15029,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"\"\u001b[39m\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22",
+                        "location": {
+                          "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                          "column": 22,
+                          "line": 279
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 277 |\u001b[39m           \u001b[36mreturn\u001b[39m v \u001b[33m||\u001b[39m \u001b[32m''\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 278 |\u001b[39m         })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 279 |\u001b[39m         expect(cols)\u001b[33m.\u001b[39mtoBe(\u001b[32m'2'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 280 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 281 |\u001b[39m     }\n \u001b[90m 282 |\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                            "column": 22,
+                            "line": 279
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"\"\u001b[39m\n\n  277 |           return v || '';\n  278 |         });\n> 279 |         expect(cols).toBe('2');\n      |                      ^\n  280 |       });\n  281 |     }\n  282 |\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-04T08:48:10.676Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D3-—-Desktop--5b426-17-2-col-game-grid-at-1200--webkit/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D3-—-Desktop--5b426-17-2-col-game-grid-at-1200--webkit/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                        "column": 22,
+                        "line": 279
+                      }
+                    },
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 1,
+                      "status": "failed",
+                      "duration": 6782,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"3\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"3\"\u001b[39m\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22",
+                        "location": {
+                          "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                          "column": 22,
+                          "line": 279
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 277 |\u001b[39m           \u001b[36mreturn\u001b[39m v \u001b[33m||\u001b[39m \u001b[32m''\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 278 |\u001b[39m         })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 279 |\u001b[39m         expect(cols)\u001b[33m.\u001b[39mtoBe(\u001b[32m'2'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 280 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 281 |\u001b[39m     }\n \u001b[90m 282 |\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                            "column": 22,
+                            "line": 279
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"3\"\u001b[39m\n\n  277 |           return v || '';\n  278 |         });\n> 279 |         expect(cols).toBe('2');\n      |                      ^\n  280 |       });\n  281 |     }\n  282 |\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-04T08:48:28.605Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D3-—-Desktop--5b426-17-2-col-game-grid-at-1200--webkit-retry1/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D3-—-Desktop--5b426-17-2-col-game-grid-at-1200--webkit-retry1/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                        "column": 22,
+                        "line": 279
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2d5871c9201296306fb5-672d8eea23dd966ecccb",
+              "file": "viewport-all.spec.js",
+              "line": 272,
+              "column": 7
+            },
+            {
+              "title": "#17 2-col game grid at 1200+",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 4368,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"3\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"3\"\u001b[39m\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22",
+                        "location": {
+                          "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                          "column": 22,
+                          "line": 279
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 277 |\u001b[39m           \u001b[36mreturn\u001b[39m v \u001b[33m||\u001b[39m \u001b[32m''\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 278 |\u001b[39m         })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 279 |\u001b[39m         expect(cols)\u001b[33m.\u001b[39mtoBe(\u001b[32m'2'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 280 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 281 |\u001b[39m     }\n \u001b[90m 282 |\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                            "column": 22,
+                            "line": 279
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"3\"\u001b[39m\n\n  277 |           return v || '';\n  278 |         });\n> 279 |         expect(cols).toBe('2');\n      |                      ^\n  280 |       });\n  281 |     }\n  282 |\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-04T08:48:31.256Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D3-—-Desktop--5b426-17-2-col-game-grid-at-1200--chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D3-—-Desktop--5b426-17-2-col-game-grid-at-1200--chromium/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                        "column": 22,
+                        "line": 279
+                      }
+                    },
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 3385,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"3\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"3\"\u001b[39m\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22",
+                        "location": {
+                          "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                          "column": 22,
+                          "line": 279
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 277 |\u001b[39m           \u001b[36mreturn\u001b[39m v \u001b[33m||\u001b[39m \u001b[32m''\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 278 |\u001b[39m         })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 279 |\u001b[39m         expect(cols)\u001b[33m.\u001b[39mtoBe(\u001b[32m'2'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 280 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 281 |\u001b[39m     }\n \u001b[90m 282 |\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                            "column": 22,
+                            "line": 279
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"3\"\u001b[39m\n\n  277 |           return v || '';\n  278 |         });\n> 279 |         expect(cols).toBe('2');\n      |                      ^\n  280 |       });\n  281 |     }\n  282 |\n    at /home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js:279:22"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-12-04T08:48:36.294Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D3-—-Desktop--5b426-17-2-col-game-grid-at-1200--chromium-retry1/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/test-results/viewport-all-D3-—-Desktop--5b426-17-2-col-game-grid-at-1200--chromium-retry1/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/runner/work/jubilant-bassoon/jubilant-bassoon/tests/viewport-all.spec.js",
+                        "column": 22,
+                        "line": 279
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2d5871c9201296306fb5-f8c89ed6f60042c93c29",
+              "file": "viewport-all.spec.js",
+              "line": 272,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-04T08:48:09.813Z",
+    "duration": 30064.177,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}
