@@ -21,10 +21,28 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const nodePath = require('node:path'); // not `path`: knownEntryFor and judgeResponses destructure a local `path` (a URL's pathname) and would shadow it
 
-// LAYER3_URL aims the suite at a COPY of the page: the mutation harness (outbox/layer3-mutation-2026-12-03.mjs) serves one with a single edit in it and
-// requires the named tests to go red. It is unset in CI, where the suite tests the deployed URL.
-const LIVE_URL    = process.env.LAYER3_URL ?? 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
+const LIVE_URL    = 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
 const LOAD_WAIT_MS = 15000; // max timeout for waitForSelector — NOT used as fixed wait
+
+// The mutation harness (outbox/layer3-mutation-2026-12-03.mjs) runs this file against the deployed page with ONE script added to it and requires the named tests to go red. It sets
+// LAYER3_MUTANT (the mutant's id) and LAYER3_MUTANT_SCRIPT (the script; empty for its control). Neither is set in CI, where nothing below is registered and the suite tests the deployed URL
+// exactly as before. page.addInitScript runs before ANY script of the page, on every navigation, whether the network or the service worker served the document: the mutants therefore need no
+// copy of the page, and a copy is what turned the control red (it was served from http://127.0.0.1, and the browser blocked the page's calls to its API hosts from that origin for CORS).
+if (process.env.LAYER3_MUTANT) {
+  const MUTANT_SCRIPT = process.env.LAYER3_MUTANT_SCRIPT;
+  test.beforeEach(async ({ page }) => {
+    // The script prints one console line once it has run. Forwarding it to this test's stdout is how the harness learns the mutation was applied in THIS test.
+    page.on('console', (msg) => { if (msg.text().startsWith('[layer3-mutant]')) console.log(msg.text()); });
+    if (MUTANT_SCRIPT) await page.addInitScript({ content: MUTANT_SCRIPT });
+    // The two requests the status mutants make. Nothing on the deployed origin answers 503, so the route does.
+    await page.route('**/__mutant/*', (route) => {
+      const { pathname } = new URL(route.request().url());
+      if (pathname === '/__mutant/404') return route.fulfill({ status: 404, contentType: 'text/plain', body: 'mutant 404' });
+      if (pathname === '/__mutant/503') return route.fulfill({ status: 503, contentType: 'text/plain', body: 'mutant 503' });
+      return route.continue();
+    });
+  });
+}
 
 // Event-based load helper. Waits for window._fieldDataReady sentinel
 // (set after first renderAll() — typically resolves in ~1.5s, not 15s)

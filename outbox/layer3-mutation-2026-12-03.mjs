@@ -1,43 +1,61 @@
 #!/usr/bin/env node
 // Layer 3 mutation harness (Rule 90, MUTATE-FIRST-A): each Layer 3 assertion changed by docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md (F02 and F03 and F10's attribution of non-2xx
-// responses, F04, F05, F06, F14) is run against a COPY of the deployed page with ONE edit in it, and must go red on exactly the edit that breaks what it asserts. A check that has only
+// responses, F04, F05, F06, F14) is run against the DEPLOYED page with ONE script added to it, and must go red on exactly the edit that breaks what it asserts. A check that has only
 // ever passed has proven nothing.
 //
-//   node outbox/layer3-mutation-2026-12-03.mjs --self-test                         no network, no browser (the engine: report reading, injection, judging, server, workflow copy)
+//   node outbox/layer3-mutation-2026-12-03.mjs --self-test                         no network, no browser (the engine: report reading, announcements, judging, the wrapper, the test file's coupling, the workflow copy)
 //   node outbox/layer3-mutation-2026-12-03.mjs --run [--json-out f] [--txt-out f]  needs the network and Chromium: a RUNNER (layer3-mutation.yml). A sandbox cannot reach the page.
 //
-// HOW. field_browser.test.js reads LAYER3_URL (unset in CI, where the suite tests the deployed URL). This harness fetches the deployed index.html once, serves it from loopback with one
-// <script> injected right after <head> (everything else the page asks of its own origin, sw.js and the like, is passed through from the deployed origin), and runs the SAME test file with
-// LAYER3_URL pointing at the copy: `playwright test field_browser.test.js --grep <the seven tests> --retries=0`, so a red test is reported on its first attempt and none is hidden as flaky.
-// First a CONTROL (no edit) and a NOOP mutant (an injected script that does nothing, which proves the injection path alone turns nothing red).
+// HOW (revision 3, 2026-12-04). field_browser.test.js reads LAYER3_MUTANT and LAYER3_MUTANT_SCRIPT (unset in CI, where the suite tests the deployed URL as it always did). When they are set
+// it registers, for every test: a page.addInitScript of the mutant (it runs before ANY script of the page, on every navigation, whether the network or the service worker served the
+// document), a forward of the mutant's one console line to the test's stdout, and a page.route for the two paths the status mutants request. This harness runs `playwright test
+// field_browser.test.js --grep <the seven tests> --retries=0` once per mutant, so a red test is reported on its first attempt and none is hidden as flaky. First a CONTROL (the same
+// registration, no script) and a NOOP mutant (a script that does nothing, which proves the init-script path alone turns nothing red).
 //
-// DECLARED BEFORE THE FIRST RUN (from what each assertion reads, not from output; a mismatch is investigated, never re-declared, and the first run's files are kept). A mutant's `red` is
-// the EXACT set of the seven tests that must be red; skipped is NOT red (a test that skipped caught nothing). A test that is red in the control cannot be judged: its mutants are
-// reported NOT JUDGED and the run fails, with the control's red tests named.
+// WHY NOT A COPY. Revisions 1 and 2 served a copy of the deployed page from http://127.0.0.1:PORT. Runs 47284449997 and 47286122151 found the control red on F02 F03 F04 F10 while the real Layer 3
+// job passed on the same URL the same hour (run 47286109787: 4 skipped, 29 passed). Run 2's recorded reasons named the cause: the browser refused, for CORS, the calls the page makes to
+// field-claude-proxy.jeffunglesbee.workers.dev and to site.api.espn.com from the origin http://127.0.0.1:PORT. The page's own origin is part of what it tests, and a copy under another origin
+// tests a different page. NOT shown: why those two hosts refuse that origin (an allow-list, or an error answer without the header); the cause does not need it, the origin does.
 //
-// Every injected script is classic JavaScript that runs before the page's module script. NOT covered, stated so the gap is not inferred away (Rule 91): these are edits to the page's
-// BEHAVIOUR as a test sees it (a request, a console line, an error record, what is drawn in #field-arb and in the chips), not edits to field.js's source, so they show that each assertion
-// goes red when its subject is wrong, not that a particular line of field.js produces it; F14 and F05 are data-dependent (no card, no verdict: a skip), and F14's mutants fabricate the
-// row they assert on.
+// DECLARED BEFORE THE FIRST RUN OF REVISION 3 (from what each assertion reads, not from output; a mismatch is investigated, never re-declared, and the first run's files are kept). A mutant's
+// `red` is the EXACT set of the seven tests that must be red; skipped is NOT red (a test that skipped caught nothing). A test that is red in the control cannot be judged: its mutants are
+// reported NOT JUDGED and the run fails, with the control's red tests named. NEW AT REVISION 3: a test that ran (passed, or red) without printing the mutant's announcement did not run the
+// mutant, so it shows nothing about it: the verdict is NOT APPLIED and the run fails. A skipped test needs no announcement (it caught nothing either way). Declared from the mechanism:
+//   control  no test red; F05 and F14 may skip (they need a card and a free game). Basis: run 47286109787 passed the real suite on this URL the same hour. The registration adds a route for
+//            two paths no page request names and a console forward, and no script, so nothing new reaches the page.
+//   N0       as the control, and every test that ran announces N0.
+//   A to K   the `red` sets in MUTANTS below, unchanged from revisions 1 and 2: each rests on what the assertion reads, which this revision does not change.
+//   B and C  ask page.route for 503 and 404. page.route does not see a request the SERVICE WORKER answers; sw.js answers only the shell and six API hosts, and in a fresh browser nothing controls
+//            the page at document start, where the mutants fire, so a /__mutant request reaches the route in every test that loads the page once (each of the seven does).
+//
+// Every injected script is classic JavaScript that runs in the top frame before the page's module script. NOT covered, stated so the gap is not inferred away (Rule 91): these are edits to the
+// page's BEHAVIOUR as a test sees it (a request, a console line, an error record, what is drawn in #field-arb and in the chips), not edits to field.js's source, so they show that each
+// assertion goes red when its subject is wrong, not that a particular line of field.js produces it; F14 and F05 are data-dependent (no card, no verdict: a skip), and F14's mutants
+// fabricate the row they assert on. The page is the deployed one at the moment of each run, so a deploy between two runs of the table changes the page between mutants (its size and sha256
+// are recorded once, from one read at the start; the page each test loaded is not hashed). The service worker is allowed, as in the real job, and is not what these mutants test.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
+import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 
 export const LIVE_ORIGIN = 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
 export const TESTS = ['F02', 'F03', 'F04', 'F05', 'F06', 'F10', 'F14'];
 const TEST_FILE = 'field_browser.test.js';
+// The coupling with the test file's registration (checked by the self-test, proven by the runner): the two variables it reads, and the line a mutant's script prints once it has run.
+export const ENV_MUTANT = 'LAYER3_MUTANT';
+export const ENV_SCRIPT = 'LAYER3_MUTANT_SCRIPT';
+export const MARK = '[layer3-mutant]';
 
 // ── the mutants (declared) ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const arb = (inner) => `setInterval(function(){var e=document.getElementById('field-arb');if(e){e.style.display='block';e.innerHTML='${inner}';}},50);`;
 const pushError = (fn) => `setTimeout(function(){(window._fieldErrors=window._fieldErrors||[]).push({fn:'${fn}',msg:'mutant'});},2000);`;
 const GOOD_BAR = '<div class="arb-header">Watch Free Tonight</div><div class="arb-row">r</div>';
 export const MUTANTS = [
-  { id: 'N0', what: 'an injected script that does nothing (the injection path alone)', snippet: 'void 0;', red: [] },
+  { id: 'N0', what: 'a script that does nothing (the init-script path alone)', snippet: 'void 0;', red: [] },
   { id: 'A', what: 'F02: a request to a host that does not resolve (requestfailed)', snippet: "fetch('https://mutant-nxdomain.invalid/x').catch(function(){});", red: ['F02'] },
-  { id: 'B', what: 'F02, F03, F10: a request the copy\'s own server answers 503 (a 5xx no KNOWN_RESPONSES entry accounts for)', snippet: "fetch('/__mutant/503').catch(function(){});", red: ['F02', 'F03', 'F10'] },
+  { id: 'B', what: 'F02, F03, F10: a request the test file\'s route answers 503 (a 5xx no KNOWN_RESPONSES entry accounts for)', snippet: "fetch('/__mutant/503').catch(function(){});", red: ['F02', 'F03', 'F10'] },
   { id: 'C', what: 'F03, F10: a request answered 404 that no KNOWN_RESPONSES entry accounts for (F02 counts only 5xx and failures)', snippet: "fetch('/__mutant/404').catch(function(){});", red: ['F03', 'F10'] },
   { id: 'D', what: 'F03, F10: a console error no EXPECTED_CONSOLE_PATTERNS entry matches', snippet: "console.error('MUTANT unexpected console error');", red: ['F03', 'F10'] },
   { id: 'E', what: 'F04: one entry in window._fieldErrors', snippet: pushError('mutant'), red: ['F04'] },
@@ -48,6 +66,14 @@ export const MUTANTS = [
   { id: 'J', what: 'F14: the free row counts 0 games (the bar is otherwise well formed, so F06 stays green)', snippet: arb(`${GOOD_BAR}<div class="arb-free"><strong>0 games FREE tonight</strong></div>`), red: ['F14'] },
   { id: 'K', what: 'F14: the free row does not read "N games FREE tonight"', snippet: arb(`${GOOD_BAR}<div class="arb-free"><strong>many games FREE tonight</strong></div>`), red: ['F14'] },
 ];
+
+// ── the mutant's script (revision 3) ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// Top frame only, the snippet, then the announcement. The announcement comes AFTER the snippet, so a snippet that throws announces nothing; it is how the harness knows the mutation was applied in a test.
+export function wrapSnippet(id, snippet) {
+  if (!/^[A-Za-z0-9]+$/.test(id)) throw new Error(`mutant id ${JSON.stringify(id)} is not alphanumeric`);
+  const announce = `console.log('${MARK} ${id} applied');`;
+  return `(function(){if(window.top!==window)return;${snippet}\n${announce}})();`;
+}
 
 // ── report reading ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // Playwright's JSON report (v1.61.1, measured 2026-12-04): suites nest (a describe inside a describe is a suite inside a suite); a spec's tests[0].status is expected | unexpected | flaky | skipped.
@@ -96,8 +122,31 @@ export function redReasons(report) {
   }
   return out;
 }
+
+// ── which mutant a test announced (revision 3) ───────────────────────────────────────────────────────────────────────────────────────────────────────
+// The test file forwards the one console line the mutant's script prints once it has run, so it lands in that test's stdout: results[].stdout is [{ text }] (measured 2026-12-04, v1.61.1; an
+// entry may carry a buffer instead of text). Only a line that is exactly the announcement counts. A test that never ran has no results and announced nothing, which notApplied reports
+// for any test that did run.
+const reEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const ANNOUNCEMENT = new RegExp('^' + reEscape(MARK) + ' ([A-Za-z0-9]+) applied$');
+const announced = (text) => text.split('\n').map((l) => l.trim()).map((l) => ANNOUNCEMENT.exec(l)).filter(Boolean).map((m) => m[1]);
+export function appliedIds(report) {
+  const out = new Map();
+  const visit = (s) => {
+    for (const spec of s.specs || []) {
+      const m = /^([FS]\d\d\w?)\b/.exec(spec.title);
+      const t = spec.tests && spec.tests[0];
+      if (!m || !t) continue;
+      const texts = Array.isArray(t.results) ? t.results.flatMap((r) => r.stdout.map((o) => o.text)) : [];
+      out.set(m[1], new Set(texts.filter((x) => typeof x === 'string').flatMap(announced)));
+    }
+    for (const child of s.suites || []) visit(child);
+  };
+  for (const s of report.suites || []) visit(s);
+  return out;
+}
 export function readReport(report) {
-  return { observed: redTests(report), reasons: redReasons(report) };
+  return { observed: redTests(report), reasons: redReasons(report), applied: appliedIds(report) };
 }
 // Red, not declared for this mutant, and not red in the control either: the tests a MISMATCH row is about.
 export function strayReds(declared, observed, controlRed) {
@@ -111,26 +160,17 @@ export function reasonLines(controlRed, reasons) {
   });
 }
 
-// ── injection ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-export function inject(html, snippet, id) {
-  const head = html.indexOf('<head>');
-  const firstScript = html.indexOf('<script');
-  const body = html.indexOf('<body');
-  if (head < 0) throw new Error('no <head> in the page');
-  if (head > 4000 || (firstScript >= 0 && head > firstScript) || (body >= 0 && head > body)) throw new Error(`the first <head> is not the document's head (offset ${head})`);
-  const marker = `/*mutant:${id}*/`;
-  const tag = `<script>${marker}${snippet}</script>`;
-  const at = head + '<head>'.length;
-  const out = html.slice(0, at) + tag + html.slice(at);
-  if (out.split(marker).length !== 2 || out.length !== html.length + tag.length) throw new Error(`the injection of ${id} was not applied exactly once`);
-  return out;
-}
-
 // ── judging ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// observed: Map id -> status for the tests that ran. declared: the ids that must be red. controlRed: the ids red with no edit.
-export function judgeMutant(declared, observed, controlRed) {
+// A test that ran (passed, or red) and did not announce THIS mutant did not run it; a skipped test ran nothing either way.
+export function notApplied(id, observed, applied) {
+  return TESTS.filter((t) => (observed.get(t) === 'red' || observed.get(t) === 'passed') && !(applied.get(t)?.has(id)));
+}
+// observed: Map id -> status for the tests that ran. declared: the ids that must be red. controlRed: the ids red with no edit. id: the mutant's. applied: Map test id -> Set of announced mutant ids.
+export function judgeMutant(declared, observed, controlRed, id, applied) {
   const missing = TESTS.filter((t) => !observed.has(t));
   if (missing.length) return { verdict: 'mismatch', detail: `did not run: ${missing.join(' ')}` };
+  const unapplied = notApplied(id, observed, applied);
+  if (unapplied.length) return { verdict: 'not-applied', detail: `its script was not announced in ${unapplied.join(' ')}, so the page never ran it there` };
   const blocked = declared.filter((t) => controlRed.has(t));
   if (blocked.length) return { verdict: 'not-judged', detail: `red in the control, so a mutant cannot show it catches anything: ${blocked.join(' ')}` };
   const red = TESTS.filter((t) => observed.get(t) === 'red' && !controlRed.has(t));
@@ -138,28 +178,24 @@ export function judgeMutant(declared, observed, controlRed) {
   return { verdict: same ? 'as-declared' : 'mismatch', detail: `red ${red.join(' ') || 'none'} (declared ${declared.join(' ') || 'none'})` };
 }
 
-// ── the copy's server ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// fetchLive(pathAndQuery) -> { status, type, body: Buffer }: the deployed origin's answer for everything but the page itself.
-export function makeServer(getHtml, fetchLive) {
-  const cache = new Map();
-  return http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://x');
-    const send = (status, type, body) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
-    if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'text/plain', 'mutation copy: GET only');
-    if (url.pathname === '/__mutant/404') return send(404, 'text/plain', 'mutant 404');
-    if (url.pathname === '/__mutant/503') return send(503, 'text/plain', 'mutant 503');
-    if (url.pathname === '/' || url.pathname === '/index.html') return send(200, 'text/html; charset=utf-8', getHtml());
-    try {
-      const key = url.pathname + url.search;
-      if (!cache.has(key)) cache.set(key, await fetchLive(key));
-      const r = cache.get(key);
-      return send(r.status, r.type, r.body);
-    } catch (e) {
-      return send(502, 'text/plain', `mutation copy: the deployed origin could not be read: ${String(e && e.message || e).slice(0, 120)}`);
-    }
-  });
+// ── the test file's side of the coupling ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// What field_browser.test.js must carry for this harness to work: it reads both variables, forwards the announcement, and answers every /__mutant path a mutant requests. The runner is the
+// proof that it does; this is the fast feedback before one (a runner run is minutes).
+export function testFileProblems(testSrc, mutants) {
+  const problems = [];
+  const reads = (name) => new RegExp(`process\\.env\\.${name}\\b`).test(testSrc);
+  if (!reads(ENV_MUTANT) || !reads(ENV_SCRIPT)) problems.push(`it does not read both ${ENV_MUTANT} and ${ENV_SCRIPT}`);
+  if (!testSrc.includes(`startsWith('${MARK}')`)) problems.push(`it does not forward the console line that starts with ${MARK}`);
+  const paths = new Set(mutants.flatMap((m) => [...m.snippet.matchAll(/\/__mutant\/\d+/g)].map((x) => x[0])));
+  if (paths.size === 0) problems.push('no mutant requests a /__mutant path, so the route the test file registers answers nothing');
+  for (const p of paths) if (!testSrc.includes(`'${p}'`)) problems.push(`it does not answer ${p}, which a mutant requests`);
+  return problems;
 }
-const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
+// The page this harness records the identity of must be the page the tests load.
+export function liveUrlOf(testSrc) {
+  const m = /const LIVE_URL\s*=\s*'([^']+)';/.exec(testSrc);
+  return m ? m[1] : null;
+}
 
 // ── workflow copy fidelity ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // layer3-mutation.yml's "Commit results" step is a copy of layer-suites-probe.yml's, whose behaviour is proven by outbox/layer-suites-probe-commit-step-proof-2026-12-04.mjs. A copy is
@@ -183,11 +219,11 @@ export function commitStepDrift(proven, copy) {
 }
 
 // ── running ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-function runPlaywright(layer3Url, reportFile) {
+function runPlaywright(id, script, reportFile) {
   return new Promise((resolve) => {
     const grep = `(${TESTS.join('|')}) — `;
     const child = spawn('npx', ['playwright', 'test', TEST_FILE, '--grep', grep, '--reporter=json', '--retries=0'], {
-      env: { ...process.env, LAYER3_URL: layer3Url, PLAYWRIGHT_JSON_OUTPUT_NAME: reportFile }, stdio: ['ignore', 'ignore', 'pipe'],
+      env: { ...process.env, [ENV_MUTANT]: id, [ENV_SCRIPT]: script, PLAYWRIGHT_JSON_OUTPUT_NAME: reportFile }, stdio: ['ignore', 'ignore', 'pipe'],
     });
     let err = '';
     child.stderr.on('data', (d) => { err += String(d); });
@@ -200,25 +236,18 @@ async function runAll({ jsonOut, txtOut }) {
   const html = await res.text();
   if (res.status !== 200 || html.length < 1_000_000 || !html.includes('_fieldDataReady')) throw new Error(`the deployed page is not the app (status ${res.status}, ${html.length} bytes)`);
   const sha = crypto.createHash('sha256').update(html).digest('hex').slice(0, 16);
-  let current = html;
-  const server = makeServer(() => current, async (p) => {
-    const r = await fetch(LIVE_ORIGIN + p);
-    return { status: r.status, type: r.headers.get('content-type') || 'application/octet-stream', body: Buffer.from(await r.arrayBuffer()) };
-  });
-  const port = await listen(server);
-  const url = `http://127.0.0.1:${port}`;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'l3-mut-'));
-  const lines = [`page: ${LIVE_ORIGIN}/ ${html.length} bytes sha256 ${sha}; the copy is served from ${url}; tests under mutation: ${TESTS.join(' ')} (${TESTS.length}); ${MUTANTS.length} mutants and a control, one Playwright run each, retries 0`];
+  const lines = [`page: ${LIVE_ORIGIN}/ ${html.length} bytes sha256 ${sha} (one read, at the start); each mutant is one init script on the deployed page itself; tests under mutation: ${TESTS.join(' ')} (${TESTS.length}); ${MUTANTS.length} mutants and a control, one Playwright run each, retries 0`];
   const rows = [];
 
   const once = async (id, snippet) => {
-    current = snippet === null ? html : inject(html, snippet, id);
     const reportFile = path.join(dir, `${id}.json`);
-    const r = await runPlaywright(url, reportFile);
+    const r = await runPlaywright(id, snippet === null ? '' : wrapSnippet(id, snippet), reportFile);
     if (!fs.existsSync(reportFile)) throw new Error(`${id}: Playwright wrote no report (exit ${r.code}): ${r.err}`);
     return { ...readReport(JSON.parse(fs.readFileSync(reportFile, 'utf8'))), exit: r.code };
   };
   const show = (m) => TESTS.map((t) => `${t} ${m.get(t)}`).join(', ');
+  const announcedBy = (m) => Object.fromEntries([...m].map(([t, s]) => [t, [...s]]));
 
   const control = await once('control', null);
   const controlRed = new Set(TESTS.filter((t) => control.observed.get(t) === 'red'));
@@ -228,21 +257,22 @@ async function runAll({ jsonOut, txtOut }) {
 
   for (const m of MUTANTS) {
     const r = await once(m.id, m.snippet);
-    const j = judgeMutant(m.red, r.observed, controlRed);
-    rows.push({ id: m.id, what: m.what, declared: m.red, verdict: j.verdict, detail: j.detail, statuses: Object.fromEntries(r.observed), reasons: Object.fromEntries(r.reasons), exit: r.exit });
-    lines.push(`${m.id.padEnd(3)} ${j.verdict === 'as-declared' ? 'as declared' : j.verdict === 'not-judged' ? 'NOT JUDGED ' : 'MISMATCH    '} ${m.what}; ${j.detail}; ${show(r.observed)}`);
+    const j = judgeMutant(m.red, r.observed, controlRed, m.id, r.applied);
+    rows.push({ id: m.id, what: m.what, declared: m.red, verdict: j.verdict, detail: j.detail, statuses: Object.fromEntries(r.observed), announced: announcedBy(r.applied), reasons: Object.fromEntries(r.reasons), exit: r.exit });
+    const label = { 'as-declared': 'as declared', 'not-judged': 'NOT JUDGED ', 'not-applied': 'NOT APPLIED', mismatch: 'MISMATCH    ' }[j.verdict];
+    lines.push(`${m.id.padEnd(3)} ${label} ${m.what}; ${j.detail}; ${show(r.observed)}`);
     for (const t of strayReds(m.red, r.observed, controlRed)) lines.push(`      ${m.id} ${t} red, not declared: ${r.reasons.get(t)}`);
   }
-  server.close();
   fs.rmSync(dir, { recursive: true, force: true });
 
   const mut = rows.filter((r) => r.id !== 'control');
   const as = mut.filter((r) => r.verdict === 'as-declared').length;
   const notJudged = mut.filter((r) => r.verdict === 'not-judged').length;
+  const notRun = mut.filter((r) => r.verdict === 'not-applied').length;
   const everyRed = TESTS.map((t) => [t, mut.some((r) => r.verdict === 'as-declared' && r.declared.includes(t))]);
   const skipped = TESTS.filter((t) => control.observed.get(t) === 'skipped');
-  lines.push(`coverage: ${as} of ${mut.length} mutants as declared (${notJudged} not judged); control red: ${[...controlRed].join(' ') || 'none'}; control skipped: ${skipped.join(' ') || 'none'}; tests shown red by at least one as-declared mutant: ${everyRed.filter(([, v]) => v).map(([t]) => t).join(' ') || 'none'} of ${TESTS.join(' ')}`);
-  const ok = as === mut.length && notJudged === 0 && everyRed.every(([, v]) => v);
+  lines.push(`coverage: ${as} of ${mut.length} mutants as declared (${notJudged} not judged, ${notRun} not applied); control red: ${[...controlRed].join(' ') || 'none'}; control skipped: ${skipped.join(' ') || 'none'}; tests shown red by at least one as-declared mutant: ${everyRed.filter(([, v]) => v).map(([t]) => t).join(' ') || 'none'} of ${TESTS.join(' ')}`);
+  const ok = as === mut.length && notJudged === 0 && notRun === 0 && everyRed.every(([, v]) => v);
   console.log(lines.join('\n'));
   if (txtOut) fs.writeFileSync(txtOut, `${lines.join('\n')}\n`);
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ page: { origin: LIVE_ORIGIN, bytes: html.length, sha256_16: sha }, tests: TESTS, rows, coverage: lines[lines.length - 1], ok }, null, 2));
@@ -252,8 +282,15 @@ async function runAll({ jsonOut, txtOut }) {
 // ── self-test ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function selfTest() {
   let failed = 0;
-  const check = (name, cond, detail = '') => { if (!cond) failed += 1; console.log(`${cond ? 'PASS' : 'FAIL'} ${name}${cond || !detail ? '' : `: ${detail}`}`); };
-  const spec = (title, status) => ({ title, tests: [{ status }] });
+  // `cond` is a value or a function. A function is run here, so an exception in it is a FAIL line: the first run of revision 3 of the engine proof (outbox/layer3-mutation-engine-proof-rev3-firstrun-2026-12-04.txt)
+  // found two checks (announcements at every depth, readReport carries) that THREW under an edit, which ended the whole self-test with no FAIL line and hid every check after them.
+  const check = (name, cond, detail = '') => {
+    let ok; let why = detail;
+    try { ok = typeof cond === 'function' ? cond() : cond; } catch (e) { ok = false; why = `threw: ${String((e && e.message) || e).slice(0, 120)}`; }
+    if (!ok) failed += 1;
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok || !why ? '' : `: ${why}`}`);
+  };
+  const spec = (title, status) => ({ title, tests: [{ status, results: [{ status: 'passed', stdout: [] }] }] });
 
   // report reading: nested suites, every status, an id the harness does not use
   const report = { errors: [], suites: [{ title: 'f', specs: [], suites: [{ title: 'Structural', specs: [spec('F02 — a', 'expected'), spec('F03 — b', 'unexpected')], suites: [{ title: 'deep', specs: [spec('F05 — c', 'skipped'), spec('F14 — d', 'flaky')], suites: [] }] }] }] };
@@ -262,40 +299,36 @@ async function selfTest() {
   let threw = false; try { redTests({ errors: [{ message: 'boom' }], suites: [] }); } catch { threw = true; }
   check('redTests refuses a report with a global error', threw);
 
-  // injection
-  const page = '<!doctype html><html><head><meta charset="utf-8"><title>x</title></head><body><script>var a=1;</script></body></html>';
-  const inj = inject(page, 'void 0;', 'T1');
-  check('inject puts the script right after <head> and nothing else changes', inj.startsWith('<!doctype html><html><head><script>/*mutant:T1*/void 0;</script><meta') && inj.replace('<script>/*mutant:T1*/void 0;</script>', '') === page);
-  const refuses = (h) => { try { inject(h, 'x', 'T2'); return false; } catch { return true; } };
-  check('inject refuses a page with no <head>', refuses('<html><body></body></html>'));
-  check('inject refuses a <head> that comes after the first script', refuses('<html><script>var s="<head>"</script><head></head></html>'));
-  check('inject refuses a <head> far down the document', refuses(`<html>${' '.repeat(5000)}<head></head></html>`));
-  const once = inject(page, 'void 0;', 'T3');
-  check('inject refuses to apply the same mutant twice (its marker would be found twice)', (() => { try { inject(once, 'void 0;', 'T3'); return false; } catch { return true; } })());
-
   // judging: every verdict, each constructed
   const all = (over) => { const o = new Map(TESTS.map((t) => [t, 'passed'])); for (const [k, v] of Object.entries(over)) o.set(k, v); return o; };
   const none = new Set();
-  check('judge: exactly the declared tests red is as-declared', judgeMutant(['F02', 'F03'], all({ F02: 'red', F03: 'red' }), none).verdict === 'as-declared');
-  check('judge: an extra red test is a mismatch', judgeMutant(['F02'], all({ F02: 'red', F03: 'red' }), none).verdict === 'mismatch');
-  check('judge: a declared test that stayed green is a mismatch', judgeMutant(['F02', 'F03'], all({ F02: 'red' }), none).verdict === 'mismatch');
-  check('judge: a declared test that SKIPPED caught nothing (mismatch)', judgeMutant(['F14'], all({ F14: 'skipped' }), none).verdict === 'mismatch');
-  check('judge: the no-op mutant (declared nothing) with nothing red is as-declared', judgeMutant([], all({}), none).verdict === 'as-declared');
-  check('judge: a declared test red in the control is NOT JUDGED', judgeMutant(['F02'], all({ F02: 'red' }), new Set(['F02'])).verdict === 'not-judged');
-  check('judge: a test red in the control is not counted against a mutant that does not target it', judgeMutant(['F03'], all({ F02: 'red', F03: 'red' }), new Set(['F02'])).verdict === 'as-declared');
-  check('judge: a different test red instead of the declared one is a mismatch (same count, different set)', judgeMutant(['F02'], all({ F03: 'red' }), none).verdict === 'mismatch');
+  const said = (id) => new Map(TESTS.map((t) => [t, new Set([id])]));
+  const saidExcept = (id, without) => new Map(TESTS.filter((t) => !without.includes(t)).map((t) => [t, new Set([id])]));
+  check('judge: exactly the declared tests red is as-declared', judgeMutant(['F02', 'F03'], all({ F02: 'red', F03: 'red' }), none, 'A', said('A')).verdict === 'as-declared');
+  check('judge: an extra red test is a mismatch', judgeMutant(['F02'], all({ F02: 'red', F03: 'red' }), none, 'A', said('A')).verdict === 'mismatch');
+  check('judge: a declared test that stayed green is a mismatch', judgeMutant(['F02', 'F03'], all({ F02: 'red' }), none, 'A', said('A')).verdict === 'mismatch');
+  check('judge: a declared test that SKIPPED caught nothing (mismatch)', judgeMutant(['F14'], all({ F14: 'skipped' }), none, 'A', said('A')).verdict === 'mismatch');
+  check('judge: the no-op mutant (declared nothing) with nothing red is as-declared', judgeMutant([], all({}), none, 'N0', said('N0')).verdict === 'as-declared');
+  check('judge: a declared test red in the control is NOT JUDGED', judgeMutant(['F02'], all({ F02: 'red' }), new Set(['F02']), 'A', said('A')).verdict === 'not-judged');
+  check('judge: a test red in the control is not counted against a mutant that does not target it', judgeMutant(['F03'], all({ F02: 'red', F03: 'red' }), new Set(['F02']), 'A', said('A')).verdict === 'as-declared');
+  check('judge: a different test red instead of the declared one is a mismatch (same count, different set)', judgeMutant(['F02'], all({ F03: 'red' }), none, 'A', said('A')).verdict === 'mismatch');
   const partial = all({}); partial.delete('F10');
-  check('judge: a test that did not run is a mismatch', judgeMutant([], partial, none).verdict === 'mismatch');
+  check('judge: a test that did not run is a mismatch', judgeMutant([], partial, none, 'N0', said('N0')).verdict === 'mismatch');
+  // revision 3: a mutant the page never ran shows nothing, whatever the tests did
+  check('judge: a passed test that announced nothing means the mutant was not applied', judgeMutant([], all({}), none, 'N0', saidExcept('N0', ['F03'])).verdict === 'not-applied');
+  check('judge: a red test that announced nothing means the mutant was not applied', judgeMutant(['F02'], all({ F02: 'red' }), none, 'A', saidExcept('A', ['F02'])).verdict === 'not-applied');
+  check('judge: a skipped test that announced nothing is not counted as unapplied', judgeMutant([], all({ F05: 'skipped' }), none, 'N0', saidExcept('N0', ['F05'])).verdict === 'as-declared');
+  check('judge: another mutant\'s announcement does not apply this one', judgeMutant([], all({}), none, 'A', said('B')).verdict === 'not-applied');
 
   // why a test is red (added 2026-12-04): the first run's control was red and the harness could say only which tests
-  const failing = (message) => ({ status: 'unexpected', results: [{ status: 'failed', error: { message } }] });
+  const failing = (message) => ({ status: 'unexpected', results: [{ status: 'failed', error: { message }, stdout: [] }] });
   const rspec = (title, t) => ({ title, tests: [t] });
   check('reason: ANSI colour codes are stripped', !/\u001b/.test(reasonOf(failing('Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m)'))) && reasonOf(failing('Error: \u001b[31mx\u001b[39m')) === 'Error: x');
   check('reason: lines are joined with " | " and blank lines dropped', reasonOf(failing('a\n\n  b  \n\nc')) === 'a | b | c', reasonOf(failing('a\n\n  b  \n\nc')));
   const long = reasonOf(failing('x'.repeat(REASON_MAX + 500)));
   check('reason: a long message is cut at REASON_MAX and says so', long.length === REASON_MAX + 1 && long.endsWith('…') && long.startsWith('x'.repeat(REASON_MAX)), `length ${long.length}`);
   check('reason: a red test whose report carries no error message says so, never an empty reason', reasonOf({ status: 'unexpected', results: [] }) === NO_REASON && reasonOf(failing('')) === NO_REASON && reasonOf({ status: 'unexpected' }) === NO_REASON);
-  const rep2 = { errors: [], suites: [{ title: 'f', specs: [rspec('F02 — a', failing('boom 2')), rspec('F04 — b', { status: 'expected', results: [{ status: 'passed' }] })], suites: [{ title: 'deep', specs: [rspec('F06 — c', failing('boom 6')), rspec('F05 — d', { status: 'skipped', results: [{ status: 'skipped' }] }), rspec('F14 — e', { status: 'flaky', results: [{ status: 'failed', error: { message: 'flake' } }, { status: 'passed' }] })], suites: [] }] }] };
+  const rep2 = { errors: [], suites: [{ title: 'f', specs: [rspec('F02 — a', failing('boom 2')), rspec('F04 — b', { status: 'expected', results: [{ status: 'passed', stdout: [] }] })], suites: [{ title: 'deep', specs: [rspec('F06 — c', failing('boom 6')), rspec('F05 — d', { status: 'skipped', results: [{ status: 'skipped', stdout: [] }] }), rspec('F14 — e', { status: 'flaky', results: [{ status: 'failed', error: { message: 'flake' }, stdout: [] }, { status: 'passed', stdout: [] }] })], suites: [] }] }] };
   const rr = redReasons(rep2);
   check('reasons: only red tests have one, at every depth', rr.size === 2 && rr.get('F02') === 'boom 2' && rr.get('F06') === 'boom 6', JSON.stringify([...rr]));
   const stray = strayReds(['F04'], all({ F02: 'red', F03: 'red', F04: 'red' }), new Set(['F02']));
@@ -307,29 +340,54 @@ async function selfTest() {
   const rd = readReport(rep2);
   check('readReport: every red test has a reason (statuses and reasons agree)', [...rd.observed].filter(([, s]) => s === 'red').every(([id]) => rd.reasons.has(id)) && rd.observed.get('F02') === 'red' && rd.reasons.get('F02') === 'boom 2');
 
-  // the copy's server, with the deployed origin stubbed
-  let fetched = 0;
-  const server = makeServer(() => '<html>COPY</html>', async (p) => { fetched += 1; return { status: p === '/gone.js' ? 404 : 200, type: 'application/javascript', body: Buffer.from(`live:${p}`) }; });
-  const port = await listen(server);
-  const get = async (p, method = 'GET') => { const r = await fetch(`http://127.0.0.1:${port}${p}`, { method }); return { status: r.status, text: await r.text() }; };
-  check('server: / and /index.html and /?debug=1 serve the copy', (await get('/')).text === '<html>COPY</html>' && (await get('/index.html')).text === '<html>COPY</html>' && (await get('/?debug=1')).text === '<html>COPY</html>');
-  check('server: /__mutant/404 answers 404 and /__mutant/503 answers 503', (await get('/__mutant/404')).status === 404 && (await get('/__mutant/503')).status === 503);
-  const fetchedBefore = fetched; // counted from here, not from zero: the check above reads / and /index.html, and an edit that breaks THAT one must not also fail this one
-  const sw1 = await get('/sw.js'); const sw2 = await get('/sw.js');
-  check('server: everything else is the deployed origin\'s answer, cached after the first read', sw1.text === 'live:/sw.js' && sw2.text === 'live:/sw.js' && fetched - fetchedBefore === 1, `fetched ${fetched - fetchedBefore}`);
-  check('server: the deployed origin\'s 404 is passed through', (await get('/gone.js')).status === 404);
-  check('server: a POST is refused', (await get('/', 'POST')).status === 405);
-  server.close();
-  const down = makeServer(() => '', async () => { throw new Error('unreachable'); });
-  const p2 = await listen(down);
-  const r2 = await fetch(`http://127.0.0.1:${p2}/x.js`);
-  check('server: an unreachable deployed origin is a 502, not a hang or a 200', r2.status === 502);
-  down.close();
+  // which mutant a test announced (revision 3)
+  const line = (id) => ({ text: `${MARK} ${id} applied\n` });
+  const aspec = (title, status, stdout) => ({ title, tests: [{ status, results: [{ status: 'passed', stdout }] }] });
+  const repA = { errors: [], suites: [{ title: 'f', specs: [aspec('F02 — a', 'expected', [line('X')])], suites: [{ title: 'deep', specs: [aspec('F06 — c', 'expected', [{ text: 'noise\n' }, line('X'), line('Y')]), aspec('F05 — d', 'skipped', [])], suites: [] }] }] };
+  check('announcements: read from each test\'s output at every depth', () => {
+    const ap = appliedIds(repA);
+    return ap.get('F02').has('X') && ap.get('F06').has('X') && ap.get('F06').has('Y') && ap.get('F05').size === 0 && ap.size === 3;
+  });
+  const noisy = [{ text: `${MARK} X applied and more\n` }, { text: `noise ${MARK} X applied\n` }, { text: `${MARK} X\n` }, { text: `${MARK} applied\n` }, { buffer: 'YWJj' }, { text: `  ${MARK} Z applied  \n${MARK} W applied\n` }];
+  check('announcements: only a line that is exactly the announcement counts', () => [...appliedIds({ errors: [], suites: [{ title: 'f', specs: [aspec('F02 — a', 'expected', noisy)], suites: [] }] }).get('F02')].sort().join(',') === 'W,Z');
+  check('readReport: carries what each test announced', () => {
+    const rdA = readReport({ errors: [], suites: [{ title: 'f', specs: [aspec('F06 — c', 'expected', [line('X')])], suites: [] }] });
+    return rdA.applied.get('F06').has('X') && rdA.observed.get('F06') === 'passed';
+  });
+
+  // the mutant's script, run the way a browser runs it: in a context that has a window, and a console that records
+  const runScript = (script, win) => { const logs = []; let threw = false; try { vm.runInNewContext(script, { window: win, console: { log: (x) => logs.push(x) } }); } catch { threw = true; } return { logs, threw }; };
+  const topWin = {}; topWin.top = topWin;
+  check('wrapSnippet: runs the snippet, then announces the mutant exactly once', () => {
+    const r = runScript(wrapSnippet('T1', 'window.ran=1;'), topWin);
+    return !r.threw && r.logs.length === 1 && r.logs[0] === `${MARK} T1 applied` && topWin.ran === 1;
+  });
+  check('wrapSnippet: a frame that is not the top runs nothing and announces nothing', () => {
+    const subWin = { top: {} };
+    const r = runScript(wrapSnippet('T2', 'window.ran=1;'), subWin);
+    return !r.threw && r.logs.length === 0 && subWin.ran === undefined;
+  });
+  check('wrapSnippet: a snippet that throws announces nothing', () => {
+    const r = runScript(wrapSnippet('T3', "throw new Error('x');"), topWin);
+    return r.threw && r.logs.length === 0;
+  });
+  const refusesId = (id) => { try { wrapSnippet(id, 'void 0;'); return false; } catch { return true; } };
+  check('wrapSnippet: refuses an id that is not alphanumeric', () => refusesId('a-b') && refusesId('') && refusesId("x');evil('") && !refusesId('K'));
+
+  // the test file's side of the coupling (only where the file exists: the self-test also runs from a tree without it)
+  if (fs.existsSync(TEST_FILE)) {
+    const src = fs.readFileSync(TEST_FILE, 'utf8');
+    const problems = testFileProblems(src, MUTANTS);
+    check('test file: carries what the harness needs (reads both variables, forwards the announcement, answers the paths the mutants request)', problems.length === 0, problems.join('; '));
+    check('test file: LIVE_URL is the origin this harness records', () => liveUrlOf(src) === LIVE_ORIGIN, `${liveUrlOf(src)} against ${LIVE_ORIGIN}`);
+  }
+  check('test file: a file with none of it is reported once per missing part', () => testFileProblems('', MUTANTS).length === 4, JSON.stringify(testFileProblems('', MUTANTS)));
+  check('test file: LIVE_URL is read from its constant and from nothing else', () => liveUrlOf("const LIVE_URL    = 'https://a.example';\nconst OTHER = 'https://b.example';") === 'https://a.example' && liveUrlOf("const OTHER = 'https://b.example';") === null);
 
   // the mutants' own shape
   check('mutants: ids are unique and every declared red test is one of the seven', new Set(MUTANTS.map((x) => x.id)).size === MUTANTS.length && MUTANTS.every((x) => x.red.every((t) => TESTS.includes(t))));
   check('mutants: every one of the seven tests is declared red by at least one mutant', TESTS.every((t) => MUTANTS.some((x) => x.red.includes(t))));
-  check('mutants: every snippet injects (applied exactly once)', MUTANTS.every((x) => { try { inject(page, x.snippet, x.id); return true; } catch { return false; } }));
+  check('mutants: every snippet wraps into a script that parses', () => MUTANTS.every((x) => { try { new vm.Script(wrapSnippet(x.id, x.snippet)); return true; } catch { return false; } }));
 
   // workflow copy fidelity (only where both workflow files exist: the self-test also runs from a tree without the new one)
   const provenFile = '.github/workflows/layer-suites-probe.yml';

@@ -28,9 +28,21 @@
 // `(t.results || [])[0]` in reasonOf (a new `|| []` beside a `.results` read, 14 sites against a baseline of 13). It was rewritten by code, not baselined: optional chaining, and an absence
 // that is STATED (NO_REASON) rather than collapsed. E25's anchor lost its trailing `;` with the rewrite (the join now sits inside a ternary); its declared set did not change.
 //
+// REVISION 3 (2026-12-04, after run 47286122151's recorded reasons showed the copy's 127.0.0.1 origin was what turned the control red): the harness no longer serves a copy of the page. A mutant
+// is one init script on the deployed page (wrapSnippet), the test file forwards its announcement to stdout (appliedIds), a mutant a test did not announce is NOT APPLIED (notApplied, judgeMutant),
+// and the test file's side of that coupling is checked as text (testFileProblems, liveUrlOf). E8 to E14 and E19 to E22 proved inject and makeServer and were DELETED with them (their anchors no
+// longer exist). E2 and E18 each gained one failing check (the new 'a skipped test that announced nothing is not counted as unapplied' declares nothing red with F05 skipped, so it reads as a
+// mismatch under E2 and not as as-declared under E18); E36's anchor was extended and its declared set is unchanged. E38 to E64 and their declared sets were written BEFORE the first run of this
+// revision, from what each check asserts; the run's files are outbox/layer3-mutation-engine-proof-rev3-firstrun-2026-12-04.{txt,json}. FIRST RUN OF THE REVISION: 51 of 53 as declared; E43 and E51 each
+// declared one failing check and NONE failed, with the self-test's exit status 1. Investigated, not re-declared on sight: under each edit the check's own expression THREW (`ap.get('F06')` is
+// undefined once nested suites are not read; `rdA.applied.get('F06')` is undefined once the announcements are dropped), which ended the whole self-test with no FAIL line and hid every check after it.
+// The declarations were right and the CHECKS were wrong in form: check() now takes a function and reports an exception as a FAIL line, the new checks are written as functions, and this proof prints
+// `[the self-test CRASHED ...]` when a mutated self-test exits non-zero with no FAIL line. The second run is outbox/layer3-mutation-engine-proof-rev3-secondrun-2026-12-04.{txt,json}.
+//
 // NOT covered, stated so the gap is not inferred away (Rule 91): runAll (the control, the eleven mutants and the Playwright runs; it needs a runner, and the runner's result is its proof),
-// including how runAll prints and stores what these functions return (reasonLines and strayReds lines, the `reasons` field of each row): the next runner run shows it,
-// runPlaywright, listen, and the literal text of the mutants' snippets (what each snippet makes the page do is what the runner run shows, not this).
+// including how runAll prints and stores what these functions return (reasonLines and strayReds lines, the `reasons` and `announced` fields of each row, the NOT APPLIED label): the next runner run
+// shows it, runPlaywright and the environment it hands the test file, and the literal text of the mutants' snippets (what each snippet makes the page do is what a runner run shows, not this).
+// The test file's registration is checked here only as TEXT: that it WORKS in a browser (init script, route, forward) is shown by a run, not by this proof.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -57,27 +69,16 @@ const nameOf = (key) => {
 
 const MUTANTS = [
   { id: 'E1', what: 'judge: a declared test that is red in the control is no longer blocked', from: 'const blocked = declared.filter((t) => controlRed.has(t));', to: 'const blocked = [];', fails: ['a declared test red in the control is NOT JUDGED'] },
-  { id: 'E2', what: 'judge: a skipped test counts as red', from: "observed.get(t) === 'red' && !controlRed.has(t));", to: "(observed.get(t) === 'red' || observed.get(t) === 'skipped') && !controlRed.has(t));", fails: ['SKIPPED caught nothing'] },
+  { id: 'E2', what: 'judge: a skipped test counts as red', from: "observed.get(t) === 'red' && !controlRed.has(t));", to: "(observed.get(t) === 'red' || observed.get(t) === 'skipped') && !controlRed.has(t));", fails: ['SKIPPED caught nothing', 'a skipped test that announced nothing is not counted as unapplied'] }, // the second name added at revision 3: that check declares nothing red and has F05 skipped, so under E2 it reads as a mismatch
   { id: 'E3', what: 'judge: an extra red test is no longer a mismatch', from: 'const same = red.length === declared.length && declared.every((t) => red.includes(t));', to: 'const same = declared.every((t) => red.includes(t));', fails: ['an extra red test is a mismatch'] },
   { id: 'E4', what: 'judge: a test that did not run is no longer a mismatch', from: "  if (missing.length) return { verdict: 'mismatch', detail: `did not run: ${missing.join(' ')}` };\n", to: '', fails: ['a test that did not run is a mismatch'] },
   { id: 'E5', what: 'redTests: does not descend into nested suites', from: '    for (const x of s.suites || []) walk(x);\n', to: '', fails: ['redTests reads specs at every depth'] },
   { id: 'E6', what: "redTests: 'unexpected' reads as passed", from: "unexpected: 'red'", to: "unexpected: 'passed'", fails: ['redTests reads specs at every depth', 'every red test has a reason'] }, // the second name added at revision 2, see the header
   { id: 'E7', what: 'redTests: a global error in the report is ignored', from: 'report.errors.length > 0', to: 'report.errors.length > 99', fails: ['redTests refuses a report with a global error'] },
-  { id: 'E8', what: 'inject: the applied-exactly-once guard is gone', from: 'if (out.split(marker).length !== 2 || out.length !== html.length + tag.length) throw', to: 'if (false) throw', fails: ['same mutant twice'] },
-  { id: 'E9', what: 'inject: a <head> after the first script is accepted', from: '(firstScript >= 0 && head > firstScript) || ', to: '', fails: ['comes after the first script'] },
-  { id: 'E10', what: 'inject: a <head> far down the document is accepted', from: 'head > 4000 || ', to: '', fails: ['far down the document'] },
-  { id: 'E11', what: 'server: /__mutant/503 answers 200', from: "return send(503, 'text/plain', 'mutant 503');", to: "return send(200, 'text/plain', 'mutant 503');", fails: ['/__mutant/404 answers 404 and /__mutant/503 answers 503'] },
-  { id: 'E12', what: 'server: a POST is accepted', from: "    if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'text/plain', 'mutation copy: GET only');\n", to: '', fails: ['a POST is refused'] },
-  { id: 'E13', what: "server: the deployed origin's answer is not cached", from: 'if (!cache.has(key)) cache.set(key, await fetchLive(key));', to: 'cache.set(key, await fetchLive(key));', fails: ['cached after the first read'] },
-  { id: 'E14', what: 'server: an unreachable deployed origin answers 200', from: "return send(502, 'text/plain', ", to: "return send(200, 'text/plain', ", fails: ['an unreachable deployed origin is a 502'] },
   { id: 'E15', what: "commitStepDrift: the git add line is not set aside before comparing", from: "const norm = (t) => t.split('\\n').filter((l) => !/^\\s*git add /.test(l)).join('\\n');", to: 'const norm = (t) => t;', fails: ['the commit step is the proven one with its own git add line', 'an identical step with the right git add line is clean', 'whose git add line names other files is reported'] },
   { id: 'E16', what: 'commitStepDrift: a differing step is no longer reported', from: "if (norm(proven) !== norm(copy)) problems.push('the commit step differs from the proven one beyond its git add line');", to: '', fails: ['a copy that differs from the proven step is reported'] },
   { id: 'E17', what: "commitStepDrift: the git add line's file names are no longer checked", from: "else if (!/outbox\\/layer3-mutation-result-\\*\\.json/.test(addLines[0]) || !/outbox\\/layer3-mutation-result-\\*\\.txt/.test(addLines[0])) problems.push(", to: 'else if (false) problems.push(', fails: ['whose git add line names other files is reported'] },
-  { id: 'E18', what: 'judge: nothing is ever as declared', from: "verdict: same ? 'as-declared' : 'mismatch'", to: "verdict: 'mismatch'", fails: ['exactly the declared tests red is as-declared', 'the no-op mutant (declared nothing) with nothing red is as-declared', 'is not counted against a mutant that does not target it'] },
-  { id: 'E19', what: 'server: / is no longer the copy', from: "if (url.pathname === '/' || url.pathname === '/index.html') return send(", to: "if (url.pathname === '/index.html') return send(", fails: ['/ and /index.html and /?debug=1 serve the copy'] },
-  { id: 'E20', what: "server: the deployed origin's status is not passed through", from: 'return send(r.status, r.type, r.body);', to: 'return send(200, r.type, r.body);', fails: ["the deployed origin's 404 is passed through"] },
-  { id: 'E21', what: 'inject: the script goes at the start of <head>, not after the tag', from: "const at = head + '<head>'.length;", to: 'const at = head;', fails: ['puts the script right after <head> and nothing else changes'] },
-  { id: 'E22', what: 'inject: a page with no <head> is accepted', from: "if (head < 0) throw new Error('no <head> in the page');", to: '', fails: ['refuses a page with no <head>'] },
+  { id: 'E18', what: 'judge: nothing is ever as declared', from: "verdict: same ? 'as-declared' : 'mismatch'", to: "verdict: 'mismatch'", fails: ['exactly the declared tests red is as-declared', 'the no-op mutant (declared nothing) with nothing red is as-declared', 'is not counted against a mutant that does not target it', 'a skipped test that announced nothing is not counted as unapplied'] }, // the fourth name added at revision 3: that check expects as-declared
   { id: 'E23', what: 'judge: the same number of red tests is enough (the set is not compared)', from: 'const same = red.length === declared.length && declared.every((t) => red.includes(t));', to: 'const same = red.length === declared.length;', fails: ['a different test red instead of the declared one is a mismatch'] },
   // REVISION 2 (2026-12-04): the reasons a red test is red (reasonOf, redReasons, strayReds, reasonLines, readReport), added after run 47284449997's control was red and the harness could not
   // say why. E24 to E36 and their declared sets were written BEFORE the first run of this revision; the run's files are outbox/layer3-mutation-engine-proof-rev2-firstrun-2026-12-04.{txt,json}.
@@ -93,10 +94,45 @@ const MUTANTS = [
   { id: 'E33', what: 'strayReds: a declared test still counts', from: '!declared.includes(t) && !controlRed.has(t)', to: '!controlRed.has(t)', fails: ['stray:'] },
   { id: 'E34', what: "reasonLines: the control's lines come in the Set's order, not TESTS order", from: 'return TESTS.filter((t) => controlRed.has(t)).map((t) => {', to: 'return [...controlRed].map((t) => {', fails: ['control lines'] },
   { id: 'E35', what: 'reasonLines: a red test with no reason is no longer an error', from: 'if (!reasons.has(t)) throw new Error(', to: 'if (false) throw new Error(', fails: ['control lines'] },
-  { id: 'E36', what: 'readReport: the reasons are dropped', from: 'return { observed: redTests(report), reasons: redReasons(report) };', to: 'return { observed: redTests(report), reasons: new Map() };', fails: ['every red test has a reason'] },
+  { id: 'E36', what: 'readReport: the reasons are dropped', from: 'return { observed: redTests(report), reasons: redReasons(report), applied: appliedIds(report) };', to: 'return { observed: redTests(report), reasons: new Map(), applied: appliedIds(report) };', fails: ['every red test has a reason'] }, // anchor extended at revision 3 (readReport also returns what each test announced); the declared set is unchanged
   // E37 is declared at the same revision for a check the earlier proof never saw failing ('a declared test that stayed green is a mismatch'): the mirror of E3 (a missing red test is not compared).
   // Declared from the mechanism before the second run: with only "every red test is declared" compared, a declared test that stayed green reads as declared, and so does a declared test that skipped.
   { id: 'E37', what: 'judge: a declared test that stayed green (or skipped) is no longer a mismatch', from: 'const same = red.length === declared.length && declared.every((t) => red.includes(t));', to: 'const same = red.every((t) => declared.includes(t));', fails: ['a declared test that stayed green is a mismatch', 'SKIPPED caught nothing'] },
+  // REVISION 3 (2026-12-04): E38 to E64, declared before the first run of the revision. Each `fails` names the checks that must fail and nothing else may; the derivation is in the comment above each group.
+  // notApplied / judgeMutant. The checks: 'a passed test that announced nothing' (F03 passed, no announcement, declared nothing), 'a red test that announced nothing' (F02 red, no announcement, declared F02),
+  // 'a skipped test that announced nothing is not counted' (F05 skipped, no announcement, declared nothing: as-declared), "another mutant's announcement" (every test passed, announcements name B, the mutant is A).
+  { id: 'E38', what: 'judge: a mutant the page never ran is no longer reported', from: 'if (unapplied.length) return {', to: 'if (false) return {', fails: ['a passed test that announced nothing', 'a red test that announced nothing', "another mutant's announcement"] },
+  { id: 'E39', what: 'notApplied: a skipped test is required to announce', from: "(observed.get(t) === 'red' || observed.get(t) === 'passed')", to: 'observed.get(t) !== undefined', fails: ['a skipped test that announced nothing is not counted as unapplied'] },
+  { id: 'E40', what: 'notApplied: the announced id is not compared (any announcement will do)', from: '!(applied.get(t)?.has(id))', to: '!(applied.get(t)?.size > 0)', fails: ["another mutant's announcement"] },
+  { id: 'E41', what: 'notApplied: a passed test is not required to announce', from: "(observed.get(t) === 'red' || observed.get(t) === 'passed')", to: "observed.get(t) === 'red'", fails: ['a passed test that announced nothing', "another mutant's announcement"] },
+  { id: 'E42', what: 'notApplied: a red test is not required to announce', from: "(observed.get(t) === 'red' || observed.get(t) === 'passed')", to: "observed.get(t) === 'passed'", fails: ['a red test that announced nothing'] },
+  // appliedIds. Its checks read a nested report ('at every depth') and a flat one of noisy output lines ('only a line that is exactly the announcement counts'); 'readReport: carries' reads a flat report.
+  { id: 'E43', what: 'appliedIds: does not descend into nested suites', from: '    for (const child of s.suites || []) visit(child);\n', to: '', fails: ["announcements: read from each test's output at every depth"] },
+  { id: 'E44', what: 'announcements: a line may have anything before the marker', from: "new RegExp('^' + reEscape(MARK)", to: "new RegExp('' + reEscape(MARK)", fails: ['only a line that is exactly the announcement counts'] },
+  { id: 'E45', what: 'appliedIds: an output entry with no text (a buffer) is not skipped', from: "texts.filter((x) => typeof x === 'string')", to: 'texts', fails: ['only a line that is exactly the announcement counts'] },
+  { id: 'E62', what: 'announcements: the marker (it holds [ and ]) is not escaped for the regular expression', from: "new RegExp('^' + reEscape(MARK)", to: "new RegExp('^' + MARK", fails: ["announcements: read from each test's output at every depth", 'only a line that is exactly the announcement counts', 'readReport: carries what each test announced'] },
+  // wrapSnippet, run in a vm context the way a browser runs an init script.
+  { id: 'E46', what: 'wrapSnippet: the top-frame guard is gone', from: 'if(window.top!==window)return;', to: '', fails: ['a frame that is not the top runs nothing and announces nothing'] },
+  { id: 'E47', what: 'wrapSnippet: announces before the snippet runs', from: '${snippet}\\n${announce}', to: '${announce}\\n${snippet}', fails: ['a snippet that throws announces nothing'] },
+  { id: 'E48', what: 'wrapSnippet: the announcement does not name the mutant', from: "console.log('${MARK} ${id} applied');", to: "console.log('${MARK} applied');", fails: ['runs the snippet, then announces the mutant exactly once'] },
+  { id: 'E49', what: 'wrapSnippet: the id is not checked', from: 'if (!/^[A-Za-z0-9]+$/.test(id)) throw new Error(', to: 'if (false) throw new Error(', fails: ['refuses an id that is not alphanumeric'] },
+  { id: 'E50', what: 'wrapSnippet: the snippet is not part of the script', from: '${snippet}\\n${announce}', to: '\\n${announce}', fails: ['runs the snippet, then announces the mutant exactly once', 'a snippet that throws announces nothing'] },
+  { id: 'E51', what: 'readReport: what each test announced is dropped', from: 'applied: appliedIds(report) };', to: 'applied: new Map() };', fails: ['readReport: carries what each test announced'] },
+  // The test file's side of the coupling. 'carries what the harness needs' reads the real field_browser.test.js; 'a file with none of it' feeds an empty file and expects 4 problems (the variables 1,
+  // the forward 1, the two /__mutant paths 2); 'LIVE_URL is the origin' reads the real file; 'LIVE_URL is read from its constant' feeds two synthetic constants.
+  { id: 'E52', what: 'testFileProblems: the two variables are not checked', from: 'if (!reads(ENV_MUTANT) || !reads(ENV_SCRIPT)) problems.push(', to: 'if (false) problems.push(', fails: ['a file with none of it is reported once per missing part'] },
+  { id: 'E53', what: 'testFileProblems: the forwarded announcement is not checked', from: "if (!testSrc.includes(`startsWith('${MARK}')`)) problems.push(", to: 'if (false) problems.push(', fails: ['a file with none of it is reported once per missing part'] },
+  { id: 'E54', what: 'testFileProblems: the answered paths are not checked', from: "for (const p of paths) if (!testSrc.includes(`'${p}'`)) problems.push(", to: "for (const p of []) if (!testSrc.includes(`'${p}'`)) problems.push(", fails: ['a file with none of it is reported once per missing part'] },
+  { id: 'E55', what: 'testFileProblems: the /__mutant path pattern finds nothing (the vacuity guard then fires)', from: '/\\/__mutant\\/\\d+/g', to: '/\\/__mutant\\/\\d{9}/g', fails: ['carries what the harness needs', 'a file with none of it is reported once per missing part'] },
+  { id: 'E56', what: 'the variable the script travels in is renamed on this side only', from: "export const ENV_SCRIPT = 'LAYER3_MUTANT_SCRIPT';", to: "export const ENV_SCRIPT = 'LAYER3_MUTANT_JS';", fails: ['carries what the harness needs'] },
+  { id: 'E57', what: 'the announcement marker is renamed on this side only', from: "export const MARK = '[layer3-mutant]';", to: "export const MARK = '[layer3-mutant-x]';", fails: ['carries what the harness needs'] },
+  { id: 'E58', what: 'the 503 mutant requests a path the test file does not answer', from: `"fetch('/__mutant/503').catch(function(){});"`, to: `"fetch('/__mutant/504').catch(function(){});"`, fails: ['carries what the harness needs'] },
+  { id: 'E59', what: 'the origin this harness records is another host', from: "export const LIVE_ORIGIN = 'https://jubilant-bassoon.jeffunglesbee.workers.dev';", to: "export const LIVE_ORIGIN = 'https://jubilant-bassoon.example.workers.dev';", fails: ['LIVE_URL is the origin this harness records'] },
+  { id: 'E60', what: 'liveUrlOf reads another constant', from: '/const LIVE_URL', to: '/const LIVE_URI', fails: ['LIVE_URL is the origin this harness records', 'LIVE_URL is read from its constant and from nothing else'] },
+  // The mutants' own shape. The two declaration guards had never been seen failing.
+  { id: 'E61', what: 'a snippet that does not parse', from: "snippet: 'void 0;', red: []", to: "snippet: 'void 0;{', red: []", fails: ['every snippet wraps into a script that parses'] },
+  { id: 'E63', what: 'two mutants share an id', from: "{ id: 'B', what:", to: "{ id: 'A', what:", fails: ['ids are unique and every declared red test is one of the seven'] },
+  { id: 'E64', what: 'no mutant declares F05 red', from: "red: ['F05'] }", to: 'red: [] }', fails: ['every one of the seven tests is declared red by at least one mutant'] },
 ];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'l3-engine-'));
@@ -115,12 +151,12 @@ for (const m of MUTANTS) {
   const observed = [...new Set(r.failRaw.map((l) => control.pass.find((n) => l === n || l.startsWith(`${n}: `)) || `UNMATCHED ${l}`))].sort();
   const asDeclared = JSON.stringify(observed) === JSON.stringify(declared);
   if (!asDeclared) ok = false;
-  rows.push({ id: m.id, what: m.what, declared, observed, exit: r.exit, asDeclared });
+  rows.push({ id: m.id, what: m.what, declared, observed, exit: r.exit, crashed: r.exit !== 0 && r.failRaw.length === 0, asDeclared });
 }
 fs.rmSync(tmp, { recursive: true, force: true });
 
 const lines = [`control: the unedited self-test passes ${control.pass.length} of ${control.pass.length} checks`];
-for (const r of rows) lines.push(`${r.id.padEnd(3)} ${r.asDeclared ? 'as declared' : 'MISMATCH   '} ${r.what}; failed ${r.observed.length} check(s): ${r.observed.map((x) => `"${x.slice(0, 60)}"`).join(', ') || 'none'}${r.asDeclared ? '' : ` (declared ${r.declared.length}: ${r.declared.map((x) => `"${x.slice(0, 60)}"`).join(', ')})`}`);
+for (const r of rows) lines.push(`${r.id.padEnd(3)} ${r.asDeclared ? 'as declared' : 'MISMATCH   '} ${r.what}; failed ${r.observed.length} check(s): ${r.observed.map((x) => `"${x.slice(0, 60)}"`).join(', ') || 'none'}${r.crashed ? ` [the self-test CRASHED: exit ${r.exit} and no check printed FAIL]` : ''}${r.asDeclared ? '' : ` (declared ${r.declared.length}: ${r.declared.map((x) => `"${x.slice(0, 60)}"`).join(', ')})`}`);
 const killed = new Set(rows.filter((r) => r.asDeclared).flatMap((r) => r.observed));
 lines.push(`coverage: ${rows.filter((r) => r.asDeclared).length} of ${rows.length} engine mutants failed exactly the declared checks; ${killed.size} of ${control.pass.length} self-test checks were seen failing at least once`);
 console.log(lines.join('\n'));
