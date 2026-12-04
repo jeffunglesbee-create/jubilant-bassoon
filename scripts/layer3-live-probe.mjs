@@ -25,6 +25,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const LIVE_URL = process.env.PROBE_LIVE_URL || 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
+// The relay's football-data proxy: the path whose requests the dom probe follows from request to outcome (see domCase).
+const FD_TRACE = /\/fd\//;
 
 // The viewports of the 17 tests. P3 is measured at DPR 1 (what browser.newPage() gives the tests as written) and at DPR 3
 // (what getPhoneCapability() needs for 'phone-large': w >= 414 && dpr >= 3).
@@ -98,8 +100,19 @@ async function domCase(browser, c) {
   const ctx = await browser.newContext({ viewport: { width: c.w, height: c.h }, deviceScaleFactor: c.dpr });
   const page = await ctx.newPage();
   const out = { id: c.id, viewport: { w: c.w, h: c.h, dpr: c.dpr }, ok: false };
+  // 2026-12-04: what a field error's text cannot say is WHEN and AGAINST WHAT. Run 47238625528 found scores:fetch-fd-soccer "Failed to fetch" in six of the
+  // seven loads, and none in the attribution loads, which stop looking sooner. So: every request to FD_TRACE with each outcome and its time since navigation
+  // began, every console error line (a blocked cross-origin read logs one with its reason, a failed network request does not), and each field error's own
+  // time. F04 reads the list 2 s after the ready sentinel; the facts below are read after the first card and 3 s more.
+  const t0 = Date.now();
+  const at = () => Date.now() - t0;
+  const fdTrace = [];
+  const consoleErrors = [];
+  page.on('request', (r) => { if (FD_TRACE.test(r.url())) fdTrace.push({ ev: 'request', at: at(), url: r.url().slice(0, 200) }); });
+  page.on('response', (r) => { if (FD_TRACE.test(r.url())) fdTrace.push({ ev: 'response', at: at(), status: r.status(), url: r.url().slice(0, 200) }); });
+  page.on('requestfailed', (r) => { if (FD_TRACE.test(r.url())) fdTrace.push({ ev: 'failed', at: at(), error: (r.failure() && r.failure().errorText) || 'unknown', url: r.url().slice(0, 200) }); });
+  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push({ at: at(), text: m.text().slice(0, 240), url: m.location().url || '' }); });
   try {
-    const t0 = Date.now();
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
     try { await page.waitForFunction(() => !!window._fieldDataReady, { timeout: 20000 }); out.dataReadyMs = Date.now() - t0; } catch { out.dataReadyMs = null; }
     try { await page.waitForSelector('.game-card', { timeout: 12000 }); out.firstCardMs = Date.now() - t0; } catch { out.firstCardMs = null; }
@@ -154,7 +167,7 @@ async function domCase(browser, c) {
         otw: { banner: !!q('#otw-banner'), bannerDisplay: cs(q('#otw-banner'), 'display'), watchBtn: qa('.otw-watch-btn').length },
         fieldErrors: (window._fieldErrors || []).length,
         // what they are (captureFieldError's entry is { fn, err, ts }): F04 asserts the list is empty after 2 s, the probe waits longer
-        fieldErrorsDetail: (window._fieldErrors || []).slice(0, 8).map((e) => ({ fn: String(e.fn).slice(0, 80), err: String(e.err).slice(0, 160) })),
+        fieldErrorsDetail: (window._fieldErrors || []).slice(0, 8).map((e) => ({ fn: String(e.fn).slice(0, 80), err: String(e.err).slice(0, 160), atMs: Math.round(e.ts - performance.timeOrigin) })),
         // bare `typeof name`, as the tests write it: an undeclared name reads 'undefined' and does not throw
         pageGlobals: {
           resolveGameBroadcast: typeof resolveGameBroadcast, buildArbitrageReport: typeof buildArbitrageReport, renderArbitrageBar: typeof renderArbitrageBar,
@@ -204,6 +217,8 @@ async function domCase(browser, c) {
   } catch (e) {
     out.error = String(e && e.message || e).split('\n')[0].slice(0, 300);
   } finally {
+    out.fdTrace = fdTrace;
+    out.consoleErrors = consoleErrors.slice(0, 40);
     await ctx.close();
   }
   return out;
