@@ -1,0 +1,32 @@
+control  AS-DECLARED  the file as it is
+         declared: (none fail)    observed: (none fail)
+         smoke: ── Results: 1185 passed, 0 failed ──────────────
+P        AS-DECLARED  the gate line removed
+         declared: D1    observed: D1
+         smoke: ── Results: 1184 passed, 1 failed ──────────────
+Q        AS-DECLARED  the flag's value in the source becomes true
+         declared: D1    observed: D1
+         smoke: ── Results: 1184 passed, 1 failed ──────────────
+R        AS-DECLARED  the gate sits after the sessions request
+         declared: D1    observed: D1
+         smoke: ── Results: 1184 passed, 1 failed ──────────────
+T        AS-DECLARED  the gate is inverted
+         declared: D1 D2 D3    observed: D1 D2 D3
+         smoke: ── Results: 1182 passed, 3 failed ──────────────
+U        AS-DECLARED  the gate names an identifier that does not exist
+         declared: D1 D2 D3    observed: D1 D2 D3
+         smoke: ── Results: 1182 passed, 3 failed ──────────────
+W        AS-DECLARED  the flag's value becomes the truthy string 'false'
+         declared: D1    observed: D1
+         smoke: ── Results: 1184 passed, 1 failed ──────────────
+X        AS-DECLARED  an ungated fetch of OPENF1_BASE is added just before the boot call
+         declared: census    observed: census
+         smoke: ── Results: 1184 passed, 1 failed ──────────────
+X2       AS-DECLARED  an ungated fetchOpenF1CurrentSession() is added just before the boot call
+         declared: census    observed: census
+         smoke: ── Results: 1184 passed, 1 failed ──────────────
+Y        AS-DECLARED  the flag declaration removed
+         declared: D1 D2 D3 coverage    observed: D1 D2 D3 coverage
+         smoke: ── Results: 1181 passed, 4 failed ──────────────
+
+coverage: 10 variants (1 control, 9 mutants), each a full run of smoke.js on an edited copy of index.html; 10 of 10 as declared; anchors unique and applied: 9 of 9

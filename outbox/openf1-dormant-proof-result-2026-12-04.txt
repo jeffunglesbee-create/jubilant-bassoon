@@ -1,0 +1,13 @@
+before load 1: ready=true, 1 request(s) to api.openf1.org [404] /v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint
+before load 2: ready=true, 1 request(s) to api.openf1.org [404] /v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint
+before load 3: ready=true, 1 request(s) to api.openf1.org [404] /v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint
+after load 1: ready=true, 0 request(s) to api.openf1.org []
+after load 2: ready=true, 0 request(s) to api.openf1.org []
+after load 3: ready=true, 0 request(s) to api.openf1.org []
+PASS  BEFORE (the control): 1 request to api.openf1.org per load in 3 of 3 loads
+PASS  BEFORE: that request is the sessions query, in 3 of 3 loads
+PASS  AFTER: 0 requests to api.openf1.org in 3 of 3 loads
+PASS  BOTH: the page reached the ready sentinel in every load (6 of 6)
+
+coverage: 3 loads of the page built from b3ae3286 (b3ae3286) and 3 of the page built from the working tree, 4 checks, 4 passed
+proof exit=0 at 2026-12-04T10:24:11Z

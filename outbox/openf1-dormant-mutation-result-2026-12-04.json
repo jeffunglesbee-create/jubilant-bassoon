@@ -1,0 +1,147 @@
+{
+ "verified": "2026-12-04",
+ "method": "smoke.js on edited copies of index.html; the failing A756 assertion ids read from its own output",
+ "coverage": "coverage: 10 variants (1 control, 9 mutants), each a full run of smoke.js on an edited copy of index.html; 10 of 10 as declared; anchors unique and applied: 9 of 9",
+ "rows": [
+  {
+   "id": "control",
+   "what": "the file as it is",
+   "declared": [],
+   "observed": [],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1185 passed, 0 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P",
+   "what": "the gate line removed",
+   "declared": [
+    "D1"
+   ],
+   "observed": [
+    "D1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1184 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q",
+   "what": "the flag's value in the source becomes true",
+   "declared": [
+    "D1"
+   ],
+   "observed": [
+    "D1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1184 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "R",
+   "what": "the gate sits after the sessions request",
+   "declared": [
+    "D1"
+   ],
+   "observed": [
+    "D1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1184 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "T",
+   "what": "the gate is inverted",
+   "declared": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "observed": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1182 passed, 3 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "U",
+   "what": "the gate names an identifier that does not exist",
+   "declared": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "observed": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1182 passed, 3 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "W",
+   "what": "the flag's value becomes the truthy string 'false'",
+   "declared": [
+    "D1"
+   ],
+   "observed": [
+    "D1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1184 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "X",
+   "what": "an ungated fetch of OPENF1_BASE is added just before the boot call",
+   "declared": [
+    "census"
+   ],
+   "observed": [
+    "census"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1184 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "X2",
+   "what": "an ungated fetchOpenF1CurrentSession() is added just before the boot call",
+   "declared": [
+    "census"
+   ],
+   "observed": [
+    "census"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1184 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Y",
+   "what": "the flag declaration removed",
+   "declared": [
+    "D1",
+    "D2",
+    "D3",
+    "coverage"
+   ],
+   "observed": [
+    "D1",
+    "D2",
+    "D3",
+    "coverage"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1181 passed, 4 failed ──────────────",
+   "ok": true
+  }
+ ]
+}

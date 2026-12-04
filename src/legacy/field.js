@@ -20259,6 +20259,13 @@ async function fetchMLSLive() {
 
 
 // ── OpenF1 — Formula 1 live timing ───────────────────────────────────────────
+// STAGED, dormant since 2026-12-04: while OPENF1_ENGINE_ENABLED is false the engine below starts nothing and the page sends no request to api.openf1.org.
+// What blocked it (measured 2026-12-04 on the page's own sessions request): outside a session window the vendor answers 404, because a comma-joined session_type matches nothing, so the engine never
+// found a session (docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, section 1); inside the Abu Dhabi P1 window it answered 401 with no Access-Control-Allow-Origin, which a browser reports as a failed
+// request (Chromium net::ERR_FAILED plus a CORS console error; WebKit "Status code: 401"). The vendor's FAQ (read 2026-12-04) says real-time data needs a paid subscription and that credentials belong on a server.
+// Unblocked by: the owner's decision on a paid, relay-side OpenF1 route (spend; Rule 45: the vendor's terms are the owner's to read). Then the flag is set to true against that route in one commit.
+// Verify when enabled: in a live session window the page requests that route and window._openF1LiveData.sessionKey equals the session's key (the CC-CMD's done condition 4).
+const OPENF1_ENGINE_ENABLED = false;
 const OPENF1_BASE = 'https://api.openf1.org/v1';
 let _openF1SessionCache = {key:null,expiry:0,isLive:false};
 let _openF1PollInterval = null;
@@ -20294,6 +20301,7 @@ async function pollOpenF1(){
 }
 
 async function startOpenF1Engine(){
+  if(!OPENF1_ENGINE_ENABLED) return;
   if(_openF1PollInterval) return;
   const session=await fetchOpenF1CurrentSession();
   if(!session.isLive) return;
@@ -22422,7 +22430,7 @@ async function fetchSchedule(){
   // startSportsDBEngine / startFotmobEngine removed — soccer now fully on api-sports.io V2
   startSquiggleEngine(); // Squiggle AFL live scores (free documented API)
   setTimeout(squigglePrefetchAll, 2500); // Squiggle standings
-  // OpenF1 — only starts if a live F1 session is detected (self-gating)
+  // OpenF1 — dormant: startOpenF1Engine() returns at once while OPENF1_ENGINE_ENABLED is false (STAGED, at its definition)
   startOpenF1Engine().catch(()=>{});
   setTimeout(fdPrefetchSoccerLive, 3000)
   setTimeout(slashGolfPrefetchAll, 3500); // Slash Golf: schedule + live leaderboard
@@ -23620,7 +23628,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-04a';
+  const SW_VERSION = '2026-12-04b';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -28137,7 +28145,7 @@ let _pinWidgetExpanded = false;
 // Decouples score updates from consumer code:
 //   - Polling delta detection (detectAndStoreStoryMoment) → emit field:*
 //   - GameSocket WebSocket facts (WOW 1) → emit field:*
-//   - F1 OpenF1 P1 position changes → emit field:lead_change
+//   - F1 OpenF1 P1 position changes → emit field:lead_change (dormant: OPENF1_ENGINE_ENABLED is false)
 //
 // Consumers (subscribers) listen for field:* events and react:
 //   - Night Owl: field:final → render recap immediately

@@ -1,0 +1,77 @@
+{
+ "verified": "2026-12-04",
+ "method": "bundled page, headless Chromium, loopback server, OpenF1 stubbed 404",
+ "coverage": "coverage: 3 loads of the page built from b3ae3286 (b3ae3286) and 3 of the page built from the working tree, 4 checks, 4 passed",
+ "results": {
+  "before": [
+   {
+    "ready": true,
+    "openf1Requests": 1,
+    "urls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ]
+   },
+   {
+    "ready": true,
+    "openf1Requests": 1,
+    "urls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ]
+   },
+   {
+    "ready": true,
+    "openf1Requests": 1,
+    "urls": [
+     "https://api.openf1.org/v1/sessions?date_start%3E=2026-12-04&session_type=Race,Qualifying,Sprint"
+    ],
+    "statuses": [
+     404
+    ]
+   }
+  ],
+  "after": [
+   {
+    "ready": true,
+    "openf1Requests": 0,
+    "urls": [],
+    "statuses": []
+   },
+   {
+    "ready": true,
+    "openf1Requests": 0,
+    "urls": [],
+    "statuses": []
+   },
+   {
+    "ready": true,
+    "openf1Requests": 0,
+    "urls": [],
+    "statuses": []
+   }
+  ]
+ },
+ "checks": [
+  {
+   "name": "BEFORE (the control): 1 request to api.openf1.org per load in 3 of 3 loads",
+   "ok": true
+  },
+  {
+   "name": "BEFORE: that request is the sessions query, in 3 of 3 loads",
+   "ok": true
+  },
+  {
+   "name": "AFTER: 0 requests to api.openf1.org in 3 of 3 loads",
+   "ok": true
+  },
+  {
+   "name": "BOTH: the page reached the ready sentinel in every load (6 of 6)",
+   "ok": true
+  }
+ ]
+}

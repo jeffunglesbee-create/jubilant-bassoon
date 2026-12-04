@@ -9337,5 +9337,89 @@ for (const c of jrCases) {
 assert(`A755 — coverage: executed ${jrRun.results.length} of ${jrCases.length} designed cases; ${jrSandbox.error ? 'EXTRACTION FAILED' : 'real fetchPrerenderedJournalism cut from the source (fetch and captureFieldError stubbed; JOURNALISM_RELAY and FIELD_DEBUG supplied)'}`,
   !jrRun.error && jrRun.results.length === jrCases.length, jrRun.error);
 
+// ── A756 — startOpenF1Engine is dormant: with the shipped flag the page sends no request to api.openf1.org (EXECUTED, plus a census) ──────────────────────
+// Layer 3 F02, F03 and F10 failed inside the Abu Dhabi P1 window on 2026-12-04 because the page's one request to api.openf1.org (the sessions query) got a 401 with no
+// Access-Control-Allow-Origin, which a browser reports as a failed request; outside a window the same request gets a 404 (a comma-joined session_type matches nothing, so the engine
+// never found a session; docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, section 1). The engine is therefore dormant: OPENF1_ENGINE_ENABLED is false and startOpenF1Engine()
+// returns before any request or timer. The OpenF1 section is RUN (the A750 idiom: the real declarations cut from the source, fetch and the timers stubbed). Designed cases:
+// D1 the source as shipped, with a vendor ready to answer a live session: 0 requests, 0 intervals, 0 timeouts, no throw. D2 and D3 are the controls that show the flag is the cause and the sandbox
+// is not: the same section with the flag declaration replaced by true makes the 4 requests an enabled engine makes given a live session (sessions, drivers, position, race_control) and its
+// 4-second interval and end-of-session timeout (D2), and the 1 request the page sent at every boot when the vendor answers an empty list (D3). The census covers what the cut cannot: outside the
+// section no code line uses OPENF1_BASE or one of the five request functions, and startOpenF1Engine is called from exactly one site (the boot call), so no request to the vendor can be built
+// ahead of the gate. Coverage is printed in the last assertion's own label (Rule 91).
+const ofSection = (() => {
+  try {
+    const a = 'const OPENF1_ENGINE_ENABLED = ';
+    const i = html.indexOf(a);
+    if (i < 0) throw new Error('anchor missing: ' + a);
+    if (html.indexOf(a, i + 1) >= 0) throw new Error('anchor not unique: ' + a);
+    const e = '// _leadTracker: tracks who is leading each live game across poll cycles';
+    const j = html.indexOf(e, i);
+    if (j < 0) throw new Error('end anchor missing: ' + e);
+    return { error: null, code: html.slice(i, j) };
+  } catch (err) { return { error: err.message, code: null }; }
+})();
+const ofFlagDecl = /^const OPENF1_ENGINE_ENABLED = [^;\n]*;/;
+const ofCases = [
+  { id: 'D1', label: 'the source as shipped, the vendor ready to answer a live session', force: false, answer: 'live', want: { fetches: 0, intervals: 0, timeouts: 0, threw: false, first: null } },
+  { id: 'D2', label: 'control, the flag declaration replaced by true, a live session answered', force: true, answer: 'live', want: { fetches: 4, intervals: 1, timeouts: 1, threw: false, first: 'sessions' } },
+  { id: 'D3', label: 'control, the flag declaration replaced by true, an empty session list answered (the request the page sent at every boot)', force: true, answer: 'none', want: { fetches: 1, intervals: 0, timeouts: 0, threw: false, first: 'sessions' } },
+];
+const ofRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    const urls = []; const intervals = []; const timeouts = [];
+    const now = Date.now();
+    const live = [{ session_key: 9999, session_name: 'Race', location: 'Yas Island', year: 2026, date_start: new Date(now - 600000).toISOString(), date_end: new Date(now + 3000000).toISOString() }];
+    const ctx = { AbortSignal, window: {}, FIELD_DEBUG: false, captureFieldError() {},
+      fetch: async (url) => { const u = String(url); urls.push(u); return { ok: true, status: 200, json: async () => (/\\/sessions\\?/.test(u) && c.answer === 'live' ? live : []) }; },
+      setInterval: (fn, ms) => { intervals.push(ms); return intervals.length; },
+      setTimeout: (fn, ms) => { timeouts.push(ms); return timeouts.length; },
+      clearInterval() {} };
+    vm.createContext(ctx);
+    vm.runInContext(c.code + '\\n;globalThis.__x = { startOpenF1Engine };', ctx);
+    let threw = false; let error = null;
+    try { await ctx.__x.startOpenF1Engine(); } catch (e) { threw = true; error = String(e && e.message); }
+    const m = urls.length ? urls[0].match(/^https:\\/\\/api\\.openf1\\.org\\/v1\\/([a-z_]+)/) : null;
+    out.push({ id: c.id, fetches: urls.length, intervals: intervals.length, timeouts: timeouts.length, threw, error, first: m ? m[1] : null, allOnHost: urls.every((u) => u.startsWith('https://api.openf1.org/v1/')) });
+  }
+  console.log(JSON.stringify(out));
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(2); });
+`;
+const ofRun = (() => {
+  if (ofSection.error) return { error: ofSection.error, results: [] };
+  if (!ofFlagDecl.test(ofSection.code)) return { error: 'the flag declaration is not the first statement of the cut', results: [] };
+  const forced = ofSection.code.replace(ofFlagDecl, 'const OPENF1_ENGINE_ENABLED = true;');
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', ofRunner], {
+      input: JSON.stringify({ cases: ofCases.map((c) => ({ id: c.id, answer: c.answer, code: c.force ? forced : ofSection.code })) }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of ofCases) {
+  const r = ofRun.results.find((x) => x.id === c.id) || null;
+  const w = c.want;
+  assert(`A756/${c.id} — startOpenF1Engine, ${c.label}: ${w.fetches} request(s) to api.openf1.org${w.first ? ' (the first for /' + w.first + ')' : ''}, ${w.intervals} interval(s), ${w.timeouts} timeout(s), ${w.threw ? 'throws' : 'does not throw'}`,
+    !!r && r.fetches === w.fetches && r.intervals === w.intervals && r.timeouts === w.timeouts && r.threw === w.threw && r.first === w.first && r.allOnHost,
+    ofRun.error ? 'sandbox: ' + ofRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+const ofCensus = (() => {
+  const a = html.indexOf('const OPENF1_BASE = ');
+  const e = html.indexOf('// _leadTracker: tracks who is leading each live game across poll cycles');
+  if (a < 0 || e < a) return { error: 'section anchors missing or out of order' };
+  const lines = (html.slice(0, a) + '\n' + html.slice(e)).split('\n').filter((l) => !l.trim().startsWith('//'));
+  const text = lines.join('\n');
+  const count = (n) => { const m = text.match(new RegExp('\\b' + n + '\\b', 'g')); return m ? m.length : 0; };
+  const names = ['OPENF1_BASE', 'pollOpenF1', 'fetchOpenF1CurrentSession', 'fetchOpenF1Positions', 'fetchOpenF1RaceControl', 'fetchOpenF1Drivers'];
+  return { error: null, lines: lines.length, outside: names.map((n) => [n, count(n)]), starts: count('startOpenF1Engine') };
+})();
+assert(`A756/census — outside the OpenF1 section no code line uses OPENF1_BASE or one of the 5 request functions (${ofCensus.error ? ofCensus.error : ofCensus.outside.map(([n, k]) => n + ' ' + k).join(', ')}), and startOpenF1Engine is called from ${ofCensus.error ? '?' : ofCensus.starts} site (the boot call; want 1)`,
+  !ofCensus.error && ofCensus.outside.every(([, k]) => k === 0) && ofCensus.starts === 1, ofCensus.error);
+assert(`A756 — coverage: executed ${ofRun.results.length} of ${ofCases.length} designed cases and the census over ${ofCensus.error ? '?' : ofCensus.lines} code lines outside the section; ${ofSection.error ? 'EXTRACTION FAILED' : 'real OpenF1 section cut from the source (fetch and the timers stubbed)'}`,
+  !ofRun.error && ofRun.results.length === ofCases.length && !ofCensus.error, ofRun.error || ofCensus.error);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);
