@@ -6,6 +6,7 @@
       "id": "openf1-as-sent",
       "url": "https://api.openf1.org/v1/sessions?date_start>=2026-12-04&session_type=Race,Qualifying,Sprint",
       "answered": true,
+      "sentAtMs": 0,
       "status": 404,
       "headers": {
         "content-type": "application/json"
@@ -17,6 +18,7 @@
       "id": "openf1-comma-wide-range",
       "url": "https://api.openf1.org/v1/sessions?date_start>=2026-01-01&session_type=Race,Qualifying,Sprint",
       "answered": true,
+      "sentAtMs": 2060,
       "status": 404,
       "headers": {
         "content-type": "application/json"
@@ -28,6 +30,7 @@
       "id": "openf1-single-wide-range",
       "url": "https://api.openf1.org/v1/sessions?date_start>=2026-01-01&session_type=Race",
       "answered": true,
+      "sentAtMs": 3286,
       "status": 200,
       "headers": {
         "content-type": "application/json"
@@ -39,6 +42,7 @@
       "id": "openf1-repeated-wide-range",
       "url": "https://api.openf1.org/v1/sessions?date_start>=2026-01-01&session_type=Race&session_type=Qualifying&session_type=Sprint",
       "answered": true,
+      "sentAtMs": 4523,
       "status": 200,
       "headers": {
         "content-type": "application/json"
@@ -50,50 +54,53 @@
       "id": "openf1-repeated-today",
       "url": "https://api.openf1.org/v1/sessions?date_start>=2026-12-04&session_type=Race&session_type=Qualifying&session_type=Sprint",
       "answered": true,
-      "status": 429,
+      "sentAtMs": 5755,
+      "status": 200,
       "headers": {
-        "content-type": "application/json",
-        "retry-after": "1"
+        "content-type": "application/json"
       },
-      "items": null,
-      "bodyPrefix": "{\"detail\":\"Rate limit exceeded. Max 3 requests/second.\",\"error\":\"Too Many Requests\"}"
+      "items": 70,
+      "bodyPrefix": "[{\"session_key\":11432,\"session_type\":\"Qualifying\",\"session_name\":\"Qualifying\",\"date_start\":\"2026-12-05T14:00:00+00:00\",\"date_end\":\"2026-12-05T15:00:00+00:00\",\"meeting_key\":1302,\"circuit_key\":70,\"circuit_short_name\":\"Yas Marina Circuit\",\"cou"
     },
     {
       "id": "github-rate-limit",
       "url": "https://api.github.com/rate_limit",
       "answered": true,
+      "sentAtMs": 6991,
       "status": 200,
       "headers": {
         "content-type": "application/json; charset=utf-8",
-        "x-ratelimit-remaining": "0",
+        "x-ratelimit-remaining": "56",
         "x-ratelimit-limit": "60",
-        "x-ratelimit-used": "60",
-        "x-ratelimit-reset": "1796348424",
+        "x-ratelimit-used": "4",
+        "x-ratelimit-reset": "1796350972",
         "x-ratelimit-resource": "core"
       },
       "items": null,
-      "bodyPrefix": "{\"resources\":{\"code_search\":{\"limit\":60,\"remaining\":0,\"reset\":1796348424,\"used\":60},\"core\":{\"limit\":60,\"remaining\":0,\"reset\":1796348424,\"used\":60},\"graphql\":{\"limit\":0,\"remaining\":0,\"reset\":1796349395,\"used\":0},\"integration_manifest\":{\"limi"
+      "bodyPrefix": "{\"resources\":{\"code_search\":{\"limit\":60,\"remaining\":56,\"reset\":1796350972,\"used\":4},\"core\":{\"limit\":60,\"remaining\":56,\"reset\":1796350972,\"used\":4},\"graphql\":{\"limit\":0,\"remaining\":0,\"reset\":1796351167,\"used\":0},\"integration_manifest\":{\"limi"
     },
     {
       "id": "github-actions-runs",
       "url": "https://api.github.com/repos/jeffunglesbee-create/jubilant-bassoon/actions/runs?per_page=3",
       "answered": true,
-      "status": 403,
+      "sentAtMs": 8152,
+      "status": 200,
       "headers": {
         "content-type": "application/json; charset=utf-8",
-        "x-ratelimit-remaining": "0",
+        "x-ratelimit-remaining": "55",
         "x-ratelimit-limit": "60",
-        "x-ratelimit-used": "60",
-        "x-ratelimit-reset": "1796348424",
+        "x-ratelimit-used": "5",
+        "x-ratelimit-reset": "1796350972",
         "x-ratelimit-resource": "core"
       },
       "items": null,
-      "bodyPrefix": "{\"message\":\"API rate limit exceeded for 3.42.157.21. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)\",\"documentation_url\":\"https://docs.github.com/rest/overview/resou"
+      "bodyPrefix": "{\n  \"total_count\": 13079,\n  \"workflow_runs\": [\n    {\n      \"id\": 47243155459,\n      \"name\": \"Desktop Safari Viewport Audit\",\n      \"node_id\": \"WFR_kwLOSdQnrM8AAAAK_-lYAw\",\n      \"head_branch\": \"main\",\n      \"head_sha\": \"698f8fd780aff1f4153c"
     },
     {
       "id": "mls-matches-as-relayed",
       "url": "https://stats-api.mlssoccer.com/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100",
       "answered": true,
+      "sentAtMs": 9274,
       "status": 404,
       "headers": {
         "content-type": "application/json"
@@ -105,6 +112,7 @@
       "id": "mls-matches-bare",
       "url": "https://stats-api.mlssoccer.com/v1/matches",
       "answered": true,
+      "sentAtMs": 10588,
       "status": 404,
       "headers": {
         "content-type": "application/json"
@@ -116,6 +124,7 @@
       "id": "mls-competitions-control",
       "url": "https://stats-api.mlssoccer.com/competitions",
       "answered": true,
+      "sentAtMs": 11805,
       "status": 200,
       "headers": {
         "content-type": "application/json"
@@ -124,7 +133,7 @@
       "bodyPrefix": "{\"competitions\":[{\"competition_id\":\"MLS-COM-000001\",\"competition_name\":\"Major League Soccer - Regular Season\",\"competition_name_french\":\"MLS - Saison régulière\",\"country\":\"USA\",\"competition_type\":\"League\"},{\"competition_id\":\"MLS-COM-000002\""
     }
   ],
-  "coverage": "coverage: 10 of 10 direct requests answered (an HTTP error status is an answer)",
+  "coverage": "coverage: 10 of 10 direct requests answered the question (an HTTP error status is an answer; a 429 is the vendor's rate limit, not one: 0 refused)",
   "complete": true,
   "generatedBy": "scripts/layer3-live-probe.mjs"
 }
