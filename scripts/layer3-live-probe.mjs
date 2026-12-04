@@ -342,6 +342,14 @@ export function directRequests(now) {
     { id: 'openf1-single-wide-range', url: `${OF}?date_start>=2026-01-01&session_type=Race` },
     { id: 'openf1-repeated-wide-range', url: `${OF}?date_start>=2026-01-01&session_type=Race&session_type=Qualifying&session_type=Sprint` },
     { id: 'openf1-repeated-today', url: `${OF}?date_start>=${today}&session_type=Race&session_type=Qualifying&session_type=Sprint` },
+    // What a FIX would depend on, declared BEFORE the run. (1) session_key=latest: OpenF1 documents it as the most recent session, so it should answer 200 with ONE row, and a client
+    // that asks for it never meets the vendor's empty-result 404 (a bounded window on a day with no session does, and Layer 3 would then be red on every day without a session).
+    // Its row's date_start must not be later than now: a "latest" that is a future session is not "the one that has started" and the fix must not read it as that. (2) A correctly formed
+    // filter over a window no F1 session can fall in (the last week of December: the 2026 season ended 2026-12-06 by the schedule, the 2027 one starts in March) is the control for the
+    // premise "an empty result is the vendor's 404, not a 200 with []": declared 404 {"detail":"No results found."}. A 200 [] would mean the as-sent 404 is not the empty-result 404,
+    // and the diagnosis of the comma form needs another look.
+    { id: 'openf1-sessions-latest', url: `${OF}?session_key=latest` },
+    { id: 'openf1-empty-window-control', url: `${OF}?date_start>=2026-12-20&date_start<=2026-12-31&session_type=Race` },
     { id: 'github-rate-limit', url: 'https://api.github.com/rate_limit', headers: GH },
     { id: 'github-actions-runs', url: 'https://api.github.com/repos/jeffunglesbee-create/jubilant-bassoon/actions/runs?per_page=3', headers: GH },
     // MLS: the page's matches request reaches the relay as /mls/stats/v1/matches?match_date%5Bgte%5D=D&match_date%5Blte%5D=D&include=...&per_page=100 and the
