@@ -193,7 +193,7 @@ Each first-run file is kept in `outbox/`; none was overwritten.
 
 - Client commits of this session after the Safari audit's: the table above. The last code commits: `b3ae3286` (F04), `d0ca528a` (OpenF1 dormant), `bab4b5a5` (table entries and S03 deleted). Relay: `9fc814e6` (the cache-key fix), `cf3e9928` (DC3 read at IAD, the CC-CMD marked DONE), `2b9fd65a` (the CONTRACTS section), `2418ed83` (the Courier hop CC-CMD).
 - Deploy runs: Deploy gate 47260037665 (`1aefa8dc`), 47313566753 (`b3ae3286`), 47315714666 (`d0ca528a`, Confirm step green, `SW_VERSION` 2026-12-04b live). `6d20a218` and `bab4b5a5` touch no deploy-trigger path; no Deploy gate run was started for them.
-- `SW_VERSION` re-read at the end (2026-12-04 11:05Z, `abd864bf` checked out): `sw.js` line 14 and `index.html` both `2026-12-04b`.
+- `SW_VERSION` re-read at the end (2026-12-04 11:05Z, `b757a64f` checked out): `sw.js` line 14 and `index.html` both `2026-12-04b`.
 - Done-condition probe output: Layer 3 on the deployed page `31 pass · 0 fail · 4 skip · 0 flaky` equal to Playwright's own totals (run 47315714674, job 144985166155); on `bab4b5a5` `30 pass · 0 fail · 4 skip · 0 flaky` (run 47318025562, job 144993235389; Layer 1 job 144991797131 and both Desktop audits, runs 47318025538 and 47318025612, success). `viewport-all` 184 / 2 / 0 (run 47309068468).
 - Genuine residual (not deferred work): the 13:10Z in-window check is a scheduled task with its command above; the next F04 null window is 2026-12-05 09:30Z with its command above; Datamuse and the Courier hop are the owner's. The NHL leaders 403 and the view-transition rejection are filed as tasks and are written up in the Addendum below when they land.
 
