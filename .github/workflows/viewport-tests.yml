@@ -10,7 +10,10 @@ on:
 jobs:
   viewport-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 25, not 10: the same 186 tests took 555 s and the whole job 663 s (11m03s) in run 47303446515 of viewport-all-probe.yml (2026-12-04,
+    # read from the Actions API: checkout 51 s, browsers 41 s, tests 555 s), so a limit of 10 minutes cancels this job before the tests end.
+    # One run is the whole sample; 25 leaves more than twice that.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
