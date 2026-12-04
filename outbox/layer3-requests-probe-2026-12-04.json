@@ -1,0 +1,130 @@
+{
+  "probe": "layer3-requests-probe",
+  "asOf": "2026-12-04",
+  "rows": [
+    {
+      "id": "openf1-as-sent",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-12-04&session_type=Race,Qualifying,Sprint",
+      "answered": true,
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": null,
+      "bodyPrefix": "{\"detail\":\"No results found.\"}"
+    },
+    {
+      "id": "openf1-comma-wide-range",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-01-01&session_type=Race,Qualifying,Sprint",
+      "answered": true,
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": null,
+      "bodyPrefix": "{\"detail\":\"No results found.\"}"
+    },
+    {
+      "id": "openf1-single-wide-range",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-01-01&session_type=Race",
+      "answered": true,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": 65,
+      "bodyPrefix": "[{\"session_key\":11234,\"session_type\":\"Race\",\"session_name\":\"Race\",\"date_start\":\"2026-03-08T04:00:00+00:00\",\"date_end\":\"2026-03-08T06:00:00+00:00\",\"meeting_key\":1279,\"circuit_key\":10,\"circuit_short_name\":\"Melbourne\",\"country_key\":5,\"country_"
+    },
+    {
+      "id": "openf1-repeated-wide-range",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-01-01&session_type=Race&session_type=Qualifying&session_type=Sprint",
+      "answered": true,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": 130,
+      "bodyPrefix": "[{\"session_key\":11230,\"session_type\":\"Qualifying\",\"session_name\":\"Qualifying\",\"date_start\":\"2026-03-07T05:00:00+00:00\",\"date_end\":\"2026-03-07T06:00:00+00:00\",\"meeting_key\":1279,\"circuit_key\":10,\"circuit_short_name\":\"Melbourne\",\"country_key\""
+    },
+    {
+      "id": "openf1-repeated-today",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-12-04&session_type=Race&session_type=Qualifying&session_type=Sprint",
+      "answered": true,
+      "status": 429,
+      "headers": {
+        "content-type": "application/json",
+        "retry-after": "1"
+      },
+      "items": null,
+      "bodyPrefix": "{\"detail\":\"Rate limit exceeded. Max 3 requests/second.\",\"error\":\"Too Many Requests\"}"
+    },
+    {
+      "id": "github-rate-limit",
+      "url": "https://api.github.com/rate_limit",
+      "answered": true,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-remaining": "0",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-used": "60",
+        "x-ratelimit-reset": "1796348424",
+        "x-ratelimit-resource": "core"
+      },
+      "items": null,
+      "bodyPrefix": "{\"resources\":{\"code_search\":{\"limit\":60,\"remaining\":0,\"reset\":1796348424,\"used\":60},\"core\":{\"limit\":60,\"remaining\":0,\"reset\":1796348424,\"used\":60},\"graphql\":{\"limit\":0,\"remaining\":0,\"reset\":1796349395,\"used\":0},\"integration_manifest\":{\"limi"
+    },
+    {
+      "id": "github-actions-runs",
+      "url": "https://api.github.com/repos/jeffunglesbee-create/jubilant-bassoon/actions/runs?per_page=3",
+      "answered": true,
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-remaining": "0",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-used": "60",
+        "x-ratelimit-reset": "1796348424",
+        "x-ratelimit-resource": "core"
+      },
+      "items": null,
+      "bodyPrefix": "{\"message\":\"API rate limit exceeded for 3.42.157.21. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)\",\"documentation_url\":\"https://docs.github.com/rest/overview/resou"
+    },
+    {
+      "id": "mls-matches-as-relayed",
+      "url": "https://stats-api.mlssoccer.com/v1/matches?match_date%5Bgte%5D=2026-12-03&match_date%5Blte%5D=2026-12-03&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100",
+      "answered": true,
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": null,
+      "bodyPrefix": "{\"message\":\"Endpoint Not Found\"}"
+    },
+    {
+      "id": "mls-matches-bare",
+      "url": "https://stats-api.mlssoccer.com/v1/matches",
+      "answered": true,
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": null,
+      "bodyPrefix": "{\"message\":\"Endpoint Not Found\"}"
+    },
+    {
+      "id": "mls-competitions-control",
+      "url": "https://stats-api.mlssoccer.com/competitions",
+      "answered": true,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": null,
+      "bodyPrefix": "{\"competitions\":[{\"competition_id\":\"MLS-COM-000001\",\"competition_name\":\"Major League Soccer - Regular Season\",\"competition_name_french\":\"MLS - Saison régulière\",\"country\":\"USA\",\"competition_type\":\"League\"},{\"competition_id\":\"MLS-COM-000002\""
+    }
+  ],
+  "coverage": "coverage: 10 of 10 direct requests answered (an HTTP error status is an answer)",
+  "complete": true,
+  "generatedBy": "scripts/layer3-live-probe.mjs"
+}
