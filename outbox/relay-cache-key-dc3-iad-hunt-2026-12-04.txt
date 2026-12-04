@@ -1,0 +1,47 @@
+# DC3 of field-relay-nba docs/CC-CMD-2026-12-04-relayfetch-cache-key.md, the reading at IAD: jubilant-bassoon layer-suites-probe, dispatched one at a time with reps=5 until a run's cf-ray colo was IAD (at most 5 attempts; 2 were needed).
+# Each block below is the assertion run on the COMMITTED artifacts of that run (the file names carry the run id), output pasted by the shell, not retyped. The assertion is outbox/relay-cache-key-dc3-assert-2026-12-04.mjs (C4 as revised in 66420f47; its mutation table: relay-cache-key-dc3-assert-mutation-rev2-result-2026-12-04.txt, 16 of 16 as declared).
+# The workflow does not choose the runner's edge. Runner colos seen across the DC3 attempts: LAX (47282563607), SEA (47283805542), MSP (47293712033), IAD (47294613974, and pre-fix 47261068445).
+
+## attempt 1: run 47293712033, workflow_dispatch 2026-12-04T07:59:51Z, head 123121c8, completed success 08:06Z -> colo MSP, INCONCLUSIVE (exit 3)
+# command: node outbox/relay-cache-key-dc3-assert-2026-12-04.mjs --min-reps 5 --require-colo IAD outbox/layer3-attribution-probe-2026-12-04-47293712033-1.json outbox/layer3-dom-probe-2026-12-04-47293712033-1.json
+PASS C1 capture: 22 of 22 page loads completed; the CDP capture was attached in 22 of 22
+PASS C2 reps: 5 of 5 f02 loads completed (>= 5 required; the attribution artifact asked for 5 loads per variant)
+PASS C3 f02 clean: 5 of 5 f02 loads had 0 failed request(s) outside SOFT_FAIL_DOMAINS (8 domains read from field_browser.test.js)
+PASS C4 f02 saw it: 4 of 5 f02 loads recorded a /fd/ request that responded (>= 3 required; a load whose answer came after F02's window closed has no outcome and is not counted)
+PASS C5 none failed: 0 of 17 /fd/ requests failed (10 responded, 7 with no outcome)
+PASS C6 relay's own: 10 of 10 responded /fd/ requests were status 200 with the relay's x-field-proxy stamp and access-control-allow-origin *
+coverage: 2 artifacts (layer3-attribution-probe-2026-12-04-47293712033-1.json, layer3-dom-probe-2026-12-04-47293712033-1.json); 22 page loads (15 attribution, 7 dom); 5 f02 loads; 17 /fd/ requests: 0 failed, 10 responded, 7 with no outcome
+colo(s) read from cf-ray: MSP
+verdict: INCONCLUSIVE (10 of 17 /fd/ requests were not answered at IAD)
+# exit 3
+
+## attempt 2: run 47294613974, workflow_dispatch 2026-12-04T08:06:08Z, head 366c94a6, completed success 08:12Z -> colo IAD, PASS (exit 0). THIS IS DC3's DONE CONDITION.
+# command: node outbox/relay-cache-key-dc3-assert-2026-12-04.mjs --min-reps 5 --require-colo IAD outbox/layer3-attribution-probe-2026-12-04-47294613974-1.json outbox/layer3-dom-probe-2026-12-04-47294613974-1.json
+PASS C1 capture: 22 of 22 page loads completed; the CDP capture was attached in 22 of 22
+PASS C2 reps: 5 of 5 f02 loads completed (>= 5 required; the attribution artifact asked for 5 loads per variant)
+PASS C3 f02 clean: 5 of 5 f02 loads had 0 failed request(s) outside SOFT_FAIL_DOMAINS (8 domains read from field_browser.test.js)
+PASS C4 f02 saw it: 5 of 5 f02 loads recorded a /fd/ request that responded (>= 3 required; a load whose answer came after F02's window closed has no outcome and is not counted)
+PASS C5 none failed: 0 of 17 /fd/ requests failed (11 responded, 6 with no outcome)
+PASS C6 relay's own: 11 of 11 responded /fd/ requests were status 200 with the relay's x-field-proxy stamp and access-control-allow-origin *
+coverage: 2 artifacts (layer3-attribution-probe-2026-12-04-47294613974-1.json, layer3-dom-probe-2026-12-04-47294613974-1.json); 22 page loads (15 attribution, 7 dom); 5 f02 loads; 17 /fd/ requests: 0 failed, 11 responded, 6 with no outcome
+colo(s) read from cf-ray: IAD
+verdict: PASS
+# exit 0
+
+## the same assertion on the PRE-FIX run at IAD, for the contrast: run 47261068445 (2026-12-04 03:41Z, before relay 9fc814e6 was deployed) -> FAIL (exit 1)
+# C2 fails here only because that run took reps=3 loads; it says nothing about the fix. C3 to C6 are the contrast: 9 of 13 /fd/ requests failed and 0 responded, against 0 of 17 failed and 11 responded after the fix.
+# command: node outbox/relay-cache-key-dc3-assert-2026-12-04.mjs --min-reps 5 --require-colo IAD outbox/layer3-attribution-probe-2026-12-04-47261068445-1.json outbox/layer3-dom-probe-2026-12-04-47261068445-1.json
+PASS C1 capture: 16 of 16 page loads completed; the CDP capture was attached in 16 of 16
+FAIL C2 reps: 3 of 3 f02 loads completed (>= 5 required; the attribution artifact asked for 3 loads per variant)
+FAIL C3 f02 clean: 0 of 3 f02 loads had 0 failed request(s) outside SOFT_FAIL_DOMAINS (8 domains read from field_browser.test.js)
+FAIL C4 f02 saw it: 0 of 3 f02 loads recorded a /fd/ request that responded (>= 3 required; a load whose answer came after F02's window closed has no outcome and is not counted)
+FAIL C5 none failed: 9 of 13 /fd/ requests failed (0 responded, 4 with no outcome)
+FAIL C6 relay's own: 0 of 0 responded /fd/ requests were status 200 with the relay's x-field-proxy stamp and access-control-allow-origin *
+coverage: 2 artifacts (layer3-attribution-probe-2026-12-04-47261068445-1.json, layer3-dom-probe-2026-12-04-47261068445-1.json); 16 page loads (9 attribution, 7 dom); 3 f02 loads; 13 /fd/ requests: 9 failed, 0 responded, 4 with no outcome
+colo(s) read from cf-ray: IAD
+verdict: FAIL (C2 C3 C4 C5 C6)
+# exit 1
+
+## what this does and does not show
+# Shown: at the edge where the failure was measured (every cf-ray suffix IAD, both runs), the same page probe that recorded 9 failed /fd/ requests before the fix records none after it: 5 of 5 F02 loads clean, every request that responded was status 200 with the relay's x-field-proxy stamp and access-control-allow-origin *.
+# Not shown: the mechanism (the relay CC-CMD's premise, that the platform's fill under the bare vendor URL was what a later request hit at IAD, is a design reading, not a measurement); that the failure recurs at IAD under the old code today (the fix cannot be taken out to ask); anything about a second IAD run. A later IAD reading that fails reopens this (Rule 77).
