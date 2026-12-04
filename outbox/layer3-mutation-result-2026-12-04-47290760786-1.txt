@@ -1,0 +1,15 @@
+page: https://jubilant-bassoon.jeffunglesbee.workers.dev/ 2143858 bytes sha256 cb1215c39f24d4ea (one read, at the start); each mutant is one init script on the deployed page itself; tests under mutation: F02 F03 F04 F05 F06 F10 F14 (7); 12 mutants and a control, one Playwright run each, retries 0
+control: F02 passed, F03 passed, F04 passed, F05 passed, F06 passed, F10 passed, F14 skipped
+N0  as declared a script that does nothing (the init-script path alone); red none (declared none); F02 passed, F03 passed, F04 passed, F05 passed, F06 passed, F10 passed, F14 skipped
+A   as declared F02: a request to a host that does not resolve (requestfailed); red F02 (declared F02); F02 red, F03 passed, F04 passed, F05 passed, F06 passed, F10 passed, F14 skipped
+B   as declared F02, F03, F10: a request the test file's route answers 503 (a 5xx no KNOWN_RESPONSES entry accounts for); red F02 F03 F10 (declared F02 F03 F10); F02 red, F03 red, F04 passed, F05 passed, F06 passed, F10 red, F14 skipped
+C   as declared F03, F10: a request answered 404 that no KNOWN_RESPONSES entry accounts for (F02 counts only 5xx and failures); red F03 F10 (declared F03 F10); F02 passed, F03 red, F04 passed, F05 passed, F06 passed, F10 red, F14 skipped
+D   as declared F03, F10: a console error no EXPECTED_CONSOLE_PATTERNS entry matches; red F03 F10 (declared F03 F10); F02 passed, F03 red, F04 passed, F05 passed, F06 passed, F10 red, F14 skipped
+E   as declared F04: one entry in window._fieldErrors; red F04 (declared F04); F02 passed, F03 passed, F04 red, F05 passed, F06 passed, F10 passed, F14 skipped
+F   as declared F04, F06: an arbitrage entry in window._fieldErrors; red F04 F06 (declared F04 F06); F02 passed, F03 passed, F04 red, F05 passed, F06 red, F10 passed, F14 skipped
+G   as declared F06: #field-arb shown with a row and no header; red F06 (declared F06); F02 passed, F03 passed, F04 passed, F05 passed, F06 red, F10 passed, F14 skipped
+H   as declared F06: #field-arb shown with its header and no row; red F06 (declared F06); F02 passed, F03 passed, F04 passed, F05 passed, F06 red, F10 passed, F14 skipped
+I   as declared F05: every broadcast chip says nothing; red F05 (declared F05); F02 passed, F03 passed, F04 passed, F05 red, F06 passed, F10 passed, F14 skipped
+J   as declared F14: the free row counts 0 games (the bar is otherwise well formed, so F06 stays green); red F14 (declared F14); F02 passed, F03 passed, F04 passed, F05 passed, F06 passed, F10 passed, F14 red
+K   as declared F14: the free row does not read "N games FREE tonight"; red F14 (declared F14); F02 passed, F03 passed, F04 passed, F05 passed, F06 passed, F10 passed, F14 red
+coverage: 12 of 12 mutants as declared (0 not judged, 0 not applied); control red: none; control skipped: F14; tests shown red by at least one as-declared mutant: F02 F03 F04 F05 F06 F10 F14 of F02 F03 F04 F05 F06 F10 F14
