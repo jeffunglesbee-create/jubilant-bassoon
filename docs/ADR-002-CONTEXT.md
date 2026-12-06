@@ -312,6 +312,15 @@ This was not a legal opinion. It is the owner's ruling, recorded here. Counsel
 was not consulted, and whether any outlet holds a licence from the patent
 assignee is unknown (same CC-CMD, "Update 2026-12-06 (later)").
 
+**Probe note, same day, after the ruling.** Two facts about how far the exception
+reaches, found while writing the brief for counsel and recorded in the relay
+CC-CMD ("Update 2026-12-06 (last)", Task 6). `man_advantage` cannot fire:
+`manAdvantage` is initialised to null and never assigned (`field-relay-nba`
+`src/index.js:2686`, probed at relay `787db618`). And no source file in the five
+repositories calls any pin entry point, so no current client can create the pins
+this push is addressed to; production storage was not queried. The two rulings
+above stand as written.
+
 ---
 
 ## What is PERMITTED
