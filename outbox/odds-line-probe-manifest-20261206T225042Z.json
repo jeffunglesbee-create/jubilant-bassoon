@@ -1,0 +1,1829 @@
+{
+  "probed_at": "2026-12-06T22:50:42.525Z",
+  "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
+  "triggered_by": "schedule",
+  "window": {
+    "cron": "16:10Z European window",
+    "delay_minutes": 400,
+    "trigger": "schedule",
+    "et_hour": 17,
+    "today_likely_complete": false,
+    "step_back_days": 1,
+    "step_back_source": "scheduled-default-1",
+    "reads_complete_slate": true,
+    "zero_debriefs_is_evidence": true
+  },
+  "sw_version": "2026-12-06a",
+  "cards_seen": 0,
+  "odds_slot_present_in_dom": true,
+  "slots_hidden": 0,
+  "slots_visible": 46,
+  "states": {
+    "no_odds": {
+      "game": "nhl:2026020466",
+      "text": "(no movement line — buildOddsMovement returned null; 25 of 71 rendered debriefs)"
+    },
+    "opened_only": null,
+    "unchanged": {
+      "game": "espn:401909452",
+      "text": "Home moneyline +171 (37% implied), unchanged from open"
+    },
+    "moved": {
+      "game": "espn:401909453",
+      "text": "Home moneyline -174 → -170, 0.5 pts toward away"
+    }
+  },
+  "debriefs_total": 71,
+  "debriefs_with_movement_line": 46,
+  "debriefs_no_movement_line": 25,
+  "date_label": "Yesterday",
+  "stepped_back_days": 1,
+  "setup_overlay_dismissed": false,
+  "date_nav_error": null,
+  "slate_by_step": [
+    {
+      "step": 0,
+      "label": "Today",
+      "cards": 48
+    },
+    {
+      "step": 1,
+      "label": "Yesterday",
+      "cards": 71
+    }
+  ],
+  "slate_settle_series": [
+    {
+      "step": 1,
+      "label": "Yesterday",
+      "series": [
+        {
+          "at_s": 5,
+          "cards": 71
+        },
+        {
+          "at_s": 10,
+          "cards": 71
+        },
+        {
+          "at_s": 15,
+          "cards": 71
+        },
+        {
+          "at_s": 20,
+          "cards": 71
+        }
+      ]
+    }
+  ],
+  "slate_settle_series_step0": [
+    {
+      "at_s": 5,
+      "total": 48,
+      "since_nav_ms": 17601,
+      "by_sport": {
+        "NFL": 12,
+        "NHL": 6,
+        "NBA": 7,
+        "MLS Soccer": 3,
+        "Premier League": 3,
+        "La Liga": 4,
+        "Serie A": 4,
+        "Bundesliga": 2,
+        "Ligue 1": 3,
+        "EFL Championship": 1,
+        "Tennis": 2,
+        "Golf": 1
+      }
+    },
+    {
+      "at_s": 10,
+      "total": 48,
+      "since_nav_ms": 22605,
+      "by_sport": {
+        "NFL": 12,
+        "NHL": 6,
+        "NBA": 7,
+        "MLS Soccer": 3,
+        "Premier League": 3,
+        "La Liga": 4,
+        "Serie A": 4,
+        "Bundesliga": 2,
+        "Ligue 1": 3,
+        "EFL Championship": 1,
+        "Tennis": 2,
+        "Golf": 1
+      }
+    },
+    {
+      "at_s": 15,
+      "total": 48,
+      "since_nav_ms": 27609,
+      "by_sport": {
+        "NFL": 12,
+        "NHL": 6,
+        "NBA": 7,
+        "MLS Soccer": 3,
+        "Premier League": 3,
+        "La Liga": 4,
+        "Serie A": 4,
+        "Bundesliga": 2,
+        "Ligue 1": 3,
+        "EFL Championship": 1,
+        "Tennis": 2,
+        "Golf": 1
+      }
+    }
+  ],
+  "slate_by_sport": {
+    "NFL": 12,
+    "NHL": 6,
+    "NBA": 7,
+    "MLS Soccer": 3,
+    "Premier League": 3,
+    "La Liga": 4,
+    "Serie A": 4,
+    "Bundesliga": 2,
+    "Ligue 1": 3,
+    "EFL Championship": 1,
+    "Tennis": 2,
+    "Golf": 1
+  },
+  "slate_sections_present": [
+    "NFL",
+    "NHL",
+    "NBA",
+    "MLS Soccer",
+    "Premier League",
+    "La Liga",
+    "Serie A",
+    "Bundesliga",
+    "Ligue 1",
+    "EFL Championship",
+    "Tennis",
+    "Golf"
+  ],
+  "slate_sections_present_date_label": "Today",
+  "slate_sections_at_model_read": [
+    "NBA",
+    "NHL",
+    "MLS Soccer",
+    "Premier League",
+    "EFL Championship",
+    "EFL League One",
+    "EFL League Two",
+    "La Liga",
+    "Serie A",
+    "Bundesliga",
+    "Ligue 1",
+    "College Football",
+    "FA Cup"
+  ],
+  "slate_sections_at_model_read_date_label": "Yesterday",
+  "gap_compared_on": "Yesterday",
+  "gap_pre_step_census_was": "Today",
+  "slate_read_at_ms": 27609,
+  "slate_settled_at_s": 15,
+  "slate_settle_reached": true,
+  "slate_cards_date_label": "Yesterday",
+  "slate_cards_after_steps": 1,
+  "empty_note": null,
+  "main_state": null,
+  "page_errors": [],
+  "page_error_count": 0,
+  "date_nav_check": {
+    "label": "Fri, Dec 4",
+    "cards": 18,
+    "empty_note": null,
+    "loading_wraps": 0,
+    "loading_wrap_in_main": 0,
+    "main_children": [
+      "section#field-newspaper.field-newspaper",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section"
+    ],
+    "lcp_anchor_anywhere": 0,
+    "lcp_anchor_in_main": 0,
+    "rejections": [],
+    "failure_kind": null,
+    "ok": true
+  },
+  "context_game_requests": [
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020476",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401937455",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401879209",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401878748",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401879212",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401882784",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401882785",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401882782",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401882781",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401874995",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401875006",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401875029",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401875017",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401884710",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401884711",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401876380",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401876383",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401876377",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401880122",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401909452",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401909453",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020466",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020464",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020465",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020467",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020468",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020469",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020470",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020471",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020472",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020473",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020474",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020475",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401937601",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401879213",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401879216",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401879215",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401879211",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401879210",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401878747"
+  ],
+  "context_id_forms": {
+    "other": 13,
+    "espn_prefixed": 77
+  },
+  "v2_games_requests": 87,
+  "v2_games_by_sport": {
+    "bundesliga": 4,
+    "nba": 3,
+    "nhl": 3,
+    "mlb": 3,
+    "wnba": 3,
+    "mls": 17,
+    "afl": 3,
+    "epl": 3,
+    "ucl": 3,
+    "europa": 3,
+    "conference": 3,
+    "uclqual": 3,
+    "europaqual": 3,
+    "conferencequal": 3,
+    "eflchamp": 3,
+    "eflone": 3,
+    "efltwo": 3,
+    "laliga": 3,
+    "seriea": 3,
+    "ligue1": 3,
+    "wc26": 3,
+    "nfl": 3,
+    "cfb": 3,
+    "facup": 1,
+    "eflcup": 1,
+    "efltrophy": 1
+  },
+  "v2_games_dates": {
+    "2026-12-06": 49,
+    "2026-12-05": 28,
+    "2026-12-04": 2,
+    "2026-12-03": 2,
+    "2026-12-02": 2,
+    "2026-12-01": 2,
+    "2026-11-30": 2
+  },
+  "espn_scores_by_sport": {
+    "nba": 7,
+    "seriea": 4,
+    "epl": 3,
+    "laliga": 4,
+    "eflchamp": 1,
+    "nhl": 6,
+    "bundesliga": 2,
+    "mls": 3,
+    "(no _sport)": 47,
+    "ligue1": 3,
+    "nfl": 12
+  },
+  "slate_state": {
+    "renderLedger": {
+      "renders": 5,
+      "lastRenderAt": 1796597470972,
+      "lastPushAt": 1796597445285,
+      "lastPushSport": "eflchamp",
+      "pushesSinceLastRender": 0
+    },
+    "allData": {
+      "sportsIsArray": true,
+      "sportsLength": 13,
+      "sportsLabels": [
+        "NBA",
+        "NHL",
+        "MLS Soccer",
+        "Premier League",
+        "EFL Championship",
+        "EFL League One",
+        "EFL League Two",
+        "La Liga",
+        "Serie A",
+        "Bundesliga",
+        "Ligue 1",
+        "College Football",
+        "FA Cup"
+      ],
+      "sportsGameCounts": [
+        {
+          "label": "NBA",
+          "sport": "NBA",
+          "games": 2
+        },
+        {
+          "label": "NHL",
+          "sport": "NHL",
+          "games": 12
+        },
+        {
+          "label": "MLS Soccer",
+          "sport": "MLS Soccer",
+          "games": 1
+        },
+        {
+          "label": "Premier League",
+          "sport": "Premier League",
+          "games": 7
+        },
+        {
+          "label": "EFL Championship",
+          "sport": "EFL Championship",
+          "games": 10
+        },
+        {
+          "label": "EFL League One",
+          "sport": "EFL League One",
+          "games": 1
+        },
+        {
+          "label": "EFL League Two",
+          "sport": "EFL League Two",
+          "games": 2
+        },
+        {
+          "label": "La Liga",
+          "sport": "La Liga",
+          "games": 4
+        },
+        {
+          "label": "Serie A",
+          "sport": "Serie A",
+          "games": 3
+        },
+        {
+          "label": "Bundesliga",
+          "sport": "Bundesliga",
+          "games": 6
+        },
+        {
+          "label": "Ligue 1",
+          "sport": "Ligue 1",
+          "games": 5
+        },
+        {
+          "label": "College Football",
+          "sport": "College Football",
+          "games": 5
+        },
+        {
+          "label": "FA Cup",
+          "sport": "FA Cup",
+          "games": 13
+        }
+      ]
+    },
+    "v2SectionInjected": {
+      "nfl": true,
+      "nhl": true,
+      "nba": true,
+      "mls": true,
+      "epl": true,
+      "laliga": true,
+      "seriea": true,
+      "bundesliga": true,
+      "ligue1": true,
+      "eflchamp": true
+    }
+  },
+  "render_after_last_push_ms": 25687,
+  "sections_model_not_in_dom": [],
+  "gap_split": {
+    "dropped": [],
+    "empty": [],
+    "unknown": []
+  },
+  "section_key_mismatches": [],
+  "gap_on_dom_key": [],
+  "gap_split_on_dom_key": {
+    "dropped": [],
+    "empty": [],
+    "unknown": []
+  },
+  "render_trace": {
+    "at": 1796597471087,
+    "outcome": "rendered",
+    "activeFilter": "all",
+    "myTeamsFilter": false,
+    "rivalsFilter": false,
+    "freeOnlyFilter": false,
+    "sportsIn": 13,
+    "visibleCount": 13,
+    "filteredCount": 13,
+    "modelSections": [
+      {
+        "sport": "NBA",
+        "label": "NBA",
+        "games": 2
+      },
+      {
+        "sport": "NHL",
+        "label": "NHL",
+        "games": 12
+      },
+      {
+        "sport": "MLS Soccer",
+        "label": "MLS Soccer",
+        "games": 1
+      },
+      {
+        "sport": "Premier League",
+        "label": "Premier League",
+        "games": 7
+      },
+      {
+        "sport": "EFL Championship",
+        "label": "EFL Championship",
+        "games": 10
+      },
+      {
+        "sport": "EFL League One",
+        "label": "EFL League One",
+        "games": 1
+      },
+      {
+        "sport": "EFL League Two",
+        "label": "EFL League Two",
+        "games": 2
+      },
+      {
+        "sport": "La Liga",
+        "label": "La Liga",
+        "games": 4
+      },
+      {
+        "sport": "Serie A",
+        "label": "Serie A",
+        "games": 3
+      },
+      {
+        "sport": "Bundesliga",
+        "label": "Bundesliga",
+        "games": 6
+      },
+      {
+        "sport": "Ligue 1",
+        "label": "Ligue 1",
+        "games": 5
+      },
+      {
+        "sport": "College Football",
+        "label": "College Football",
+        "games": 5
+      },
+      {
+        "sport": "FA Cup",
+        "label": "FA Cup",
+        "games": 13
+      }
+    ],
+    "sections": [
+      {
+        "sport": "NBA",
+        "label": "NBA",
+        "games": 2,
+        "emitted": true,
+        "chars": 6347
+      },
+      {
+        "sport": "NHL",
+        "label": "NHL",
+        "games": 12,
+        "emitted": true,
+        "chars": 34484
+      },
+      {
+        "sport": "MLS Soccer",
+        "label": "MLS Soccer",
+        "games": 1,
+        "emitted": true,
+        "chars": 3638
+      },
+      {
+        "sport": "Premier League",
+        "label": "Premier League",
+        "games": 7,
+        "emitted": true,
+        "chars": 21186
+      },
+      {
+        "sport": "EFL Championship",
+        "label": "EFL Championship",
+        "games": 10,
+        "emitted": true,
+        "chars": 26181
+      },
+      {
+        "sport": "EFL League One",
+        "label": "EFL League One",
+        "games": 1,
+        "emitted": true,
+        "chars": 3002
+      },
+      {
+        "sport": "EFL League Two",
+        "label": "EFL League Two",
+        "games": 2,
+        "emitted": true,
+        "chars": 5166
+      },
+      {
+        "sport": "La Liga",
+        "label": "La Liga",
+        "games": 4,
+        "emitted": true,
+        "chars": 11732
+      },
+      {
+        "sport": "Serie A",
+        "label": "Serie A",
+        "games": 3,
+        "emitted": true,
+        "chars": 9045
+      },
+      {
+        "sport": "Bundesliga",
+        "label": "Bundesliga",
+        "games": 6,
+        "emitted": true,
+        "chars": 18004
+      },
+      {
+        "sport": "Ligue 1",
+        "label": "Ligue 1",
+        "games": 5,
+        "emitted": true,
+        "chars": 14673
+      },
+      {
+        "sport": "College Football",
+        "label": "College Football",
+        "games": 5,
+        "emitted": true,
+        "chars": 13083
+      },
+      {
+        "sport": "FA Cup",
+        "label": "FA Cup",
+        "games": 13,
+        "emitted": true,
+        "chars": 33523
+      }
+    ]
+  },
+  "render_trace_age_ms": 19142,
+  "gap_verdicts": [],
+  "gap_verdict_census": {},
+  "field_errors": [
+    {
+      "fn": "scores:find-espn-score-no-match",
+      "err": "no match found: North Texas Mean Green @ UTSA Roadrunners",
+      "ts": 1796597471059
+    }
+  ],
+  "field_error_count": 1,
+  "field_errors_by_fn": {
+    "scores:find-espn-score-no-match": 1
+  },
+  "visible_samples": [
+    {
+      "id": "espn:401909452",
+      "label": "Boston Celtics @ Detroit Pistons",
+      "hidden": false,
+      "text": "Home moneyline +171 (37% implied), unchanged from open"
+    },
+    {
+      "id": "espn:401909453",
+      "label": "Memphis Grizzlies @ Portland Trail Blazers",
+      "hidden": false,
+      "text": "Home moneyline -174 → -170, 0.5 pts toward away"
+    },
+    {
+      "id": "espn:401937601",
+      "label": "Columbus Crew @ New England Revolution",
+      "hidden": false,
+      "text": "Home moneyline +150 (40% implied), unchanged from open"
+    },
+    {
+      "id": "espn:401879213",
+      "label": "Liverpool @ Chelsea",
+      "hidden": false,
+      "text": "Home moneyline +235 (30% implied), unchanged from open"
+    },
+    {
+      "id": "espn:401879216",
+      "label": "Hull City @ AFC Bournemouth",
+      "hidden": false,
+      "text": "Home moneyline -275 → -290, 1.0 pts toward home"
+    },
+    {
+      "id": "espn:401879215",
+      "label": "Crystal Palace @ Aston Villa",
+      "hidden": false,
+      "text": "Home moneyline -145 → -175, 4.5 pts toward home"
+    },
+    {
+      "id": "espn:401879211",
+      "label": "Ipswich Town @ Leeds United",
+      "hidden": false,
+      "text": "Home moneyline -235 (70% implied), unchanged from open"
+    },
+    {
+      "id": "espn:401879210",
+      "label": "Coventry City @ Manchester United",
+      "hidden": false,
+      "text": "Home moneyline -175 → -155, 2.9 pts toward away"
+    }
+  ],
+  "error": null,
+  "slate_cards": 71,
+  "debrief_injected": 71,
+  "debrief_visible": 71,
+  "existing_odds_layers": 46,
+  "debrief_cards": [
+    {
+      "gameid": "espn:401909452",
+      "sport": "NBA",
+      "home": "Detroit Pistons",
+      "away": "Boston Celtics",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401909453",
+      "sport": "NBA",
+      "home": "Portland Trail Blazers",
+      "away": "Memphis Grizzlies",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020466",
+      "sport": "NHL",
+      "home": "Nashville Predators",
+      "away": "Columbus Blue Jackets",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020464",
+      "sport": "NHL",
+      "home": "Boston Bruins",
+      "away": "Detroit Red Wings",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020465",
+      "sport": "NHL",
+      "home": "Montréal Canadiens",
+      "away": "Florida Panthers",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020467",
+      "sport": "NHL",
+      "home": "Pittsburgh Penguins",
+      "away": "New Jersey Devils",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020468",
+      "sport": "NHL",
+      "home": "Calgary Flames",
+      "away": "Washington Capitals",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020469",
+      "sport": "NHL",
+      "home": "Ottawa Senators",
+      "away": "Tampa Bay Lightning",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020470",
+      "sport": "NHL",
+      "home": "New York Rangers",
+      "away": "Colorado Avalanche",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020471",
+      "sport": "NHL",
+      "home": "Carolina Hurricanes",
+      "away": "Toronto Maple Leafs",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020472",
+      "sport": "NHL",
+      "home": "Vegas Golden Knights",
+      "away": "Winnipeg Jets",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020473",
+      "sport": "NHL",
+      "home": "Minnesota Wild",
+      "away": "Philadelphia Flyers",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020474",
+      "sport": "NHL",
+      "home": "Los Angeles Kings",
+      "away": "Utah Mammoth",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020475",
+      "sport": "NHL",
+      "home": "Vancouver Canucks",
+      "away": "Dallas Stars",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401937601",
+      "sport": "MLS Soccer",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401879213",
+      "sport": "Premier League",
+      "home": "Chelsea",
+      "away": "Liverpool",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401879216",
+      "sport": "Premier League",
+      "home": "AFC Bournemouth",
+      "away": "Hull City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401879215",
+      "sport": "Premier League",
+      "home": "Aston Villa",
+      "away": "Crystal Palace",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401879211",
+      "sport": "Premier League",
+      "home": "Leeds United",
+      "away": "Ipswich Town",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401879210",
+      "sport": "Premier League",
+      "home": "Manchester United",
+      "away": "Coventry City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401878747",
+      "sport": "Premier League",
+      "home": "Nottingham Forest",
+      "away": "Brighton & Hove Albion",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401879214",
+      "sport": "Premier League",
+      "home": "Brentford",
+      "away": "Manchester City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880124",
+      "sport": "EFL Championship",
+      "home": "Bolton Wanderers",
+      "away": "Blackburn Rovers",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880123",
+      "sport": "EFL Championship",
+      "home": "Bristol City",
+      "away": "Swansea City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880119",
+      "sport": "EFL Championship",
+      "home": "Middlesbrough",
+      "away": "Derby County",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880114",
+      "sport": "EFL Championship",
+      "home": "Watford",
+      "away": "Millwall",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880121",
+      "sport": "EFL Championship",
+      "home": "Cardiff City",
+      "away": "Lincoln City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880120",
+      "sport": "EFL Championship",
+      "home": "Charlton Athletic",
+      "away": "Birmingham City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880118",
+      "sport": "EFL Championship",
+      "home": "Norwich City",
+      "away": "Wrexham",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880117",
+      "sport": "EFL Championship",
+      "home": "Portsmouth",
+      "away": "West Bromwich Albion",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880115",
+      "sport": "EFL Championship",
+      "home": "Stoke City",
+      "away": "Queens Park Rangers",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880113",
+      "sport": "EFL Championship",
+      "home": "Wolverhampton Wanderers",
+      "away": "Southampton",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401880748",
+      "sport": "EFL League One",
+      "home": "Peterborough United",
+      "away": "Oxford United",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401881230",
+      "sport": "EFL League Two",
+      "home": "Tranmere Rovers",
+      "away": "Salford City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401881337",
+      "sport": "EFL League Two",
+      "home": "Walsall",
+      "away": "Crawley Town",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401882780",
+      "sport": "La Liga",
+      "home": "Racing Santander",
+      "away": "Deportivo",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401882779",
+      "sport": "La Liga",
+      "home": "Rayo Vallecano",
+      "away": "Levante",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401882777",
+      "sport": "La Liga",
+      "home": "Villarreal",
+      "away": "Real Sociedad",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401882783",
+      "sport": "La Liga",
+      "home": "Barcelona",
+      "away": "Celta Vigo",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401874975",
+      "sport": "Serie A",
+      "home": "Monza",
+      "away": "Como",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401875023",
+      "sport": "Serie A",
+      "home": "Frosinone",
+      "away": "Internazionale",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401874788",
+      "sport": "Serie A",
+      "home": "Napoli",
+      "away": "Lecce",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401884712",
+      "sport": "Bundesliga",
+      "home": "1. FC Union Berlin",
+      "away": "Hamburg SV",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401884716",
+      "sport": "Bundesliga",
+      "home": "Bayer Leverkusen",
+      "away": "Borussia Mönchengladbach",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401884713",
+      "sport": "Bundesliga",
+      "home": "FC Augsburg",
+      "away": "FC Cologne",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401884717",
+      "sport": "Bundesliga",
+      "home": "RB Leipzig",
+      "away": "Mainz",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401884715",
+      "sport": "Bundesliga",
+      "home": "SC Freiburg",
+      "away": "TSG Hoffenheim",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401884714",
+      "sport": "Bundesliga",
+      "home": "Eintracht Frankfurt",
+      "away": "Werder Bremen",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401876384",
+      "sport": "Ligue 1",
+      "home": "Lille",
+      "away": "AJ Auxerre",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401876382",
+      "sport": "Ligue 1",
+      "home": "AS Monaco",
+      "away": "Angers",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401876385",
+      "sport": "Ligue 1",
+      "home": "Lens",
+      "away": "Le Havre AC",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401876381",
+      "sport": "Ligue 1",
+      "home": "Paris FC",
+      "away": "Le Mans",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401876379",
+      "sport": "Ligue 1",
+      "home": "Strasbourg",
+      "away": "Lorient",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401869545",
+      "sport": "College Football",
+      "home": "Georgia Bulldogs",
+      "away": "Texas Longhorns",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401858318",
+      "sport": "College Football",
+      "home": "Miami Hurricanes",
+      "away": "Wake Forest Demon Deacons",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401869534",
+      "sport": "College Football",
+      "home": "Indiana Hoosiers",
+      "away": "UCLA Bruins",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401869536",
+      "sport": "College Football",
+      "home": "Buffalo Bulls",
+      "away": "Toledo Rockets",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401869532",
+      "sport": "College Football",
+      "home": "UTSA Roadrunners",
+      "away": "North Texas Mean Green",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401933817",
+      "sport": "FA Cup",
+      "home": "Chesterfield",
+      "away": "Cheltenham Town",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933790",
+      "sport": "FA Cup",
+      "home": "Colchester United",
+      "away": "Mansfield Town",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933816",
+      "sport": "FA Cup",
+      "home": "Exeter City",
+      "away": "Stevenage",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933797",
+      "sport": "FA Cup",
+      "home": "Grimsby Town",
+      "away": "Oldham Athletic",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933788",
+      "sport": "FA Cup",
+      "home": "Port Vale",
+      "away": "Leyton Orient",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933819",
+      "sport": "FA Cup",
+      "home": "Reading",
+      "away": "Stockport County",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933798",
+      "sport": "FA Cup",
+      "home": "Rochdale",
+      "away": "Newport County",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933802",
+      "sport": "FA Cup",
+      "home": "Rotherham United",
+      "away": "Bristol Rovers",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933796",
+      "sport": "FA Cup",
+      "home": "Shrewsbury Town",
+      "away": "Burton Albion",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933800",
+      "sport": "FA Cup",
+      "home": "Wigan Athletic",
+      "away": "Barnsley",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933799",
+      "sport": "FA Cup",
+      "home": "York City",
+      "away": "Carlisle United",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933789",
+      "sport": "FA Cup",
+      "home": "Dover Athletic",
+      "away": "Leicester City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401933791",
+      "sport": "FA Cup",
+      "home": "Barrow",
+      "away": "Kidderminster Harriers",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    }
+  ],
+  "odds_layer_present_in_dom": true
+}
