@@ -270,6 +270,50 @@ trigger for an unprompted, autonomously-sent notification.
 
 ---
 
+### Amendment 2026-12-06: Rules A and F stay in force; one exception, the pinned-game CRUNCH push (owner ruling)
+
+Two rulings of 2026-12-06, in the owner's words:
+
+- "Keep A and F in force for now." Rule B's permission for boolean gates to
+  trigger a push is not exercised. This is a hold with no lifting condition;
+  lifting it is the owner's. Rule B's text above is not edited and now reads
+  as a permission the hold suspends.
+- On the one relay-originated live push path found that day, the owner chose
+  "Keep all four as an exception", treating the user's pin as Rule A's
+  "user's own pre-authorized, named condition". The record had noted that a
+  pin selects a game, not a named condition; the owner ruled it sufficient
+  for these four.
+
+**The exception, exactly.** `field-relay-nba` `handleV2Games` (`src/index.js`,
+the `crunchCondition` block) computes four conditions for live soccer games:
+`penalty_shootout`; `man_advantage` with the margin at most 1; `added_time`
+with the margin at most 1; `late_deficit` (after minute 60, one side ahead,
+the trailing side's win probability under 0.15). It POSTs them to the game's
+Durable Object `/crunch` route, which fans out a `CRUNCH_TIME_SIGNAL` web push
+(deduplicated 30 minutes per game and condition) to subscribers who pinned
+that game over the game WebSocket. That path, as built, stays. It is an
+exception to Rule F's statement about relay-side close-game push flags and to
+Rule A's bar on a push keyed to a computed value.
+
+**What the exception does not do.** It adds no fifth condition and covers no
+other sport, route or audience. The cron's live-game loop stays deleted
+(`scripts/check-push-cron-live-absence.mjs` in the relay). A new
+relay-originated push needs its own ruling. It does not move Rule B.
+
+Two comments in code now say the opposite of this path and are not corrected
+here (a comment-only change to the client's `sw.js` costs a `SW_VERSION` bump
+and a deploy): `sw.js` lines 330-331 ("the originating client made the
+determination") and the header of the relay's `src/game-do.js` ("TRIGGERED by
+browsers ... not by server-side scoring"). Both are true of the page-side
+`/signal/crunch` emitters and untrue of `/crunch`. Staged as Task 5 of the
+relay CC-CMD `docs/CC-CMD-2026-10-14-push-cron-gambit-path.md`.
+
+This was not a legal opinion. It is the owner's ruling, recorded here. Counsel
+was not consulted, and whether any outlet holds a licence from the patent
+assignee is unknown (same CC-CMD, "Update 2026-12-06 (later)").
+
+---
+
 ## What is PERMITTED
 
 1. **Drama scoring** — `dramaScoreLive()` may run client-side (as
