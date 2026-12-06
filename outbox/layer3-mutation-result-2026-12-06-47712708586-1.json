@@ -1,0 +1,2009 @@
+{
+  "page": {
+    "origin": "https://jubilant-bassoon.jeffunglesbee.workers.dev",
+    "bytes": 2145457,
+    "sha256_16": "91ad4b9d0d062e28"
+  },
+  "tests": [
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F10",
+    "F14",
+    "P3-01",
+    "P3-02",
+    "P3-04",
+    "L1-02",
+    "L2-01",
+    "L2-03",
+    "L2-04",
+    "T2-03"
+  ],
+  "rows": [
+    {
+      "id": "control",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "reasons": {},
+      "exit": 0
+    },
+    {
+      "id": "N0",
+      "what": "a script that does nothing (the init-script path alone)",
+      "declared": [],
+      "verdict": "as-declared",
+      "detail": "red none (declared none)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "N0"
+        ],
+        "F03": [
+          "N0"
+        ],
+        "F04": [
+          "N0"
+        ],
+        "F05": [
+          "N0"
+        ],
+        "F06": [
+          "N0"
+        ],
+        "F10": [
+          "N0"
+        ],
+        "F14": [
+          "N0"
+        ],
+        "P3-01": [
+          "N0"
+        ],
+        "P3-02": [
+          "N0"
+        ],
+        "P3-04": [
+          "N0"
+        ],
+        "L1-02": [
+          "N0"
+        ],
+        "L2-01": [
+          "N0"
+        ],
+        "L2-03": [
+          "N0"
+        ],
+        "L2-04": [
+          "N0"
+        ],
+        "T2-03": [
+          "N0"
+        ]
+      },
+      "reasons": {},
+      "exit": 0
+    },
+    {
+      "id": "A",
+      "what": "F02: a request to a host that does not resolve (requestfailed)",
+      "declared": [
+        "F02"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F02 (declared F02)",
+      "statuses": {
+        "F02": "red",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "A"
+        ],
+        "F03": [
+          "A"
+        ],
+        "F04": [
+          "A"
+        ],
+        "F05": [
+          "A"
+        ],
+        "F06": [
+          "A"
+        ],
+        "F10": [
+          "A"
+        ],
+        "F14": [
+          "A"
+        ],
+        "P3-01": [
+          "A"
+        ],
+        "P3-02": [
+          "A"
+        ],
+        "P3-04": [
+          "A"
+        ],
+        "L1-02": [
+          "A"
+        ],
+        "L2-01": [
+          "A"
+        ],
+        "L2-03": [
+          "A"
+        ],
+        "L2-04": [
+          "A"
+        ],
+        "T2-03": [
+          "A"
+        ]
+      },
+      "reasons": {
+        "F02": "Error: Critical network failures: [{\"url\":\"https://mutant-nxdomain.invalid/x\",\"err\":\"net::ERR_NAME_NOT_RESOLVED\"}] | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [{\"err\": \"net::ERR_NAME_NOT_RESOLVED\", \"url\": \"https://mutant-nxdomain.invalid/x\"}]"
+      },
+      "exit": 1
+    },
+    {
+      "id": "B",
+      "what": "F02, F03, F10: a request the test file's route answers 503 (a 5xx no KNOWN_RESPONSES entry accounts for)",
+      "declared": [
+        "F02",
+        "F03",
+        "F10"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F02 F03 F10 (declared F02 F03 F10)",
+      "statuses": {
+        "F02": "red",
+        "F03": "red",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "red",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "B"
+        ],
+        "F03": [
+          "B"
+        ],
+        "F04": [
+          "B"
+        ],
+        "F05": [
+          "B"
+        ],
+        "F06": [
+          "B"
+        ],
+        "F10": [
+          "B"
+        ],
+        "F14": [
+          "B"
+        ],
+        "P3-01": [
+          "B"
+        ],
+        "P3-02": [
+          "B"
+        ],
+        "P3-04": [
+          "B"
+        ],
+        "L1-02": [
+          "B"
+        ],
+        "L2-01": [
+          "B"
+        ],
+        "L2-03": [
+          "B"
+        ],
+        "L2-04": [
+          "B"
+        ],
+        "T2-03": [
+          "B"
+        ]
+      },
+      "reasons": {
+        "F02": "Error: Critical network failures: [{\"url\":\"https://jubilant-bassoon.jeffunglesbee.workers.dev/__mutant/503\",\"status\":503}] | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [{\"status\": 503, \"url\": \"https://jubilant-bassoon.jeffunglesbee.workers.dev/__mutant/503\"}]",
+        "F03": "Error: Non-2xx responses no KNOWN_RESPONSES entry accounts for (status url). Classify each with its evidence, or fix its cause: | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [\"503 https://jubilant-bassoon.jeffunglesbee.workers.dev/__mutant/503\"]",
+        "F10": "Error: Non-2xx responses no KNOWN_RESPONSES entry accounts for (status url). Classify each with its evidence, or fix its cause: | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [\"503 https://jubilant-bassoon.jeffunglesbee.workers.dev/__mutant/503\"]"
+      },
+      "exit": 1
+    },
+    {
+      "id": "C",
+      "what": "F03, F10: a request answered 404 that no KNOWN_RESPONSES entry accounts for (F02 counts only 5xx and failures)",
+      "declared": [
+        "F03",
+        "F10"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F03 F10 (declared F03 F10)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "red",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "red",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "C"
+        ],
+        "F03": [
+          "C"
+        ],
+        "F04": [
+          "C"
+        ],
+        "F05": [
+          "C"
+        ],
+        "F06": [
+          "C"
+        ],
+        "F10": [
+          "C"
+        ],
+        "F14": [
+          "C"
+        ],
+        "P3-01": [
+          "C"
+        ],
+        "P3-02": [
+          "C"
+        ],
+        "P3-04": [
+          "C"
+        ],
+        "L1-02": [
+          "C"
+        ],
+        "L2-01": [
+          "C"
+        ],
+        "L2-03": [
+          "C"
+        ],
+        "L2-04": [
+          "C"
+        ],
+        "T2-03": [
+          "C"
+        ]
+      },
+      "reasons": {
+        "F03": "Error: Non-2xx responses no KNOWN_RESPONSES entry accounts for (status url). Classify each with its evidence, or fix its cause: | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [\"404 https://jubilant-bassoon.jeffunglesbee.workers.dev/__mutant/404\"]",
+        "F10": "Error: Non-2xx responses no KNOWN_RESPONSES entry accounts for (status url). Classify each with its evidence, or fix its cause: | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [\"404 https://jubilant-bassoon.jeffunglesbee.workers.dev/__mutant/404\"]"
+      },
+      "exit": 1
+    },
+    {
+      "id": "D",
+      "what": "F03, F10: a console error no EXPECTED_CONSOLE_PATTERNS entry matches",
+      "declared": [
+        "F03",
+        "F10"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F03 F10 (declared F03 F10)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "red",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "red",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "D"
+        ],
+        "F03": [
+          "D"
+        ],
+        "F04": [
+          "D"
+        ],
+        "F05": [
+          "D"
+        ],
+        "F06": [
+          "D"
+        ],
+        "F10": [
+          "D"
+        ],
+        "F14": [
+          "D"
+        ],
+        "P3-01": [
+          "D"
+        ],
+        "P3-02": [
+          "D"
+        ],
+        "P3-04": [
+          "D"
+        ],
+        "L1-02": [
+          "D"
+        ],
+        "L2-01": [
+          "D"
+        ],
+        "L2-03": [
+          "D"
+        ],
+        "L2-04": [
+          "D"
+        ],
+        "T2-03": [
+          "D"
+        ]
+      },
+      "reasons": {
+        "F03": "Error: Unexpected console errors: MUTANT unexpected console error | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [\"MUTANT unexpected console error\"]",
+        "F10": "Error: Console errors at ?debug=1: MUTANT unexpected console error | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [\"MUTANT unexpected console error\"]"
+      },
+      "exit": 1
+    },
+    {
+      "id": "E",
+      "what": "F04: one entry in window._fieldErrors",
+      "declared": [
+        "F04"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F04 (declared F04)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "red",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "E"
+        ],
+        "F03": [
+          "E"
+        ],
+        "F04": [
+          "E"
+        ],
+        "F05": [
+          "E"
+        ],
+        "F06": [
+          "E"
+        ],
+        "F10": [
+          "E"
+        ],
+        "F14": [
+          "E"
+        ],
+        "P3-01": [
+          "E"
+        ],
+        "P3-02": [
+          "E"
+        ],
+        "P3-04": [
+          "E"
+        ],
+        "L1-02": [
+          "E"
+        ],
+        "L2-01": [
+          "E"
+        ],
+        "L2-03": [
+          "E"
+        ],
+        "L2-04": [
+          "E"
+        ],
+        "T2-03": [
+          "E"
+        ]
+      },
+      "reasons": {
+        "F04": "Error: _fieldErrors: [{\"fn\":\"mutant\",\"msg\":\"mutant\"}] | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [{\"fn\": \"mutant\", \"msg\": \"mutant\"}]"
+      },
+      "exit": 1
+    },
+    {
+      "id": "F",
+      "what": "F04, F06: an arbitrage entry in window._fieldErrors",
+      "declared": [
+        "F04",
+        "F06"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F04 F06 (declared F04 F06)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "red",
+        "F05": "passed",
+        "F06": "red",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "F"
+        ],
+        "F03": [
+          "F"
+        ],
+        "F04": [
+          "F"
+        ],
+        "F05": [
+          "F"
+        ],
+        "F06": [
+          "F"
+        ],
+        "F10": [
+          "F"
+        ],
+        "F14": [
+          "F"
+        ],
+        "P3-01": [
+          "F"
+        ],
+        "P3-02": [
+          "F"
+        ],
+        "P3-04": [
+          "F"
+        ],
+        "L1-02": [
+          "F"
+        ],
+        "L2-01": [
+          "F"
+        ],
+        "L2-03": [
+          "F"
+        ],
+        "L2-04": [
+          "F"
+        ],
+        "T2-03": [
+          "F"
+        ]
+      },
+      "reasons": {
+        "F04": "Error: _fieldErrors: [{\"fn\":\"renderArbitrageBar\",\"msg\":\"mutant\"}] | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [{\"fn\": \"renderArbitrageBar\", \"msg\": \"mutant\"}]",
+        "F06": "Error: arbitrage errors captured by captureFieldError: [{\"fn\":\"renderArbitrageBar\",\"msg\":\"mutant\"}] | expect(received).toHaveLength(expected) | Expected length: 0 | Received length: 1 | Received array:  [{\"fn\": \"renderArbitrageBar\", \"msg\": \"mutant\"}]"
+      },
+      "exit": 1
+    },
+    {
+      "id": "G",
+      "what": "F06: #field-arb shown with a row and no header",
+      "declared": [
+        "F06"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F06 (declared F06)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "red",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "G"
+        ],
+        "F03": [
+          "G"
+        ],
+        "F04": [
+          "G"
+        ],
+        "F05": [
+          "G"
+        ],
+        "F06": [
+          "G"
+        ],
+        "F10": [
+          "G"
+        ],
+        "F14": [
+          "G"
+        ],
+        "P3-01": [
+          "G"
+        ],
+        "P3-02": [
+          "G"
+        ],
+        "P3-04": [
+          "G"
+        ],
+        "L1-02": [
+          "G"
+        ],
+        "L2-01": [
+          "G"
+        ],
+        "L2-03": [
+          "G"
+        ],
+        "L2-04": [
+          "G"
+        ],
+        "T2-03": [
+          "G"
+        ]
+      },
+      "reasons": {
+        "F06": "Error: #field-arb is shown without its header | expect(received).toBe(expected) // Object.is equality | Expected: \"Watch Free Tonight\" | Received: null"
+      },
+      "exit": 1
+    },
+    {
+      "id": "H",
+      "what": "F06: #field-arb shown with its header and no row",
+      "declared": [
+        "F06"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F06 (declared F06)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "red",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "H"
+        ],
+        "F03": [
+          "H"
+        ],
+        "F04": [
+          "H"
+        ],
+        "F05": [
+          "H"
+        ],
+        "F06": [
+          "H"
+        ],
+        "F10": [
+          "H"
+        ],
+        "F14": [
+          "H"
+        ],
+        "P3-01": [
+          "H"
+        ],
+        "P3-02": [
+          "H"
+        ],
+        "P3-04": [
+          "H"
+        ],
+        "L1-02": [
+          "H"
+        ],
+        "L2-01": [
+          "H"
+        ],
+        "L2-03": [
+          "H"
+        ],
+        "L2-04": [
+          "H"
+        ],
+        "T2-03": [
+          "H"
+        ]
+      },
+      "reasons": {
+        "F06": "Error: #field-arb is shown with no row | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "I",
+      "what": "F05: every broadcast chip says nothing",
+      "declared": [
+        "F05"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F05 (declared F05)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "red",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "I"
+        ],
+        "F03": [
+          "I"
+        ],
+        "F04": [
+          "I"
+        ],
+        "F05": [
+          "I"
+        ],
+        "F06": [
+          "I"
+        ],
+        "F10": [
+          "I"
+        ],
+        "F14": [
+          "I"
+        ],
+        "P3-01": [
+          "I"
+        ],
+        "P3-02": [
+          "I"
+        ],
+        "P3-04": [
+          "I"
+        ],
+        "L1-02": [
+          "I"
+        ],
+        "L2-01": [
+          "I"
+        ],
+        "L2-03": [
+          "I"
+        ],
+        "L2-04": [
+          "I"
+        ],
+        "T2-03": [
+          "I"
+        ]
+      },
+      "reasons": {
+        "F05": "Error: No broadcast chip on any card names a provider — Pipeline B or the SR registry is not rendering | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "J",
+      "what": "F14: the free row counts 0 games (the bar is otherwise well formed, so F06 stays green)",
+      "declared": [
+        "F14"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F14 (declared F14)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "red",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "J"
+        ],
+        "F03": [
+          "J"
+        ],
+        "F04": [
+          "J"
+        ],
+        "F05": [
+          "J"
+        ],
+        "F06": [
+          "J"
+        ],
+        "F10": [
+          "J"
+        ],
+        "F14": [
+          "J"
+        ],
+        "P3-01": [
+          "J"
+        ],
+        "P3-02": [
+          "J"
+        ],
+        "P3-04": [
+          "J"
+        ],
+        "L1-02": [
+          "J"
+        ],
+        "L2-01": [
+          "J"
+        ],
+        "L2-03": [
+          "J"
+        ],
+        "L2-04": [
+          "J"
+        ],
+        "T2-03": [
+          "J"
+        ]
+      },
+      "reasons": {
+        "F14": "Error: the bar counts 0 free games | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "K",
+      "what": "F14: the free row does not read \"N games FREE tonight\"",
+      "declared": [
+        "F14"
+      ],
+      "verdict": "as-declared",
+      "detail": "red F14 (declared F14)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "red",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "K"
+        ],
+        "F03": [
+          "K"
+        ],
+        "F04": [
+          "K"
+        ],
+        "F05": [
+          "K"
+        ],
+        "F06": [
+          "K"
+        ],
+        "F10": [
+          "K"
+        ],
+        "F14": [
+          "K"
+        ],
+        "P3-01": [
+          "K"
+        ],
+        "P3-02": [
+          "K"
+        ],
+        "P3-04": [
+          "K"
+        ],
+        "L1-02": [
+          "K"
+        ],
+        "L2-01": [
+          "K"
+        ],
+        "L2-03": [
+          "K"
+        ],
+        "L2-04": [
+          "K"
+        ],
+        "T2-03": [
+          "K"
+        ]
+      },
+      "reasons": {
+        "F14": "Error: the free row does not read \"N games FREE tonight\": \"many games FREE tonight\" | expect(received).not.toBeNull() | Received: null"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V1",
+      "what": "P3-01: the page writes phone-large and it reads back as phone-standard",
+      "declared": [
+        "P3-01"
+      ],
+      "verdict": "as-declared",
+      "detail": "red P3-01 (declared P3-01)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "red",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "V1"
+        ],
+        "F03": [
+          "V1"
+        ],
+        "F04": [
+          "V1"
+        ],
+        "F05": [
+          "V1"
+        ],
+        "F06": [
+          "V1"
+        ],
+        "F10": [
+          "V1"
+        ],
+        "F14": [
+          "V1"
+        ],
+        "P3-01": [
+          "V1"
+        ],
+        "P3-02": [
+          "V1"
+        ],
+        "P3-04": [
+          "V1"
+        ],
+        "L1-02": [
+          "V1"
+        ],
+        "L2-01": [
+          "V1"
+        ],
+        "L2-03": [
+          "V1"
+        ],
+        "L2-04": [
+          "V1"
+        ],
+        "T2-03": [
+          "V1"
+        ]
+      },
+      "reasons": {
+        "P3-01": "Error: data-phone-tier should become phone-large | data-phone-tier should become phone-large | expect(received).toBe(expected) // Object.is equality | Expected: \"phone-large\" | Received: \"phone-standard\" | Call Log: | - Timeout 5000ms exceeded while waiting on the predicate"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V2",
+      "what": "L2-01: the page writes phone-landscape-wide and it reads back as phone-standard",
+      "declared": [
+        "L2-01"
+      ],
+      "verdict": "as-declared",
+      "detail": "red L2-01 (declared L2-01)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "red",
+        "L2-03": "skipped",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "V2"
+        ],
+        "F03": [
+          "V2"
+        ],
+        "F04": [
+          "V2"
+        ],
+        "F05": [
+          "V2"
+        ],
+        "F06": [
+          "V2"
+        ],
+        "F10": [
+          "V2"
+        ],
+        "F14": [
+          "V2"
+        ],
+        "P3-01": [
+          "V2"
+        ],
+        "P3-02": [
+          "V2"
+        ],
+        "P3-04": [
+          "V2"
+        ],
+        "L1-02": [
+          "V2"
+        ],
+        "L2-01": [
+          "V2"
+        ],
+        "L2-03": [
+          "V2"
+        ],
+        "L2-04": [
+          "V2"
+        ],
+        "T2-03": [
+          "V2"
+        ]
+      },
+      "reasons": {
+        "L2-01": "Error: data-phone-tier should become phone-landscape-wide | data-phone-tier should become phone-landscape-wide | expect(received).toBe(expected) // Object.is equality | Expected: \"phone-landscape-wide\" | Received: \"phone-standard\" | Call Log: | - Timeout 5000ms exceeded while waiting on the predicate"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V3",
+      "what": "P3-01: window.devicePixelRatio reads 1, so the page's own getPhoneCapability cannot answer phone-large",
+      "declared": [
+        "P3-01"
+      ],
+      "verdict": "as-declared",
+      "detail": "red P3-01 (declared P3-01)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "red",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "V3"
+        ],
+        "F03": [
+          "V3"
+        ],
+        "F04": [
+          "V3"
+        ],
+        "F05": [
+          "V3"
+        ],
+        "F06": [
+          "V3"
+        ],
+        "F10": [
+          "V3"
+        ],
+        "F14": [
+          "V3"
+        ],
+        "P3-01": [
+          "V3"
+        ],
+        "P3-02": [
+          "V3"
+        ],
+        "P3-04": [
+          "V3"
+        ],
+        "L1-02": [
+          "V3"
+        ],
+        "L2-01": [
+          "V3"
+        ],
+        "L2-03": [
+          "V3"
+        ],
+        "L2-04": [
+          "V3"
+        ],
+        "T2-03": [
+          "V3"
+        ]
+      },
+      "reasons": {
+        "P3-01": "Error: data-phone-tier should become phone-large | data-phone-tier should become phone-large | expect(received).toBe(expected) // Object.is equality | Expected: \"phone-large\" | Received: \"phone-standard\" | Call Log: | - Timeout 5000ms exceeded while waiting on the predicate"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V4",
+      "what": "P3-02, L2-03: every .venue-line is display:none at every viewport",
+      "declared": [
+        "P3-02",
+        "L2-03"
+      ],
+      "verdict": "as-declared",
+      "detail": "red P3-02 L2-03 (declared P3-02 L2-03)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "red",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "red",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "V4"
+        ],
+        "F03": [
+          "V4"
+        ],
+        "F04": [
+          "V4"
+        ],
+        "F05": [
+          "V4"
+        ],
+        "F06": [
+          "V4"
+        ],
+        "F10": [
+          "V4"
+        ],
+        "F14": [
+          "V4"
+        ],
+        "P3-01": [
+          "V4"
+        ],
+        "P3-02": [
+          "V4"
+        ],
+        "P3-04": [
+          "V4"
+        ],
+        "L1-02": [
+          "V4"
+        ],
+        "L2-01": [
+          "V4"
+        ],
+        "L2-03": [
+          "V4"
+        ],
+        "L2-04": [
+          "V4"
+        ],
+        "T2-03": [
+          "V4"
+        ]
+      },
+      "reasons": {
+        "L2-03": "Error: 3 .venue-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "P3-02": "Error: 2 .venue-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V5",
+      "what": "P3-02: every .venue-line is display:none up to 500px wide (P3, 414)",
+      "declared": [
+        "P3-02"
+      ],
+      "verdict": "as-declared",
+      "detail": "red P3-02 (declared P3-02)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "red",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "V5"
+        ],
+        "F03": [
+          "V5"
+        ],
+        "F04": [
+          "V5"
+        ],
+        "F05": [
+          "V5"
+        ],
+        "F06": [
+          "V5"
+        ],
+        "F10": [
+          "V5"
+        ],
+        "F14": [
+          "V5"
+        ],
+        "P3-01": [
+          "V5"
+        ],
+        "P3-02": [
+          "V5"
+        ],
+        "P3-04": [
+          "V5"
+        ],
+        "L1-02": [
+          "V5"
+        ],
+        "L2-01": [
+          "V5"
+        ],
+        "L2-03": [
+          "V5"
+        ],
+        "L2-04": [
+          "V5"
+        ],
+        "T2-03": [
+          "V5"
+        ]
+      },
+      "reasons": {
+        "P3-02": "Error: 3 .venue-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V6",
+      "what": "L2-03: every .venue-line is display:none from 900px to 1000px wide (L2, 932)",
+      "declared": [
+        "L2-03"
+      ],
+      "verdict": "as-declared",
+      "detail": "red L2-03 (declared L2-03)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "red",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "V6"
+        ],
+        "F03": [
+          "V6"
+        ],
+        "F04": [
+          "V6"
+        ],
+        "F05": [
+          "V6"
+        ],
+        "F06": [
+          "V6"
+        ],
+        "F10": [
+          "V6"
+        ],
+        "F14": [
+          "V6"
+        ],
+        "P3-01": [
+          "V6"
+        ],
+        "P3-02": [
+          "V6"
+        ],
+        "P3-04": [
+          "V6"
+        ],
+        "L1-02": [
+          "V6"
+        ],
+        "L2-01": [
+          "V6"
+        ],
+        "L2-03": [
+          "V6"
+        ],
+        "L2-04": [
+          "V6"
+        ],
+        "T2-03": [
+          "V6"
+        ]
+      },
+      "reasons": {
+        "L2-03": "Error: 2 .venue-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V7",
+      "what": "P3-04, L1-02, L2-04, T2-03: every .card-drama-line is display:none at every viewport",
+      "declared": [
+        "P3-04",
+        "L1-02",
+        "L2-04",
+        "T2-03"
+      ],
+      "verdict": "as-declared",
+      "detail": "red P3-04 L1-02 L2-04 T2-03 (declared P3-04 L1-02 L2-04 T2-03)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "red",
+        "L1-02": "red",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "red",
+        "T2-03": "red"
+      },
+      "announced": {
+        "F02": [
+          "V7"
+        ],
+        "F03": [
+          "V7"
+        ],
+        "F04": [
+          "V7"
+        ],
+        "F05": [
+          "V7"
+        ],
+        "F06": [
+          "V7"
+        ],
+        "F10": [
+          "V7"
+        ],
+        "F14": [
+          "V7"
+        ],
+        "P3-01": [
+          "V7"
+        ],
+        "P3-02": [
+          "V7"
+        ],
+        "P3-04": [
+          "V7"
+        ],
+        "L1-02": [
+          "V7"
+        ],
+        "L2-01": [
+          "V7"
+        ],
+        "L2-03": [
+          "V7"
+        ],
+        "L2-04": [
+          "V7"
+        ],
+        "T2-03": [
+          "V7"
+        ]
+      },
+      "reasons": {
+        "T2-03": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "L2-04": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "L1-02": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "P3-04": "Error: 39 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V8",
+      "what": "P3-04: every .card-drama-line is display:none up to 500px wide (P3, 414)",
+      "declared": [
+        "P3-04"
+      ],
+      "verdict": "as-declared",
+      "detail": "red P3-04 (declared P3-04)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "red",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "V8"
+        ],
+        "F03": [
+          "V8"
+        ],
+        "F04": [
+          "V8"
+        ],
+        "F05": [
+          "V8"
+        ],
+        "F06": [
+          "V8"
+        ],
+        "F10": [
+          "V8"
+        ],
+        "F14": [
+          "V8"
+        ],
+        "P3-01": [
+          "V8"
+        ],
+        "P3-02": [
+          "V8"
+        ],
+        "P3-04": [
+          "V8"
+        ],
+        "L1-02": [
+          "V8"
+        ],
+        "L2-01": [
+          "V8"
+        ],
+        "L2-03": [
+          "V8"
+        ],
+        "L2-04": [
+          "V8"
+        ],
+        "T2-03": [
+          "V8"
+        ]
+      },
+      "reasons": {
+        "P3-04": "Error: 39 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V9",
+      "what": "L1-02: every .card-drama-line is display:none from 600px to 800px wide (L1, 667)",
+      "declared": [
+        "L1-02"
+      ],
+      "verdict": "as-declared",
+      "detail": "red L1-02 (declared L1-02)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "red",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "V9"
+        ],
+        "F03": [
+          "V9"
+        ],
+        "F04": [
+          "V9"
+        ],
+        "F05": [
+          "V9"
+        ],
+        "F06": [
+          "V9"
+        ],
+        "F10": [
+          "V9"
+        ],
+        "F14": [
+          "V9"
+        ],
+        "P3-01": [
+          "V9"
+        ],
+        "P3-02": [
+          "V9"
+        ],
+        "P3-04": [
+          "V9"
+        ],
+        "L1-02": [
+          "V9"
+        ],
+        "L2-01": [
+          "V9"
+        ],
+        "L2-03": [
+          "V9"
+        ],
+        "L2-04": [
+          "V9"
+        ],
+        "T2-03": [
+          "V9"
+        ]
+      },
+      "reasons": {
+        "L1-02": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V10",
+      "what": "L2-04: every .card-drama-line is display:none from 900px to 1000px wide (L2, 932)",
+      "declared": [
+        "L2-04"
+      ],
+      "verdict": "as-declared",
+      "detail": "red L2-04 (declared L2-04)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "red",
+        "T2-03": "passed"
+      },
+      "announced": {
+        "F02": [
+          "V10"
+        ],
+        "F03": [
+          "V10"
+        ],
+        "F04": [
+          "V10"
+        ],
+        "F05": [
+          "V10"
+        ],
+        "F06": [
+          "V10"
+        ],
+        "F10": [
+          "V10"
+        ],
+        "F14": [
+          "V10"
+        ],
+        "P3-01": [
+          "V10"
+        ],
+        "P3-02": [
+          "V10"
+        ],
+        "P3-04": [
+          "V10"
+        ],
+        "L1-02": [
+          "V10"
+        ],
+        "L2-01": [
+          "V10"
+        ],
+        "L2-03": [
+          "V10"
+        ],
+        "L2-04": [
+          "V10"
+        ],
+        "T2-03": [
+          "V10"
+        ]
+      },
+      "reasons": {
+        "L2-04": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V11",
+      "what": "T2-03: every .card-drama-line is display:none from 1100px to 1200px wide (T2, 1180)",
+      "declared": [
+        "T2-03"
+      ],
+      "verdict": "as-declared",
+      "detail": "red T2-03 (declared T2-03)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "passed",
+        "P3-04": "passed",
+        "L1-02": "passed",
+        "L2-01": "passed",
+        "L2-03": "passed",
+        "L2-04": "passed",
+        "T2-03": "red"
+      },
+      "announced": {
+        "F02": [
+          "V11"
+        ],
+        "F03": [
+          "V11"
+        ],
+        "F04": [
+          "V11"
+        ],
+        "F05": [
+          "V11"
+        ],
+        "F06": [
+          "V11"
+        ],
+        "F10": [
+          "V11"
+        ],
+        "F14": [
+          "V11"
+        ],
+        "P3-01": [
+          "V11"
+        ],
+        "P3-02": [
+          "V11"
+        ],
+        "P3-04": [
+          "V11"
+        ],
+        "L1-02": [
+          "V11"
+        ],
+        "L2-01": [
+          "V11"
+        ],
+        "L2-03": [
+          "V11"
+        ],
+        "L2-04": [
+          "V11"
+        ],
+        "T2-03": [
+          "V11"
+        ]
+      },
+      "reasons": {
+        "T2-03": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V12",
+      "what": "the six line tests: both lines are visibility:hidden at every viewport",
+      "declared": [
+        "P3-02",
+        "P3-04",
+        "L1-02",
+        "L2-03",
+        "L2-04",
+        "T2-03"
+      ],
+      "verdict": "as-declared",
+      "detail": "red P3-02 P3-04 L1-02 L2-03 L2-04 T2-03 (declared P3-02 P3-04 L1-02 L2-03 L2-04 T2-03)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "red",
+        "P3-04": "red",
+        "L1-02": "red",
+        "L2-01": "passed",
+        "L2-03": "red",
+        "L2-04": "red",
+        "T2-03": "red"
+      },
+      "announced": {
+        "F02": [
+          "V12"
+        ],
+        "F03": [
+          "V12"
+        ],
+        "F04": [
+          "V12"
+        ],
+        "F05": [
+          "V12"
+        ],
+        "F06": [
+          "V12"
+        ],
+        "F10": [
+          "V12"
+        ],
+        "F14": [
+          "V12"
+        ],
+        "P3-01": [
+          "V12"
+        ],
+        "P3-02": [
+          "V12"
+        ],
+        "P3-04": [
+          "V12"
+        ],
+        "L1-02": [
+          "V12"
+        ],
+        "L2-01": [
+          "V12"
+        ],
+        "L2-03": [
+          "V12"
+        ],
+        "L2-04": [
+          "V12"
+        ],
+        "T2-03": [
+          "V12"
+        ]
+      },
+      "reasons": {
+        "T2-03": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "L2-03": "Error: 2 .venue-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "L2-04": "Error: 2 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "L1-02": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "P3-02": "Error: 2 .venue-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "P3-04": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    },
+    {
+      "id": "V13",
+      "what": "the six line tests: both lines have no height at every viewport",
+      "declared": [
+        "P3-02",
+        "P3-04",
+        "L1-02",
+        "L2-03",
+        "L2-04",
+        "T2-03"
+      ],
+      "verdict": "as-declared",
+      "detail": "red P3-02 P3-04 L1-02 L2-03 L2-04 T2-03 (declared P3-02 P3-04 L1-02 L2-03 L2-04 T2-03)",
+      "statuses": {
+        "F02": "passed",
+        "F03": "passed",
+        "F04": "passed",
+        "F05": "passed",
+        "F06": "passed",
+        "F10": "passed",
+        "F14": "skipped",
+        "P3-01": "passed",
+        "P3-02": "red",
+        "P3-04": "red",
+        "L1-02": "red",
+        "L2-01": "passed",
+        "L2-03": "red",
+        "L2-04": "red",
+        "T2-03": "red"
+      },
+      "announced": {
+        "F02": [
+          "V13"
+        ],
+        "F03": [
+          "V13"
+        ],
+        "F04": [
+          "V13"
+        ],
+        "F05": [
+          "V13"
+        ],
+        "F06": [
+          "V13"
+        ],
+        "F10": [
+          "V13"
+        ],
+        "F14": [
+          "V13"
+        ],
+        "P3-01": [
+          "V13"
+        ],
+        "P3-02": [
+          "V13"
+        ],
+        "P3-04": [
+          "V13"
+        ],
+        "L1-02": [
+          "V13"
+        ],
+        "L2-01": [
+          "V13"
+        ],
+        "L2-03": [
+          "V13"
+        ],
+        "L2-04": [
+          "V13"
+        ],
+        "T2-03": [
+          "V13"
+        ]
+      },
+      "reasons": {
+        "T2-03": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "L2-03": "Error: 3 .venue-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "L2-04": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "L1-02": "Error: 39 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "P3-02": "Error: 2 .venue-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0",
+        "P3-04": "Error: 36 .card-drama-line element(s) exist and none is shown at this viewport | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   0"
+      },
+      "exit": 1
+    }
+  ],
+  "coverage": "coverage: 25 of 25 mutants as declared (0 not judged, 0 not applied); control red: none; control skipped: F14; tests shown red by at least one as-declared mutant: F02 F03 F04 F05 F06 F10 F14 P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03 of F02 F03 F04 F05 F06 F10 F14 P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03",
+  "ok": true
+}
