@@ -1,0 +1,556 @@
+{
+  "probe": "layer3-requests-probe",
+  "asOf": "2026-12-06",
+  "rows": [
+    {
+      "id": "openf1-as-sent",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-12-06&session_type=Race,Qualifying,Sprint",
+      "answered": true,
+      "sentAtMs": 0,
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "detail"
+        ]
+      },
+      "bodyPrefix": "{\"detail\":\"No results found.\"}"
+    },
+    {
+      "id": "openf1-comma-wide-range",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-01-01&session_type=Race,Qualifying,Sprint",
+      "answered": true,
+      "sentAtMs": 1781,
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "detail"
+        ]
+      },
+      "bodyPrefix": "{\"detail\":\"No results found.\"}"
+    },
+    {
+      "id": "openf1-single-wide-range",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-01-01&session_type=Race",
+      "answered": true,
+      "sentAtMs": 3059,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": 65,
+      "shape": {
+        "top": "array",
+        "listLength": 65,
+        "firstKeys": [
+          "session_key",
+          "session_type",
+          "session_name",
+          "date_start",
+          "date_end",
+          "meeting_key",
+          "circuit_key",
+          "circuit_short_name",
+          "country_key",
+          "country_code",
+          "country_name",
+          "location",
+          "gmt_offset",
+          "year",
+          "is_cancelled"
+        ],
+        "firstStart": "2026-03-08T04:00:00+00:00",
+        "lastStart": "2027-12-12T10:00:00+00:00",
+        "startsAscending": true
+      },
+      "bodyPrefix": "[{\"session_key\":11234,\"session_type\":\"Race\",\"session_name\":\"Race\",\"date_start\":\"2026-03-08T04:00:00+00:00\",\"date_end\":\"2026-03-08T06:00:00+00:00\",\"meeting_key\":1279,\"circuit_key\":10,\"circuit_short_name\":\"Melbourne\",\"country_key\":5,\"country_"
+    },
+    {
+      "id": "openf1-repeated-wide-range",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-01-01&session_type=Race&session_type=Qualifying&session_type=Sprint",
+      "answered": true,
+      "sentAtMs": 4338,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": 130,
+      "shape": {
+        "top": "array",
+        "listLength": 130,
+        "firstKeys": [
+          "session_key",
+          "session_type",
+          "session_name",
+          "date_start",
+          "date_end",
+          "meeting_key",
+          "circuit_key",
+          "circuit_short_name",
+          "country_key",
+          "country_code",
+          "country_name",
+          "location",
+          "gmt_offset",
+          "year",
+          "is_cancelled"
+        ],
+        "firstStart": "2026-03-07T05:00:00+00:00",
+        "lastStart": "2027-12-12T10:00:00+00:00",
+        "startsAscending": true
+      },
+      "bodyPrefix": "[{\"session_key\":11230,\"session_type\":\"Qualifying\",\"session_name\":\"Qualifying\",\"date_start\":\"2026-03-07T05:00:00+00:00\",\"date_end\":\"2026-03-07T06:00:00+00:00\",\"meeting_key\":1279,\"circuit_key\":10,\"circuit_short_name\":\"Melbourne\",\"country_key\""
+    },
+    {
+      "id": "openf1-repeated-today",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-12-06&session_type=Race&session_type=Qualifying&session_type=Sprint",
+      "answered": true,
+      "sentAtMs": 5630,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": 69,
+      "shape": {
+        "top": "array",
+        "listLength": 69,
+        "firstKeys": [
+          "session_key",
+          "session_type",
+          "session_name",
+          "date_start",
+          "date_end",
+          "meeting_key",
+          "circuit_key",
+          "circuit_short_name",
+          "country_key",
+          "country_code",
+          "country_name",
+          "location",
+          "gmt_offset",
+          "year",
+          "is_cancelled"
+        ],
+        "firstStart": "2026-12-06T13:00:00+00:00",
+        "lastStart": "2027-12-12T10:00:00+00:00",
+        "startsAscending": true
+      },
+      "bodyPrefix": "[{\"session_key\":11436,\"session_type\":\"Race\",\"session_name\":\"Race\",\"date_start\":\"2026-12-06T13:00:00+00:00\",\"date_end\":\"2026-12-06T15:00:00+00:00\",\"meeting_key\":1302,\"circuit_key\":70,\"circuit_short_name\":\"Yas Marina Circuit\",\"country_key\":21"
+    },
+    {
+      "id": "openf1-sessions-latest",
+      "url": "https://api.openf1.org/v1/sessions?session_key=latest",
+      "answered": true,
+      "sentAtMs": 6916,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": 1,
+      "shape": {
+        "top": "array",
+        "listLength": 1,
+        "firstKeys": [
+          "session_key",
+          "session_type",
+          "session_name",
+          "date_start",
+          "date_end",
+          "meeting_key",
+          "circuit_key",
+          "circuit_short_name",
+          "country_key",
+          "country_code",
+          "country_name",
+          "location",
+          "gmt_offset",
+          "year",
+          "is_cancelled"
+        ]
+      },
+      "bodyPrefix": "[{\"session_key\":11436,\"session_type\":\"Race\",\"session_name\":\"Race\",\"date_start\":\"2026-12-06T13:00:00+00:00\",\"date_end\":\"2026-12-06T15:00:00+00:00\",\"meeting_key\":1302,\"circuit_key\":70,\"circuit_short_name\":\"Yas Marina Circuit\",\"country_key\":21"
+    },
+    {
+      "id": "openf1-empty-window-control",
+      "url": "https://api.openf1.org/v1/sessions?date_start>=2026-12-20&date_start<=2026-12-31&session_type=Race",
+      "answered": true,
+      "sentAtMs": 8196,
+      "status": 404,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "detail"
+        ]
+      },
+      "bodyPrefix": "{\"detail\":\"No results found.\"}"
+    },
+    {
+      "id": "github-rate-limit",
+      "url": "https://api.github.com/rate_limit",
+      "answered": true,
+      "sentAtMs": 9470,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-remaining": "42",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-used": "18",
+        "x-ratelimit-reset": "1796600473",
+        "x-ratelimit-resource": "core",
+        "access-control-allow-origin": "*"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "resources",
+          "rate"
+        ]
+      },
+      "bodyPrefix": "{\"resources\":{\"code_search\":{\"limit\":60,\"remaining\":42,\"reset\":1796600473,\"used\":18},\"core\":{\"limit\":60,\"remaining\":42,\"reset\":1796600473,\"used\":18},\"graphql\":{\"limit\":0,\"remaining\":0,\"reset\":1796602149,\"used\":0},\"integration_manifest\":{\"li"
+    },
+    {
+      "id": "github-actions-runs",
+      "url": "https://api.github.com/repos/jeffunglesbee-create/jubilant-bassoon/actions/runs?per_page=3",
+      "answered": true,
+      "sentAtMs": 10624,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-remaining": "41",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-used": "19",
+        "x-ratelimit-reset": "1796600473",
+        "x-ratelimit-resource": "core",
+        "access-control-allow-origin": "*"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "total_count",
+          "workflow_runs"
+        ]
+      },
+      "bodyPrefix": "{\n  \"total_count\": 13315,\n  \"workflow_runs\": [\n    {\n      \"id\": 47713752784,\n      \"name\": \"Smoke Test + Live Verify\",\n      \"node_id\": \"WFR_kwLOSdQnrM8AAAALG_YW0A\",\n      \"head_branch\": \"main\",\n      \"head_sha\": \"cc1aab8b72a695a1c03bf6e20"
+    },
+    {
+      "id": "mls-matches-as-relayed",
+      "url": "https://stats-api.mlssoccer.com/v1/matches?match_date%5Bgte%5D=2026-12-06&match_date%5Blte%5D=2026-12-06&include=home_club_match&include=away_club_match&include=home_club&include=away_club&per_page=100",
+      "answered": true,
+      "sentAtMs": 11743,
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "access-control-allow-origin": "*"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "message"
+        ]
+      },
+      "bodyPrefix": "{\"message\":\"Endpoint Not Found\"}"
+    },
+    {
+      "id": "mls-matches-bare",
+      "url": "https://stats-api.mlssoccer.com/v1/matches",
+      "answered": true,
+      "sentAtMs": 13011,
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "access-control-allow-origin": "*"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "message"
+        ]
+      },
+      "bodyPrefix": "{\"message\":\"Endpoint Not Found\"}"
+    },
+    {
+      "id": "mls-competitions-control",
+      "url": "https://stats-api.mlssoccer.com/competitions",
+      "answered": true,
+      "sentAtMs": 14428,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "access-control-allow-origin": "*"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "competitions",
+          "next_page_token"
+        ]
+      },
+      "bodyPrefix": "{\"competitions\":[{\"competition_id\":\"MLS-COM-000001\",\"competition_name\":\"Major League Soccer - Regular Season\",\"competition_name_french\":\"MLS - Saison régulière\",\"country\":\"USA\",\"competition_type\":\"League\"},{\"competition_id\":\"MLS-COM-000002\""
+    },
+    {
+      "id": "mls-season-matches-2026-10-17",
+      "url": "https://stats-api.mlssoccer.com/matches/seasons/MLS-SEA-0001KA?match_date=2026-10-17",
+      "answered": true,
+      "sentAtMs": 15696,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "access-control-allow-origin": "*"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "schedule"
+        ],
+        "listLength": 10,
+        "firstKeys": [
+          "competition_id",
+          "competition_name",
+          "competition_type",
+          "end_date",
+          "away_team_id",
+          "away_team_name",
+          "away_team_seed",
+          "home_team_id",
+          "home_team_name",
+          "home_team_seed",
+          "home_team_short_name",
+          "home_team_three_letter_code",
+          "away_team_short_name",
+          "away_team_three_letter_code",
+          "match_scheduled",
+          "match_day",
+          "match_day_id",
+          "match_id",
+          "match_type",
+          "planned_kickoff_time",
+          "season",
+          "season_id",
+          "stadium_id",
+          "stadium_name",
+          "neutral_venue",
+          "start_date",
+          "date_quality",
+          "official_information",
+          "match_date_time_status",
+          "bracket_structure_id",
+          "section_name",
+          "competition_label",
+          "series_type",
+          "competition_name_french",
+          "result",
+          "away_team_goals",
+          "home_team_goals",
+          "match_status",
+          "minute_of_play",
+          "stadium_city"
+        ]
+      },
+      "bodyPrefix": "{\"schedule\":[{\"competition_id\":\"MLS-COM-000004\",\"competition_name\":\"MLS NEXT Pro - Playoffs\",\"competition_type\":\"Tournament\",\"end_date\":\"2026-10-19T00:00:00Z\",\"away_team_id\":\"MLS-CLU-000016\",\"away_team_name\":\"New England Revolution II\",\"awa"
+    },
+    {
+      "id": "mls-season-matches-2026-10-24",
+      "url": "https://stats-api.mlssoccer.com/matches/seasons/MLS-SEA-0001KA?match_date=2026-10-24",
+      "answered": true,
+      "sentAtMs": 17408,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "access-control-allow-origin": "*"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "schedule"
+        ],
+        "listLength": 7,
+        "firstKeys": [
+          "competition_id",
+          "competition_name",
+          "competition_type",
+          "end_date",
+          "away_team_id",
+          "away_team_name",
+          "home_team_id",
+          "home_team_name",
+          "home_team_short_name",
+          "home_team_three_letter_code",
+          "away_team_short_name",
+          "away_team_three_letter_code",
+          "match_scheduled",
+          "match_day",
+          "match_day_id",
+          "match_id",
+          "match_type",
+          "planned_kickoff_time",
+          "season",
+          "season_id",
+          "stadium_id",
+          "stadium_name",
+          "neutral_venue",
+          "start_date",
+          "sub_league",
+          "date_quality",
+          "official_information",
+          "match_date_time_status",
+          "section_name",
+          "competition_label",
+          "series_type",
+          "competition_name_french",
+          "result",
+          "away_team_goals",
+          "home_team_goals",
+          "match_status",
+          "minute_of_play",
+          "stadium_city",
+          "stadium_country"
+        ]
+      },
+      "bodyPrefix": "{\"schedule\":[{\"competition_id\":\"MLS-COM-000001\",\"competition_name\":\"Major League Soccer - Regular Season\",\"competition_type\":\"League\",\"end_date\":\"2026-10-26T00:00:00Z\",\"away_team_id\":\"MLS-CLU-00000N\",\"away_team_name\":\"New England Revolution"
+    },
+    {
+      "id": "mls-season-matches-2026-11-07",
+      "url": "https://stats-api.mlssoccer.com/matches/seasons/MLS-SEA-0001KA?match_date=2026-11-07",
+      "answered": true,
+      "sentAtMs": 18916,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "access-control-allow-origin": "*"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "schedule"
+        ],
+        "listLength": 8,
+        "firstKeys": [
+          "competition_id",
+          "competition_name",
+          "competition_type",
+          "end_date",
+          "away_team_id",
+          "away_team_name",
+          "home_team_id",
+          "home_team_name",
+          "home_team_short_name",
+          "home_team_three_letter_code",
+          "away_team_short_name",
+          "away_team_three_letter_code",
+          "match_scheduled",
+          "match_day",
+          "match_day_id",
+          "match_id",
+          "match_type",
+          "planned_kickoff_time",
+          "season",
+          "season_id",
+          "stadium_id",
+          "stadium_name",
+          "neutral_venue",
+          "start_date",
+          "sub_league",
+          "date_quality",
+          "official_information",
+          "match_date_time_status",
+          "section_name",
+          "competition_label",
+          "series_type",
+          "competition_name_french",
+          "result",
+          "away_team_goals",
+          "home_team_goals",
+          "match_status",
+          "minute_of_play",
+          "stadium_city",
+          "stadium_country"
+        ]
+      },
+      "bodyPrefix": "{\"schedule\":[{\"competition_id\":\"MLS-COM-000001\",\"competition_name\":\"Major League Soccer - Regular Season\",\"competition_type\":\"League\",\"end_date\":\"2026-11-08T00:00:00Z\",\"away_team_id\":\"MLS-CLU-00000M\",\"away_team_name\":\"Toronto FC\",\"home_team"
+    },
+    {
+      "id": "relay-fd-matches-1",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-06&dateTo=2026-12-06",
+      "answered": true,
+      "sentAtMs": 20571,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-source": "api.football-data.org",
+        "access-control-allow-origin": "*",
+        "x-field-proxy": "relay-fd"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "filters",
+          "resultSet",
+          "matches"
+        ],
+        "listLength": 0
+      },
+      "bodyPrefix": "{\"filters\":{\"dateFrom\":\"2026-12-06\",\"dateTo\":\"2026-12-06\",\"permission\":\"TIER_ONE\",\"competitions\":\"PL,BL1\"},\"resultSet\":{\"count\":0},\"matches\":[]}"
+    },
+    {
+      "id": "relay-fd-matches-2",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-06&dateTo=2026-12-06",
+      "answered": true,
+      "sentAtMs": 23712,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-source": "api.football-data.org",
+        "access-control-allow-origin": "*",
+        "cf-cache-status": "HIT",
+        "x-field-proxy": "relay-fd"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "filters",
+          "resultSet",
+          "matches"
+        ],
+        "listLength": 0
+      },
+      "bodyPrefix": "{\"filters\":{\"dateFrom\":\"2026-12-06\",\"dateTo\":\"2026-12-06\",\"permission\":\"TIER_ONE\",\"competitions\":\"PL,BL1\"},\"resultSet\":{\"count\":0},\"matches\":[]}"
+    },
+    {
+      "id": "relay-fd-matches-3",
+      "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=PL,BL1&dateFrom=2026-12-06&dateTo=2026-12-06",
+      "answered": true,
+      "sentAtMs": 24832,
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "x-field-source": "api.football-data.org",
+        "access-control-allow-origin": "*",
+        "cf-cache-status": "HIT",
+        "x-field-proxy": "relay-fd"
+      },
+      "items": null,
+      "shape": {
+        "top": [
+          "filters",
+          "resultSet",
+          "matches"
+        ],
+        "listLength": 0
+      },
+      "bodyPrefix": "{\"filters\":{\"dateFrom\":\"2026-12-06\",\"dateTo\":\"2026-12-06\",\"permission\":\"TIER_ONE\",\"competitions\":\"PL,BL1\"},\"resultSet\":{\"count\":0},\"matches\":[]}"
+    }
+  ],
+  "coverage": "coverage: 18 of 18 direct requests answered the question (an HTTP error status is an answer; a 429 is the vendor's rate limit, not one: 0 refused)",
+  "complete": true,
+  "generatedBy": "scripts/layer3-live-probe.mjs"
+}
