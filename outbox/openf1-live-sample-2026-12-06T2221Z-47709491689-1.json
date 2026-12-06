@@ -1,0 +1,264 @@
+{
+ "probe": "openf1-live-measure",
+ "queriedAtUtc": "2026-12-06T22:21:23.475Z",
+ "clockOverridden": false,
+ "runner": {
+  "event": "schedule",
+  "runId": "47709491689",
+  "sha": "702161a679a0f8825a98e9f76814dfeda359ecba"
+ },
+ "referenceSessions": {
+  "readAt": "2026-12-04",
+  "method": "web fetch of https://api.openf1.org/v1/sessions?date_start>=2026-12-04&date_start<=2026-12-07",
+  "rows": [
+   {
+    "session_key": 11429,
+    "session_name": "Practice 1",
+    "session_type": "Practice",
+    "date_start": "2026-12-04T09:30:00+00:00",
+    "date_end": "2026-12-04T10:30:00+00:00"
+   },
+   {
+    "session_key": 11430,
+    "session_name": "Practice 2",
+    "session_type": "Practice",
+    "date_start": "2026-12-04T13:00:00+00:00",
+    "date_end": "2026-12-04T14:00:00+00:00"
+   },
+   {
+    "session_key": 11431,
+    "session_name": "Practice 3",
+    "session_type": "Practice",
+    "date_start": "2026-12-05T10:30:00+00:00",
+    "date_end": "2026-12-05T11:30:00+00:00"
+   },
+   {
+    "session_key": 11432,
+    "session_name": "Qualifying",
+    "session_type": "Qualifying",
+    "date_start": "2026-12-05T14:00:00+00:00",
+    "date_end": "2026-12-05T15:00:00+00:00"
+   },
+   {
+    "session_key": 11436,
+    "session_name": "Race",
+    "session_type": "Race",
+    "date_start": "2026-12-06T13:00:00+00:00",
+    "date_end": "2026-12-06T15:00:00+00:00"
+   }
+  ]
+ },
+ "phase": {
+  "phase": "outside-after",
+  "session": {
+   "session_key": 11436,
+   "session_name": "Race"
+  },
+  "minutesFromStart": 561.4,
+  "minutesToEnd": -441.4
+ },
+ "requests": [
+  {
+   "id": "sessions-latest",
+   "url": "https://api.openf1.org/v1/sessions?session_key=latest",
+   "queriedAtUtc": "2026-12-06T22:21:23.476Z",
+   "responded": true,
+   "status": 200,
+   "ok": true,
+   "headers": {
+    "content-type": "application/json",
+    "server": "nginx"
+   },
+   "bytesRead": 382,
+   "truncated": false,
+   "bodyPrefix": "[{\"session_key\":11436,\"session_type\":\"Race\",\"session_name\":\"Race\",\"date_start\":\"2026-12-06T13:00:00+00:00\",\"date_end\":\"2026-12-06T15:00:00+00:00\",\"meeting_key\":1302,\"circuit_key\":70,\"circuit_short_name\":\"Yas Marina Circuit\",\"country_key\":21",
+   "shape": {
+    "kind": "array",
+    "length": 1,
+    "firstRow": {
+     "session_key": 11436,
+     "session_type": "Race",
+     "session_name": "Race",
+     "date_start": "2026-12-06T13:00:00+00:00",
+     "date_end": "2026-12-06T15:00:00+00:00",
+     "meeting_key": 1302,
+     "circuit_key": 70,
+     "circuit_short_name": "Yas Marina Circuit",
+     "country_key": 21,
+     "country_code": "UAE",
+     "country_name": "United Arab Emirates",
+     "location": "Yas Marina",
+     "gmt_offset": "04:00:00",
+     "year": 2026,
+     "is_cancelled": false
+    },
+    "lastRow": {
+     "session_key": 11436,
+     "session_type": "Race",
+     "session_name": "Race",
+     "date_start": "2026-12-06T13:00:00+00:00",
+     "date_end": "2026-12-06T15:00:00+00:00",
+     "meeting_key": 1302,
+     "circuit_key": 70,
+     "circuit_short_name": "Yas Marina Circuit",
+     "country_key": 21,
+     "country_code": "UAE",
+     "country_name": "United Arab Emirates",
+     "location": "Yas Marina",
+     "gmt_offset": "04:00:00",
+     "year": 2026,
+     "is_cancelled": false
+    }
+   },
+   "elapsedMs": 401
+  },
+  {
+   "id": "sessions-window",
+   "url": "https://api.openf1.org/v1/sessions?date_start>=2026-12-05&date_start<=2026-12-08",
+   "queriedAtUtc": "2026-12-06T22:21:24.978Z",
+   "responded": true,
+   "status": 200,
+   "ok": true,
+   "headers": {
+    "content-type": "application/json",
+    "server": "nginx"
+   },
+   "bytesRead": 1166,
+   "truncated": false,
+   "bodyPrefix": "[{\"session_key\":11431,\"session_type\":\"Practice\",\"session_name\":\"Practice 3\",\"date_start\":\"2026-12-05T10:30:00+00:00\",\"date_end\":\"2026-12-05T11:30:00+00:00\",\"meeting_key\":1302,\"circuit_key\":70,\"circuit_short_name\":\"Yas Marina Circuit\",\"count",
+   "shape": {
+    "kind": "array",
+    "length": 3,
+    "firstRow": {
+     "session_key": 11431,
+     "session_type": "Practice",
+     "session_name": "Practice 3",
+     "date_start": "2026-12-05T10:30:00+00:00",
+     "date_end": "2026-12-05T11:30:00+00:00",
+     "meeting_key": 1302,
+     "circuit_key": 70,
+     "circuit_short_name": "Yas Marina Circuit",
+     "country_key": 21,
+     "country_code": "UAE",
+     "country_name": "United Arab Emirates",
+     "location": "Yas Marina",
+     "gmt_offset": "04:00:00",
+     "year": 2026,
+     "is_cancelled": false
+    },
+    "lastRow": {
+     "session_key": 11436,
+     "session_type": "Race",
+     "session_name": "Race",
+     "date_start": "2026-12-06T13:00:00+00:00",
+     "date_end": "2026-12-06T15:00:00+00:00",
+     "meeting_key": 1302,
+     "circuit_key": 70,
+     "circuit_short_name": "Yas Marina Circuit",
+     "country_key": 21,
+     "country_code": "UAE",
+     "country_name": "United Arab Emirates",
+     "location": "Yas Marina",
+     "gmt_offset": "04:00:00",
+     "year": 2026,
+     "is_cancelled": false
+    }
+   },
+   "elapsedMs": 106
+  },
+  {
+   "id": "drivers-latest",
+   "url": "https://api.openf1.org/v1/drivers?session_key=latest",
+   "queriedAtUtc": "2026-12-06T22:21:26.184Z",
+   "responded": true,
+   "status": 200,
+   "ok": true,
+   "headers": {
+    "content-type": "application/json",
+    "server": "nginx"
+   },
+   "bytesRead": 9024,
+   "truncated": false,
+   "bodyPrefix": "[{\"meeting_key\":1302,\"session_key\":11436,\"driver_number\":1,\"broadcast_name\":\"L NORRIS\",\"full_name\":\"Lando NORRIS\",\"name_acronym\":\"NOR\",\"team_name\":\"McLaren\",\"team_colour\":\"F47600\",\"first_name\":\"Lando\",\"last_name\":\"Norris\",\"headshot_url\":\"ht",
+   "shape": {
+    "kind": "array",
+    "length": 22,
+    "firstRow": {
+     "meeting_key": 1302,
+     "session_key": 11436,
+     "driver_number": 1,
+     "broadcast_name": "L NORRIS",
+     "full_name": "Lando NORRIS",
+     "name_acronym": "NOR",
+     "team_name": "McLaren",
+     "team_colour": "F47600",
+     "first_name": "Lando",
+     "last_name": "Norris",
+     "headshot_url": "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/L/LANNOR01_Lando_Norris/lannor01.png.transform/1col/image.png",
+     "country_code": null
+    },
+    "lastRow": {
+     "meeting_key": 1302,
+     "session_key": 11436,
+     "driver_number": 87,
+     "broadcast_name": "O BEARMAN",
+     "full_name": "Oliver BEARMAN",
+     "name_acronym": "BEA",
+     "team_name": "Haas F1 Team",
+     "team_colour": "9C9FA2",
+     "first_name": "Oliver",
+     "last_name": "Bearman",
+     "headshot_url": "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/O/OLIBEA01_Oliver_Bearman/olibea01.png.transform/1col/image.png",
+     "country_code": null
+    }
+   },
+   "elapsedMs": 109
+  },
+  {
+   "id": "position-latest",
+   "url": "https://api.openf1.org/v1/position?session_key=latest",
+   "queriedAtUtc": "2026-12-06T22:21:27.394Z",
+   "responded": true,
+   "status": 200,
+   "ok": true,
+   "headers": {
+    "content-type": "application/json",
+    "server": "nginx"
+   },
+   "bytesRead": 69806,
+   "truncated": true,
+   "bodyPrefix": "[{\"date\":\"2026-12-06T12:07:37.477000+00:00\",\"session_key\":11436,\"driver_number\":6,\"meeting_key\":1302,\"position\":1},{\"date\":\"2026-12-06T12:07:37.477000+00:00\",\"session_key\":11436,\"driver_number\":12,\"meeting_key\":1302,\"position\":2},{\"date\":\"2",
+   "shape": {
+    "kind": "truncated",
+    "prefix": "[{\"date\":\"2026-12-06T12:07:37.477000+00:00\",\"session_key\":11436,\"driver_number\":6,\"meeting_key\":1302,\"position\":1},{\"dat"
+   },
+   "elapsedMs": 121
+  },
+  {
+   "id": "race-control-latest",
+   "url": "https://api.openf1.org/v1/race_control?session_key=latest&date>=2026-12-06T22:11:23.475Z",
+   "queriedAtUtc": "2026-12-06T22:21:28.616Z",
+   "responded": true,
+   "status": 404,
+   "ok": false,
+   "headers": {
+    "content-type": "application/json",
+    "content-length": "30",
+    "server": "nginx"
+   },
+   "bytesRead": 30,
+   "truncated": false,
+   "bodyPrefix": "{\"detail\":\"No results found.\"}",
+   "shape": {
+    "kind": "object",
+    "keys": [
+     "detail"
+    ],
+    "detail": "No results found."
+   },
+   "elapsedMs": 103
+  }
+ ],
+ "coverage": "coverage: 5 of 5 requests got an HTTP response (4 with 2xx); phase outside-after (Race, 561.4 min from its start); sessions-latest: 200",
+ "complete": true
+}
