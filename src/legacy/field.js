@@ -23628,7 +23628,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-04c';
+  const SW_VERSION = '2026-12-06a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -26898,25 +26898,45 @@ async function scoreProse(text, game){
   // remaining case -- zero qualifying candidate words to score (short/thin
   // text) -- not a network-availability workaround. The relay has no
   // iframe restriction, so there is no "Datamuse blocked" case left to
-  // fall back for.
-  let freshness = Math.max(0, Math.min(100, 100 - (50 / 3)));
-  try{
-    const base = (typeof V2_RELAY_BASE !== 'undefined') ? V2_RELAY_BASE : 'https://field-relay-nba.jeffunglesbee.workers.dev';
-    const stopRe = /^(their|about|would|could|which|should|after|before|against|during|while|other|first|since|still|being|where|these|those|there|every|until|under|again|from|with|this|that|have|will|they|been|were|what|when|into|than|then|also|each|over|more|most|such|both|some|only|very|just|like|well|even|back|game|team|play|year|time|week|half)$/i;
-    const cw = words.filter(w=>w.length>4&&!stopRe.test(w)&&/^[a-z]/i.test(w)).slice(0,5);
-    if(cw.length){
-      const freqs = await Promise.all(cw.map(async w=>{
-        try{
-          const r=await fetch(`${base}/datamuse/words?sp=${encodeURIComponent(w.toLowerCase())}&md=f&max=1`);
-          const d=await r.json();
-          const tag=(d[0]?.tags||[]).find(t=>t.startsWith('f:'));
-          return tag?parseFloat(tag.slice(2)):50;
-        }catch{return 50;}
-      }));
-      const avgFreq=freqs.reduce((a,b)=>a+b,0)/freqs.length;
-      freshness=Math.max(0,Math.min(100,100-(avgFreq/3)));
+  // Option (e) (CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress): synchronous
+  // sports-cliche and lexical-freshness scorer replacing /datamuse/words.
+  const stopRe = /^(their|about|would|could|which|should|after|before|against|during|while|other|first|since|still|being|where|these|those|there|every|until|under|again|from|with|this|that|have|will|they|been|were|what|when|into|than|then|also|each|over|more|most|such|both|some|only|very|just|like|well|even|back|game|team|play|year|time|week|half)$/i;
+  const cw = words.filter(w=>w.length>4&&!stopRe.test(w)&&/^[a-z]/i.test(w));
+  let freshness = 83;
+  if(cw.length){
+    const lower = text.toLowerCase();
+    const tier2 = [
+      'crucial','critical','pivotal','key','dominant','dominance','impressive','outstanding',
+      'storyline','narrative','momentum','statement game','statement','big-time','clutch',
+      'electric','exciting','under the radar','overlooked','deep dive','breakdown',
+      'defensive struggles','defensive issues','however',
+      'left it all on the','answered the bell','sent a message','weather the storm',
+      'turn the page','fired on all cylinders','bounced back','took care of business',
+      'down to the wire','never looked back','clinical finish','sparked a rally',
+      'brick wall','gutsy','gritty','set the tone','steal the show',
+      'back against the wall','put on a clinic','on the ropes','turned the tide',
+      'came up short','left no doubt'
+    ];
+    const tier3 = [
+      'remains to be seen','time will tell','at the end of the day',
+      'making a strong case','in a matchup that','both sides will look to',
+      'when all is said and done','only time will tell'
+    ];
+    let penalty = 0;
+    for(const phrase of tier2){
+      let count=0, idx=0;
+      while((idx=lower.indexOf(phrase,idx))!==-1){count++;idx+=phrase.length;}
+      if(count===1) penalty+=10;
+      else if(count>=2) penalty+=15;
     }
-  }catch(e){if(FIELD_DEBUG)console.error('[JQ L3] Datamuse:',e.message);}
+    for(const phrase of tier3){
+      if(lower.includes(phrase)) penalty+=12;
+    }
+    const uniqueCw = new Set(cw.map(w=>w.toLowerCase())).size;
+    const ttr = uniqueCw / cw.length;
+    if(ttr < 0.75) penalty += (0.75 - ttr) * 60;
+    freshness = Math.max(0, Math.min(100, Math.round(100 - penalty)));
+  }
 
   // Calibrated weights (Jun 8 2026 — 10-dimension, 0-300 scale):
   // Tier 1: base 5 dims = 150pts total (up from 130).
