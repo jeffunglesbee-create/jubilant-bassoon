@@ -1,0 +1,7094 @@
+{
+ "schema": "card-data-timing/1",
+ "probe": {
+  "script": "scripts/card-data-timing-probe.mjs",
+  "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev",
+  "loads": 5,
+  "windowMs": 25000,
+  "intervalMs": 250,
+  "lateToleranceMs": 500,
+  "sequential": true,
+  "device": "Desktop Chrome"
+ },
+ "startedAt": "2026-12-07T15:30:20.294Z",
+ "finishedAt": "2026-12-07T15:32:33.346Z",
+ "node": "v22.23.5",
+ "chromium": "159.0.8154.6",
+ "controls": {
+  "ok": true,
+  "results": [
+   {
+    "name": "with-cards",
+    "ok": true,
+    "checks": [
+     {
+      "what": "pattern is chips-with-cards",
+      "ok": true
+     },
+     {
+      "what": "two cards, one chip, one named chip",
+      "ok": true
+     },
+     {
+      "what": "the chip is on the first card only, its name is the text before the tooltip and not the tooltip",
+      "ok": true
+     },
+     {
+      "what": "venue and drama lines are counted and flagged on the first card only",
+      "ok": true
+     },
+     {
+      "what": "ready is first seen well after the cards (it is its own signal)",
+      "ok": true
+     },
+     {
+      "what": "the page circadian state is read, on the page and on the card",
+      "ok": true
+     },
+     {
+      "what": "recorded page error names are read",
+      "ok": true
+     },
+     {
+      "what": "card ids and team names are read",
+      "ok": true
+     },
+     {
+      "what": "an uncaught page error is recorded",
+      "ok": true
+     },
+     {
+      "what": "the Desktop Chrome device is applied (a user agent without Headless)",
+      "ok": true
+     },
+     {
+      "what": "the cards read their data-streams markers as written (a bundle of 2, and a bundle of 1 that drew no chip)",
+      "ok": true
+     },
+     {
+      "what": "no chip is on no card (the one chip is on its card), and there is no media section",
+      "ok": true
+     },
+     {
+      "what": "the viewport and page heights are read",
+      "ok": true
+     }
+    ],
+    "pattern": "chips-with-cards",
+    "firstSeen": {
+     "cards": 665,
+     "chips": 665,
+     "chipsNamed": 665,
+     "venueLines": 665,
+     "dramaLines": 665,
+     "ready": 1422
+    }
+   },
+   {
+    "name": "chips-late",
+    "ok": true,
+    "checks": [
+     {
+      "what": "pattern is chips-after-cards",
+      "ok": true
+     },
+     {
+      "what": "the chip is first seen near 2.5 s",
+      "ok": true
+     },
+     {
+      "what": "the card is first seen before the chip",
+      "ok": true
+     },
+     {
+      "what": "the drama line is first seen after the chip, and the venue line after the drama line",
+      "ok": true
+     },
+     {
+      "what": "the chip and its name are counted in the end",
+      "ok": true
+     }
+    ],
+    "pattern": "chips-after-cards",
+    "firstSeen": {
+     "cards": 419,
+     "chips": 2692,
+     "chipsNamed": 2692,
+     "venueLines": 4455,
+     "dramaLines": 3699,
+     "ready": 419
+    }
+   },
+   {
+    "name": "no-chips",
+    "ok": true,
+    "checks": [
+     {
+      "what": "pattern is cards-without-chips",
+      "ok": true
+     },
+     {
+      "what": "one card, no chip, no lines",
+      "ok": true
+     },
+     {
+      "what": "chips and lines are never seen",
+      "ok": true
+     }
+    ],
+    "pattern": "cards-without-chips",
+    "firstSeen": {
+     "cards": 412,
+     "chips": null,
+     "chipsNamed": null,
+     "venueLines": null,
+     "dramaLines": null,
+     "ready": 412
+    }
+   },
+   {
+    "name": "empty-chip",
+    "ok": true,
+    "checks": [
+     {
+      "what": "a chip element with blank text counts as a chip and not as a named chip",
+      "ok": true
+     },
+     {
+      "what": "the card row says the chip has no name, although its tooltip is text",
+      "ok": true
+     },
+     {
+      "what": "the facts count a card with a chip and no card with a named chip",
+      "ok": true
+     }
+    ],
+    "pattern": "chips-with-cards",
+    "firstSeen": {
+     "cards": 411,
+     "chips": 411,
+     "chipsNamed": null,
+     "venueLines": null,
+     "dramaLines": null,
+     "ready": 411
+    }
+   },
+   {
+    "name": "chip-outside-card",
+    "ok": true,
+    "checks": [
+     {
+      "what": "F13 would count all three chips (page-wide) and F05 none (on a card)",
+      "ok": true
+     },
+     {
+      "what": "no card carries a chip, and its marker says it was given none",
+      "ok": true
+     },
+     {
+      "what": "the three chips are listed as on no card, in page order: two in #media-grid and one with no ancestor id, by their name and not their tooltip",
+      "ok": true
+     },
+     {
+      "what": "the facts count them, and the two media cards",
+      "ok": true
+     },
+     {
+      "what": "the media section is found below the viewport with its two media cards, and the page is taller than the viewport",
+      "ok": true
+     }
+    ],
+    "pattern": "chips-with-cards",
+    "firstSeen": {
+     "cards": 417,
+     "chips": 417,
+     "chipsNamed": null,
+     "venueLines": null,
+     "dramaLines": null,
+     "ready": 417
+    }
+   },
+   {
+    "name": "marker-oddities",
+    "ok": true,
+    "checks": [
+     {
+      "what": "every marker is read as written, and a card without one reads null",
+      "ok": true
+     },
+     {
+      "what": "the six marker counts are the judge's categories: 1 unmarked, 1 not a count, 1 marked 0 that drew a chip, 3 given a bundle, 1 of those with no chip, 2 with no named chip",
+      "ok": true
+     },
+     {
+      "what": "a chip with a tooltip and no name is a chip and is not named; a named chip is read by its name",
+      "ok": true
+     }
+    ],
+    "pattern": "chips-with-cards",
+    "firstSeen": {
+     "cards": 410,
+     "chips": 410,
+     "chipsNamed": 410,
+     "venueLines": null,
+     "dramaLines": null,
+     "ready": 410
+    }
+   },
+   {
+    "name": "no-cards",
+    "ok": true,
+    "checks": [
+     {
+      "what": "pattern is no-cards",
+      "ok": true
+     },
+     {
+      "what": "the sampler ran at its interval for the whole window (12 to 30 samples in 7 s)",
+      "ok": true
+     },
+     {
+      "what": "ready is still seen, and no card is",
+      "ok": true
+     }
+    ],
+    "pattern": "no-cards",
+    "firstSeen": {
+     "cards": null,
+     "chips": null,
+     "chipsNamed": null,
+     "venueLines": null,
+     "dramaLines": null,
+     "ready": 417
+    }
+   },
+   {
+    "name": "blocked",
+    "ok": true,
+    "checks": [
+     {
+      "what": "the card is first seen when the page answered, after the main thread was released, not when the sample was asked for",
+      "ok": true
+     },
+     {
+      "what": "the blocked answer shows as latency",
+      "ok": true
+     }
+    ],
+    "pattern": "cards-without-chips",
+    "firstSeen": {
+     "cards": 2103,
+     "chips": null,
+     "chipsNamed": null,
+     "venueLines": null,
+     "dramaLines": null,
+     "ready": 2103
+    }
+   },
+   {
+    "name": "with-network",
+    "ok": true,
+    "checks": [
+     {
+      "what": "one /v2/games response, parsed: 2 games, 1 with a broadcast value, found under \"streams\"",
+      "ok": true
+     },
+     {
+      "what": "two ESPN scoreboard answers: a 200 with 2 events and 1 with broadcasts, and a 403 recorded as not parsed",
+      "ok": true
+     },
+     {
+      "what": "the 403 is listed as non-2xx with its host, and nothing else is",
+      "ok": true
+     },
+     {
+      "what": "other relay and ESPN routes are counted by path and status",
+      "ok": true
+     },
+     {
+      "what": "every classified response is counted by kind and status",
+      "ok": true
+     },
+     {
+      "what": "an aborted ESPN request is recorded as failed, with its reason",
+      "ok": true
+     },
+     {
+      "what": "the join counts: 2 relay games, 1 with a broadcast, both with a card, the chip on the broadcast game",
+      "ok": true
+     },
+     {
+      "what": "the first game joins by id, the second by name",
+      "ok": true
+     },
+     {
+      "what": "the facts line up",
+      "ok": true
+     }
+    ],
+    "pattern": "chips-with-cards",
+    "firstSeen": {
+     "cards": 448,
+     "chips": 448,
+     "chipsNamed": 448,
+     "venueLines": null,
+     "dramaLines": null,
+     "ready": 448
+    }
+   },
+   {
+    "name": "refused",
+    "ok": true,
+    "checks": [
+     {
+      "what": "a navigation to a closed port is recorded as an error",
+      "ok": true
+     },
+     {
+      "what": "no sample was taken, so the load reads as no cards and is not observed",
+      "ok": true
+     },
+     {
+      "what": "coverage does not count it",
+      "ok": true
+     }
+    ],
+    "pattern": "no-cards",
+    "firstSeen": {
+     "cards": null,
+     "chips": null,
+     "chipsNamed": null,
+     "venueLines": null,
+     "dramaLines": null,
+     "ready": null
+    }
+   }
+  ]
+ },
+ "coverage": "coverage: 5 of 5 loads observed; patterns: chips-after-cards 5",
+ "loads": [
+  {
+   "n": 1,
+   "facts": {
+    "cards": 13,
+    "cardsWithChip": 1,
+    "cardsWithNamedChip": 1,
+    "relayGames": 26,
+    "relayGamesWithBroadcast": 22,
+    "relayBroadcastGamesWithCard": 8,
+    "relayBroadcastGamesWithChip": 0,
+    "chipCardsWithoutRelayGame": 1,
+    "chipCardsOnRelayGamesWithoutBroadcast": 0,
+    "chipsOutsideCards": 0,
+    "mediaCards": 0,
+    "cardsWithoutMarker": 0,
+    "cardsMarkerNotCount": 0,
+    "cardsMarkedZeroWithChip": 0,
+    "cardsGivenBundle": 1,
+    "bundleCardsWithoutChip": 0,
+    "bundleCardsWithoutNamedChip": 0
+   },
+   "error": null,
+   "evalErrors": 0,
+   "pageErrors": [],
+   "pattern": "chips-after-cards",
+   "timeline": {
+    "samples": 98,
+    "firstSeen": {
+     "cards": 3016,
+     "chips": 6292,
+     "chipsNamed": 6292,
+     "venueLines": 6292,
+     "dramaLines": null,
+     "ready": 2010
+    },
+    "final": {
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0
+    },
+    "maxEvalMs": 16
+   },
+   "changes": [
+    {
+     "t": 495,
+     "evalMs": 16,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": false
+    },
+    {
+     "t": 2010,
+     "evalMs": 4,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 3016,
+     "evalMs": 2,
+     "cards": 12,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 6292,
+     "evalMs": 2,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 24942,
+     "evalMs": 2,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    }
+   ],
+   "env": {
+    "tz": "UTC",
+    "localHour": 15,
+    "circadian": "PREVIEW",
+    "innerWidth": 1280,
+    "href": "https://jubilant-bassoon.jeffunglesbee.workers.dev/",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+    "fieldErrors": []
+   },
+   "cards": [
+    {
+     "sport": "NFL",
+     "gameid": "espn:401873108",
+     "home": "Seattle Seahawks",
+     "away": "Dallas Cowboys",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020482",
+     "home": "New York Islanders",
+     "away": "Colorado Avalanche",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020483",
+     "home": "Tampa Bay Lightning",
+     "away": "Columbus Blue Jackets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020484",
+     "home": "New York Rangers",
+     "away": "New Jersey Devils",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020485",
+     "home": "Vancouver Canucks",
+     "away": "Washington Capitals",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937103",
+     "home": "Indiana Pacers",
+     "away": "Miami Heat",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937104",
+     "home": "Toronto Raptors",
+     "away": "Charlotte Hornets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937105",
+     "home": "Chicago Bulls",
+     "away": "Brooklyn Nets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937106",
+     "home": "New Orleans Pelicans",
+     "away": "Golden State Warriors",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "La Liga",
+     "gameid": "espn:401882778",
+     "home": "Sevilla",
+     "away": "Málaga",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875011",
+     "home": "Venezia",
+     "away": "Sassuolo",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875107",
+     "home": "Fiorentina",
+     "away": "Cagliari",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Golf",
+     "gameid": "espn_pga_401850982",
+     "home": "Hero World Challenge",
+     "away": null,
+     "circadian": "LATE",
+     "streamRow": true,
+     "dataStreams": "3",
+     "chips": [
+      {
+       "srkey": "nbc",
+       "label": "NBC: Subscription required",
+       "text": "NBC",
+       "named": true
+      },
+      {
+       "srkey": "golfchnl",
+       "label": "Golf Chnl: Subscription required",
+       "text": "Golf Chnl",
+       "named": true
+      },
+      {
+       "srkey": "peacock",
+       "label": "Peacock: Subscription required",
+       "text": "Peacock",
+       "named": true
+      }
+     ],
+     "venueLine": true,
+     "dramaLine": false
+    }
+   ],
+   "net": {
+    "v2": [
+     {
+      "t": 2177,
+      "status": 200,
+      "path": "/v2/games?sport=nhl&date=2026-12-07",
+      "ok": true,
+      "sport": "nhl",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2311,
+      "status": 200,
+      "path": "/v2/games?sport=efltwo&date=2026-12-07",
+      "ok": true,
+      "sport": "efltwo",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2314,
+      "status": 200,
+      "path": "/v2/games?sport=ligue1&date=2026-12-07",
+      "ok": true,
+      "sport": "ligue1",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2314,
+      "status": 200,
+      "path": "/v2/games?sport=eflchamp&date=2026-12-07",
+      "ok": true,
+      "sport": "eflchamp",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2315,
+      "status": 200,
+      "path": "/v2/games?sport=nba&date=2026-12-07",
+      "ok": true,
+      "sport": "nba",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 4
+     },
+     {
+      "t": 2317,
+      "status": 200,
+      "path": "/v2/games?sport=epl&date=2026-12-07",
+      "ok": true,
+      "sport": "epl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2319,
+      "status": 200,
+      "path": "/v2/games?sport=seriea&date=2026-12-07",
+      "ok": true,
+      "sport": "seriea",
+      "date": "2026-12-07",
+      "games": 2,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 2
+     },
+     {
+      "t": 2322,
+      "status": 200,
+      "path": "/v2/games?sport=europa&date=2026-12-07",
+      "ok": true,
+      "sport": "europa",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2325,
+      "status": 200,
+      "path": "/v2/games?sport=conference&date=2026-12-07",
+      "ok": true,
+      "sport": "conference",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2326,
+      "status": 200,
+      "path": "/v2/games?sport=conferencequal&date=2026-12-07",
+      "ok": true,
+      "sport": "conferencequal",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2327,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2343,
+      "status": 200,
+      "path": "/v2/games?sport=laliga&date=2026-12-07",
+      "ok": true,
+      "sport": "laliga",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 2358,
+      "status": 200,
+      "path": "/v2/games?sport=ucl&date=2026-12-07",
+      "ok": true,
+      "sport": "ucl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2381,
+      "status": 200,
+      "path": "/v2/games?sport=uclqual&date=2026-12-07",
+      "ok": true,
+      "sport": "uclqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2419,
+      "status": 200,
+      "path": "/v2/games?sport=mlb&date=2026-12-07",
+      "ok": true,
+      "sport": "mlb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2595,
+      "status": 200,
+      "path": "/v2/games?sport=wc26&date=2026-12-07",
+      "ok": true,
+      "sport": "wc26",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2642,
+      "status": 200,
+      "path": "/v2/games?sport=nfl&date=2026-12-07",
+      "ok": true,
+      "sport": "nfl",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "broadcasts",
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 2648,
+      "status": 200,
+      "path": "/v2/games?sport=europaqual&date=2026-12-07",
+      "ok": true,
+      "sport": "europaqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2704,
+      "status": 200,
+      "path": "/v2/games?sport=wnba&date=2026-12-07",
+      "ok": true,
+      "sport": "wnba",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2712,
+      "status": 200,
+      "path": "/v2/games?sport=cfb&date=2026-12-07",
+      "ok": true,
+      "sport": "cfb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2716,
+      "status": 200,
+      "path": "/v2/games?sport=afl&date=2026-12-07",
+      "ok": true,
+      "sport": "afl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2731,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2734,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2753,
+      "status": 200,
+      "path": "/v2/games?sport=eflone&date=2026-12-07",
+      "ok": true,
+      "sport": "eflone",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7098,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7422,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 7710,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 8002,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8261,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8269,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 8271,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 8273,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8316,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8317,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8585,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 8586,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     }
+    ],
+    "espn": [
+     {
+      "t": 2016,
+      "status": 200,
+      "path": "/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2029,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/nfl/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2030,
+      "status": 200,
+      "path": "/apis/site/v2/sports/golf/pga/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2031,
+      "status": 200,
+      "path": "/apis/site/v2/sports/racing/f1/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2032,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2032,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2032,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2032,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/college-football/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2113,
+      "status": 200,
+      "path": "/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261207&limit=20",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2526,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2526,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=100",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2530,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2530,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     }
+    ],
+    "nonOk": [
+     {
+      "t": 3219,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-07&match_date%5Blte%5D=2026-12-07&include=home_club_match&include=away_club_match&include="
+     },
+     {
+      "t": 4517,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/archive/upsets"
+     },
+     {
+      "t": 4554,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/user/state?userId=fa45820f-aabf-4398-af5a-64aaf70854a9"
+     }
+    ],
+    "failed": [
+     {
+      "t": 18746,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/nba-stats/leaguedashplayerclutch?LeagueID=00&Season=2025-26&SeasonType=Playoffs&PerMode=PerGame&MeasureType=Base&ClutchTime=Last+5+Minutes&",
+      "failure": "net::ERR_ABORTED"
+     }
+    ],
+    "counts": {
+     "other 200": 34,
+     "relay-other 200": 81,
+     "espn-scoreboard 200": 13,
+     "relay-v2-games 200": 36,
+     "relay-other 404": 3,
+     "espn-other 200": 2,
+     "other 429": 1
+    },
+    "paths": {
+     "relay-other /archive/drama-missing 200": 1,
+     "relay-other /bsd/coverage 200": 1,
+     "relay-other /analytics/newspaper/2026-12-07 200": 1,
+     "relay-other /live/ambient 200": 1,
+     "relay-other /fpl/bootstrap-static 200": 1,
+     "relay-other /health 200": 1,
+     "relay-other /field/data/today 200": 1,
+     "relay-other /bsd/tennis/matches/live 200": 1,
+     "relay-other /cfl/odds-probs 200": 1,
+     "relay-other /pl/fixtures 200": 1,
+     "relay-other /fpl/fixtures 200": 1,
+     "relay-other /bsd/tennis/matches/by-date 200": 1,
+     "relay-other /mls/stats/v1/matches 404": 1,
+     "relay-other /journalism/game-lines 200": 1,
+     "relay-other /nhl/v1/standings/now 200": 1,
+     "relay-other /espn-standings/basketball/nba/standings 200": 1,
+     "relay-other /journalism/tonight 200": 1,
+     "relay-other /jq/retry-telemetry 200": 5,
+     "relay-other /archive/upsets 404": 1,
+     "relay-other /wiki/trending 200": 1,
+     "relay-other /user/state 404": 1,
+     "relay-other /archive/query 200": 3,
+     "relay-other /squiggle 200": 3,
+     "relay-other /nhl/v1/skater-stats-leaders/20262027/3 200": 1,
+     "relay-other /nhl/v1/goalie-stats-leaders/20262027/3 200": 1,
+     "espn-other /apis/site/v2/sports/hockey/nhl/injuries 200": 1,
+     "espn-other /apis/site/v2/sports/basketball/nba/injuries 200": 1,
+     "relay-other /nba-stats/leagueLeaders 200": 4,
+     "relay-other /fd/matches 200": 1,
+     "relay-other /nflverse/epa_table.json 200": 1,
+     "relay-other /v2/golf/enriched 200": 1,
+     "relay-other /mlb-stats/schedule 200": 1,
+     "relay-other /mlb-stats/pitch_arsenals.json 200": 1,
+     "relay-other /mlb-stats/pitch_tempo.json 200": 1,
+     "relay-other /mlb-stats/expected_stats.json 200": 1,
+     "relay-other /cfl/scoreboard/rounds 200": 1,
+     "relay-other /archive/drama 200": 1,
+     "relay-other /nhl-series/scf-2026/stats 200": 1,
+     "relay-other /nba-clutch/clutch_playoffs.json 200": 1,
+     "relay-other /nhl-gsax/playoffs.json 200": 1,
+     "relay-other /mlb-stats/standings 200": 1,
+     "relay-other /nflverse/ngs-receiving.json 200": 1,
+     "relay-other /nflverse/ngs-rushing.json 200": 1,
+     "relay-other /nflverse/ngs-passing.json 200": 1,
+     "relay-other /nflverse/player-stats.json 200": 1,
+     "relay-other /archive/game 200": 1,
+     "relay-other /archive/brief 200": 7,
+     "relay-other /nflverse/nfl-injuries.json 200": 1,
+     "relay-other /nflverse/depth-charts.json 200": 1,
+     "relay-other /nflverse/bdb_tendency_fingerprint.json 200": 1,
+     "relay-other /nflverse/team-participation.json 200": 1,
+     "relay-other /nflverse/bdb_speed.json 200": 1,
+     "relay-other /nflverse/bdb_time_to_throw.json 200": 1,
+     "relay-other /nflverse/team_epa.json 200": 1,
+     "relay-other /nflverse/snap-counts.json 200": 1,
+     "relay-other /mls/stats/team-metrics 200": 1,
+     "relay-other /espn-standings/football/nfl/standings 200": 1,
+     "relay-other /soccer/xg 200": 6,
+     "relay-other /soccer/sub-impact 200": 6
+    }
+   },
+   "outside": {
+    "count": 0,
+    "sample": []
+   },
+   "media": {
+    "present": true,
+    "top": 4050,
+    "cards": 0
+   },
+   "layout": {
+    "innerHeight": 720,
+    "scrollHeight": 4608
+   },
+   "relayJoin": {
+    "summary": {
+     "relayGames": 26,
+     "relayGamesWithBroadcast": 22,
+     "gamesWithCard": 12,
+     "withBroadcastAndCard": 8,
+     "withBroadcastAndChip": 0,
+     "cardsWithChipButNoRelayBroadcast": 0
+    },
+    "games": [
+     {
+      "id": "nhl:2026020482",
+      "sport": "nhl",
+      "home": "New York Islanders",
+      "away": "Colorado Avalanche",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 1,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020483",
+      "sport": "nhl",
+      "home": "Tampa Bay Lightning",
+      "away": "Columbus Blue Jackets",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 2,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020484",
+      "sport": "nhl",
+      "home": "New York Rangers",
+      "away": "New Jersey Devils",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 3,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020485",
+      "sport": "nhl",
+      "home": "Vancouver Canucks",
+      "away": "Washington Capitals",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 4,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937103",
+      "sport": "nba",
+      "home": "Indiana Pacers",
+      "away": "Miami Heat",
+      "relayLabels": [
+       "NBCSN",
+       "Peacock",
+       "DAZN IND"
+      ],
+      "cardFound": true,
+      "cardIndex": 5,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937104",
+      "sport": "nba",
+      "home": "Toronto Raptors",
+      "away": "Charlotte Hornets",
+      "relayLabels": [
+       "NBA League Pass"
+      ],
+      "cardFound": true,
+      "cardIndex": 6,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937105",
+      "sport": "nba",
+      "home": "Chicago Bulls",
+      "away": "Brooklyn Nets",
+      "relayLabels": [
+       "DAZN (YES)"
+      ],
+      "cardFound": true,
+      "cardIndex": 7,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937106",
+      "sport": "nba",
+      "home": "New Orleans Pelicans",
+      "away": "Golden State Warriors",
+      "relayLabels": [
+       "GCSEN",
+       "Pelicans.com"
+      ],
+      "cardFound": true,
+      "cardIndex": 8,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875011",
+      "sport": "seriea",
+      "home": "Venezia",
+      "away": "Sassuolo",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 10,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875107",
+      "sport": "seriea",
+      "home": "Fiorentina",
+      "away": "Cagliari",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 11,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401882778",
+      "sport": "laliga",
+      "home": "Sevilla",
+      "away": "Málaga",
+      "relayLabels": [
+       "ESPN Deportes",
+       "ESPN+"
+      ],
+      "cardFound": true,
+      "cardIndex": 9,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401873108",
+      "sport": "nfl",
+      "home": "Seattle Seahawks",
+      "away": "Dallas Cowboys",
+      "relayLabels": [
+       "ESPN",
+       "ABC"
+      ],
+      "cardFound": true,
+      "cardIndex": 0,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "facts": {
+    "cards": 13,
+    "cardsWithChip": 1,
+    "cardsWithNamedChip": 1,
+    "relayGames": 26,
+    "relayGamesWithBroadcast": 22,
+    "relayBroadcastGamesWithCard": 8,
+    "relayBroadcastGamesWithChip": 0,
+    "chipCardsWithoutRelayGame": 1,
+    "chipCardsOnRelayGamesWithoutBroadcast": 0,
+    "chipsOutsideCards": 0,
+    "mediaCards": 0,
+    "cardsWithoutMarker": 0,
+    "cardsMarkerNotCount": 0,
+    "cardsMarkedZeroWithChip": 0,
+    "cardsGivenBundle": 1,
+    "bundleCardsWithoutChip": 0,
+    "bundleCardsWithoutNamedChip": 0
+   },
+   "error": null,
+   "evalErrors": 0,
+   "pageErrors": [],
+   "pattern": "chips-after-cards",
+   "timeline": {
+    "samples": 97,
+    "firstSeen": {
+     "cards": 2575,
+     "chips": 6100,
+     "chipsNamed": 6100,
+     "venueLines": 6100,
+     "dramaLines": null,
+     "ready": 1797
+    },
+    "final": {
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0
+    },
+    "maxEvalMs": 23
+   },
+   "changes": [
+    {
+     "t": 539,
+     "evalMs": 15,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": false
+    },
+    {
+     "t": 1797,
+     "evalMs": 1,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 2575,
+     "evalMs": 23,
+     "cards": 12,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 6100,
+     "evalMs": 2,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 24751,
+     "evalMs": 2,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    }
+   ],
+   "env": {
+    "tz": "UTC",
+    "localHour": 15,
+    "circadian": "PREVIEW",
+    "innerWidth": 1280,
+    "href": "https://jubilant-bassoon.jeffunglesbee.workers.dev/",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+    "fieldErrors": []
+   },
+   "cards": [
+    {
+     "sport": "NFL",
+     "gameid": "espn:401873108",
+     "home": "Seattle Seahawks",
+     "away": "Dallas Cowboys",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020482",
+     "home": "New York Islanders",
+     "away": "Colorado Avalanche",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020483",
+     "home": "Tampa Bay Lightning",
+     "away": "Columbus Blue Jackets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020484",
+     "home": "New York Rangers",
+     "away": "New Jersey Devils",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020485",
+     "home": "Vancouver Canucks",
+     "away": "Washington Capitals",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937103",
+     "home": "Indiana Pacers",
+     "away": "Miami Heat",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937104",
+     "home": "Toronto Raptors",
+     "away": "Charlotte Hornets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937105",
+     "home": "Chicago Bulls",
+     "away": "Brooklyn Nets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937106",
+     "home": "New Orleans Pelicans",
+     "away": "Golden State Warriors",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "La Liga",
+     "gameid": "espn:401882778",
+     "home": "Sevilla",
+     "away": "Málaga",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875011",
+     "home": "Venezia",
+     "away": "Sassuolo",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875107",
+     "home": "Fiorentina",
+     "away": "Cagliari",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Golf",
+     "gameid": "espn_pga_401850982",
+     "home": "Hero World Challenge",
+     "away": null,
+     "circadian": "LATE",
+     "streamRow": true,
+     "dataStreams": "3",
+     "chips": [
+      {
+       "srkey": "nbc",
+       "label": "NBC: Subscription required",
+       "text": "NBC",
+       "named": true
+      },
+      {
+       "srkey": "golfchnl",
+       "label": "Golf Chnl: Subscription required",
+       "text": "Golf Chnl",
+       "named": true
+      },
+      {
+       "srkey": "peacock",
+       "label": "Peacock: Subscription required",
+       "text": "Peacock",
+       "named": true
+      }
+     ],
+     "venueLine": true,
+     "dramaLine": false
+    }
+   ],
+   "net": {
+    "v2": [
+     {
+      "t": 1803,
+      "status": 200,
+      "path": "/v2/games?sport=nhl&date=2026-12-07",
+      "ok": true,
+      "sport": "nhl",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1991,
+      "status": 200,
+      "path": "/v2/games?sport=uclqual&date=2026-12-07",
+      "ok": true,
+      "sport": "uclqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1996,
+      "status": 200,
+      "path": "/v2/games?sport=ucl&date=2026-12-07",
+      "ok": true,
+      "sport": "ucl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1998,
+      "status": 200,
+      "path": "/v2/games?sport=eflchamp&date=2026-12-07",
+      "ok": true,
+      "sport": "eflchamp",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2003,
+      "status": 200,
+      "path": "/v2/games?sport=efltwo&date=2026-12-07",
+      "ok": true,
+      "sport": "efltwo",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2013,
+      "status": 200,
+      "path": "/v2/games?sport=laliga&date=2026-12-07",
+      "ok": true,
+      "sport": "laliga",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 2014,
+      "status": 200,
+      "path": "/v2/games?sport=afl&date=2026-12-07",
+      "ok": true,
+      "sport": "afl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2016,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2018,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2019,
+      "status": 200,
+      "path": "/v2/games?sport=europa&date=2026-12-07",
+      "ok": true,
+      "sport": "europa",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2020,
+      "status": 200,
+      "path": "/v2/games?sport=nfl&date=2026-12-07",
+      "ok": true,
+      "sport": "nfl",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "broadcasts",
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 2020,
+      "status": 200,
+      "path": "/v2/games?sport=conference&date=2026-12-07",
+      "ok": true,
+      "sport": "conference",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2030,
+      "status": 200,
+      "path": "/v2/games?sport=mlb&date=2026-12-07",
+      "ok": true,
+      "sport": "mlb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2033,
+      "status": 200,
+      "path": "/v2/games?sport=europaqual&date=2026-12-07",
+      "ok": true,
+      "sport": "europaqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2035,
+      "status": 200,
+      "path": "/v2/games?sport=seriea&date=2026-12-07",
+      "ok": true,
+      "sport": "seriea",
+      "date": "2026-12-07",
+      "games": 2,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 2
+     },
+     {
+      "t": 2049,
+      "status": 200,
+      "path": "/v2/games?sport=ligue1&date=2026-12-07",
+      "ok": true,
+      "sport": "ligue1",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2051,
+      "status": 200,
+      "path": "/v2/games?sport=epl&date=2026-12-07",
+      "ok": true,
+      "sport": "epl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2065,
+      "status": 200,
+      "path": "/v2/games?sport=nba&date=2026-12-07",
+      "ok": true,
+      "sport": "nba",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 4
+     },
+     {
+      "t": 2223,
+      "status": 200,
+      "path": "/v2/games?sport=wc26&date=2026-12-07",
+      "ok": true,
+      "sport": "wc26",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2281,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2309,
+      "status": 200,
+      "path": "/v2/games?sport=eflone&date=2026-12-07",
+      "ok": true,
+      "sport": "eflone",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2311,
+      "status": 200,
+      "path": "/v2/games?sport=wnba&date=2026-12-07",
+      "ok": true,
+      "sport": "wnba",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2362,
+      "status": 200,
+      "path": "/v2/games?sport=cfb&date=2026-12-07",
+      "ok": true,
+      "sport": "cfb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2382,
+      "status": 200,
+      "path": "/v2/games?sport=conferencequal&date=2026-12-07",
+      "ok": true,
+      "sport": "conferencequal",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 6852,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 6988,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7148,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 7149,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 7410,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 7412,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 7679,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7680,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7948,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7948,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8213,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 8215,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     }
+    ],
+    "espn": [
+     {
+      "t": 1778,
+      "status": 200,
+      "path": "/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1778,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/college-football/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1778,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/nfl/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1781,
+      "status": 200,
+      "path": "/apis/site/v2/sports/racing/f1/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1782,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1782,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1782,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1783,
+      "status": 200,
+      "path": "/apis/site/v2/sports/golf/pga/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1844,
+      "status": 200,
+      "path": "/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261207&limit=20",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2267,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2269,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2269,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=100",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2270,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     }
+    ],
+    "nonOk": [
+     {
+      "t": 2625,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-07&match_date%5Blte%5D=2026-12-07&include=home_club_match&include=away_club_match&include="
+     },
+     {
+      "t": 3995,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/archive/upsets"
+     },
+     {
+      "t": 4175,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/user/state?userId=5d8dccaf-ef1c-4b45-a2f6-700dcfb9293f"
+     },
+     {
+      "t": 4332,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/user/state?userId=5d8dccaf-ef1c-4b45-a2f6-700dcfb9293f"
+     }
+    ],
+    "failed": [
+     {
+      "t": 18500,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/nba-stats/leaguedashplayerclutch?LeagueID=00&Season=2025-26&SeasonType=Playoffs&PerMode=PerGame&MeasureType=Base&ClutchTime=Last+5+Minutes&",
+      "failure": "net::ERR_ABORTED"
+     }
+    ],
+    "counts": {
+     "other 200": 26,
+     "relay-other 200": 77,
+     "espn-scoreboard 200": 13,
+     "relay-v2-games 200": 36,
+     "relay-other 404": 4,
+     "espn-other 200": 2,
+     "other 429": 1
+    },
+    "paths": {
+     "relay-other /archive/drama-missing 200": 1,
+     "relay-other /bsd/coverage 200": 1,
+     "relay-other /analytics/newspaper/2026-12-07 200": 1,
+     "relay-other /live/ambient 200": 1,
+     "relay-other /cfl/odds-probs 200": 1,
+     "relay-other /bsd/tennis/matches/live 200": 1,
+     "relay-other /field/data/today 200": 1,
+     "relay-other /health 200": 1,
+     "relay-other /pl/fixtures 200": 1,
+     "relay-other /fpl/bootstrap-static 200": 2,
+     "relay-other /fpl/fixtures 200": 2,
+     "relay-other /bsd/tennis/matches/by-date 200": 1,
+     "relay-other /mls/stats/v1/matches 404": 1,
+     "relay-other /journalism/game-lines 200": 1,
+     "relay-other /nhl/v1/standings/now 200": 1,
+     "relay-other /jq/retry-telemetry 200": 2,
+     "relay-other /espn-standings/basketball/nba/standings 200": 1,
+     "relay-other /journalism/tonight 200": 1,
+     "relay-other /archive/brief 200": 4,
+     "relay-other /archive/upsets 404": 1,
+     "relay-other /wiki/trending 200": 1,
+     "relay-other /archive/query 200": 3,
+     "relay-other /user/state 404": 2,
+     "relay-other /squiggle 200": 3,
+     "relay-other /nhl/v1/goalie-stats-leaders/20262027/3 200": 1,
+     "relay-other /fd/matches 200": 1,
+     "relay-other /nhl/v1/skater-stats-leaders/20262027/3 200": 1,
+     "relay-other /nba-stats/leagueLeaders 200": 4,
+     "espn-other /apis/site/v2/sports/hockey/nhl/injuries 200": 1,
+     "espn-other /apis/site/v2/sports/basketball/nba/injuries 200": 1,
+     "relay-other /v2/golf/enriched 200": 1,
+     "relay-other /nflverse/epa_table.json 200": 1,
+     "relay-other /mlb-stats/schedule 200": 1,
+     "relay-other /mlb-stats/expected_stats.json 200": 1,
+     "relay-other /mlb-stats/pitch_tempo.json 200": 1,
+     "relay-other /mlb-stats/pitch_arsenals.json 200": 1,
+     "relay-other /cfl/scoreboard/rounds 200": 1,
+     "relay-other /archive/drama 200": 1,
+     "relay-other /nhl-series/scf-2026/stats 200": 1,
+     "relay-other /nba-clutch/clutch_playoffs.json 200": 1,
+     "relay-other /nhl-gsax/playoffs.json 200": 1,
+     "relay-other /mlb-stats/standings 200": 1,
+     "relay-other /nflverse/player-stats.json 200": 1,
+     "relay-other /nflverse/ngs-rushing.json 200": 1,
+     "relay-other /nflverse/ngs-receiving.json 200": 1,
+     "relay-other /nflverse/ngs-passing.json 200": 1,
+     "relay-other /archive/game 200": 1,
+     "relay-other /mls/stats/team-metrics 200": 1,
+     "relay-other /nflverse/nfl-injuries.json 200": 1,
+     "relay-other /nflverse/bdb_time_to_throw.json 200": 1,
+     "relay-other /nflverse/team-participation.json 200": 1,
+     "relay-other /nflverse/snap-counts.json 200": 1,
+     "relay-other /nflverse/depth-charts.json 200": 1,
+     "relay-other /nflverse/bdb_tendency_fingerprint.json 200": 1,
+     "relay-other /nflverse/team_epa.json 200": 1,
+     "relay-other /nflverse/bdb_speed.json 200": 1,
+     "relay-other /espn-standings/football/nfl/standings 200": 1,
+     "relay-other /soccer/xg 200": 6,
+     "relay-other /soccer/sub-impact 200": 6
+    }
+   },
+   "outside": {
+    "count": 0,
+    "sample": []
+   },
+   "media": {
+    "present": true,
+    "top": 4050,
+    "cards": 0
+   },
+   "layout": {
+    "innerHeight": 720,
+    "scrollHeight": 4608
+   },
+   "relayJoin": {
+    "summary": {
+     "relayGames": 26,
+     "relayGamesWithBroadcast": 22,
+     "gamesWithCard": 12,
+     "withBroadcastAndCard": 8,
+     "withBroadcastAndChip": 0,
+     "cardsWithChipButNoRelayBroadcast": 0
+    },
+    "games": [
+     {
+      "id": "nhl:2026020482",
+      "sport": "nhl",
+      "home": "New York Islanders",
+      "away": "Colorado Avalanche",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 1,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020483",
+      "sport": "nhl",
+      "home": "Tampa Bay Lightning",
+      "away": "Columbus Blue Jackets",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 2,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020484",
+      "sport": "nhl",
+      "home": "New York Rangers",
+      "away": "New Jersey Devils",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 3,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020485",
+      "sport": "nhl",
+      "home": "Vancouver Canucks",
+      "away": "Washington Capitals",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 4,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401882778",
+      "sport": "laliga",
+      "home": "Sevilla",
+      "away": "Málaga",
+      "relayLabels": [
+       "ESPN Deportes",
+       "ESPN+"
+      ],
+      "cardFound": true,
+      "cardIndex": 9,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401873108",
+      "sport": "nfl",
+      "home": "Seattle Seahawks",
+      "away": "Dallas Cowboys",
+      "relayLabels": [
+       "ESPN",
+       "ABC"
+      ],
+      "cardFound": true,
+      "cardIndex": 0,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875011",
+      "sport": "seriea",
+      "home": "Venezia",
+      "away": "Sassuolo",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 10,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875107",
+      "sport": "seriea",
+      "home": "Fiorentina",
+      "away": "Cagliari",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 11,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937103",
+      "sport": "nba",
+      "home": "Indiana Pacers",
+      "away": "Miami Heat",
+      "relayLabels": [
+       "NBCSN",
+       "Peacock",
+       "DAZN IND"
+      ],
+      "cardFound": true,
+      "cardIndex": 5,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937104",
+      "sport": "nba",
+      "home": "Toronto Raptors",
+      "away": "Charlotte Hornets",
+      "relayLabels": [
+       "NBA League Pass"
+      ],
+      "cardFound": true,
+      "cardIndex": 6,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937105",
+      "sport": "nba",
+      "home": "Chicago Bulls",
+      "away": "Brooklyn Nets",
+      "relayLabels": [
+       "DAZN (YES)"
+      ],
+      "cardFound": true,
+      "cardIndex": 7,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937106",
+      "sport": "nba",
+      "home": "New Orleans Pelicans",
+      "away": "Golden State Warriors",
+      "relayLabels": [
+       "GCSEN",
+       "Pelicans.com"
+      ],
+      "cardFound": true,
+      "cardIndex": 8,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "facts": {
+    "cards": 13,
+    "cardsWithChip": 1,
+    "cardsWithNamedChip": 1,
+    "relayGames": 26,
+    "relayGamesWithBroadcast": 22,
+    "relayBroadcastGamesWithCard": 8,
+    "relayBroadcastGamesWithChip": 0,
+    "chipCardsWithoutRelayGame": 1,
+    "chipCardsOnRelayGamesWithoutBroadcast": 0,
+    "chipsOutsideCards": 0,
+    "mediaCards": 0,
+    "cardsWithoutMarker": 0,
+    "cardsMarkerNotCount": 0,
+    "cardsMarkedZeroWithChip": 0,
+    "cardsGivenBundle": 1,
+    "bundleCardsWithoutChip": 0,
+    "bundleCardsWithoutNamedChip": 0
+   },
+   "error": null,
+   "evalErrors": 0,
+   "pageErrors": [],
+   "pattern": "chips-after-cards",
+   "timeline": {
+    "samples": 98,
+    "firstSeen": {
+     "cards": 2626,
+     "chips": 5899,
+     "chipsNamed": 5899,
+     "venueLines": 5899,
+     "dramaLines": null,
+     "ready": 1620
+    },
+    "final": {
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0
+    },
+    "maxEvalMs": 13
+   },
+   "changes": [
+    {
+     "t": 361,
+     "evalMs": 13,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": false
+    },
+    {
+     "t": 1620,
+     "evalMs": 1,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 2626,
+     "evalMs": 1,
+     "cards": 12,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 5899,
+     "evalMs": 1,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 24795,
+     "evalMs": 1,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    }
+   ],
+   "env": {
+    "tz": "UTC",
+    "localHour": 15,
+    "circadian": "PREVIEW",
+    "innerWidth": 1280,
+    "href": "https://jubilant-bassoon.jeffunglesbee.workers.dev/",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+    "fieldErrors": []
+   },
+   "cards": [
+    {
+     "sport": "NFL",
+     "gameid": "espn:401873108",
+     "home": "Seattle Seahawks",
+     "away": "Dallas Cowboys",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020482",
+     "home": "New York Islanders",
+     "away": "Colorado Avalanche",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020483",
+     "home": "Tampa Bay Lightning",
+     "away": "Columbus Blue Jackets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020484",
+     "home": "New York Rangers",
+     "away": "New Jersey Devils",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020485",
+     "home": "Vancouver Canucks",
+     "away": "Washington Capitals",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937103",
+     "home": "Indiana Pacers",
+     "away": "Miami Heat",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937104",
+     "home": "Toronto Raptors",
+     "away": "Charlotte Hornets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937105",
+     "home": "Chicago Bulls",
+     "away": "Brooklyn Nets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937106",
+     "home": "New Orleans Pelicans",
+     "away": "Golden State Warriors",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "La Liga",
+     "gameid": "espn:401882778",
+     "home": "Sevilla",
+     "away": "Málaga",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875011",
+     "home": "Venezia",
+     "away": "Sassuolo",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875107",
+     "home": "Fiorentina",
+     "away": "Cagliari",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Golf",
+     "gameid": "espn_pga_401850982",
+     "home": "Hero World Challenge",
+     "away": null,
+     "circadian": "LATE",
+     "streamRow": true,
+     "dataStreams": "3",
+     "chips": [
+      {
+       "srkey": "nbc",
+       "label": "NBC: Subscription required",
+       "text": "NBC",
+       "named": true
+      },
+      {
+       "srkey": "golfchnl",
+       "label": "Golf Chnl: Subscription required",
+       "text": "Golf Chnl",
+       "named": true
+      },
+      {
+       "srkey": "peacock",
+       "label": "Peacock: Subscription required",
+       "text": "Peacock",
+       "named": true
+      }
+     ],
+     "venueLine": true,
+     "dramaLine": false
+    }
+   ],
+   "net": {
+    "v2": [
+     {
+      "t": 1797,
+      "status": 200,
+      "path": "/v2/games?sport=nhl&date=2026-12-07",
+      "ok": true,
+      "sport": "nhl",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1823,
+      "status": 200,
+      "path": "/v2/games?sport=wnba&date=2026-12-07",
+      "ok": true,
+      "sport": "wnba",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1826,
+      "status": 200,
+      "path": "/v2/games?sport=europa&date=2026-12-07",
+      "ok": true,
+      "sport": "europa",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1827,
+      "status": 200,
+      "path": "/v2/games?sport=ucl&date=2026-12-07",
+      "ok": true,
+      "sport": "ucl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1828,
+      "status": 200,
+      "path": "/v2/games?sport=uclqual&date=2026-12-07",
+      "ok": true,
+      "sport": "uclqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1830,
+      "status": 200,
+      "path": "/v2/games?sport=europaqual&date=2026-12-07",
+      "ok": true,
+      "sport": "europaqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1833,
+      "status": 200,
+      "path": "/v2/games?sport=mlb&date=2026-12-07",
+      "ok": true,
+      "sport": "mlb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1834,
+      "status": 200,
+      "path": "/v2/games?sport=conference&date=2026-12-07",
+      "ok": true,
+      "sport": "conference",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1835,
+      "status": 200,
+      "path": "/v2/games?sport=eflchamp&date=2026-12-07",
+      "ok": true,
+      "sport": "eflchamp",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1838,
+      "status": 200,
+      "path": "/v2/games?sport=laliga&date=2026-12-07",
+      "ok": true,
+      "sport": "laliga",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 1849,
+      "status": 200,
+      "path": "/v2/games?sport=epl&date=2026-12-07",
+      "ok": true,
+      "sport": "epl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1913,
+      "status": 200,
+      "path": "/v2/games?sport=nfl&date=2026-12-07",
+      "ok": true,
+      "sport": "nfl",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "broadcasts",
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 1916,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1945,
+      "status": 200,
+      "path": "/v2/games?sport=afl&date=2026-12-07",
+      "ok": true,
+      "sport": "afl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 1948,
+      "status": 200,
+      "path": "/v2/games?sport=ligue1&date=2026-12-07",
+      "ok": true,
+      "sport": "ligue1",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2001,
+      "status": 200,
+      "path": "/v2/games?sport=eflone&date=2026-12-07",
+      "ok": true,
+      "sport": "eflone",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2019,
+      "status": 200,
+      "path": "/v2/games?sport=wc26&date=2026-12-07",
+      "ok": true,
+      "sport": "wc26",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2038,
+      "status": 200,
+      "path": "/v2/games?sport=efltwo&date=2026-12-07",
+      "ok": true,
+      "sport": "efltwo",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2045,
+      "status": 200,
+      "path": "/v2/games?sport=conferencequal&date=2026-12-07",
+      "ok": true,
+      "sport": "conferencequal",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2049,
+      "status": 200,
+      "path": "/v2/games?sport=seriea&date=2026-12-07",
+      "ok": true,
+      "sport": "seriea",
+      "date": "2026-12-07",
+      "games": 2,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 2
+     },
+     {
+      "t": 2051,
+      "status": 200,
+      "path": "/v2/games?sport=nba&date=2026-12-07",
+      "ok": true,
+      "sport": "nba",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 4
+     },
+     {
+      "t": 2097,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2098,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2276,
+      "status": 200,
+      "path": "/v2/games?sport=cfb&date=2026-12-07",
+      "ok": true,
+      "sport": "cfb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 6651,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 6898,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 6965,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 6967,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 7165,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 7167,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 7450,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7451,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7674,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7675,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7936,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 7937,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     }
+    ],
+    "espn": [
+     {
+      "t": 1581,
+      "status": 200,
+      "path": "/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261207&limit=20",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1582,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1590,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1591,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/nfl/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1593,
+      "status": 200,
+      "path": "/apis/site/v2/sports/racing/f1/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1594,
+      "status": 200,
+      "path": "/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1594,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/college-football/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1594,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1594,
+      "status": 200,
+      "path": "/apis/site/v2/sports/golf/pga/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2060,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2079,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2080,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2081,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=100",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     }
+    ],
+    "nonOk": [
+     {
+      "t": 2730,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-07&match_date%5Blte%5D=2026-12-07&include=home_club_match&include=away_club_match&include="
+     },
+     {
+      "t": 3988,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/archive/upsets"
+     },
+     {
+      "t": 3999,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/user/state?userId=b8d0e070-3b75-4fed-b147-ede37cdd2ff1"
+     },
+     {
+      "t": 4141,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/user/state?userId=b8d0e070-3b75-4fed-b147-ede37cdd2ff1"
+     }
+    ],
+    "failed": [
+     {
+      "t": 18299,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/nba-stats/leaguedashplayerclutch?LeagueID=00&Season=2025-26&SeasonType=Playoffs&PerMode=PerGame&MeasureType=Base&ClutchTime=Last+5+Minutes&",
+      "failure": "net::ERR_ABORTED"
+     }
+    ],
+    "counts": {
+     "other 200": 26,
+     "relay-other 200": 76,
+     "espn-scoreboard 200": 13,
+     "relay-v2-games 200": 36,
+     "relay-other 404": 4,
+     "espn-other 200": 2,
+     "other 429": 1
+    },
+    "paths": {
+     "relay-other /archive/drama-missing 200": 1,
+     "relay-other /bsd/coverage 200": 1,
+     "relay-other /analytics/newspaper/2026-12-07 200": 1,
+     "relay-other /live/ambient 200": 1,
+     "relay-other /cfl/odds-probs 200": 1,
+     "relay-other /health 200": 1,
+     "relay-other /fpl/bootstrap-static 200": 1,
+     "relay-other /field/data/today 200": 1,
+     "relay-other /pl/fixtures 200": 1,
+     "relay-other /bsd/tennis/matches/live 200": 1,
+     "relay-other /fpl/fixtures 200": 1,
+     "relay-other /bsd/tennis/matches/by-date 200": 1,
+     "relay-other /mls/stats/v1/matches 404": 1,
+     "relay-other /journalism/game-lines 200": 1,
+     "relay-other /nhl/v1/standings/now 200": 1,
+     "relay-other /espn-standings/basketball/nba/standings 200": 1,
+     "relay-other /jq/retry-telemetry 200": 3,
+     "relay-other /journalism/tonight 200": 1,
+     "relay-other /archive/upsets 404": 1,
+     "relay-other /user/state 404": 2,
+     "relay-other /squiggle 200": 3,
+     "relay-other /wiki/trending 200": 1,
+     "relay-other /archive/query 200": 3,
+     "relay-other /archive/brief 200": 4,
+     "relay-other /fd/matches 200": 1,
+     "relay-other /nhl/v1/goalie-stats-leaders/20262027/3 200": 1,
+     "relay-other /nhl/v1/skater-stats-leaders/20262027/3 200": 1,
+     "relay-other /nba-stats/leagueLeaders 200": 4,
+     "espn-other /apis/site/v2/sports/hockey/nhl/injuries 200": 1,
+     "espn-other /apis/site/v2/sports/basketball/nba/injuries 200": 1,
+     "relay-other /nflverse/epa_table.json 200": 1,
+     "relay-other /v2/golf/enriched 200": 1,
+     "relay-other /mlb-stats/schedule 200": 1,
+     "relay-other /mlb-stats/pitch_tempo.json 200": 1,
+     "relay-other /mlb-stats/expected_stats.json 200": 1,
+     "relay-other /mlb-stats/pitch_arsenals.json 200": 1,
+     "relay-other /archive/drama 200": 1,
+     "relay-other /cfl/scoreboard/rounds 200": 1,
+     "relay-other /nhl-series/scf-2026/stats 200": 1,
+     "relay-other /nba-clutch/clutch_playoffs.json 200": 1,
+     "relay-other /mlb-stats/standings 200": 1,
+     "relay-other /nhl-gsax/playoffs.json 200": 1,
+     "relay-other /nflverse/ngs-passing.json 200": 1,
+     "relay-other /nflverse/ngs-receiving.json 200": 1,
+     "relay-other /nflverse/ngs-rushing.json 200": 1,
+     "relay-other /nflverse/player-stats.json 200": 1,
+     "relay-other /archive/game 200": 1,
+     "relay-other /mls/stats/team-metrics 200": 1,
+     "relay-other /nflverse/nfl-injuries.json 200": 1,
+     "relay-other /nflverse/bdb_time_to_throw.json 200": 1,
+     "relay-other /nflverse/bdb_speed.json 200": 1,
+     "relay-other /nflverse/depth-charts.json 200": 1,
+     "relay-other /nflverse/snap-counts.json 200": 1,
+     "relay-other /nflverse/team_epa.json 200": 1,
+     "relay-other /nflverse/bdb_tendency_fingerprint.json 200": 1,
+     "relay-other /nflverse/team-participation.json 200": 1,
+     "relay-other /espn-standings/football/nfl/standings 200": 1,
+     "relay-other /soccer/xg 200": 6,
+     "relay-other /soccer/sub-impact 200": 6
+    }
+   },
+   "outside": {
+    "count": 0,
+    "sample": []
+   },
+   "media": {
+    "present": true,
+    "top": 4050,
+    "cards": 0
+   },
+   "layout": {
+    "innerHeight": 720,
+    "scrollHeight": 4608
+   },
+   "relayJoin": {
+    "summary": {
+     "relayGames": 26,
+     "relayGamesWithBroadcast": 22,
+     "gamesWithCard": 12,
+     "withBroadcastAndCard": 8,
+     "withBroadcastAndChip": 0,
+     "cardsWithChipButNoRelayBroadcast": 0
+    },
+    "games": [
+     {
+      "id": "nhl:2026020482",
+      "sport": "nhl",
+      "home": "New York Islanders",
+      "away": "Colorado Avalanche",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 1,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020483",
+      "sport": "nhl",
+      "home": "Tampa Bay Lightning",
+      "away": "Columbus Blue Jackets",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 2,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020484",
+      "sport": "nhl",
+      "home": "New York Rangers",
+      "away": "New Jersey Devils",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 3,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020485",
+      "sport": "nhl",
+      "home": "Vancouver Canucks",
+      "away": "Washington Capitals",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 4,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401882778",
+      "sport": "laliga",
+      "home": "Sevilla",
+      "away": "Málaga",
+      "relayLabels": [
+       "ESPN Deportes",
+       "ESPN+"
+      ],
+      "cardFound": true,
+      "cardIndex": 9,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401873108",
+      "sport": "nfl",
+      "home": "Seattle Seahawks",
+      "away": "Dallas Cowboys",
+      "relayLabels": [
+       "ESPN",
+       "ABC"
+      ],
+      "cardFound": true,
+      "cardIndex": 0,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875011",
+      "sport": "seriea",
+      "home": "Venezia",
+      "away": "Sassuolo",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 10,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875107",
+      "sport": "seriea",
+      "home": "Fiorentina",
+      "away": "Cagliari",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 11,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937103",
+      "sport": "nba",
+      "home": "Indiana Pacers",
+      "away": "Miami Heat",
+      "relayLabels": [
+       "NBCSN",
+       "Peacock",
+       "DAZN IND"
+      ],
+      "cardFound": true,
+      "cardIndex": 5,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937104",
+      "sport": "nba",
+      "home": "Toronto Raptors",
+      "away": "Charlotte Hornets",
+      "relayLabels": [
+       "NBA League Pass"
+      ],
+      "cardFound": true,
+      "cardIndex": 6,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937105",
+      "sport": "nba",
+      "home": "Chicago Bulls",
+      "away": "Brooklyn Nets",
+      "relayLabels": [
+       "DAZN (YES)"
+      ],
+      "cardFound": true,
+      "cardIndex": 7,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937106",
+      "sport": "nba",
+      "home": "New Orleans Pelicans",
+      "away": "Golden State Warriors",
+      "relayLabels": [
+       "GCSEN",
+       "Pelicans.com"
+      ],
+      "cardFound": true,
+      "cardIndex": 8,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "facts": {
+    "cards": 13,
+    "cardsWithChip": 1,
+    "cardsWithNamedChip": 1,
+    "relayGames": 26,
+    "relayGamesWithBroadcast": 22,
+    "relayBroadcastGamesWithCard": 8,
+    "relayBroadcastGamesWithChip": 0,
+    "chipCardsWithoutRelayGame": 1,
+    "chipCardsOnRelayGamesWithoutBroadcast": 0,
+    "chipsOutsideCards": 0,
+    "mediaCards": 0,
+    "cardsWithoutMarker": 0,
+    "cardsMarkerNotCount": 0,
+    "cardsMarkedZeroWithChip": 0,
+    "cardsGivenBundle": 1,
+    "bundleCardsWithoutChip": 0,
+    "bundleCardsWithoutNamedChip": 0
+   },
+   "error": null,
+   "evalErrors": 0,
+   "pageErrors": [],
+   "pattern": "chips-after-cards",
+   "timeline": {
+    "samples": 98,
+    "firstSeen": {
+     "cards": 2845,
+     "chips": 6122,
+     "chipsNamed": 6122,
+     "venueLines": 6122,
+     "dramaLines": null,
+     "ready": 1837
+    },
+    "final": {
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0
+    },
+    "maxEvalMs": 12
+   },
+   "changes": [
+    {
+     "t": 326,
+     "evalMs": 12,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": false
+    },
+    {
+     "t": 1837,
+     "evalMs": 1,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 2845,
+     "evalMs": 3,
+     "cards": 12,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 6122,
+     "evalMs": 1,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 24774,
+     "evalMs": 2,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    }
+   ],
+   "env": {
+    "tz": "UTC",
+    "localHour": 15,
+    "circadian": "PREVIEW",
+    "innerWidth": 1280,
+    "href": "https://jubilant-bassoon.jeffunglesbee.workers.dev/",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+    "fieldErrors": []
+   },
+   "cards": [
+    {
+     "sport": "NFL",
+     "gameid": "espn:401873108",
+     "home": "Seattle Seahawks",
+     "away": "Dallas Cowboys",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020482",
+     "home": "New York Islanders",
+     "away": "Colorado Avalanche",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020483",
+     "home": "Tampa Bay Lightning",
+     "away": "Columbus Blue Jackets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020484",
+     "home": "New York Rangers",
+     "away": "New Jersey Devils",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020485",
+     "home": "Vancouver Canucks",
+     "away": "Washington Capitals",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937103",
+     "home": "Indiana Pacers",
+     "away": "Miami Heat",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937104",
+     "home": "Toronto Raptors",
+     "away": "Charlotte Hornets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937105",
+     "home": "Chicago Bulls",
+     "away": "Brooklyn Nets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937106",
+     "home": "New Orleans Pelicans",
+     "away": "Golden State Warriors",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "La Liga",
+     "gameid": "espn:401882778",
+     "home": "Sevilla",
+     "away": "Málaga",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875011",
+     "home": "Venezia",
+     "away": "Sassuolo",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875107",
+     "home": "Fiorentina",
+     "away": "Cagliari",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Golf",
+     "gameid": "espn_pga_401850982",
+     "home": "Hero World Challenge",
+     "away": null,
+     "circadian": "LATE",
+     "streamRow": true,
+     "dataStreams": "3",
+     "chips": [
+      {
+       "srkey": "nbc",
+       "label": "NBC: Subscription required",
+       "text": "NBC",
+       "named": true
+      },
+      {
+       "srkey": "golfchnl",
+       "label": "Golf Chnl: Subscription required",
+       "text": "Golf Chnl",
+       "named": true
+      },
+      {
+       "srkey": "peacock",
+       "label": "Peacock: Subscription required",
+       "text": "Peacock",
+       "named": true
+      }
+     ],
+     "venueLine": true,
+     "dramaLine": false
+    }
+   ],
+   "net": {
+    "v2": [
+     {
+      "t": 1962,
+      "status": 200,
+      "path": "/v2/games?sport=nhl&date=2026-12-07",
+      "ok": true,
+      "sport": "nhl",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2010,
+      "status": 200,
+      "path": "/v2/games?sport=eflone&date=2026-12-07",
+      "ok": true,
+      "sport": "eflone",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2012,
+      "status": 200,
+      "path": "/v2/games?sport=uclqual&date=2026-12-07",
+      "ok": true,
+      "sport": "uclqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2024,
+      "status": 200,
+      "path": "/v2/games?sport=conference&date=2026-12-07",
+      "ok": true,
+      "sport": "conference",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2028,
+      "status": 200,
+      "path": "/v2/games?sport=afl&date=2026-12-07",
+      "ok": true,
+      "sport": "afl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2033,
+      "status": 200,
+      "path": "/v2/games?sport=nfl&date=2026-12-07",
+      "ok": true,
+      "sport": "nfl",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "broadcasts",
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 2034,
+      "status": 200,
+      "path": "/v2/games?sport=conferencequal&date=2026-12-07",
+      "ok": true,
+      "sport": "conferencequal",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2041,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2041,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2042,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2042,
+      "status": 200,
+      "path": "/v2/games?sport=europaqual&date=2026-12-07",
+      "ok": true,
+      "sport": "europaqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2048,
+      "status": 200,
+      "path": "/v2/games?sport=nba&date=2026-12-07",
+      "ok": true,
+      "sport": "nba",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 4
+     },
+     {
+      "t": 2048,
+      "status": 200,
+      "path": "/v2/games?sport=seriea&date=2026-12-07",
+      "ok": true,
+      "sport": "seriea",
+      "date": "2026-12-07",
+      "games": 2,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 2
+     },
+     {
+      "t": 2048,
+      "status": 200,
+      "path": "/v2/games?sport=europa&date=2026-12-07",
+      "ok": true,
+      "sport": "europa",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2049,
+      "status": 200,
+      "path": "/v2/games?sport=mlb&date=2026-12-07",
+      "ok": true,
+      "sport": "mlb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2050,
+      "status": 200,
+      "path": "/v2/games?sport=ligue1&date=2026-12-07",
+      "ok": true,
+      "sport": "ligue1",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2151,
+      "status": 200,
+      "path": "/v2/games?sport=efltwo&date=2026-12-07",
+      "ok": true,
+      "sport": "efltwo",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2176,
+      "status": 200,
+      "path": "/v2/games?sport=wnba&date=2026-12-07",
+      "ok": true,
+      "sport": "wnba",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2182,
+      "status": 200,
+      "path": "/v2/games?sport=cfb&date=2026-12-07",
+      "ok": true,
+      "sport": "cfb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2185,
+      "status": 200,
+      "path": "/v2/games?sport=epl&date=2026-12-07",
+      "ok": true,
+      "sport": "epl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2192,
+      "status": 200,
+      "path": "/v2/games?sport=wc26&date=2026-12-07",
+      "ok": true,
+      "sport": "wc26",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2347,
+      "status": 200,
+      "path": "/v2/games?sport=eflchamp&date=2026-12-07",
+      "ok": true,
+      "sport": "eflchamp",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2447,
+      "status": 200,
+      "path": "/v2/games?sport=laliga&date=2026-12-07",
+      "ok": true,
+      "sport": "laliga",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 2468,
+      "status": 200,
+      "path": "/v2/games?sport=ucl&date=2026-12-07",
+      "ok": true,
+      "sport": "ucl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 6880,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7128,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 7181,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7184,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 7389,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 7391,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 7613,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7615,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7860,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7862,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8148,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 8149,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     }
+    ],
+    "espn": [
+     {
+      "t": 1862,
+      "status": 200,
+      "path": "/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1872,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/college-football/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1874,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/nfl/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1874,
+      "status": 200,
+      "path": "/apis/site/v2/sports/racing/f1/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1875,
+      "status": 200,
+      "path": "/apis/site/v2/sports/golf/pga/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1875,
+      "status": 200,
+      "path": "/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261207&limit=20",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1877,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1877,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 1878,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2287,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2297,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2298,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2298,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=100",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     }
+    ],
+    "nonOk": [
+     {
+      "t": 2666,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-07&match_date%5Blte%5D=2026-12-07&include=home_club_match&include=away_club_match&include="
+     },
+     {
+      "t": 4042,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/archive/upsets"
+     },
+     {
+      "t": 4057,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/user/state?userId=a1502ca1-41e6-4950-888c-450a4c5ae2e3"
+     },
+     {
+      "t": 4326,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/user/state?userId=a1502ca1-41e6-4950-888c-450a4c5ae2e3"
+     }
+    ],
+    "failed": [
+     {
+      "t": 18528,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/nba-stats/leaguedashplayerclutch?LeagueID=00&Season=2025-26&SeasonType=Playoffs&PerMode=PerGame&MeasureType=Base&ClutchTime=Last+5+Minutes&",
+      "failure": "net::ERR_ABORTED"
+     }
+    ],
+    "counts": {
+     "other 200": 26,
+     "relay-other 200": 78,
+     "espn-scoreboard 200": 13,
+     "relay-v2-games 200": 36,
+     "relay-other 404": 4,
+     "espn-other 200": 2,
+     "other 429": 1
+    },
+    "paths": {
+     "relay-other /archive/drama-missing 200": 1,
+     "relay-other /live/ambient 200": 1,
+     "relay-other /analytics/newspaper/2026-12-07 200": 1,
+     "relay-other /bsd/coverage 200": 1,
+     "relay-other /cfl/odds-probs 200": 1,
+     "relay-other /field/data/today 200": 1,
+     "relay-other /health 200": 1,
+     "relay-other /fpl/bootstrap-static 200": 2,
+     "relay-other /pl/fixtures 200": 1,
+     "relay-other /bsd/tennis/matches/live 200": 1,
+     "relay-other /fpl/fixtures 200": 2,
+     "relay-other /bsd/tennis/matches/by-date 200": 1,
+     "relay-other /mls/stats/v1/matches 404": 1,
+     "relay-other /journalism/game-lines 200": 1,
+     "relay-other /jq/retry-telemetry 200": 3,
+     "relay-other /nhl/v1/standings/now 200": 1,
+     "relay-other /espn-standings/basketball/nba/standings 200": 1,
+     "relay-other /journalism/tonight 200": 1,
+     "relay-other /archive/brief 200": 4,
+     "relay-other /archive/upsets 404": 1,
+     "relay-other /user/state 404": 2,
+     "relay-other /wiki/trending 200": 1,
+     "relay-other /archive/query 200": 3,
+     "relay-other /squiggle 200": 3,
+     "relay-other /nhl/v1/goalie-stats-leaders/20262027/3 200": 1,
+     "relay-other /nhl/v1/skater-stats-leaders/20262027/3 200": 1,
+     "relay-other /nba-stats/leagueLeaders 200": 4,
+     "espn-other /apis/site/v2/sports/hockey/nhl/injuries 200": 1,
+     "espn-other /apis/site/v2/sports/basketball/nba/injuries 200": 1,
+     "relay-other /v2/golf/enriched 200": 1,
+     "relay-other /nflverse/epa_table.json 200": 1,
+     "relay-other /mlb-stats/pitch_tempo.json 200": 1,
+     "relay-other /mlb-stats/schedule 200": 1,
+     "relay-other /mlb-stats/pitch_arsenals.json 200": 1,
+     "relay-other /mlb-stats/expected_stats.json 200": 1,
+     "relay-other /cfl/scoreboard/rounds 200": 1,
+     "relay-other /archive/game 200": 1,
+     "relay-other /archive/drama 200": 1,
+     "relay-other /nhl-series/scf-2026/stats 200": 1,
+     "relay-other /nba-clutch/clutch_playoffs.json 200": 1,
+     "relay-other /nhl-gsax/playoffs.json 200": 1,
+     "relay-other /mlb-stats/standings 200": 1,
+     "relay-other /nflverse/ngs-receiving.json 200": 1,
+     "relay-other /nflverse/player-stats.json 200": 1,
+     "relay-other /nflverse/ngs-passing.json 200": 1,
+     "relay-other /nflverse/ngs-rushing.json 200": 1,
+     "relay-other /mls/stats/team-metrics 200": 1,
+     "relay-other /nflverse/nfl-injuries.json 200": 1,
+     "relay-other /nflverse/bdb_speed.json 200": 1,
+     "relay-other /nflverse/snap-counts.json 200": 1,
+     "relay-other /nflverse/team_epa.json 200": 1,
+     "relay-other /nflverse/bdb_tendency_fingerprint.json 200": 1,
+     "relay-other /nflverse/bdb_time_to_throw.json 200": 1,
+     "relay-other /nflverse/depth-charts.json 200": 1,
+     "relay-other /nflverse/team-participation.json 200": 1,
+     "relay-other /fd/matches 200": 1,
+     "relay-other /espn-standings/football/nfl/standings 200": 1,
+     "relay-other /soccer/xg 200": 6,
+     "relay-other /soccer/sub-impact 200": 6
+    }
+   },
+   "outside": {
+    "count": 0,
+    "sample": []
+   },
+   "media": {
+    "present": true,
+    "top": 4050,
+    "cards": 0
+   },
+   "layout": {
+    "innerHeight": 720,
+    "scrollHeight": 4608
+   },
+   "relayJoin": {
+    "summary": {
+     "relayGames": 26,
+     "relayGamesWithBroadcast": 22,
+     "gamesWithCard": 12,
+     "withBroadcastAndCard": 8,
+     "withBroadcastAndChip": 0,
+     "cardsWithChipButNoRelayBroadcast": 0
+    },
+    "games": [
+     {
+      "id": "nhl:2026020482",
+      "sport": "nhl",
+      "home": "New York Islanders",
+      "away": "Colorado Avalanche",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 1,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020483",
+      "sport": "nhl",
+      "home": "Tampa Bay Lightning",
+      "away": "Columbus Blue Jackets",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 2,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020484",
+      "sport": "nhl",
+      "home": "New York Rangers",
+      "away": "New Jersey Devils",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 3,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020485",
+      "sport": "nhl",
+      "home": "Vancouver Canucks",
+      "away": "Washington Capitals",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 4,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401873108",
+      "sport": "nfl",
+      "home": "Seattle Seahawks",
+      "away": "Dallas Cowboys",
+      "relayLabels": [
+       "ESPN",
+       "ABC"
+      ],
+      "cardFound": true,
+      "cardIndex": 0,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937103",
+      "sport": "nba",
+      "home": "Indiana Pacers",
+      "away": "Miami Heat",
+      "relayLabels": [
+       "NBCSN",
+       "Peacock",
+       "DAZN IND"
+      ],
+      "cardFound": true,
+      "cardIndex": 5,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937104",
+      "sport": "nba",
+      "home": "Toronto Raptors",
+      "away": "Charlotte Hornets",
+      "relayLabels": [
+       "NBA League Pass"
+      ],
+      "cardFound": true,
+      "cardIndex": 6,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937105",
+      "sport": "nba",
+      "home": "Chicago Bulls",
+      "away": "Brooklyn Nets",
+      "relayLabels": [
+       "DAZN (YES)"
+      ],
+      "cardFound": true,
+      "cardIndex": 7,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937106",
+      "sport": "nba",
+      "home": "New Orleans Pelicans",
+      "away": "Golden State Warriors",
+      "relayLabels": [
+       "GCSEN",
+       "Pelicans.com"
+      ],
+      "cardFound": true,
+      "cardIndex": 8,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875011",
+      "sport": "seriea",
+      "home": "Venezia",
+      "away": "Sassuolo",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 10,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875107",
+      "sport": "seriea",
+      "home": "Fiorentina",
+      "away": "Cagliari",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 11,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401882778",
+      "sport": "laliga",
+      "home": "Sevilla",
+      "away": "Málaga",
+      "relayLabels": [
+       "ESPN Deportes",
+       "ESPN+"
+      ],
+      "cardFound": true,
+      "cardIndex": 9,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     }
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "facts": {
+    "cards": 13,
+    "cardsWithChip": 1,
+    "cardsWithNamedChip": 1,
+    "relayGames": 26,
+    "relayGamesWithBroadcast": 22,
+    "relayBroadcastGamesWithCard": 8,
+    "relayBroadcastGamesWithChip": 0,
+    "chipCardsWithoutRelayGame": 1,
+    "chipCardsOnRelayGamesWithoutBroadcast": 0,
+    "chipsOutsideCards": 0,
+    "mediaCards": 0,
+    "cardsWithoutMarker": 0,
+    "cardsMarkerNotCount": 0,
+    "cardsMarkedZeroWithChip": 0,
+    "cardsGivenBundle": 1,
+    "bundleCardsWithoutChip": 0,
+    "bundleCardsWithoutNamedChip": 0
+   },
+   "error": null,
+   "evalErrors": 0,
+   "pageErrors": [],
+   "pattern": "chips-after-cards",
+   "timeline": {
+    "samples": 98,
+    "firstSeen": {
+     "cards": 3914,
+     "chips": 6432,
+     "chipsNamed": 6432,
+     "venueLines": 6432,
+     "dramaLines": null,
+     "ready": 1900
+    },
+    "final": {
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0
+    },
+    "maxEvalMs": 12
+   },
+   "changes": [
+    {
+     "t": 387,
+     "evalMs": 12,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": false
+    },
+    {
+     "t": 1900,
+     "evalMs": 2,
+     "cards": 0,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 3914,
+     "evalMs": 2,
+     "cards": 12,
+     "chips": 0,
+     "chipsNamed": 0,
+     "venueLines": 0,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 6432,
+     "evalMs": 3,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    },
+    {
+     "t": 24833,
+     "evalMs": 2,
+     "cards": 13,
+     "chips": 3,
+     "chipsNamed": 3,
+     "venueLines": 1,
+     "dramaLines": 0,
+     "ready": true
+    }
+   ],
+   "env": {
+    "tz": "UTC",
+    "localHour": 15,
+    "circadian": "PREVIEW",
+    "innerWidth": 1280,
+    "href": "https://jubilant-bassoon.jeffunglesbee.workers.dev/",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+    "fieldErrors": []
+   },
+   "cards": [
+    {
+     "sport": "NFL",
+     "gameid": "espn:401873108",
+     "home": "Seattle Seahawks",
+     "away": "Dallas Cowboys",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020482",
+     "home": "New York Islanders",
+     "away": "Colorado Avalanche",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020483",
+     "home": "Tampa Bay Lightning",
+     "away": "Columbus Blue Jackets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020484",
+     "home": "New York Rangers",
+     "away": "New Jersey Devils",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NHL",
+     "gameid": "nhl:2026020485",
+     "home": "Vancouver Canucks",
+     "away": "Washington Capitals",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937103",
+     "home": "Indiana Pacers",
+     "away": "Miami Heat",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937104",
+     "home": "Toronto Raptors",
+     "away": "Charlotte Hornets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937105",
+     "home": "Chicago Bulls",
+     "away": "Brooklyn Nets",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "NBA",
+     "gameid": "espn:401937106",
+     "home": "New Orleans Pelicans",
+     "away": "Golden State Warriors",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "La Liga",
+     "gameid": "espn:401882778",
+     "home": "Sevilla",
+     "away": "Málaga",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875011",
+     "home": "Venezia",
+     "away": "Sassuolo",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Serie A",
+     "gameid": "espn:401875107",
+     "home": "Fiorentina",
+     "away": "Cagliari",
+     "circadian": "PREVIEW",
+     "streamRow": true,
+     "dataStreams": "0",
+     "chips": [],
+     "venueLine": false,
+     "dramaLine": false
+    },
+    {
+     "sport": "Golf",
+     "gameid": "espn_pga_401850982",
+     "home": "Hero World Challenge",
+     "away": null,
+     "circadian": "LATE",
+     "streamRow": true,
+     "dataStreams": "3",
+     "chips": [
+      {
+       "srkey": "nbc",
+       "label": "NBC: Subscription required",
+       "text": "NBC",
+       "named": true
+      },
+      {
+       "srkey": "golfchnl",
+       "label": "Golf Chnl: Subscription required",
+       "text": "Golf Chnl",
+       "named": true
+      },
+      {
+       "srkey": "peacock",
+       "label": "Peacock: Subscription required",
+       "text": "Peacock",
+       "named": true
+      }
+     ],
+     "venueLine": true,
+     "dramaLine": false
+    }
+   ],
+   "net": {
+    "v2": [
+     {
+      "t": 1967,
+      "status": 200,
+      "path": "/v2/games?sport=nhl&date=2026-12-07",
+      "ok": true,
+      "sport": "nhl",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2249,
+      "status": 200,
+      "path": "/v2/games?sport=seriea&date=2026-12-07",
+      "ok": true,
+      "sport": "seriea",
+      "date": "2026-12-07",
+      "games": 2,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 2
+     },
+     {
+      "t": 2251,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2266,
+      "status": 200,
+      "path": "/v2/games?sport=europa&date=2026-12-07",
+      "ok": true,
+      "sport": "europa",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2273,
+      "status": 200,
+      "path": "/v2/games?sport=ucl&date=2026-12-07",
+      "ok": true,
+      "sport": "ucl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2317,
+      "status": 200,
+      "path": "/v2/games?sport=conference&date=2026-12-07",
+      "ok": true,
+      "sport": "conference",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2319,
+      "status": 200,
+      "path": "/v2/games?sport=nfl&date=2026-12-07",
+      "ok": true,
+      "sport": "nfl",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "broadcasts",
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 2322,
+      "status": 200,
+      "path": "/v2/games?sport=wnba&date=2026-12-07",
+      "ok": true,
+      "sport": "wnba",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2339,
+      "status": 200,
+      "path": "/v2/games?sport=efltwo&date=2026-12-07",
+      "ok": true,
+      "sport": "efltwo",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2377,
+      "status": 200,
+      "path": "/v2/games?sport=laliga&date=2026-12-07",
+      "ok": true,
+      "sport": "laliga",
+      "date": "2026-12-07",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 2434,
+      "status": 200,
+      "path": "/v2/games?sport=conferencequal&date=2026-12-07",
+      "ok": true,
+      "sport": "conferencequal",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2511,
+      "status": 200,
+      "path": "/v2/games?sport=eflchamp&date=2026-12-07",
+      "ok": true,
+      "sport": "eflchamp",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2528,
+      "status": 200,
+      "path": "/v2/games?sport=uclqual&date=2026-12-07",
+      "ok": true,
+      "sport": "uclqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2568,
+      "status": 200,
+      "path": "/v2/games?sport=wc26&date=2026-12-07",
+      "ok": true,
+      "sport": "wc26",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2586,
+      "status": 200,
+      "path": "/v2/games?sport=ligue1&date=2026-12-07",
+      "ok": true,
+      "sport": "ligue1",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2652,
+      "status": 200,
+      "path": "/v2/games?sport=afl&date=2026-12-07",
+      "ok": true,
+      "sport": "afl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2667,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2670,
+      "status": 200,
+      "path": "/v2/games?sport=bundesliga&date=2026-12-07",
+      "ok": true,
+      "sport": "bundesliga",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2692,
+      "status": 200,
+      "path": "/v2/games?sport=nba&date=2026-12-07",
+      "ok": true,
+      "sport": "nba",
+      "date": "2026-12-07",
+      "games": 4,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 4
+     },
+     {
+      "t": 2696,
+      "status": 200,
+      "path": "/v2/games?sport=mlb&date=2026-12-07",
+      "ok": true,
+      "sport": "mlb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2734,
+      "status": 200,
+      "path": "/v2/games?sport=europaqual&date=2026-12-07",
+      "ok": true,
+      "sport": "europaqual",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 2830,
+      "status": 200,
+      "path": "/v2/games?sport=eflone&date=2026-12-07",
+      "ok": true,
+      "sport": "eflone",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 3415,
+      "status": 200,
+      "path": "/v2/games?sport=cfb&date=2026-12-07",
+      "ok": true,
+      "sport": "cfb",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 3632,
+      "status": 200,
+      "path": "/v2/games?sport=epl&date=2026-12-07",
+      "ok": true,
+      "sport": "epl",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 6992,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7287,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 7762,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 7837,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-07",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-07",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 7839,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-06",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-06",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 7840,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-05",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-05",
+      "games": 1,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 1
+     },
+     {
+      "t": 8091,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8092,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-04",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-04",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8405,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8407,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-03",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-03",
+      "games": 0,
+      "broadcastKeys": [],
+      "withBroadcast": 0
+     },
+     {
+      "t": 8776,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     },
+     {
+      "t": 8778,
+      "status": 200,
+      "path": "/v2/games?sport=mls&date=2026-12-02",
+      "ok": true,
+      "sport": "mls",
+      "date": "2026-12-02",
+      "games": 3,
+      "broadcastKeys": [
+       "streams"
+      ],
+      "withBroadcast": 3
+     }
+    ],
+    "espn": [
+     {
+      "t": 2056,
+      "status": 200,
+      "path": "/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2066,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2067,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/nfl/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2069,
+      "status": 200,
+      "path": "/apis/site/v2/sports/racing/f1/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2069,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2070,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2071,
+      "status": 200,
+      "path": "/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261207&limit=20",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2072,
+      "status": 200,
+      "path": "/apis/site/v2/sports/football/college-football/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2072,
+      "status": 200,
+      "path": "/apis/site/v2/sports/golf/pga/scoreboard?dates=20261207&limit=50",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2409,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2409,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.trophy/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2411,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20261207&limit=100",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     },
+     {
+      "t": 2411,
+      "status": 200,
+      "path": "/apis/site/v2/sports/soccer/eng.league_cup/scoreboard?dates=20261207&limit=30",
+      "ok": false,
+      "reason": "no events array",
+      "topKeys": [
+       "error",
+       "cached"
+      ]
+     }
+    ],
+    "nonOk": [
+     {
+      "t": 3425,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/mls/stats/v1/matches?match_date%5Bgte%5D=2026-12-07&match_date%5Blte%5D=2026-12-07&include=home_club_match&include=away_club_match&include="
+     },
+     {
+      "t": 4184,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/user/state?userId=4b6e0413-a3e6-4037-8b42-32696718f01a"
+     },
+     {
+      "t": 4431,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/user/state?userId=4b6e0413-a3e6-4037-8b42-32696718f01a"
+     },
+     {
+      "t": 5510,
+      "status": 404,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/archive/upsets"
+     }
+    ],
+    "failed": [
+     {
+      "t": 18640,
+      "kind": "relay-other",
+      "host": "field-relay-nba.jeffunglesbee.workers.dev",
+      "path": "/nba-stats/leaguedashplayerclutch?LeagueID=00&Season=2025-26&SeasonType=Playoffs&PerMode=PerGame&MeasureType=Base&ClutchTime=Last+5+Minutes&",
+      "failure": "net::ERR_ABORTED"
+     }
+    ],
+    "counts": {
+     "other 200": 26,
+     "relay-other 200": 76,
+     "relay-v2-games 200": 36,
+     "espn-scoreboard 200": 13,
+     "relay-other 404": 4,
+     "espn-other 200": 2,
+     "other 429": 1
+    },
+    "paths": {
+     "relay-other /archive/drama-missing 200": 1,
+     "relay-other /bsd/coverage 200": 1,
+     "relay-other /analytics/newspaper/2026-12-07 200": 1,
+     "relay-other /live/ambient 200": 1,
+     "relay-other /cfl/odds-probs 200": 1,
+     "relay-other /health 200": 1,
+     "relay-other /bsd/tennis/matches/live 200": 1,
+     "relay-other /field/data/today 200": 1,
+     "relay-other /pl/fixtures 200": 1,
+     "relay-other /fpl/bootstrap-static 200": 1,
+     "relay-other /bsd/tennis/matches/by-date 200": 1,
+     "relay-other /fpl/fixtures 200": 1,
+     "relay-other /mls/stats/v1/matches 404": 1,
+     "relay-other /user/state 404": 2,
+     "relay-other /journalism/game-lines 200": 1,
+     "relay-other /squiggle 200": 3,
+     "relay-other /espn-standings/basketball/nba/standings 200": 1,
+     "relay-other /nhl/v1/standings/now 200": 1,
+     "relay-other /nhl/v1/skater-stats-leaders/20262027/3 200": 1,
+     "relay-other /nhl/v1/goalie-stats-leaders/20262027/3 200": 1,
+     "espn-other /apis/site/v2/sports/basketball/nba/injuries 200": 1,
+     "espn-other /apis/site/v2/sports/hockey/nhl/injuries 200": 1,
+     "relay-other /nba-stats/leagueLeaders 200": 4,
+     "relay-other /jq/retry-telemetry 200": 3,
+     "relay-other /journalism/tonight 200": 1,
+     "relay-other /wiki/trending 200": 1,
+     "relay-other /archive/upsets 404": 1,
+     "relay-other /archive/query 200": 3,
+     "relay-other /fd/matches 200": 1,
+     "relay-other /archive/brief 200": 4,
+     "relay-other /nflverse/epa_table.json 200": 1,
+     "relay-other /mlb-stats/pitch_tempo.json 200": 1,
+     "relay-other /mlb-stats/expected_stats.json 200": 1,
+     "relay-other /v2/golf/enriched 200": 1,
+     "relay-other /mlb-stats/pitch_arsenals.json 200": 1,
+     "relay-other /mlb-stats/schedule 200": 1,
+     "relay-other /cfl/scoreboard/rounds 200": 1,
+     "relay-other /archive/drama 200": 1,
+     "relay-other /nhl-series/scf-2026/stats 200": 1,
+     "relay-other /nba-clutch/clutch_playoffs.json 200": 1,
+     "relay-other /nhl-gsax/playoffs.json 200": 1,
+     "relay-other /mlb-stats/standings 200": 1,
+     "relay-other /nflverse/ngs-receiving.json 200": 1,
+     "relay-other /nflverse/ngs-passing.json 200": 1,
+     "relay-other /nflverse/player-stats.json 200": 1,
+     "relay-other /nflverse/ngs-rushing.json 200": 1,
+     "relay-other /archive/game 200": 1,
+     "relay-other /nflverse/nfl-injuries.json 200": 1,
+     "relay-other /mls/stats/team-metrics 200": 1,
+     "relay-other /nflverse/bdb_speed.json 200": 1,
+     "relay-other /nflverse/team-participation.json 200": 1,
+     "relay-other /nflverse/team_epa.json 200": 1,
+     "relay-other /nflverse/bdb_tendency_fingerprint.json 200": 1,
+     "relay-other /nflverse/depth-charts.json 200": 1,
+     "relay-other /nflverse/bdb_time_to_throw.json 200": 1,
+     "relay-other /nflverse/snap-counts.json 200": 1,
+     "relay-other /espn-standings/football/nfl/standings 200": 1,
+     "relay-other /soccer/xg 200": 6,
+     "relay-other /soccer/sub-impact 200": 6
+    }
+   },
+   "outside": {
+    "count": 0,
+    "sample": []
+   },
+   "media": {
+    "present": true,
+    "top": 4050,
+    "cards": 0
+   },
+   "layout": {
+    "innerHeight": 720,
+    "scrollHeight": 4608
+   },
+   "relayJoin": {
+    "summary": {
+     "relayGames": 26,
+     "relayGamesWithBroadcast": 22,
+     "gamesWithCard": 12,
+     "withBroadcastAndCard": 8,
+     "withBroadcastAndChip": 0,
+     "cardsWithChipButNoRelayBroadcast": 0
+    },
+    "games": [
+     {
+      "id": "nhl:2026020482",
+      "sport": "nhl",
+      "home": "New York Islanders",
+      "away": "Colorado Avalanche",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 1,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020483",
+      "sport": "nhl",
+      "home": "Tampa Bay Lightning",
+      "away": "Columbus Blue Jackets",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 2,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020484",
+      "sport": "nhl",
+      "home": "New York Rangers",
+      "away": "New Jersey Devils",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 3,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "nhl:2026020485",
+      "sport": "nhl",
+      "home": "Vancouver Canucks",
+      "away": "Washington Capitals",
+      "relayLabels": [],
+      "cardFound": true,
+      "cardIndex": 4,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875011",
+      "sport": "seriea",
+      "home": "Venezia",
+      "away": "Sassuolo",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 10,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401875107",
+      "sport": "seriea",
+      "home": "Fiorentina",
+      "away": "Cagliari",
+      "relayLabels": [
+       "Paramount+"
+      ],
+      "cardFound": true,
+      "cardIndex": 11,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401873108",
+      "sport": "nfl",
+      "home": "Seattle Seahawks",
+      "away": "Dallas Cowboys",
+      "relayLabels": [
+       "ESPN",
+       "ABC"
+      ],
+      "cardFound": true,
+      "cardIndex": 0,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401882778",
+      "sport": "laliga",
+      "home": "Sevilla",
+      "away": "Málaga",
+      "relayLabels": [
+       "ESPN Deportes",
+       "ESPN+"
+      ],
+      "cardFound": true,
+      "cardIndex": 9,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937103",
+      "sport": "nba",
+      "home": "Indiana Pacers",
+      "away": "Miami Heat",
+      "relayLabels": [
+       "NBCSN",
+       "Peacock",
+       "DAZN IND"
+      ],
+      "cardFound": true,
+      "cardIndex": 5,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937104",
+      "sport": "nba",
+      "home": "Toronto Raptors",
+      "away": "Charlotte Hornets",
+      "relayLabels": [
+       "NBA League Pass"
+      ],
+      "cardFound": true,
+      "cardIndex": 6,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937105",
+      "sport": "nba",
+      "home": "Chicago Bulls",
+      "away": "Brooklyn Nets",
+      "relayLabels": [
+       "DAZN (YES)"
+      ],
+      "cardFound": true,
+      "cardIndex": 7,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937106",
+      "sport": "nba",
+      "home": "New Orleans Pelicans",
+      "away": "Golden State Warriors",
+      "relayLabels": [
+       "GCSEN",
+       "Pelicans.com"
+      ],
+      "cardFound": true,
+      "cardIndex": 8,
+      "matchedBy": "id",
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937455",
+      "sport": "mls",
+      "home": "Charlotte FC",
+      "away": "FC Cincinnati",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937600",
+      "sport": "mls",
+      "home": "FC Dallas",
+      "away": "St. Louis CITY SC",
+      "relayLabels": [
+       "FS1",
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937447",
+      "sport": "mls",
+      "home": "Vancouver Whitecaps",
+      "away": "San Jose Earthquakes",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401937601",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Columbus Crew",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933719",
+      "sport": "mls",
+      "home": "New England Revolution",
+      "away": "Philadelphia Union",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933735",
+      "sport": "mls",
+      "home": "St. Louis CITY SC",
+      "away": "LAFC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     },
+     {
+      "id": "espn:401933715",
+      "sport": "mls",
+      "home": "San Jose Earthquakes",
+      "away": "Houston Dynamo FC",
+      "relayLabels": [
+       "Apple TV"
+      ],
+      "cardFound": false,
+      "cardIndex": null,
+      "matchedBy": null,
+      "chipCount": 0,
+      "chips": []
+     }
+    ]
+   }
+  }
+ ]
+}
