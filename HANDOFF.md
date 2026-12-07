@@ -1,5 +1,13 @@
 # FIELD HANDOFF
 
+## 2026-12-07 (ET) — the tennis draw page has words for the relay's `supersededScheduledRowsExcluded` anomaly
+
+`SW_VERSION` 2026-12-07a. Session doc: outbox/cc-session-2026-12-07-superseded-anomaly-wording.md
+
+- **Changed:** `src/legacy/field.js` anomaly renderer (was `supersededScheduledRowsExcluded: 4`, now a sentence); `smoke.js` A-TDRAW-15 pins the fifth kind (broken on purpose: red, restored: 1198/0).
+- **Relay contract:** `GET /bsd/tennis/draw` -> `anomalies[]` kind `supersededScheduledRowsExcluded` `{matches, rows}` (CONTRACTS.md, synced `1205d5c`). **Integration status:** STAGED for the live sentence: no draw carries the anomaly now (216, 915, 367 did on 2026-12-03). Verify command is in the session doc.
+- **Deploy:** `0c3de33` failed the deploy gate's session-doc check (this entry was missing); the commit that adds this entry is the fix.
+
 ## 2026-12-04 (ET, part 1) — Layers 1, 2 and 3 of Smoke Test + Live Verify run, say what they ran, and are shown able to fail; four defects the new tests exposed are fixed
 
 `SW_VERSION` 2026-12-04b (2026-12-03h, 2026-12-04a and 2026-12-04b came from the three client fixes below). Session doc: `outbox/cc-session-2026-12-04-layer1-layer3.md` (commits, the mutation table of every instrument with its coverage line, runs, the not-shown table with a command each). Specs and status: `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` (PARTIAL: "Progress, 2026-12-04" has one row per Task), `docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md` (OPEN: Sections 6 to 8 are the unbuilt work), `docs/CC-CMD-2026-12-04-viewport-all-spec-never-runs.md` (PARTIAL: the two owner decisions).
