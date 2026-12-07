@@ -9628,5 +9628,79 @@ for (const c of nbCases) {
 assert(`A758 — coverage: executed ${nbRun.results.length} of ${nbCases.length} designed cases; ${nbSandbox.error ? 'EXTRACTION FAILED' : 'real fieldOperation, normalizeNBAGameRelay, fetchNBAScoreboardViaRelay and fetchNBARelayScores cut from the source (fetch and captureFieldError stubbed; RELAY_BASE, FIELD_DEBUG, FIELD_V2_SOURCES, the score tables and renderESPNScores supplied)'}`,
   !nbRun.error && nbRun.results.length === nbCases.length, nbRun.error);
 
+// ── A759 — a game card writes the size of the bundle it was given as data-streams: the oracle of Layer 3 F05 and F13 (EXECUTED helper, and the root tag it sits in) ──────────
+// docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Task 10. F05 and F13 asked "is there a chip on a card", and a card carries chips only when its game object carries `streams`:
+// the legacy schedule's rows do (golf, whatever is not V2-polled), every V2 card does not (_v2SectionGame sets none; the relay's /v2/games `streams` is dropped on the way in, an owner decision
+// the CC-CMD names). So whether a chip must exist depended on the day's slate and on the order the page drew its cards, and the two tests were red on days that had no such card (F13
+// also read before data-ready). The page now writes what the card was GIVEN on the card: data-streams, the length of its `streams` array (0 for none), so a test can tell a card that carries a
+// bundle and draws no chip (a defect) from a card that carries none (no verdict).
+//
+// Two things are pinned, because the oracle is only as good as both. (1) streamBundleSize is RUN (the real function text, cut from the source) on designed inputs: an array counts its length,
+// whatever its entries; nothing else counts (a string and an array-like are not a bundle; a null game is 0); and the count is the bundle, not the chips the row shows (the row caps at 3, K11).
+// (2) The card ROOT tag (the one the template opens with `<div class="game-card `) carries `data-streams="${streamBundleSize(g)}"` exactly once: the helper's name and argument are the pin, so a
+// value computed from the rendered chips (a copy of the subject: it would equal the DOM by construction and could never differ) is a different text and fails it. Coverage is in the last label.
+const sbSandbox = (() => {
+  try {
+    const from = 'function streamBundleSize(g){';
+    const i = html.indexOf(from);
+    if (i < 0) throw new Error('anchor missing: ' + from);
+    if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+    const j = html.indexOf('\n', i);
+    if (j < 0) throw new Error('no end of line after the helper');
+    return { error: null, code: html.slice(i, j) };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const sbRoot = (() => {
+  try {
+    const from = 'const _html = `<div class="game-card ';
+    const i = html.indexOf(from);
+    if (i < 0) throw new Error('anchor missing: the card root template');
+    if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: the card root template');
+    const end = 'style="--i:${gi}">';
+    const j = html.indexOf(end, i);
+    if (j < 0) throw new Error('end of the root tag not found');
+    return { error: null, text: html.slice(i, j + end.length) };
+  } catch (e) { return { error: e.message, text: null }; }
+})();
+const sbCases = [
+  { id: 'K1', expr: "({streams:['espn','abc']})", want: 2, label: 'a two-entry bundle counts 2' },
+  { id: 'K2', expr: '({streams:[]})', want: 0, label: 'an empty bundle is 0' },
+  { id: 'K3', expr: '({})', want: 0, label: 'a game with no `streams` is 0 (every V2 card)' },
+  { id: 'K4', expr: '({streams:null})', want: 0, label: '`streams: null` is 0' },
+  { id: 'K5', expr: '({streams:undefined})', want: 0, label: '`streams: undefined` is 0' },
+  { id: 'K6', expr: "({streams:'espn'})", want: 0, label: 'a string is not a bundle: its length (4) is not read' },
+  { id: 'K7', expr: '({streams:{length:3}})', want: 0, label: 'an array-like object is not a bundle: its length (3) is not read' },
+  { id: 'K8', expr: "({streams:[{key:'espn'},{key:'abc'},{key:'fox'}]})", want: 3, label: 'entries may be objects, not only SR-key strings: 3' },
+  { id: 'K9', expr: 'null', want: 0, label: 'a null game is 0' },
+  { id: 'K10', expr: 'undefined', want: 0, label: 'an undefined game is 0' },
+  { id: 'K11', expr: "({streams:['a','b','c','d','e']})", want: 5, label: 'a five-entry bundle is 5: the count is what the card was given, not the 3 chips the row shows' },
+  { id: 'K12', expr: "({streams:['espn']})", want: 1, label: 'a one-entry bundle is 1' },
+];
+const sbRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const ctx = vm.createContext({});
+vm.runInContext(input.code + '\\n;globalThis.__f = streamBundleSize;', ctx);
+console.log(JSON.stringify(input.cases.map((c) => ({ id: c.id, got: vm.runInContext('__f(' + c.expr + ')', ctx) }))));
+`;
+const sbRun = (() => {
+  if (sbSandbox.error) return { error: sbSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', sbRunner], {
+      input: JSON.stringify({ code: sbSandbox.code, cases: sbCases }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of sbCases) {
+  const r = sbRun.results.find((x) => x.id === c.id) || null;
+  assert(`A759/${c.id} — streamBundleSize: ${c.label}: ${c.want}`, !!r && r.got === c.want, sbRun.error ? 'sandbox: ' + sbRun.error : (r ? 'got ' + JSON.stringify(r.got) : 'case did not run'));
+}
+const sbMarker = 'data-streams="${streamBundleSize(g)}"';
+const sbCount = sbRoot.text ? sbRoot.text.split(sbMarker).length - 1 : -1;
+assert('A759/R1 — the card root tag carries data-streams="${streamBundleSize(g)}" exactly once, inside the tag that opens `<div class="game-card ` and closes at the style attribute',
+  !sbRoot.error && sbCount === 1 && sbRoot.text.length < 3000, sbRoot.error ? sbRoot.error : `found ${sbCount} in a ${sbRoot.text.length}-char root tag`);
+assert(`A759 — coverage: executed ${sbRun.results.length} of ${sbCases.length} designed helper cases over the real function text, and the root tag (${sbRoot.text ? sbRoot.text.length : 0} chars) cut from the template and checked`,
+  !sbRun.error && sbRun.results.length === sbCases.length && !sbRoot.error, sbRun.error || sbRoot.error);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

@@ -1,0 +1,284 @@
+{
+ "verified": "2026-12-07",
+ "method": "smoke.js on edited copies of index.html; the failing A759 assertion ids read from its own output",
+ "coverage": "coverage: 15 variants (1 control, 14 mutants), each a full run of smoke.js on an edited copy of index.html; 15 of 15 as declared; anchors unique and applied: 15 of 15",
+ "rows": [
+  {
+   "id": "control",
+   "what": "the file as it is",
+   "declared": [],
+   "observed": [],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1221 passed, 0 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q1",
+   "what": "the attribute removed from the root tag",
+   "declared": [
+    "R1"
+   ],
+   "observed": [
+    "R1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1220 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q2",
+   "what": "the attribute calls the helper with another argument",
+   "declared": [
+    "R1"
+   ],
+   "observed": [
+    "R1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1220 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q3",
+   "what": "the attribute moved to the .stream-row div",
+   "declared": [
+    "R1"
+   ],
+   "observed": [
+    "R1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1220 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q4",
+   "what": "the attribute is the constant 0",
+   "declared": [
+    "R1"
+   ],
+   "observed": [
+    "R1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1220 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q5",
+   "what": "the attribute computed from the rendered chips",
+   "declared": [
+    "R1"
+   ],
+   "observed": [
+    "R1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1220 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q6",
+   "what": "the attribute written twice on the root tag",
+   "declared": [
+    "R1"
+   ],
+   "observed": [
+    "R1"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1220 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q7",
+   "what": "the helper loses its Array.isArray guard",
+   "declared": [
+    "K6",
+    "K7"
+   ],
+   "observed": [
+    "K6",
+    "K7"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1219 passed, 2 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q8",
+   "what": "the helper reads g.stream",
+   "declared": [
+    "K1",
+    "K8",
+    "K11",
+    "K12"
+   ],
+   "observed": [
+    "K1",
+    "K11",
+    "K12",
+    "K8"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1217 passed, 4 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q9",
+   "what": "the helper returns length + 1",
+   "declared": [
+    "K1",
+    "K2",
+    "K8",
+    "K11",
+    "K12"
+   ],
+   "observed": [
+    "K1",
+    "K11",
+    "K12",
+    "K2",
+    "K8"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1216 passed, 5 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q10",
+   "what": "the helper caps the count at 3",
+   "declared": [
+    "K11"
+   ],
+   "observed": [
+    "K11"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1220 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q11",
+   "what": "the helper returns the constant 1",
+   "declared": [
+    "K1",
+    "K2",
+    "K3",
+    "K4",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9",
+    "K10",
+    "K11"
+   ],
+   "observed": [
+    "K1",
+    "K10",
+    "K11",
+    "K2",
+    "K3",
+    "K4",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1210 passed, 11 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q12",
+   "what": "the helper's declaration renamed",
+   "declared": [
+    "K1",
+    "K2",
+    "K3",
+    "K4",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9",
+    "K10",
+    "K11",
+    "K12",
+    "coverage"
+   ],
+   "observed": [
+    "K1",
+    "K10",
+    "K11",
+    "K12",
+    "K2",
+    "K3",
+    "K4",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9",
+    "coverage"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1208 passed, 13 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q13",
+   "what": "a second copy of the helper's declaration text in a comment",
+   "declared": [
+    "K1",
+    "K2",
+    "K3",
+    "K4",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9",
+    "K10",
+    "K11",
+    "K12",
+    "coverage"
+   ],
+   "observed": [
+    "K1",
+    "K10",
+    "K11",
+    "K12",
+    "K2",
+    "K3",
+    "K4",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9",
+    "coverage"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1208 passed, 13 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Q14",
+   "what": "the root tag's closing text gains a space",
+   "declared": [
+    "R1",
+    "coverage"
+   ],
+   "observed": [
+    "R1",
+    "coverage"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1219 passed, 2 failed ──────────────",
+   "ok": true
+  }
+ ]
+}

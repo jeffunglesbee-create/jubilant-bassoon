@@ -1,0 +1,47 @@
+control  AS-DECLARED  the file as it is
+         declared: (none fail)    observed: (none fail)
+         smoke: ── Results: 1221 passed, 0 failed ──────────────
+Q1       AS-DECLARED  the attribute removed from the root tag
+         declared: R1    observed: R1
+         smoke: ── Results: 1220 passed, 1 failed ──────────────
+Q2       AS-DECLARED  the attribute calls the helper with another argument
+         declared: R1    observed: R1
+         smoke: ── Results: 1220 passed, 1 failed ──────────────
+Q3       AS-DECLARED  the attribute moved to the .stream-row div
+         declared: R1    observed: R1
+         smoke: ── Results: 1220 passed, 1 failed ──────────────
+Q4       AS-DECLARED  the attribute is the constant 0
+         declared: R1    observed: R1
+         smoke: ── Results: 1220 passed, 1 failed ──────────────
+Q5       AS-DECLARED  the attribute computed from the rendered chips
+         declared: R1    observed: R1
+         smoke: ── Results: 1220 passed, 1 failed ──────────────
+Q6       AS-DECLARED  the attribute written twice on the root tag
+         declared: R1    observed: R1
+         smoke: ── Results: 1220 passed, 1 failed ──────────────
+Q7       AS-DECLARED  the helper loses its Array.isArray guard
+         declared: K6 K7    observed: K6 K7
+         smoke: ── Results: 1219 passed, 2 failed ──────────────
+Q8       AS-DECLARED  the helper reads g.stream
+         declared: K1 K8 K11 K12    observed: K1 K11 K12 K8
+         smoke: ── Results: 1217 passed, 4 failed ──────────────
+Q9       AS-DECLARED  the helper returns length + 1
+         declared: K1 K2 K8 K11 K12    observed: K1 K11 K12 K2 K8
+         smoke: ── Results: 1216 passed, 5 failed ──────────────
+Q10      AS-DECLARED  the helper caps the count at 3
+         declared: K11    observed: K11
+         smoke: ── Results: 1220 passed, 1 failed ──────────────
+Q11      AS-DECLARED  the helper returns the constant 1
+         declared: K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11    observed: K1 K10 K11 K2 K3 K4 K5 K6 K7 K8 K9
+         smoke: ── Results: 1210 passed, 11 failed ──────────────
+Q12      AS-DECLARED  the helper's declaration renamed
+         declared: K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 K12 coverage    observed: K1 K10 K11 K12 K2 K3 K4 K5 K6 K7 K8 K9 coverage
+         smoke: ── Results: 1208 passed, 13 failed ──────────────
+Q13      AS-DECLARED  a second copy of the helper's declaration text in a comment
+         declared: K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 K12 coverage    observed: K1 K10 K11 K12 K2 K3 K4 K5 K6 K7 K8 K9 coverage
+         smoke: ── Results: 1208 passed, 13 failed ──────────────
+Q14      AS-DECLARED  the root tag's closing text gains a space
+         declared: R1 coverage    observed: R1 coverage
+         smoke: ── Results: 1219 passed, 2 failed ──────────────
+
+coverage: 15 variants (1 control, 14 mutants), each a full run of smoke.js on an edited copy of index.html; 15 of 15 as declared; anchors unique and applied: 15 of 15
