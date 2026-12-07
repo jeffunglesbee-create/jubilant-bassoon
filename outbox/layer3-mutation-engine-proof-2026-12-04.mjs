@@ -46,6 +46,15 @@
 // at this revision, before the run, for the same reason: E5/E6 are redTests, E30/E31 redReasons, E43/E62 appliedIds. E63 and E64 name the two declaration guards, which no longer say 'seven'.
 // The first run of the revision is outbox/layer3-mutation-engine-proof-rev4-firstrun-2026-12-04.{txt,json}.
 //
+// REVISION 5 (2026-12-07): the engine gained F13 (TESTS 15 to 16) and the chip mutants S1 to S3, and mutant I was rebuilt on the data-streams oracle (outbox/layer3-mutation-2026-12-03.mjs, REVISION 5).
+// The engine's own self-test gained no check, so no check is new here. FIRST RUN against the revised engine (outbox/layer3-mutation-engine-proof-rev5-firstrun-2026-12-07.{txt,json}): 62 of 63 as declared;
+// E64 ('no mutant declares F05 red') declared one failing check and NONE failed. Investigated, not re-declared on sight: F05 is now declared red by I, S1, S2 and S3, so the one edit E64 makes (the
+// `red: ['F05'] }` of mutant I) leaves it declared three times over, and the check E64 names is still seen failing by E73 (L2-01, declared by V2 alone). A mutant that cannot fail is not a proof, so E64 is
+// DELETED, not re-aimed. E75 to E77 replace it, declared BEFORE their first run, from what each check asserts: E75 gives TESTS a test (F99) that no mutant declares ('every test under mutation is declared
+// red by at least one mutant', the guard that F13's declarations by S1 to S3 depend on); E76 takes F13 out of TESTS while S1 to S3 still declare it ('ids are unique and every declared red test is one of
+// the tests under mutation', as E72 does for T2-03); E77 breaks the helper that I and S1 to S3 are built from, as E74 does for the stylesheet helper ('every snippet wraps into a script that parses').
+// The chips' snippets themselves are run on a model page by outbox/layer3-chip-mutants-rig-2026-12-07.mjs, which is not this proof and not the deployed page.
+//
 // NOT covered, stated so the gap is not inferred away (Rule 91): runAll (the control, the eleven mutants and the Playwright runs; it needs a runner, and the runner's result is its proof),
 // including how runAll prints and stores what these functions return (reasonLines and strayReds lines, the `reasons` and `announced` fields of each row, the NOT APPLIED label): the next runner run
 // shows it, runPlaywright and the environment it hands the test file, and the literal text of the mutants' snippets (what each snippet makes the page do is what a runner run shows, not this; since revision 4 the viewport mutants' snippets are also run on a model page by
@@ -140,7 +149,6 @@ const MUTANTS = [
   // The mutants' own shape. The two declaration guards had never been seen failing.
   { id: 'E61', what: 'a snippet that does not parse', from: "snippet: 'void 0;', red: []", to: "snippet: 'void 0;{', red: []", fails: ['every snippet wraps into a script that parses'] },
   { id: 'E63', what: 'two mutants share an id', from: "{ id: 'B', what:", to: "{ id: 'A', what:", fails: ['ids are unique and every declared red test is one of the tests under mutation'] },
-  { id: 'E64', what: 'no mutant declares F05 red', from: "red: ['F05'] }", to: 'red: [] }', fails: ['every test under mutation is declared red by at least one mutant'] },
   // REVISION 4 (2026-12-04): E65 to E74, declared before the first run of the revision. SPEC_ID is `/^([FS]\d\d\w?|[PLT]\d-\d\d)\b/`; 'viewport ids: SPEC_ID takes the id ...' reads it directly (every id in TESTS must
   // be taken whole, S02b too, and six strings that are not ids must not be), and the three readers each have a check over a nested fixture of the eight viewport titles.
   { id: 'E65', what: 'SPEC_ID: the viewport alternative is gone (the old pattern)', from: 'export const SPEC_ID = /^([FS]\\d\\d\\w?|[PLT]\\d-\\d\\d)\\b/;', to: 'export const SPEC_ID = /^([FS]\\d\\d\\w?)\\b/;', fails: ['viewport ids: redTests reads', 'viewport ids: redReasons reads', 'viewport ids: appliedIds reads', 'viewport ids: SPEC_ID takes'] },
@@ -153,6 +161,10 @@ const MUTANTS = [
   { id: 'E72', what: 'TESTS: T2-03 is no longer under mutation (V7 and V11 still declare it red)', from: "'L2-04', 'T2-03'];", to: "'L2-04'];", fails: ['ids are unique and every declared red test is one of the tests under mutation'] },
   { id: 'E73', what: 'no mutant declares L2-01 red (V2 declared it alone)', from: "snippet: retier('phone-landscape-wide', 'phone-standard'), red: ['L2-01'] }", to: "snippet: retier('phone-landscape-wide', 'phone-standard'), red: [] }", fails: ['every test under mutation is declared red by at least one mutant'] },
   { id: 'E74', what: 'the stylesheet helper builds a script that does not parse (every V4 to V13 snippet is built from it)', from: 'document.adoptedStyleSheets=document.adoptedStyleSheets.concat([s]);`;', to: 'document.adoptedStyleSheets=document.adoptedStyleSheets.concat([s]);{`;', fails: ['every snippet wraps into a script that parses'] },
+  // REVISION 5 (2026-12-07): E64 deleted (see the header), E75 to E77 declared before the first run of the revision.
+  { id: 'E75', what: 'TESTS gains F99, which no mutant declares red', from: "'F10', 'F13', 'F14', 'P3-01',", to: "'F10', 'F13', 'F14', 'F99', 'P3-01',", fails: ['every test under mutation is declared red by at least one mutant'] },
+  { id: 'E76', what: 'TESTS: F13 is no longer under mutation (S1, S2 and S3 still declare it red)', from: "'F10', 'F13', 'F14', 'P3-01',", to: "'F10', 'F14', 'P3-01',", fails: ['ids are unique and every declared red test is one of the tests under mutation'] },
+  { id: 'E77', what: 'the per-card observer helper builds a script that does not parse (I and S1 to S3 are built from it)', from: "}).observe(document,{subtree:true,childList:true});`;\n// A broadcast chip as chipHTML writes one", to: "}).observe(document,{subtree:true,childList:true});{`;\n// A broadcast chip as chipHTML writes one", fails: ['every snippet wraps into a script that parses'] },
 ];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'l3-engine-'));

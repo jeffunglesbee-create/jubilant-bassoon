@@ -1,0 +1,15 @@
+=== RIG_SABOTAGE=I:S1
+MISMATCH    I   on "cards all given nothing": red F05 F13 (declared F05), skipped none; announced true; same before and after the redraw true
+MISMATCH    I   on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05), skipped none; announced true; same before and after the redraw true
+coverage: 8 of 10 rows as declared (5 snippets x 2 model pages); the collector and judge are the test file's own, cut by anchors; the chips and the root attribute of the bundle-bearing card are the page's own, cut by anchors; SABOTAGED: I by I:S1
+exit=1
+=== RIG_SABOTAGE=I+=throw 1;
+MISMATCH    I   on "cards all given nothing": red F05 (declared F05), skipped none; announced false; same before and after the redraw true
+MISMATCH    I   on "cards given nothing and one given a bundle of 3": red F05 (declared F05), skipped none; announced false; same before and after the redraw true
+coverage: 8 of 10 rows as declared (5 snippets x 2 model pages); the collector and judge are the test file's own, cut by anchors; the chips and the root attribute of the bundle-bearing card are the page's own, cut by anchors; SABOTAGED: I by I+=throw 1;
+exit=1
+=== RIG_SABOTAGE=I=void 0;
+MISMATCH    I   on "cards all given nothing": red none (declared F05), skipped F05 F13; announced true; same before and after the redraw true
+MISMATCH    I   on "cards given nothing and one given a bundle of 3": red none (declared F05), skipped none; announced true; same before and after the redraw true
+coverage: 8 of 10 rows as declared (5 snippets x 2 model pages); the collector and judge are the test file's own, cut by anchors; the chips and the root attribute of the bundle-bearing card are the page's own, cut by anchors; SABOTAGED: I by I=void 0;
+exit=1

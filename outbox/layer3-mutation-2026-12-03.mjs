@@ -21,7 +21,7 @@
 // `red` is the EXACT set of the tests under mutation that must be red; skipped is NOT red (a test that skipped caught nothing). A test that is red in the control cannot be judged: its mutants are
 // reported NOT JUDGED and the run fails, with the control's red tests named. NEW AT REVISION 3: a test that ran (passed, or red) without printing the mutant's announcement did not run the
 // mutant, so it shows nothing about it: the verdict is NOT APPLIED and the run fails. A skipped test needs no announcement (it caught nothing either way). Declared from the mechanism:
-//   control  no test red; F05 and F14 may skip (they need a card and a free game). Basis: run 47286109787 passed the real suite on this URL the same hour. The registration adds a route for
+//   control  no test red; F05 and F14 may skip (they need a card and a free game; F13 may skip from revision 5, on a page whose cards were all given no bundle). Basis: run 47286109787 passed the real suite on this URL the same hour. The registration adds a route for
 //            two paths no page request names and a console forward, and no script, so nothing new reaches the page.
 //   N0       as the control, and every test that ran announces N0.
 //   A to K   the `red` sets in MUTANTS below, unchanged from revisions 1 and 2: each rests on what the assertion reads, which this revision does not change.
@@ -43,6 +43,19 @@
 // A viewport test whose page carries no line SKIPS (that is data, not layout). Skipped is not red, so a day with no `.card-drama-line` shows the drama tests NOT red and the run fails with the coverage line
 // naming them (Rule 91): re-run on a day that has one. Control, 2026-12-04 10:47Z (run 47318025562, job 144993235389): all eight passed, none skipped.
 //
+// REVISION 5 (2026-12-07): F13 joins the table (TESTS 15 to 16), and F05 and F13 go onto the data-streams oracle (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Task 10, addendum 2026-12-07): each
+// judges the cards the page says it GAVE a bundle (data-streams > 0) and SKIPS, printing why, when no card was given one. Mutant I used to blank the page's REAL chips, which on a page with no card
+// given a bundle leaves F05 skipped (no verdict, not red), so its snippet is replaced by one that fabricates the card state it asserts on, as J and K do for F14; its declared set is unchanged.
+// S1 to S4's `red` sets were declared BEFORE their first run, from what the judge reads (judgeStreamCards in field_browser.test.js: an unmarked card fails, a card given a bundle that drew no chip fails,
+// a card given none that drew one fails, and with needNames a chip must also have a name of its own, which its tooltip text does not give it). Each snippet rebuilds the state it names on every card each
+// time the page changes the DOM, observes childList only (its own attribute writes never re-fire it) and is idempotent, so a card the page redraws is mutated again and the rebuild converges in one pass.
+//   S1  every card loses its data-streams marker                             -> F05 and F13 red: the page no longer says what a card was given.
+//   S2  every card is marked as given a bundle of 3 and draws no chip         -> F05 and F13 red: a card given a bundle drew none.
+//   S3  every card is marked as given nothing and draws a named chip          -> F05 and F13 red: the marker and the card disagree (a card with chips of its own keeps them, so the Golf card is a liar too).
+//   I   every card is marked as given 1 and draws one chip with no name       -> F05 red and F13 NOT: a chip exists, and only F05 asks for its name (the chip's tooltip is text, so its textContent would have called it named).
+// A page with no `.game-card` skips F05 and F13 under all five, and the run fails with the coverage line naming them (Rule 91): re-run on a day that has one. None of the five depends on a card given a bundle:
+// each writes the marker itself. NOT covered: that the TEST reads a real day's marker correctly is S05b (a real DOM, offline) and the real job's own F05 and F13, not this table.
+//
 // Every injected script is classic JavaScript that runs in the top frame before the page's module script. NOT covered, stated so the gap is not inferred away (Rule 91): these are edits to the
 // page's BEHAVIOUR as a test sees it (a request, a console line, an error record, what is drawn in #field-arb and in the chips), not edits to field.js's source, so they show that each
 // assertion goes red when its subject is wrong, not that a particular line of field.js produces it; F14 and F05 are data-dependent (no card, no verdict: a skip), and F14's mutants
@@ -56,7 +69,7 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 
 export const LIVE_ORIGIN = 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
-export const TESTS = ['F02', 'F03', 'F04', 'F05', 'F06', 'F10', 'F14', 'P3-01', 'P3-02', 'P3-04', 'L1-02', 'L2-01', 'L2-03', 'L2-04', 'T2-03'];
+export const TESTS = ['F02', 'F03', 'F04', 'F05', 'F06', 'F10', 'F13', 'F14', 'P3-01', 'P3-02', 'P3-04', 'L1-02', 'L2-01', 'L2-03', 'L2-04', 'T2-03'];
 // The id at the start of a spec's title: F02 or S02b (a letter, two digits, an optional suffix) or P3-01 (the viewport tests: a letter, a digit, a hyphen, two digits). One pattern for every reader.
 export const SPEC_ID = /^([FS]\d\d\w?|[PLT]\d-\d\d)\b/;
 const TEST_FILE = 'field_browser.test.js';
@@ -69,6 +82,11 @@ export const MARK = '[layer3-mutant]';
 const arb = (inner) => `setInterval(function(){var e=document.getElementById('field-arb');if(e){e.style.display='block';e.innerHTML='${inner}';}},50);`;
 const pushError = (fn) => `setTimeout(function(){(window._fieldErrors=window._fieldErrors||[]).push({fn:'${fn}',msg:'mutant'});},2000);`;
 const GOOD_BAR = '<div class="arb-header">Watch Free Tonight</div><div class="arb-row">r</div>';
+// Revision 5 (F05 and F13 on the data-streams oracle; see the header). `body` runs once per `.game-card` (as `c`) each time the page changes the DOM. The observer reads childList only, so the
+// attribute writes in a body never re-fire it, and every body is idempotent: a card the page redraws is mutated again, and the rebuild converges after one extra pass.
+const eachCard = (body) => `new MutationObserver(function(){document.querySelectorAll('.game-card').forEach(function(c){${body}});}).observe(document,{subtree:true,childList:true});`;
+// A broadcast chip as chipHTML writes one: the provider's name is the anchor's own text, then the tooltip span. The tooltip is text too, which is why `textContent` cannot tell a chip with no name from one with.
+const addChip = (name) => `var a=document.createElement('a');a.className='stream-chip';a.setAttribute('data-l3m','1');${name === '' ? '' : `a.appendChild(document.createTextNode(${JSON.stringify(name)}));`}var t=document.createElement('span');t.className='chip-tip';t.textContent='Subscription required';a.appendChild(t);var r=c.querySelector('.stream-row')||c;r.insertBefore(a,r.firstChild);`;
 // Revision 4 (the eight live viewport tests; see the header). A style rule is a constructed stylesheet adopted by the document: it needs no <head> (an init script runs before the document has one),
 // and the page never assigns document.adoptedStyleSheets (field.js has no such line, read 2026-12-04), so nothing of the page's replaces it. `html body` raises the selector over the page's own rules.
 const sheet = (css) => `var s=new CSSStyleSheet();s.replaceSync(${JSON.stringify(css)});document.adoptedStyleSheets=document.adoptedStyleSheets.concat([s]);`;
@@ -87,7 +105,11 @@ export const MUTANTS = [
   { id: 'F', what: 'F04, F06: an arbitrage entry in window._fieldErrors', snippet: pushError('renderArbitrageBar'), red: ['F04', 'F06'] },
   { id: 'G', what: 'F06: #field-arb shown with a row and no header', snippet: arb('<div class="arb-row">x</div>'), red: ['F06'] },
   { id: 'H', what: 'F06: #field-arb shown with its header and no row', snippet: arb('<div class="arb-header">Watch Free Tonight</div>'), red: ['F06'] },
-  { id: 'I', what: 'F05: every broadcast chip says nothing', snippet: "new MutationObserver(function(){document.querySelectorAll('.stream-chip').forEach(function(c){if(c.textContent)c.textContent='';});}).observe(document,{subtree:true,childList:true,characterData:true});", red: ['F05'] },
+  // REVISION 5: I is rebuilt on the oracle (it blanked the page's real chips, which a page with no card given a bundle does not have); S1 to S3 are new. Declared in the header, before the first run.
+  { id: 'I', what: 'F05: every card is marked as given a bundle of 1 and draws one chip with no name of its own (F13 asks only for a chip, so it stays green)', snippet: eachCard(`c.setAttribute('data-streams','1');var cs=c.querySelectorAll('.stream-chip');if(!(cs.length===1&&cs[0].hasAttribute('data-l3m'))){cs.forEach(function(x){x.remove();});${addChip('')}}`), red: ['F05'] },
+  { id: 'S1', what: 'F05, F13: every card loses its data-streams marker', snippet: eachCard("c.removeAttribute('data-streams');"), red: ['F05', 'F13'] },
+  { id: 'S2', what: 'F05, F13: every card is marked as given a bundle of 3 and draws no chip', snippet: eachCard("c.setAttribute('data-streams','3');c.querySelectorAll('.stream-chip').forEach(function(x){x.remove();});"), red: ['F05', 'F13'] },
+  { id: 'S3', what: 'F05, F13: every card is marked as given nothing and draws a named chip (the marker and the card disagree)', snippet: eachCard(`c.setAttribute('data-streams','0');if(!c.querySelector('.stream-chip')){${addChip('MutantTV')}}`), red: ['F05', 'F13'] },
   { id: 'J', what: 'F14: the free row counts 0 games (the bar is otherwise well formed, so F06 stays green)', snippet: arb(`${GOOD_BAR}<div class="arb-free"><strong>0 games FREE tonight</strong></div>`), red: ['F14'] },
   { id: 'K', what: 'F14: the free row does not read "N games FREE tonight"', snippet: arb(`${GOOD_BAR}<div class="arb-free"><strong>many games FREE tonight</strong></div>`), red: ['F14'] },
   // REVISION 4: the eight live viewport tests. `red` is declared from the mechanism in the header, before the first run.
