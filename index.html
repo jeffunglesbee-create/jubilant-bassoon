@@ -28695,7 +28695,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-06a';
+  const SW_VERSION = '2026-12-07a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -38308,6 +38308,9 @@ async function renderTennisBracket(){
           : a.kind === 'cancelledRowsExcluded'
             ? `${a.matches} cancelled fixture(s) excluded — a withdrawal leaves the`
               + ` replaced match in the feed beside the one that was played.`
+          : a.kind === 'supersededScheduledRowsExcluded'
+            ? `${a.matches} scheduled fixture(s) excluded — BSD still lists each beside a match`
+              + ` for the same two players in the same round that has been played.`
           : a.kind === 'matchesMissingAPlayerName'
             ? `${a.matches} match(es) are missing a player name upstream.`
           : a.kind === 'doublesRowsInDraw'

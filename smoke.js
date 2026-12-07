@@ -8222,13 +8222,14 @@ for (const c of tdCases) {
 }
 
 assert('A-TDRAW-15 — every anomaly kind the relay emits has words, not a raw key',
-  // The relay emits four kinds. A kind with no case falls through to
+  // The relay emits five kinds (supersededScheduledRowsExcluded added 2026-12-03). A kind with no case falls through to
   // `${kind}: ${matches}` and the page reads "cancelledRowsExcluded: 2",
   // which is a variable name shown to a reader. cancelledRowsExcluded is the
   // commonest of the four — it fires on every slam edition where a player
   // withdrew — and it was the one with no case.
   /a\.kind === 'roundNotAtCanonicalSize'/.test(html) &&
   /a\.kind === 'cancelledRowsExcluded'/.test(html) &&
+  /a\.kind === 'supersededScheduledRowsExcluded'/.test(html) &&
   /a\.kind === 'matchesMissingAPlayerName'/.test(html) &&
   /a\.kind === 'doublesRowsInDraw'/.test(html),
   'a raw anomaly key on the page is a variable name shown to a reader');
