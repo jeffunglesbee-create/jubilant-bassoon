@@ -1,5 +1,18 @@
 # FIELD HANDOFF
 
+## 2026-12-07 (ET, part 5) — Task 10's runner probe ran: 8 of the day's 12 relay rows carry a broadcast value, 0 of those 8 cards draw a chip, and the golf card's 3 chips arrive 2.5 to 3.5 s after the V2 cards
+
+`SW_VERSION` unchanged (2026-12-07c). Session doc: outbox/cc-session-2026-12-07-card-data-timing-probe.md. CC-CMD `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` (Task 10 done, its Result added; Task 11 is answered by part 4's `9278e0c`; Task 8 unchanged and still held).
+
+- **Built:** `scripts/card-data-timing-probe.mjs`, its Rule 90 harness (`outbox/card-data-timing-probe-mutation-2026-12-07.mjs`: 123 of 123 mutants as declared, 0 not applied, one declared survivor, M15) and `.github/workflows/card-data-timing-probe.yml` (`workflow_dispatch` only). Commits 275425568 and daccd0150; the runner committed the manifest in cac871372.
+- **Read (run 47854575646, Monday 15:30Z, 10 of 10 controls, 5 of 5 loads):** 13 cards, 12 relay rows for the day, 8 with a broadcast value, 0 of those 8 render a chip. The only chips are the golf card's (3), drawn 2.5 to 3.5 s after the 12 V2 cards. `data-streams` is 0 on 12 of 13 cards. No drama line at any sample (no game was live).
+- **Decided (Task 10's three readings):** not "the relay stopped sending" (8 of 12 carry a value); not "the page stopped rendering" as a change (a V2 card is given no `streams`, an owner decision named in 46fc3a715; whether V2 cards should draw chips is Q1 of `docs/CC-CMD-2026-12-07-v2-cards-broadcast-chips.md`, held); yes "the tests assume a card carries a chip when they look", narrowed.
+- **Corrects part 4 below and the CC-CMD's carrier-wait bullets:** F05 and F13 call `cardsRendered` before `awaitReady(page, 2000)`, so they read 2000 ms after the first card, not after the sentinel, and the six viewport tests 3000 ms after one. From the manifest's change points the carrier wait needs 0.52 to 1.53 s after that buffer (518 to 1525 ms), not "about 2.3 to 2.5 s"; the 15 s cap covers it and the design stands. Item 6 of the CC-CMD's corrections list has the inventory and the arithmetic.
+- **Found, not fixed here:** the probe saw 0 requests to the NBA route in 5 of 5 loads because of 9278e0c58 (the `fetchNBARelayScores` gate, part 4), not because the route recovered. All 13 ESPN scoreboard bodies had the keys `error` and `cached`, the shape of the service worker's offline stub: not investigated.
+- **Changed:** docs and outbox only (Task 10's Result, the session doc, this entry). No page code, no deploy path.
+- **Integration status:** relay to page VERIFIED at 15:30Z (8 relay rows with a value, 0 chips on their cards). Chips on V2 cards NOT BUILT (owner decision).
+- **Open, not scheduled:** one more dispatch of the same workflow at the hour of the re-run part 4 armed (`trig_01Vvj2ht7MhHGYNxJ5vP4vA8`, 2026-12-08T01:40Z), to time the drama and venue lines card by card (Task 12's premise): `gh workflow run card-data-timing-probe.yml`; one run, about 2.5 minutes.
+
 ## 2026-12-07 (ET, part 4) — the client red is fixed: the dead NBA scoreboard request is gated, the broadcast-chip tests judge a `data-streams` marker and wait for the card they judge; the Layer 3 engine is at revision 5; two proposals are held for the owner
 
 `SW_VERSION` 2026-12-07c (b: the NBA gate, c: the marker). Session doc: outbox/cc-session-2026-12-07-client-red.md
