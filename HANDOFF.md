@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-07 (ET, part 3) — the Night Owl round-2 read: the soccer voice's live effect passes on EPL, the College Football count is still zero, and the follow-up's SQL named labels the table does not store
+
+`SW_VERSION` unchanged (2026-12-07a). Session doc: outbox/cc-session-2026-11-26-night-owl-margin-unit.md (Part 5). CC-CMD `docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md` (PARTIAL: Task 2's live effect PASS, Task 1's College Football count not yet readable).
+
+- **Read (the scheduled follow-up, 2026-12-07 12:16Z, D1, counts only):** Task 2's live effect: 29 briefs (all EPL; 7 never rewritten) created after 2026-11-30 12:22:00, 0 with an xG mention, 0 with a possession percentage: PASS as written (floor n >= 20; the same predicate fires on 57 of 139 briefs of those labels before the fix). The UEFA labels have no brief since the deploy (last 2026-11-26 and 2026-11-27), so the pool says nothing about them. College Football: 0 briefs since 2026-11-26 22:46:00, NOT READ (the second zero). Probe `"mismatches": 0` over 26 labels on `8273927`. Artifacts: `outbox/night-owl-soccer-voice-after-2026-12-07.json`, `outbox/night-owl-college-football-after-2026-12-07.json`.
+- **Found:** the follow-up text queried display labels. `briefs.sport` stores `CFB` (20 briefs, 2 dates), `EPL` and `UEFA Europa Conference League`; `sport = 'College Football'` matches no row on any day. The CC-CMD's done conditions now name the stored labels and carry the re-run SQL. The container's client checkout was 454 commits behind `origin/main`; it was fast-forwarded before any read.
+- **Changed:** docs and outbox only (the CC-CMD's Status, done conditions and a Round 2 section; session doc Part 5; the two artifacts; this entry). No code, no deploy path.
+- **Integration status:** Task 2 live effect VERIFIED for EPL (n = 29), UNOBSERVED for the UEFA labels. Task 1 live effect STAGED. Blocked by: no college-football brief since 2026-11-14. Unblocked when: the client writes at least 3 `CFB` briefs after 2026-11-26 22:46:00. Verify: the SQL in the CC-CMD's "Round 2 read 2026-12-07" (expect n >= 3, then xG 0, clean sheet 0, goal_stripped 0).
+- **Re-armed:** the College Football read, weekly from 2026-12-14 (`send_later`), stopping after 2027-01-20, then reported to the owner.
+
 ## 2026-12-07 (ET, part 2) — the OpenF1 weekend is read and its schedule removed; the red on client main is recorded as two causes; a ratchet-before-push hook is proposed and held
 
 `SW_VERSION` unchanged (2026-12-07a). Session doc: outbox/cc-session-2026-12-07-openf1-weekend-and-two-cause-red.md

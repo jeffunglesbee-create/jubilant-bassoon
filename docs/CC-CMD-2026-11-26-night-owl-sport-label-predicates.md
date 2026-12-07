@@ -2,7 +2,7 @@
 
 **Repo:** jubilant-bassoon (the client). Symptom read from the relay's archive (`briefs` table), cause read from `src/legacy/field.js` and run from the source.
 **Branch:** main — commit directly, no feature branch, no PR. Edit target for JS is `src/legacy/field.js` only.
-**Status:** PARTIAL 2026-11-30 — Tasks 0, 1 and 3 built and deployed 2026-11-26 (`cc708b3`); **Task 2 built and deployed 2026-11-30** (`9e60640`, deploy gate run `46417485050`, "Deploy to Cloudflare Workers" and the live-site confirm both 12:21:08Z): Premier League and the six UEFA labels now reach `FIELD_SOCCER_VOICE`; the probe prints `"mismatches": 0` (it was 9, then 7). **Open: Task 1's done condition, the College Football count, read 2026-11-30 12:15Z at ZERO briefs** (`outbox/night-owl-college-football-after-2026-11-30.json`); never called passed on zero rows; re-armed for 2026-12-07. Task 2's live effect is read by the same follow-up.
+**Status:** PARTIAL 2026-12-07 — Tasks 0, 1 and 3 built and deployed 2026-11-26 (`cc708b3`); **Task 2 built and deployed 2026-11-30** (`9e60640`, deploy gate run `46417485050`, "Deploy to Cloudflare Workers" and the live-site confirm both 12:21:08Z): Premier League and the six UEFA labels now reach `FIELD_SOCCER_VOICE`; the probe prints `"mismatches": 0` (it was 9, then 7; re-run 2026-12-07 on main `8273927`, 26 labels). **Task 2's live effect read PASS 2026-12-07:** EPL n = 29 since the deploy, 0 xG mentions, 0 possession percentages (`outbox/night-owl-soccer-voice-after-2026-12-07.json`); the UEFA labels have no brief since the deploy, so the pool is EPL only. **Open: Task 1's done condition, the College Football count, read again 2026-12-07 at ZERO briefs** (stored label `CFB`, not `College Football`; `outbox/night-owl-college-football-after-2026-12-07.json`); never called passed on zero rows; re-armed weekly, next read 2026-12-14, stopping after 2027-01-20 (then reported to the owner). The 2026-11-30 read was also zero (`outbox/night-owl-college-football-after-2026-11-30.json`).
 **Filed by:** CC, as the third CC-CMD of `docs/CC-CMD-2026-11-26-night-owl-soccer-margin-unit.md` (Rule 87.4). Found by Task 0 of `docs/CC-CMD-2026-11-26-night-owl-soccer-invented-numbers.md`: counting xG mentions per sport showed 6 of 13 College Football briefs saying "xG", which no football-code prompt should.
 
 One-liner:
@@ -58,11 +58,36 @@ What: `getFieldVoice` should return `FIELD_SOCCER_VOICE` for Premier League and 
 
 ## Done condition for Task 1 (Rule 89), as refined 2026-11-30 by the double-check (`outbox/night-owl-recheck-2026-11-30.json`)
 
-After the deploy, `night_owl` briefs with sport `College Football` created after `2026-11-26 22:46:00`: **n >= 3**, and in them **0 with `xG`, 0 with `clean sheet`, and 0 with `goal` once `field goal`, `goal line` and `goal-line` are removed**; `touchdown` is counted as a positive control. The first wording ("matching `goal`") would have failed a correct football brief: the plain substring matches `field goal`, which the table shows in 8 of 25 CFL briefs (1 after the removal) and in both NFL briefs (0 after). Artifact `outbox/night-owl-college-football-after-<date>.json`. College football is in season through the bowl games (to mid-January); below n = 3, re-arm and never call it passed on zero rows (read 2026-11-30: 0 briefs since the deploy; all-time 20, last 2026-11-14).
+After the deploy, `night_owl` briefs with sport `College Football` (**stored in `briefs.sport` as `CFB`**; the display label matches no row on any day, found 2026-12-07) created after `2026-11-26 22:46:00`: **n >= 3**, and in them **0 with `xG`, 0 with `clean sheet`, and 0 with `goal` once `field goal`, `goal line` and `goal-line` are removed**; `touchdown` is counted as a positive control. The first wording ("matching `goal`") would have failed a correct football brief: the plain substring matches `field goal`, which the table shows in 8 of 25 CFL briefs (1 after the removal) and in both NFL briefs (0 after). Artifact `outbox/night-owl-college-football-after-<date>.json`. College football is in season through the bowl games (to mid-January); below n = 3, re-arm and never call it passed on zero rows (read 2026-11-30: 0 briefs since the deploy; all-time 20, last 2026-11-14).
 
 ## Done condition for Task 2's live effect (Rule 89), same date
 
-EPL and the three UEFA labels, created after `2026-11-30 12:22:00`: **pooled n >= 20** with 0 xG mentions and 0 possession percentages; below 20 the counts are reported with no verdict. Read 2026-11-30 15:59Z: **one brief** (EPL, 14:29:38Z, 0 and 0). The floor is the smallest n that would catch a 15% reintroduction of the numbers 96% of the time (0.85^20 = 3.9%); at n = 10 it would miss one 20% of the time.
+EPL and the three UEFA labels (**stored in `briefs.sport` as `EPL`, `UEFA Champions League`, `UEFA Europa League` and `UEFA Europa Conference League`**), created after `2026-11-30 12:22:00`: **pooled n >= 20** with 0 xG mentions and 0 possession percentages; below 20 the counts are reported with no verdict. Read 2026-11-30 15:59Z: **one brief** (EPL, 14:29:38Z, 0 and 0). The floor is the smallest n that would catch a 15% reintroduction of the numbers 96% of the time (0.85^20 = 3.9%); at n = 10 it would miss one 20% of the time.
+
+## Round 2 read 2026-12-07 (the follow-up armed 2026-11-30, fired 12:16Z; D1 reads 12:17Z to 12:21Z; counts only)
+
+| read | result |
+|---|---|
+| probe | `node scripts/probe-night-owl-sport-label-branches.mjs` on main `8273927`: `"mismatches": 0`, 26 labels |
+| the code behind the briefs | `fetchNightOwlFromClaude`, `getFieldVoice`, `isSoccerSportLabel`, `isNonSoccerFootballLabel`, `getQualityTarget` and `FIELD_SOCCER_VOICE` are byte-identical in `src/legacy/field.js` at `9e60640` and at `8273927`; 27 commits touched `field.js` or `field_utils.js` in between and none changed these |
+| Task 1, College Football (`CFB`, created after 2026-11-26 22:46:00) | **n = 0** (0 never rewritten): **NOT READ**. The window holds 344 Night Owl briefs of 13 labels and none is football-code; the latest `CFB` brief is 2026-11-14 23:17:31, the latest `CFL` 2026-11-08, the latest `NFL` 2026-09-28. `CFB` briefs exist for two dates in the season (2026-09-12: 7, 2026-11-14: 13) |
+| Task 2 live effect (EPL and UEFA, created after 2026-11-30 12:22:00) | **pooled n = 29** (7 never rewritten, 22 rewritten), xG 0 and possession percentages 0 in each split: **PASS as written** (floor n >= 20). All 29 are `EPL`; the UEFA labels have no brief since the deploy (last briefs 2026-11-26 and 2026-11-27), so the pool says nothing about their text. Positive control: the same predicate fires on 57 of 139 briefs of these labels before the numbers fix. Pooled mean `quality_score` 166.86 (EPL only; reference 165.29 for 10 labels) |
+
+**Two premises of the follow-up's SQL were wrong, found by listing the table's labels before querying (Rule 100).** `briefs.sport` stores the code, not the display label: `CFB` (not `College Football`), `EPL` (not `Premier League`) and `UEFA Europa Conference League` (not `UEFA Conference League`). `sport = 'College Football'` matches no row on any day, so the Task 1 query as written would have read zero for ever, whatever the table held, and looked like the unread state it was waiting for. The 20 all-time `CFB` briefs are the 20 this CC-CMD has always counted (xG 8, clean sheet 4, stripped `goal` 15, touchdown 0), which is how the right label was confirmed. The two done conditions above now name the stored labels.
+
+**The re-run query for Task 1** (expect n >= 3, then xG 0, clean sheet 0, goal_stripped 0; `touchdown` is the positive control and should be above 0 once n is large enough; run as printed 2026-12-07 it returns n = 0, and with only the lower bound moved to `2026-01-01` the same text returns n 20, xG 8, clean sheet 4, touchdown 0, goal_stripped 15, so it can match):
+```
+SELECT COUNT(*) AS n,
+       SUM(CASE WHEN updated_at IS NULL OR updated_at = created_at THEN 1 ELSE 0 END) AS n_never_rewritten,
+       SUM(CASE WHEN brief_text LIKE '%xG%' THEN 1 ELSE 0 END) AS xg,
+       SUM(CASE WHEN LOWER(brief_text) LIKE '%clean sheet%' THEN 1 ELSE 0 END) AS clean_sheet,
+       SUM(CASE WHEN LOWER(brief_text) LIKE '%touchdown%' THEN 1 ELSE 0 END) AS touchdown,
+       SUM(CASE WHEN LOWER(brief_text) LIKE '%goal%' THEN 1 ELSE 0 END) AS goal_raw,
+       SUM(CASE WHEN REPLACE(REPLACE(REPLACE(LOWER(brief_text),'field goal',''),'goal line',''),'goal-line','') LIKE '%goal%' THEN 1 ELSE 0 END) AS goal_stripped
+FROM briefs WHERE brief_type = 'night_owl' AND sport = 'CFB' AND created_at >= '2026-11-26 22:46:00'
+```
+
+**Re-armed (Task 1 only; Task 2's live effect has passed).** Weekly from 2026-12-14 with `send_later`, label `CFB`. The rule stops re-arming after 2027-01-20 and reports to the owner. The same read also prints the UEFA labels' counts when a UEFA matchday's briefs exist, as information and not as a gate. Why no `CFB` brief was written on the Saturdays of 2026-11-21, 11-28 and 12-05 is not established; the table says only that none exists.
 
 ## Not in scope
 

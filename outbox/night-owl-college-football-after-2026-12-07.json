@@ -1,0 +1,36 @@
+{
+ "what": "Counts only, no brief text. Same table and reader as night-owl-college-football-after-2026-11-30.json: ARCHIVE_DB (field-archive, cc49101c-0569-4d41-8e7a-be139cde4f26), table briefs, brief_type night_owl. The College Football done condition of docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md, read by the follow-up armed 2026-11-30 (trig_01ANWDiVocMsfZnNDDeRbdsG), fired 2026-12-07 12:16Z; the D1 reads ran between 12:17Z and 12:21Z. Client main fast-forwarded to 8273927 first (the container's checkout was 454 commits behind).",
+ "label_correction": {
+  "follow_up_text": "sport='College Football'",
+  "stored_label": "CFB",
+  "evidence": "GROUP BY sport over every night_owl row lists 23 labels and none is 'College Football'. 'CFB' has 20 rows (2026-09-12: 7, 2026-11-14: 13), the 20 this CC-CMD has always counted (xG 8, clean sheet 4, stripped goal 15, touchdown 0: the 'before' numbers in the follow-up text). 'College Football' is the client's display label; briefs.sport holds the code. A query on the display label matches 0 rows on any day and would read n = 0 whatever the table held, so this read used 'CFB'.",
+  "all_time_cfb": { "n": 20, "xg": 8, "clean_sheet": 4, "goal_after_removing_field_goal_goal_line": 15, "touchdown": 0, "latest_created_at": "2026-11-14 23:17:31", "dates_with_a_brief": 2 }
+ },
+ "query_a_college_football": {
+  "sport": "CFB",
+  "created_at_from": "2026-11-26 22:46:00",
+  "deploy": "cc708b3, run 45906535731, complete 22:44:44Z",
+  "predicate": "xG: brief_text LIKE '%xG%'; clean sheet; touchdown (positive control); goal raw: LOWER(brief_text) LIKE '%goal%'; goal stripped: the same after REPLACE of 'field goal', 'goal line' and 'goal-line' with ''",
+  "before": "20 briefs all-time: xG 8, clean sheet 4, stripped goal 15, touchdown 0 (re-read today, unchanged: no CFB row has been written since 2026-11-14)",
+  "n_all_rows": 0,
+  "n_never_rewritten": 0,
+  "xg": null,
+  "clean_sheet": null,
+  "touchdown": null,
+  "goal_raw": null,
+  "goal_stripped": null,
+  "note_on_nulls": "SUM over zero rows is NULL in SQL; there is nothing to count",
+  "verdict": "NOT READ: n = 0, floor n >= 3. Never called passed on zero rows. Re-armed 7 days (2026-12-14); the rule stops re-arming after 2027-01-20 and reports to the owner."
+ },
+ "context_read_the_same_hour": {
+  "night_owl_briefs_since_the_boundary": 344,
+  "labels_since_the_boundary": { "NHL": 60, "EPL": 47, "EFL League One": 35, "La Liga": 34, "EFL Championship": 28, "NBA": 27, "Bundesliga": 23, "Ligue 1": 21, "Serie A": 20, "UEFA Europa League": 18, "MLS": 14, "UEFA Europa Conference League": 9, "EFL League Two": 8 },
+  "football_family_labels_since_the_boundary": "none: no CFB, CFL or NFL row. Latest CFB 2026-11-14 23:17:31, latest CFL 2026-11-08, latest NFL 2026-09-28 (the only two NFL briefs).",
+  "reading": "The boundary window holds 344 briefs of 13 labels and none is football-code, so the count is zero for want of a brief, not because a predicate missed one. CFB briefs exist for 2 dates in the season so far (2026-09-12 and 2026-11-14)."
+ },
+ "source_unchanged_since_the_fix": {
+  "compared": "src/legacy/field.js at 9e60640 (the Task 2 deploy) against 8273927 (27 commits touched field.js or field_utils.js in between; none changed the functions below)",
+  "byte_identical": ["fetchNightOwlFromClaude (528 lines)", "getFieldVoice", "isSoccerSportLabel", "isNonSoccerFootballLabel", "getQualityTarget", "FIELD_SOCCER_VOICE"],
+  "probe": "node scripts/probe-night-owl-sport-label-branches.mjs at 8273927: \"mismatches\": 0 over 26 labels (College Football -> american-football on all three expressions)"
+ }
+}

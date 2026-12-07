@@ -1,0 +1,49 @@
+{
+ "what": "Counts only, no brief text. Same table and reader as night-owl-soccer-numbers-after-2026-11-30.json: ARCHIVE_DB (field-archive, cc49101c-0569-4d41-8e7a-be139cde4f26), table briefs, brief_type night_owl. Task 2's live effect of docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md (the soccer voice for Premier League and the UEFA labels, deployed 2026-11-30 12:21:08Z in 9e60640), read by the follow-up armed 2026-11-30 (trig_01ANWDiVocMsfZnNDDeRbdsG), fired 2026-12-07 12:16Z; the D1 reads ran between 12:17Z and 12:21Z.",
+ "label_correction": {
+  "follow_up_text": ["EPL", "UEFA Champions League", "UEFA Europa League", "UEFA Conference League"],
+  "stored_labels_queried": ["EPL", "UEFA Champions League", "UEFA Europa League", "UEFA Conference League", "UEFA Europa Conference League"],
+  "evidence": "The all-time GROUP BY sport over night_owl rows lists 'UEFA Europa Conference League' (56 briefs) and no 'UEFA Conference League'; the 2026-11-30 artifact printed the shorter name for the same label. Both spellings were queried so neither could be missed; only the long one exists in the table, and it has no row in this window."
+ },
+ "query_b_task2_live_effect": {
+  "created_at_from": "2026-11-30 12:22:00",
+  "deploy": "9e60640, deploy gate run 46417485050, live 12:21:08Z",
+  "predicate": "xG: brief_text LIKE '%xG%'. possession percentage: LOWER(brief_text) LIKE '%possession%' AND brief_text LIKE '%\\%%' ESCAPE '\\'. possession_word: LOWER(brief_text) LIKE '%possession%' (no percentage required)",
+  "per_label": [
+   { "sport": "EPL", "n_all_rows": 29, "n_never_rewritten": 7, "xg": 0, "possession_pct": 0, "possession_word": 0, "avg_quality_score": 166.86, "first_created_at": "2026-11-30 14:29:38", "last_created_at": "2026-12-07 00:46:37" },
+   { "sport": "UEFA Champions League", "n_all_rows": 0, "last_brief_date_all_time": "2026-11-26" },
+   { "sport": "UEFA Europa League", "n_all_rows": 0, "last_brief_date_all_time": "2026-11-27" },
+   { "sport": "UEFA Europa Conference League", "n_all_rows": 0, "last_brief_date_all_time": "2026-11-27" }
+  ],
+  "pooled": {
+   "n_all_rows": 29,
+   "xg": 0,
+   "possession_pct": 0,
+   "pooled_avg_quality_score": 166.86,
+   "reference_avg_quality_score": "165.29 (10 labels after the numbers fix, outbox/night-owl-recheck-2026-11-30.json); this pool is EPL only, whose own mean in the 2026-11-30 artifact was 170.7 on 18 briefs (168.1 before the fix). No quality verdict is asked or made."
+  },
+  "split_by_rewrite": {
+   "all_rows": { "n": 29, "xg": 0, "possession_pct": 0 },
+   "never_rewritten": { "n": 7, "xg": 0, "possession_pct": 0, "reading": "under the floor on its own: at n = 7 a 15% reintroduction rate would be missed 32% of the time (0.85^7), so this subset carries no verdict" },
+   "rewritten_derived": { "n": 22, "xg": 0, "possession_pct": 0, "how": "all rows minus never rewritten; with xg and possession_pct 0 in the whole, 0 in every subset" }
+  },
+  "reconciliation": "EPL since 2026-11-26 22:46:00 is 47 briefs: 18 before the deploy (the 2026-11-30 artifact's EPL n = 18) and 29 after.",
+  "positive_control": {
+   "what": "the same predicate on the same labels before the numbers fix",
+   "window": "created_at 2026-11-01 00:00:00 to before 2026-11-26 22:39:00",
+   "labels": ["EPL", "UEFA Champions League", "UEFA Europa League", "UEFA Europa Conference League"],
+   "n": 139,
+   "with_xg_or_possession_pct": 57,
+   "reading": "the predicate fires on these labels when the numbers are there (41%), so 0 of 29 after is not a predicate that cannot match"
+  },
+  "floor": "pooled n >= 20 (at n = 20 a 15% reintroduction rate is missed 4% of the time; at n = 29, 0.9%)",
+  "probe": {
+   "command": "node scripts/probe-night-owl-sport-label-branches.mjs",
+   "at": "client main 8273927",
+   "mismatches": 0,
+   "labels": 26
+  },
+  "source_unchanged_since_the_deploy": "fetchNightOwlFromClaude (528 lines), getFieldVoice, isSoccerSportLabel, isNonSoccerFootballLabel, getQualityTarget and FIELD_SOCCER_VOICE are byte-identical in src/legacy/field.js at 9e60640 and at 8273927",
+  "verdict": "PASS as the rule is written: pooled n = 29 >= 20, 0 xG mentions, 0 possession percentages (and 0 in the rewritten and never-rewritten rows alike). All 29 briefs are EPL. The UEFA labels have no brief since the deploy (their last briefs are dated 2026-11-26 and 2026-11-27), so for them the reach of the soccer voice is shown by the probe and smoke A748, not by briefs, and the pool says nothing about their text."
+ }
+}
