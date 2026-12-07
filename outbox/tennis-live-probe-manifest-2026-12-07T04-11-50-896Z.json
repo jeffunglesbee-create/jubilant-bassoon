@@ -1,0 +1,141 @@
+{
+  "ts": "2026-12-07T04:11:50.896Z",
+  "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "sw": "2026-12-06a",
+  "triggered_by": "schedule",
+  "relayReachable": true,
+  "relayLiveMatches": 0,
+  "relayLiveMatchesAllTiers": 188,
+  "tiersSeen": [
+    "challenger",
+    "utr"
+  ],
+  "startedCards": 0,
+  "dayFeedCount": 188,
+  "dayFeedTruncated": false,
+  "expectedTournaments": [],
+  "pageLoaded": true,
+  "tennisSectionPresent": false,
+  "tennisCardCount": 0,
+  "cardsWithSetScore": 0,
+  "cardsWithOpponent": 0,
+  "cardsMissingScore": [],
+  "cardsMissingOpponent": [],
+  "chips": [],
+  "consoleErrors": [
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 429 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 429 ()"
+  ],
+  "failedRequests": [],
+  "relayCallsFromPage": [
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
+    "429 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-07"
+  ],
+  "renderedTournaments": [],
+  "missingTournaments": null,
+  "diagRan": true,
+  "feedLiveOutcome": "ok:11",
+  "feedByDateOutcome": "http:429",
+  "rowsBeforeTier": 11,
+  "rowsAfterTier": 0,
+  "sectionReturned": null,
+  "sectionInAllData": false,
+  "producerThrew": null,
+  "renderPipeline": {
+    "absent": false,
+    "scheduled": 2,
+    "structuralRenders": 2,
+    "skippedStructuralRenders": 0
+  },
+  "tennisSectionCount": 0,
+  "tennisSectionParent": null,
+  "tennisSectionHtmlLength": null,
+  "sectionsInModel": [
+    "Bundesliga",
+    "EFL Championship",
+    "Golf",
+    "La Liga",
+    "Ligue 1",
+    "MLS Soccer",
+    "NBA",
+    "NFL",
+    "NHL",
+    "Premier League",
+    "Serie A"
+  ],
+  "sectionsInDom": [
+    "Bundesliga",
+    "EFL Championship",
+    "Golf",
+    "La Liga",
+    "Ligue 1",
+    "MLS Soccer",
+    "NBA",
+    "NFL",
+    "NHL",
+    "Premier League",
+    "Serie A"
+  ],
+  "tennisGamesInModel": 0,
+  "tennisSectionAnatomy": null,
+  "domSectionCardCounts": [
+    {
+      "sport": "NFL",
+      "cards": 12
+    },
+    {
+      "sport": "NHL",
+      "cards": 6
+    },
+    {
+      "sport": "NBA",
+      "cards": 7
+    },
+    {
+      "sport": "MLS Soccer",
+      "cards": 3
+    },
+    {
+      "sport": "Premier League",
+      "cards": 3
+    },
+    {
+      "sport": "La Liga",
+      "cards": 4
+    },
+    {
+      "sport": "Serie A",
+      "cards": 4
+    },
+    {
+      "sport": "Bundesliga",
+      "cards": 2
+    },
+    {
+      "sport": "Ligue 1",
+      "cards": 3
+    },
+    {
+      "sport": "EFL Championship",
+      "cards": 1
+    },
+    {
+      "sport": "Golf",
+      "cards": 1
+    }
+  ],
+  "sampleCardText": null,
+  "verdict": "NO PLAY",
+  "reason": "relay reports 188 live match(es) but 0 in a tier FIELD shows (challenger, utr) — nothing to render, nothing proven"
+}

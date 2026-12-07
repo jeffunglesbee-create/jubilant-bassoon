@@ -1,41 +1,28 @@
 {
-  "ts": "2026-12-06T21:45:35.685Z",
+  "ts": "2026-12-07T04:11:50.896Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-12-06a",
   "triggered_by": "schedule",
   "relayReachable": true,
-  "relayLiveMatches": 2,
-  "relayLiveMatchesAllTiers": 117,
+  "relayLiveMatches": 0,
+  "relayLiveMatchesAllTiers": 188,
   "tiersSeen": [
     "challenger",
-    "utr",
-    "wta_250"
+    "utr"
   ],
-  "startedCards": 2,
-  "dayFeedCount": 117,
+  "startedCards": 0,
+  "dayFeedCount": 188,
   "dayFeedTruncated": false,
-  "expectedTournaments": [
-    "Angers, France",
-    "WTA 125k Quito, Ecuador Women Singles"
-  ],
+  "expectedTournaments": [],
   "pageLoaded": true,
-  "tennisSectionPresent": true,
-  "tennisCardCount": 2,
-  "cardsWithSetScore": 2,
-  "cardsWithOpponent": 2,
+  "tennisSectionPresent": false,
+  "tennisCardCount": 0,
+  "cardsWithSetScore": 0,
+  "cardsWithOpponent": 0,
   "cardsMissingScore": [],
   "cardsMissingOpponent": [],
-  "chips": [
-    {
-      "home": "C. Burel v A. Falei",
-      "chip": "6-7(4) 7-6(2) 6-4"
-    },
-    {
-      "home": "I. Oz v D. Semenistaja",
-      "chip": "6-1 6-0"
-    }
-  ],
+  "chips": [],
   "consoleErrors": [
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
@@ -43,33 +30,27 @@
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 429 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()"
+    "error: Failed to load resource: the server responded with a status of 429 ()"
   ],
-  "failedRequests": [
-    "POST https://field-relay-nba.jeffunglesbee.workers.dev/signal/crunch/la%20liga/401882784 — net::ERR_FAILED",
-    "POST https://field-relay-nba.jeffunglesbee.workers.dev/signal/crunch/la%20liga/401882784 — net::ERR_FAILED"
-  ],
+  "failedRequests": [],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
-    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-06"
+    "429 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-07"
   ],
-  "renderedTournaments": [
-    "Angers, France",
-    "WTA 125k Quito, Ecuador Women Singles"
-  ],
-  "missingTournaments": [],
+  "renderedTournaments": [],
+  "missingTournaments": null,
   "diagRan": true,
-  "feedLiveOutcome": "ok:4",
-  "feedByDateOutcome": "ok:117",
-  "rowsBeforeTier": 117,
-  "rowsAfterTier": 2,
-  "sectionReturned": 2,
-  "sectionInAllData": true,
+  "feedLiveOutcome": "ok:11",
+  "feedByDateOutcome": "http:429",
+  "rowsBeforeTier": 11,
+  "rowsAfterTier": 0,
+  "sectionReturned": null,
+  "sectionInAllData": false,
   "producerThrew": null,
   "renderPipeline": {
     "absent": false,
@@ -77,12 +58,13 @@
     "structuralRenders": 2,
     "skippedStructuralRenders": 0
   },
-  "tennisSectionCount": 1,
-  "tennisSectionParent": "main#main.main",
-  "tennisSectionHtmlLength": 8567,
+  "tennisSectionCount": 0,
+  "tennisSectionParent": null,
+  "tennisSectionHtmlLength": null,
   "sectionsInModel": [
     "Bundesliga",
     "EFL Championship",
+    "Golf",
     "La Liga",
     "Ligue 1",
     "MLS Soccer",
@@ -90,12 +72,12 @@
     "NFL",
     "NHL",
     "Premier League",
-    "Serie A",
-    "Tennis"
+    "Serie A"
   ],
   "sectionsInDom": [
     "Bundesliga",
     "EFL Championship",
+    "Golf",
     "La Liga",
     "Ligue 1",
     "MLS Soccer",
@@ -103,21 +85,10 @@
     "NFL",
     "NHL",
     "Premier League",
-    "Serie A",
-    "Tennis"
+    "Serie A"
   ],
-  "tennisGamesInModel": 2,
-  "tennisSectionAnatomy": {
-    "tag": "div",
-    "className": "sport-section",
-    "id": "(none)",
-    "heading": "(no heading)",
-    "childTags": [
-      "div.section-head",
-      "div.games-list"
-    ],
-    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">2 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-late\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"C. Burel v A. Falei\" data-away=\"\" data-starttime=\""
-  },
+  "tennisGamesInModel": 0,
+  "tennisSectionAnatomy": null,
   "domSectionCardCounts": [
     {
       "sport": "NFL",
@@ -160,11 +131,11 @@
       "cards": 1
     },
     {
-      "sport": "Tennis",
-      "cards": 2
+      "sport": "Golf",
+      "cards": 1
     }
   ],
-  "sampleCardText": "📌★ C. Burel v A. Falei6-7(4) 7-6(2) 6-4 Angers, France · Final · hard + Multiview Angers, France Scout's Pick $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 9:00 AM Tennis ChannelTV ",
-  "verdict": "PASS",
-  "reason": "relay 2 live, page 2 card(s), 2 of 2 STARTED with a set score (0 not yet under way, correctly chipless), 2 with an opponent; tournaments proven on the page: Angers, France, WTA 125k Quito, Ecuador Women Singles"
+  "sampleCardText": null,
+  "verdict": "NO PLAY",
+  "reason": "relay reports 188 live match(es) but 0 in a tier FIELD shows (challenger, utr) — nothing to render, nothing proven"
 }
