@@ -21,8 +21,8 @@ concurrency:
 jobs:
   mutate:
     runs-on: ubuntu-latest
-    # 26 Playwright runs of 15 tests each (the control, the no-op, 24 mutants). The 2026-12-04 run of 13 runs of 7 tests took 5 min 56 s including setup (run 47286122151), so about 21 s a run; 15 tests
-    # at 4 workers is estimated at 30 to 40 s a run, 13 to 17 minutes with setup. The result files are written only at the end of the run, so a timeout would lose all of it: 45, not 30.
+    # 29 Playwright runs of 16 tests each (the control, the no-op, 27 mutants). Measured: the 2026-12-07 run of revision 5 (run 47845145291, job 146718847303) took 13 min 35 s including setup, about 28 s a run. F05 and F13
+    # now wait up to 15 s for a card given a bundle, so a run whose page draws none adds up to 15 s: 7 minutes more at the worst, 21 in all. The result files are written only at the end of the run, so a timeout would lose all of it: 45, not 30.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +53,7 @@ jobs:
         # lost). A re-run of one run is the same run id with a new attempt, and checks out the same commit, so the attempt is in the name too.
         run: echo "STAMP=$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
 
-      - name: Mutation run - the control, a no-op, and twenty-four one-script runs against the deployed page
+      - name: Mutation run - the control, a no-op, and twenty-seven one-script runs against the deployed page
         run: node outbox/layer3-mutation-2026-12-03.mjs --run --json-out "outbox/layer3-mutation-result-${STAMP}.json" --txt-out "outbox/layer3-mutation-result-${STAMP}.txt"
 
       - name: Commit results
