@@ -40,7 +40,7 @@
 ## Done condition (Rule 89: each names the artifact that proves it)
 
 1. `outbox/v2-streams-census-<date>.json` prints `N of 20 sports`, with the games-with-streams count per sport.
-2. In the Layer 3 job log of the push, `gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/<job id>/logs | sed -E 's/^[^ ]+Z //' | grep -a "^F05:"` prints a line that reads `K of M cards were given a bundle and drew C chips`, where K is at least the number of V2 cards whose relay bundle holds a label that resolves to an SR entry (Task 1 lists which do; on 2026-12-07 that was 5 of the 8 cards with a bundle) (the line carries both counts), and the job lists neither F05 nor F13.
+2. In the Layer 3 job log of the push, `gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/<job id>/logs | sed -E 's/^[^ ]+Z //' | grep -a "^F05:"` prints a line that reads `K of M cards were given a bundle and drew C chips`, where K is at least the number of V2 cards whose relay bundle holds a label that resolves to an SR entry (Task 1 lists which do; on 2026-12-07 that was 5 of the 8 cards with a bundle) (the line carries both counts; before any V2 chip, on 2026-12-07, the same command printed `F05: 1 of 13 cards were given a bundle and drew 3 chips; 12 were given none; every card given a bundle has a named chip` on Layer 3 jobs 146773639324 and 146775964240), and the job lists neither F05 nor F13.
 3. A smoke assertion over the real `mapV2ToESPN` text fails with the `streams` line removed.
 
 ## Not to do
