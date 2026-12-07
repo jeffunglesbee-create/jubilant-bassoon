@@ -1,0 +1,2099 @@
+{
+ "verified": "2026-12-07",
+ "method": "scratch copies of scripts/card-data-timing-probe.mjs, each run through --self-test, --controls-only and (main-path mutants) three whole-probe runs",
+ "coverage": "coverage: 70 of 70 mutants run (all), plus 1 baseline; anchors unique and applied: 70 of 70 (0 not applied); 70 of 70 behaved exactly as declared; each run executed the 42 self-test checks and the 9 controls, and the main-path mutants also the three whole-probe runs",
+ "baseline": {
+  "ok": true,
+  "self": {
+   "ran": 42,
+   "failed": [],
+   "exit": 0
+  },
+  "controls": {
+   "ran": 9,
+   "failed": [],
+   "exit": 0
+  },
+  "main": []
+ },
+ "results": [
+  {
+   "id": "P01",
+   "what": "firstSeen counts a zero as seen (v > 0 -> v >= 0)",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T01",
+     "T02",
+     "T03",
+     "T06",
+     "T07",
+     "T10"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "blocked",
+     "chips-late",
+     "no-cards",
+     "no-chips"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T01",
+     "T02",
+     "T03",
+     "T06",
+     "T07",
+     "T10"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "chips-late",
+     "no-chips",
+     "no-cards",
+     "blocked"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P02",
+   "what": "patternOf: a chip exactly at the tolerance reads as after the cards (<= -> <)",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T09"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T09"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P03",
+   "what": "patternOf: the cards-without-chips branch removed",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T07"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "no-chips"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T07"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "no-chips"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P04",
+   "what": "classifyUrl: any path starting /v2/games is the v2 games route",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T12"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T12"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P05",
+   "what": "classifyUrl: the scoreboard path test cannot match",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T13"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T13"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P06",
+   "what": "the broadcast key pattern loses \"stream\"",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T17",
+     "T18",
+     "T20",
+     "T31",
+     "T33",
+     "T35"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T17",
+     "T18",
+     "T20",
+     "T31",
+     "T33",
+     "T35"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P07",
+   "what": "isPresent: an empty array is present",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T15",
+     "T18"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T15",
+     "T18"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P08",
+   "what": "summarizeV2Games: a body without games reads as zero games",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T19"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T19"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P09",
+   "what": "relayGameRows: the event id is dropped",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T20",
+     "T25"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T20",
+     "T25"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P10",
+   "what": "join: the blank-name guard removed",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T28"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T28"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P11",
+   "what": "join: the away name is ignored",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T27"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T27"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P12",
+   "what": "join: id matching removed",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T24",
+     "T25"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T24",
+     "T25"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P13",
+   "what": "joinSummary: every relay game counts as carrying a broadcast",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T31",
+     "T33"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T31",
+     "T33"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P14",
+   "what": "loadFacts: chip cards without a relay game counts the matched ones",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T33"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T33"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P15",
+   "what": "coverageLine counts every load as observed",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T37"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "refused"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T37"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "refused"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P16",
+   "what": "isObserved ignores a recorded error",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T36",
+     "T37"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T36",
+     "T37"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P17",
+   "what": "cardLines prints a blank chip as nothing",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T35"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T35"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P18",
+   "what": "summarizeTimeline keeps the fastest answer instead of the slowest",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T04"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "blocked"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T04"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "blocked"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P19",
+   "what": "summarizeEspnScoreboard: an empty names list counts as a broadcast",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T21"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T21"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P20",
+   "what": "relayGameRows reads the abbreviation instead of the team name",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T20",
+     "T23",
+     "T31",
+     "T32",
+     "T33",
+     "T35"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T20",
+     "T23",
+     "T31",
+     "T32",
+     "T33",
+     "T35"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P21",
+   "what": "norm no longer lower-cases",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T23",
+     "T31",
+     "T33",
+     "T35"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T23",
+     "T31",
+     "T33",
+     "T35"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P22",
+   "what": "labelsOf does not read `label`",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T20",
+     "T31",
+     "T33",
+     "T35"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T20",
+     "T31",
+     "T33",
+     "T35"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P23",
+   "what": "a check that throws is recorded as a passing row",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T39"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T39"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P24",
+   "what": "a check that throws is recorded without the exception text",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T39"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T39"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P25",
+   "what": "a check that throws is not caught",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T39"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T39"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P26",
+   "what": "a control that expects the error no longer runs its check",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T41"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "refused"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T41"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "refused"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P27",
+   "what": "every load reads as a fixture that did not load",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T39",
+     "T42"
+    ],
+    "selfExit": 1,
+    "controls": [
+     "with-cards",
+     "chips-late",
+     "no-chips",
+     "empty-chip",
+     "chip-outside-card",
+     "no-cards",
+     "blocked",
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T39",
+     "T42"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [
+     "with-cards",
+     "chips-late",
+     "no-chips",
+     "empty-chip",
+     "chip-outside-card",
+     "no-cards",
+     "blocked",
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P28",
+   "what": "the fixture-did-not-load row drops the error text",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T40"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T40"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "P29",
+   "what": "a fixture that did not load still runs its check",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T40"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T40"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B01",
+   "what": "the chip count looks for a class that does not exist",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "chip-outside-card",
+     "chips-late",
+     "empty-chip",
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards",
+     "chips-late",
+     "empty-chip",
+     "chip-outside-card"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B02",
+   "what": "the named-chip count is no longer scoped to cards",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "chip-outside-card"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "chip-outside-card"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B03",
+   "what": "the named-chip count does not trim the text",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "empty-chip"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "empty-chip"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B04",
+   "what": "the drama line count looks for a class that does not exist",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "chips-late",
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards",
+     "chips-late"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B05",
+   "what": "the venue line count looks for a class that does not exist",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "chips-late",
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards",
+     "chips-late"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B06",
+   "what": "ready is always true",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B07",
+   "what": "ready is never true",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "no-cards",
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards",
+     "no-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B08",
+   "what": "the recorded page error names are not read",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B09",
+   "what": "the page circadian state is not read",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B10",
+   "what": "a card's circadian state is not read",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B11",
+   "what": "a card's venue line is never flagged",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B12",
+   "what": "a card's drama line is never flagged",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B13",
+   "what": "a chip's text is not read",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B14",
+   "what": "a card's id is not read",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards",
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards",
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B15",
+   "what": "a card's home team is not read",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards",
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards",
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B16",
+   "what": "the sampler does not wait between samples",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "no-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "no-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B17",
+   "what": "a sample is stamped when it was asked for, not when the page answered",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "blocked"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "blocked"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B18",
+   "what": "a sample's latency is not kept",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "blocked"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "blocked"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B19",
+   "what": "only 5xx responses are listed as non-2xx",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B20",
+   "what": "non-2xx responses from other hosts are listed too",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B21",
+   "what": "a /v2/games body is not kept for the join",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B22",
+   "what": "a relay or ESPN path is counted twice",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B23",
+   "what": "a response is counted twice by kind and status",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B24",
+   "what": "ESPN paths other than the scoreboard are not counted",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B25",
+   "what": "a failed request is not recorded",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-network"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B26",
+   "what": "an uncaught page error is not recorded",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B27",
+   "what": "a failed navigation is not recorded",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "refused"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "refused"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B29",
+   "what": "the Desktop Chrome device is not applied",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "B30",
+   "what": "B21 plus: the controls call each check directly, outside evaluateChecks",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [],
+    "controlsExit": 1,
+    "controlsRan": 0,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 1,
+    "controlsRan": 0,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "K01",
+   "what": "LATE_TOLERANCE_MS 500 -> 5000",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "chips-late"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "chips-late"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "K02",
+   "what": "LATE_TOLERANCE_MS 500 -> 0",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T08"
+    ],
+    "selfExit": 1,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T08"
+    ],
+    "selfExit": 1,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "K03",
+   "what": "INTERVAL_MS 250 -> 2500",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "blocked",
+     "chips-late",
+     "no-cards",
+     "with-cards"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards",
+     "chips-late",
+     "no-cards",
+     "blocked"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  },
+  {
+   "id": "M01",
+   "what": "the exit code is always 0",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A5",
+     "A7"
+    ]
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A5",
+     "A7"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "id": "M02",
+   "what": "the per-load facts are left out of the manifest",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A4c"
+    ]
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A4c"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "id": "M03",
+   "what": "the manifest is not written",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A4a",
+     "A4b",
+     "A4c",
+     "A4d"
+    ]
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A4a",
+     "A4b",
+     "A4c",
+     "A4d"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "id": "M04",
+   "what": "the per-card table is never printed",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A3"
+    ]
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A3"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "id": "M05",
+   "what": "the coverage line is computed over no loads",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A2",
+     "A4b",
+     "A7"
+    ]
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A2",
+     "A4b",
+     "A7"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "id": "M06",
+   "what": "the manifest records the default window, not the one used",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A4d"
+    ]
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A4d"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "id": "M07",
+   "what": "the exit code is 0 when any load was observed",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A7"
+    ]
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A7"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "id": "G01",
+   "what": "B04 plus: a failed control no longer stops the run",
+   "applied": true,
+   "declared": {
+    "self": [],
+    "selfExit": 0,
+    "controls": [
+     "chips-late",
+     "with-cards"
+    ],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A4b",
+     "A6"
+    ]
+   },
+   "observed": {
+    "self": [],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "with-cards",
+     "chips-late"
+    ],
+    "controlsExit": 0,
+    "controlsRan": 9,
+    "main": [
+     "A4b",
+     "A6"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "id": "G02",
+   "what": "P01 plus: the self-test always exits 0",
+   "applied": true,
+   "declared": {
+    "self": [
+     "T01",
+     "T02",
+     "T03",
+     "T06",
+     "T07",
+     "T10"
+    ],
+    "selfExit": 0,
+    "controls": [
+     "blocked",
+     "chips-late",
+     "no-cards",
+     "no-chips"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "observed": {
+    "self": [
+     "T01",
+     "T02",
+     "T03",
+     "T06",
+     "T07",
+     "T10"
+    ],
+    "selfExit": 0,
+    "selfRan": 42,
+    "controls": [
+     "chips-late",
+     "no-chips",
+     "no-cards",
+     "blocked"
+    ],
+    "controlsExit": 1,
+    "controlsRan": 9,
+    "main": null
+   },
+   "ok": true
+  }
+ ]
+}

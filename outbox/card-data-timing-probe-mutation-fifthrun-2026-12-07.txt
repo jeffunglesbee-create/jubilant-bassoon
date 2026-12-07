@@ -1,0 +1,373 @@
+baseline  AS-DECLARED  self 50 checks, failing [] exit 0; controls 10, failing [] exit 0; main failing []
+P02      AS-DECLARED  patternOf: a chip exactly at the tolerance reads as after the cards (<= -> <)
+          declared: self [T09] exit 1; controls [] exit 0
+          observed: self [T09] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P01      AS-DECLARED  firstSeen counts a zero as seen (v > 0 -> v >= 0)
+          declared: self [T01, T02, T03, T06, T07, T10] exit 1; controls [blocked, chips-late, no-cards, no-chips] exit 1
+          observed: self [T01, T02, T03, T06, T07, T10] exit 1 (50 ran); controls [chips-late, no-chips, no-cards, blocked] exit 1 (10 ran)
+P03      AS-DECLARED  patternOf: the cards-without-chips branch removed
+          declared: self [T07] exit 1; controls [no-chips] exit 1
+          observed: self [T07] exit 1 (50 ran); controls [no-chips] exit 1 (10 ran)
+P04      AS-DECLARED  classifyUrl: any path starting /v2/games is the v2 games route
+          declared: self [T12] exit 1; controls [] exit 0
+          observed: self [T12] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P05      AS-DECLARED  classifyUrl: the scoreboard path test cannot match
+          declared: self [T13] exit 1; controls [with-network] exit 1
+          observed: self [T13] exit 1 (50 ran); controls [with-network] exit 1 (10 ran)
+P06      AS-DECLARED  the broadcast key pattern loses "stream"
+          declared: self [T17, T18, T20, T31, T33, T35] exit 1; controls [with-network] exit 1
+          observed: self [T17, T18, T20, T31, T33, T35] exit 1 (50 ran); controls [with-network] exit 1 (10 ran)
+P07      AS-DECLARED  isPresent: an empty array is present
+          declared: self [T15, T18] exit 1; controls [with-network] exit 1
+          observed: self [T15, T18] exit 1 (50 ran); controls [with-network] exit 1 (10 ran)
+P08      AS-DECLARED  summarizeV2Games: a body without games reads as zero games
+          declared: self [T19] exit 1; controls [] exit 0
+          observed: self [T19] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P09      AS-DECLARED  relayGameRows: the event id is dropped
+          declared: self [T20, T25] exit 1; controls [] exit 0
+          observed: self [T20, T25] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P10      AS-DECLARED  join: the blank-name guard removed
+          declared: self [T28] exit 1; controls [] exit 0
+          observed: self [T28] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P11      AS-DECLARED  join: the away name is ignored
+          declared: self [T27] exit 1; controls [] exit 0
+          observed: self [T27] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P12      AS-DECLARED  join: id matching removed
+          declared: self [T24, T25] exit 1; controls [with-network] exit 1
+          observed: self [T24, T25] exit 1 (50 ran); controls [with-network] exit 1 (10 ran)
+P13      AS-DECLARED  joinSummary: every relay game counts as carrying a broadcast
+          declared: self [T31, T33] exit 1; controls [with-network] exit 1
+          observed: self [T31, T33] exit 1 (50 ran); controls [with-network] exit 1 (10 ran)
+P14      AS-DECLARED  loadFacts: chip cards without a relay game counts the matched ones
+          declared: self [T33] exit 1; controls [with-network] exit 1
+          observed: self [T33] exit 1 (50 ran); controls [with-network] exit 1 (10 ran)
+P15      AS-DECLARED  coverageLine counts every load as observed
+          declared: self [T37] exit 1; controls [refused] exit 1
+          observed: self [T37] exit 1 (50 ran); controls [refused] exit 1 (10 ran)
+P16      AS-DECLARED  isObserved ignores a recorded error
+          declared: self [T36, T37] exit 1; controls [] exit 0
+          observed: self [T36, T37] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P17      AS-DECLARED  cardLines prints a blank chip as nothing
+          declared: self [T35] exit 1; controls [] exit 0
+          observed: self [T35] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P18      AS-DECLARED  summarizeTimeline keeps the fastest answer instead of the slowest
+          declared: self [T04] exit 1; controls [blocked] exit 1
+          observed: self [T04] exit 1 (50 ran); controls [blocked] exit 1 (10 ran)
+P19      AS-DECLARED  summarizeEspnScoreboard: an empty names list counts as a broadcast
+          declared: self [T21] exit 1; controls [] exit 0
+          observed: self [T21] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P20      AS-DECLARED  relayGameRows reads the abbreviation instead of the team name
+          declared: self [T20, T23, T31, T32, T33, T35] exit 1; controls [with-network] exit 1
+          observed: self [T20, T23, T31, T32, T33, T35] exit 1 (50 ran); controls [with-network] exit 1 (10 ran)
+P21      AS-DECLARED  norm no longer lower-cases
+          declared: self [T23, T31, T33, T35] exit 1; controls [] exit 0
+          observed: self [T23, T31, T33, T35] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P22      AS-DECLARED  labelsOf does not read `label`
+          declared: self [T20, T31, T33, T35] exit 1; controls [with-network] exit 1
+          observed: self [T20, T31, T33, T35] exit 1 (50 ran); controls [with-network] exit 1 (10 ran)
+P23      AS-DECLARED  a check that throws is recorded as a passing row
+          declared: self [T39] exit 1; controls [] exit 0
+          observed: self [T39] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P24      AS-DECLARED  a check that throws is recorded without the exception text
+          declared: self [T39] exit 1; controls [] exit 0
+          observed: self [T39] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P25      AS-DECLARED  a check that throws is not caught
+          declared: self [T39] exit 1; controls [] exit 0
+          observed: self [T39] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P26      AS-DECLARED  a control that expects the error no longer runs its check
+          declared: self [T41] exit 1; controls [refused] exit 1
+          observed: self [T41] exit 1 (50 ran); controls [refused] exit 1 (10 ran)
+P27      AS-DECLARED  every load reads as a fixture that did not load
+          declared: self [T39, T42] exit 1; controls [with-cards, chips-late, no-chips, empty-chip, chip-outside-card, marker-oddities, no-cards, blocked, with-network] exit 1
+          observed: self [T39, T42] exit 1 (50 ran); controls [with-cards, chips-late, no-chips, empty-chip, chip-outside-card, marker-oddities, no-cards, blocked, with-network] exit 1 (10 ran)
+P28      AS-DECLARED  the fixture-did-not-load row drops the error text
+          declared: self [T40] exit 1; controls [] exit 0
+          observed: self [T40] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P29      AS-DECLARED  a fixture that did not load still runs its check
+          declared: self [T40] exit 1; controls [] exit 0
+          observed: self [T40] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P30      AS-DECLARED  loadFacts: chips on no card reads 0 when there is no snapshot
+          declared: self [T34] exit 1; controls [] exit 0
+          observed: self [T34] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P31      AS-DECLARED  loadFacts: chips on no card reads the listed chips, not the count
+          declared: self [T43] exit 1; controls [] exit 0
+          observed: self [T43] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P32      AS-DECLARED  loadFacts: media cards reads 0 when there is no snapshot
+          declared: self [T34] exit 1; controls [] exit 0
+          observed: self [T34] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P33      AS-DECLARED  loadFacts: media cards reads the section's top
+          declared: self [T43] exit 1; controls [chip-outside-card, with-network] exit 1
+          observed: self [T43] exit 1 (50 ran); controls [chip-outside-card, with-network] exit 1 (10 ran)
+P34      AS-DECLARED  outsideLines counts each chip twice per place
+          declared: self [T44, T45, T47, T48] exit 1; controls [] exit 0
+          observed: self [T44, T45, T47, T48] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P35      AS-DECLARED  outsideLines: a chip with no ancestor id has an empty place
+          declared: self [T44, T47] exit 1; controls [] exit 0
+          observed: self [T44, T47] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P36      AS-DECLARED  outsideLines: the note that the list is shorter than the count is never added
+          declared: self [T45] exit 1; controls [] exit 0
+          observed: self [T45] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P37      AS-DECLARED  outsideLines: a blank chip text is not labelled
+          declared: self [T47] exit 1; controls [] exit 0
+          observed: self [T47] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P38      AS-DECLARED  outsideLines: the guard for a load without a snapshot removed
+          declared: self [T47] exit 1; controls [] exit 0
+          observed: self [T47] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P39      AS-DECLARED  outsideLines: the media section always reads as present
+          declared: self [T46] exit 1; controls [] exit 0
+          observed: self [T46] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P40      AS-DECLARED  outsideLines: the texts are not de-duplicated
+          declared: self [T44, T45] exit 1; controls [] exit 0
+          observed: self [T44, T45] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P41      AS-DECLARED  outsideLines: the line prints the listed chips as the page's count
+          declared: self [T45] exit 1; controls [] exit 0
+          observed: self [T45] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P42      AS-DECLARED  outsideLines: the cap of five texts is fifty
+          declared: self [T48] exit 1; controls [] exit 0
+          observed: self [T48] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P43      AS-DECLARED  markerFacts: a card without the marker property reads as marked (the test is !== null)
+          declared: self [T50] exit 1; controls [] exit 0
+          observed: self [T50] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P44      AS-DECLARED  markerFacts: the count test is not anchored (a marker with a digit in it is a count)
+          declared: self [T49] exit 1; controls [] exit 0
+          observed: self [T49] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P45      AS-DECLARED  markerFacts: an empty marker is a count
+          declared: self [T49] exit 1; controls [] exit 0
+          observed: self [T49] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P46      AS-DECLARED  markerFacts: a card marked 0 is given a bundle
+          declared: self [T49] exit 1; controls [marker-oddities, with-network] exit 1
+          observed: self [T49] exit 1 (50 ran); controls [marker-oddities, with-network] exit 1 (10 ran)
+P47      AS-DECLARED  markerFacts: every card marked 0 is a liar, whether or not it drew a chip
+          declared: self [T49] exit 1; controls [with-network] exit 1
+          observed: self [T49] exit 1 (50 ran); controls [with-network] exit 1 (10 ran)
+P48      AS-DECLARED  markerFacts: given a bundle and no chip means exactly one chip
+          declared: self [T49] exit 1; controls [marker-oddities, with-network] exit 1
+          observed: self [T49] exit 1 (50 ran); controls [marker-oddities, with-network] exit 1 (10 ran)
+P49      AS-DECLARED  markerFacts: given a bundle and no named chip counts only the cards with no chip at all
+          declared: self [T49] exit 1; controls [marker-oddities] exit 1
+          observed: self [T49] exit 1 (50 ran); controls [marker-oddities] exit 1 (10 ran)
+P50      AS-DECLARED  markerFacts: every marker is not a count
+          declared: self [T49] exit 1; controls [marker-oddities, with-network] exit 1
+          observed: self [T49] exit 1 (50 ran); controls [marker-oddities, with-network] exit 1 (10 ran)
+P51      AS-DECLARED  markerFacts: a marker that is not a count is also without a marker
+          declared: self [T49] exit 1; controls [marker-oddities] exit 1
+          observed: self [T49] exit 1 (50 ran); controls [marker-oddities] exit 1 (10 ran)
+P52      AS-DECLARED  loadFacts: the six marker counts are not part of the facts
+          declared: self [T34] exit 1; controls [marker-oddities, with-network] exit 1
+          observed: self [T34] exit 1 (50 ran); controls [marker-oddities, with-network] exit 1 (10 ran)
+P53      AS-DECLARED  cardLines: the bundle size is not printed
+          declared: self [T35] exit 1; controls [] exit 0
+          observed: self [T35] exit 1 (50 ran); controls [] exit 0 (10 ran)
+P55      AS-DECLARED  markerFacts: any card with a count and a chip is marked zero with a chip (the zero test dropped)
+          declared: self [T49] exit 1; controls [marker-oddities, with-network] exit 1
+          observed: self [T49] exit 1 (50 ran); controls [marker-oddities, with-network] exit 1 (10 ran)
+P54      AS-DECLARED  cardLines: a card with no marker prints 0
+          declared: self [T35] exit 1; controls [] exit 0
+          observed: self [T35] exit 1 (50 ran); controls [] exit 0 (10 ran)
+B01      AS-DECLARED  the chip count looks for a class that does not exist
+          declared: self [] exit 0; controls [chip-outside-card, chips-late, empty-chip, with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chips-late, empty-chip, chip-outside-card] exit 1 (10 ran)
+B02      AS-DECLARED  the named-chip count is no longer scoped to cards
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+B03      AS-DECLARED  the named-chip count reads the whole text, tooltip included (a chip with no name counts as named)
+          declared: self [] exit 0; controls [empty-chip] exit 1
+          observed: self [] exit 0 (50 ran); controls [empty-chip] exit 1 (10 ran)
+B04      AS-DECLARED  the drama line count looks for a class that does not exist
+          declared: self [] exit 0; controls [chips-late, with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chips-late] exit 1 (10 ran)
+B05      AS-DECLARED  the venue line count looks for a class that does not exist
+          declared: self [] exit 0; controls [chips-late, with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chips-late] exit 1 (10 ran)
+B06      AS-DECLARED  ready is always true
+          declared: self [] exit 0; controls [with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards] exit 1 (10 ran)
+B07      AS-DECLARED  ready is never true
+          declared: self [] exit 0; controls [no-cards, with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, no-cards] exit 1 (10 ran)
+B08      AS-DECLARED  the recorded page error names are not read
+          declared: self [] exit 0; controls [with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards] exit 1 (10 ran)
+B09      AS-DECLARED  the page circadian state is not read
+          declared: self [] exit 0; controls [with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards] exit 1 (10 ran)
+B10      AS-DECLARED  a card's circadian state is not read
+          declared: self [] exit 0; controls [with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards] exit 1 (10 ran)
+B11      AS-DECLARED  a card's venue line is never flagged
+          declared: self [] exit 0; controls [with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards] exit 1 (10 ran)
+B12      AS-DECLARED  a card's drama line is never flagged
+          declared: self [] exit 0; controls [with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards] exit 1 (10 ran)
+B13      AS-DECLARED  a chip's name is read from the whole text, tooltip included
+          declared: self [] exit 0; controls [empty-chip, marker-oddities, with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, empty-chip, marker-oddities] exit 1 (10 ran)
+B14      AS-DECLARED  a card's id is not read
+          declared: self [] exit 0; controls [with-cards, with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, with-network] exit 1 (10 ran)
+B15      AS-DECLARED  a card's home team is not read
+          declared: self [] exit 0; controls [with-cards, with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, with-network] exit 1 (10 ran)
+B16      AS-DECLARED  the sampler does not wait between samples
+          declared: self [] exit 0; controls [no-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [no-cards] exit 1 (10 ran)
+B17      AS-DECLARED  a sample is stamped when it was asked for, not when the page answered
+          declared: self [] exit 0; controls [blocked] exit 1
+          observed: self [] exit 0 (50 ran); controls [blocked] exit 1 (10 ran)
+B18      AS-DECLARED  a sample's latency is not kept
+          declared: self [] exit 0; controls [blocked] exit 1
+          observed: self [] exit 0 (50 ran); controls [blocked] exit 1 (10 ran)
+B19      AS-DECLARED  only 5xx responses are listed as non-2xx
+          declared: self [] exit 0; controls [with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-network] exit 1 (10 ran)
+B20      AS-DECLARED  non-2xx responses from other hosts are listed too
+          declared: self [] exit 0; controls [with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-network] exit 1 (10 ran)
+B21      AS-DECLARED  a /v2/games body is not kept for the join
+          declared: self [] exit 0; controls [with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-network] exit 1 (10 ran)
+B22      AS-DECLARED  a relay or ESPN path is counted twice
+          declared: self [] exit 0; controls [with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-network] exit 1 (10 ran)
+B23      AS-DECLARED  a response is counted twice by kind and status
+          declared: self [] exit 0; controls [with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-network] exit 1 (10 ran)
+B24      AS-DECLARED  ESPN paths other than the scoreboard are not counted
+          declared: self [] exit 0; controls [with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-network] exit 1 (10 ran)
+B25      AS-DECLARED  a failed request is not recorded
+          declared: self [] exit 0; controls [with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-network] exit 1 (10 ran)
+B26      AS-DECLARED  an uncaught page error is not recorded
+          declared: self [] exit 0; controls [with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards] exit 1 (10 ran)
+B27      AS-DECLARED  a failed navigation is not recorded
+          declared: self [] exit 0; controls [refused] exit 1
+          observed: self [] exit 0 (50 ran); controls [refused] exit 1 (10 ran)
+B29      AS-DECLARED  the Desktop Chrome device is not applied
+          declared: self [] exit 0; controls [with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards] exit 1 (10 ran)
+B30      AS-DECLARED  B21 plus: the controls call each check directly, outside evaluateChecks
+          declared: self [] exit 0; controls [] exit 1 (0 ran)
+          observed: self [] exit 0 (50 ran); controls [] exit 1 (0 ran)
+B31      AS-DECLARED  the chips on no card: the filter is inverted (it lists the chips ON a card)
+          declared: self [] exit 0; controls [chip-outside-card, with-cards, with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chip-outside-card, with-network] exit 1 (10 ran)
+B32      AS-DECLARED  a chip's place is never read
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+B33      AS-DECLARED  an outside chip's text is not read
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+B34      AS-DECLARED  the media section's top is not read
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+B35      AS-DECLARED  the media cards are counted by a class that does not exist
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+B36      AS-DECLARED  the media section always reads as absent
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+B37      AS-DECLARED  the viewport and page heights are not read
+          declared: self [] exit 0; controls [chip-outside-card, with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chip-outside-card] exit 1 (10 ran)
+B38      AS-DECLARED  only the first outside chip is listed
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+B39      AS-DECLARED  a load's outside chips are not carried out of the snapshot
+          declared: self [] exit 0; controls [chip-outside-card, with-cards, with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chip-outside-card, with-network] exit 1 (10 ran)
+B40      AS-DECLARED  a load's media section is not carried out of the snapshot
+          declared: self [] exit 0; controls [chip-outside-card, with-cards, with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chip-outside-card, with-network] exit 1 (10 ran)
+B41      AS-DECLARED  a load's layout is not carried out of the snapshot
+          declared: self [] exit 0; controls [chip-outside-card, with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chip-outside-card] exit 1 (10 ran)
+B42      AS-DECLARED  a chip's own id is read as its place (the walk starts at the chip, not its parent)
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+B43      AS-DECLARED  a card's data-streams marker is not read
+          declared: self [] exit 0; controls [chip-outside-card, marker-oddities, with-cards, with-network] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chip-outside-card, marker-oddities, with-network] exit 1 (10 ran)
+B44      AS-DECLARED  a card's marker is turned into a number (an absent one reads 0, a word reads NaN)
+          declared: self [] exit 0; controls [marker-oddities] exit 1
+          observed: self [] exit 0 (50 ran); controls [marker-oddities] exit 1 (10 ran)
+B45      AS-DECLARED  a chip's name is dropped from its row (the row keeps the flag)
+          declared: self [] exit 0; controls [marker-oddities, with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, marker-oddities] exit 1 (10 ran)
+B46      AS-DECLARED  every chip reads as named
+          declared: self [] exit 0; controls [empty-chip, marker-oddities] exit 1
+          observed: self [] exit 0 (50 ran); controls [empty-chip, marker-oddities] exit 1 (10 ran)
+B47      AS-DECLARED  an outside chip's text is read from the whole text, tooltip included
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+F01      AS-DECLARED  the chip-outside-card fixture loses its 3000 px spacer (its layout assertions must bite)
+          declared: self [] exit 0; controls [chip-outside-card] exit 1
+          observed: self [] exit 0 (50 ran); controls [chip-outside-card] exit 1 (10 ran)
+K01      AS-DECLARED  LATE_TOLERANCE_MS 500 -> 5000
+          declared: self [] exit 0; controls [chips-late] exit 1
+          observed: self [] exit 0 (50 ran); controls [chips-late] exit 1 (10 ran)
+K02      AS-DECLARED  LATE_TOLERANCE_MS 500 -> 0
+          declared: self [T08] exit 1; controls [] exit 0
+          observed: self [T08] exit 1 (50 ran); controls [] exit 0 (10 ran)
+K03      AS-DECLARED  INTERVAL_MS 250 -> 2500
+          declared: self [] exit 0; controls [blocked, chips-late, no-cards, with-cards] exit 1
+          observed: self [] exit 0 (50 ran); controls [with-cards, chips-late, no-cards, blocked] exit 1 (10 ran)
+M01      AS-DECLARED  the exit code is always 0
+          declared: self [] exit 0; controls [] exit 0; main [A5, A7]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A5, A7]
+M02      AS-DECLARED  the per-load facts are left out of the manifest
+          declared: self [] exit 0; controls [] exit 0; main [A4c]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A4c]
+M03      AS-DECLARED  the manifest is not written
+          declared: self [] exit 0; controls [] exit 0; main [A4a, A4b, A4c, A4d]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A4a, A4b, A4c, A4d]
+M04      AS-DECLARED  the per-card table is never printed
+          declared: self [] exit 0; controls [] exit 0; main [A3, A3b]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A3, A3b]
+M05      AS-DECLARED  the coverage line is computed over no loads
+          declared: self [] exit 0; controls [] exit 0; main [A2, A4b, A7]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A2, A4b, A7]
+M06      AS-DECLARED  the manifest records the default window, not the one used
+          declared: self [] exit 0; controls [] exit 0; main [A4d]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A4d]
+M07      AS-DECLARED  the exit code is 0 when any load was observed
+          declared: self [] exit 0; controls [] exit 0; main [A7]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A7]
+M08      AS-DECLARED  the chips-on-no-card and media-section lines are never printed
+          declared: self [] exit 0; controls [] exit 0; main [A3b]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A3b]
+M09      AS-DECLARED  each load's own line does not carry the two new numbers
+          declared: self [] exit 0; controls [] exit 0; main [A3c]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A3c]
+M12      AS-DECLARED  each load's own line does not carry the bundle counts
+          declared: self [] exit 0; controls [] exit 0; main [A3c]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A3c]
+M13      AS-DECLARED  each load's own line swaps `no chip` and `no marker` (1 and 0 on the live fixture)
+          declared: self [] exit 0; controls [] exit 0; main [A3c]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A3c]
+M14      AS-DECLARED  each load's own line prints the no-chip number where the bundle number belongs (1 for 2 on the live fixture)
+          declared: self [] exit 0; controls [] exit 0; main [A3c]
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main [A3c]
+M15      AS-DECLARED  each load's own line swaps `chips on no card` and `media cards` (both 0 on the live fixture)  [declared survivor: no assertion can see it]
+          declared: self [] exit 0; controls [] exit 0; main []
+          observed: self [] exit 0 (50 ran); controls [] exit 0 (10 ran); main []
+G01      AS-DECLARED  B04 plus: a failed control no longer stops the run
+          declared: self [] exit 0; controls [chips-late, with-cards] exit 0; main [A4b, A6]
+          observed: self [] exit 0 (50 ran); controls [with-cards, chips-late] exit 0 (10 ran); main [A4b, A6]
+G02      AS-DECLARED  P01 plus: the self-test always exits 0
+          declared: self [T01, T02, T03, T06, T07, T10] exit 0; controls [blocked, chips-late, no-cards, no-chips] exit 1
+          observed: self [T01, T02, T03, T06, T07, T10] exit 0 (50 ran); controls [chips-late, no-chips, no-cards, blocked] exit 1 (10 ran)
+G03      AS-DECLARED  loadFacts: chips on no card is one too many, plus: a failed control no longer stops the run
+          declared: self [T43] exit 1; controls [chip-outside-card, with-network] exit 0; main [A3c, A4b, A4c, A6]
+          observed: self [T43] exit 1 (50 ran); controls [chip-outside-card, with-network] exit 0 (10 ran); main [A3c, A4b, A4c, A6]
+G05      AS-DECLARED  markerFacts: given a bundle is one too many, plus: a failed control no longer stops the run
+          declared: self [T34, T49, T50] exit 1; controls [marker-oddities, with-network] exit 0; main [A3c, A4b, A4c, A6]
+          observed: self [T34, T49, T50] exit 1 (50 ran); controls [marker-oddities, with-network] exit 0 (10 ran); main [A3c, A4b, A4c, A6]
+G04      AS-DECLARED  loadFacts: media cards is one too many, plus: a failed control no longer stops the run
+          declared: self [T43] exit 1; controls [chip-outside-card, with-network] exit 0; main [A3c, A4b, A4c, A6]
+          observed: self [T43] exit 1 (50 ran); controls [chip-outside-card, with-network] exit 0 (10 ran); main [A3c, A4b, A4c, A6]
+
+coverage: 123 of 123 mutants run (all), plus 1 baseline; anchors unique and applied: 123 of 123 (0 not applied); 123 of 123 behaved exactly as declared (1 of them declared survivors: no assertion can see them); each run executed the 50 self-test checks and the 10 controls, and the main-path mutants also the three whole-probe runs
+exit=0
