@@ -760,30 +760,51 @@ test.describe('Data-dependent — skip if no games', () => {
 //                  It now asserts a venue line is shown.
 //   P3-04 L1-02 L2-04 T2-03  'a drama line is present'. Whether a card HAS one is data (a live moment or period, a final score, series text); what a viewport decides is
 //                  whether it is SHOWN. So: when the page carries any, at least one is shown at this viewport. When it carries none, the test skips and says so.
+//                  A drama line on the FEATURED card is not counted: the page hides it at every viewport (linesAt; docs/CC-CMD-2026-12-07-featured-card-drama-line.md).
 // Each of the eight is broken on purpose in outbox/layer3-mutation-2026-12-03.mjs (Rule 90); a test is trusted only for what its mutant turned red. Run 47324964316 read V1 to V13 as declared:
 // P3-01 (V1, V3), L2-01 (V2), P3-02 (V4, V5, V12, V13), L2-03 (V4, V6, V12, V13), P3-04 (V7, V8, V12, V13), L1-02 (V7, V9, V12, V13), L2-04 (V7, V10, V12, V13), T2-03 (V7, V11, V12, V13).
 // =====================================================================================================================================
-test.describe('Viewport contracts on live data', () => {
+// What a viewport test reads off the page. A drama line on the FEATURED card is left out of both counts and reported apart: the page hides it at EVERY viewport
+// (index.html: `.game-card.rn-featured .card-drama-line{display:none}`, "already shown in Right Now"), and Right Now is shown at only some of them (the deployed stylesheet, read 2026-12-07: portrait
+// up to 600px, and landscape from 700 to 819px; not at L1, L2, T2 or on a desktop), so such a line says nothing about what a viewport shows. Run 47880807725 (2026-12-07, 17:44Z): the page carried ONE
+// line, on the live Serie A card the page had featured, and P3-04, L1-02, L2-04 and T2-03 each read total 1, shown 0 and went red. Measured on the deployed page at 17:54Z at those four viewports in turn:
+// the line is display:none with no height, and display:block (14.9px) once `rn-featured` is taken off its card. Whether the page SHOULD hide it where Right Now is not shown is the owner's question in
+// docs/CC-CMD-2026-12-07-featured-card-drama-line.md; this reading does not decide it and never asks for a featured line to be shown, so it holds whichever way the answer goes. The exclusion is for
+// the drama line only: nothing hides a venue line on a featured card.
+// How many elements matching `selector` exist (the featured card's drama line not among them), how many of those are shown (not display:none, not visibility:hidden, with height), and how many were left out.
+async function linesAt(page, selector) {
+  return page.evaluate((sel) => {
+    const byDesign = sel === '.card-drama-line' ? '.game-card.rn-featured .card-drama-line' : null;
+    const all = Array.from(document.querySelectorAll(sel));
+    const els = byDesign ? all.filter((el) => !el.matches(byDesign)) : all;
+    const shown = els.filter((el) => {
+      const cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 0;
+    });
+    return { total: els.length, shown: shown.length, featured: all.length - els.length };
+  }, selector);
+}
 
-  // How many elements matching `selector` exist, and how many of them are shown (not display:none, not visibility:hidden, with height).
-  async function linesAt(page, selector) {
-    return page.evaluate((sel) => {
-      const els = Array.from(document.querySelectorAll(sel));
-      const shown = els.filter((el) => {
-        const cs = getComputedStyle(el);
-        return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 0;
-      });
-      return { total: els.length, shown: shown.length };
-    }, selector);
-  }
+// What a viewport test makes of a reading from linesAt: skip when no line is left to judge (data, not layout), fail when lines exist and none is shown, else pass. Pure, so S08 judges designed readings.
+function judgeLines(selector, { total, shown, featured }) {
+  const apart = featured > 0 ? ` (${featured} on the featured card, which the page hides at every viewport, not counted)` : '';
+  if (total === 0) return { verdict: 'skip', say: `no ${selector} on any card today${apart}: that is data, not layout` };
+  if (shown === 0) return { verdict: 'fail', say: `${total} ${selector} element(s) exist${apart} and none is shown at this viewport` };
+  return { verdict: 'pass', say: `${shown} of ${total} ${selector} element(s) are shown at this viewport${apart}` };
+}
+
+test.describe('Viewport contracts on live data', () => {
 
   async function expectLineShown(page, selector) {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
     if (!(await cardsRendered(page))) { test.skip(true, 'No game cards — off-season or load failure'); return; }
     await awaitReady(page, 3000); // sentinel + 3s: ESPN state patches the drama line in
-    const { total, shown } = await linesAt(page, selector);
-    if (total === 0) { test.skip(true, `no ${selector} on any card today: that is data, not layout`); return; }
-    expect(shown, `${total} ${selector} element(s) exist and none is shown at this viewport`).toBeGreaterThan(0);
+    const reading = await linesAt(page, selector);
+    const j = judgeLines(selector, reading);
+    // Said only when the featured card's line was left out of the count (Rule 91: a reading that leaves something out says so where it is read). A skip's reason is otherwise not printed (Task 12).
+    if (reading.featured > 0) console.log(`${test.info().title.split(' ')[0]}: ${j.say}`);
+    if (j.verdict === 'skip') { test.skip(true, j.say); return; }
+    expect(j.verdict, j.say).toBe('pass');
   }
 
   async function expectTier(page, tier) {
@@ -1128,5 +1149,69 @@ test.describe('Broadcast chip oracle (no network)', () => {
     if (!(afterOther instanceof Error) || !afterOther.message.includes('closed')) wrong.push(`any other error must reach the caller, and ${afterOther instanceof Error ? afterOther.message : afterOther} did`);
     console.log(`S07: ${rows.length} pages and 2 stubbed errors waited on (already there ${there.waited} ms, arriving at 400 ms ${late.waited} ms, none of 3 pages ${nothing.waited}, ${empty.waited}, ${lateZero.waited} ms of a 600 ms cap; a timeout returned, another error thrown), ${wrong.length === 0 ? 'each as designed' : wrong.length + ' not as designed'}`);
     expect(wrong, 'waits that did not behave as designed:').toEqual([]);
+  });
+});
+
+// =====================================================================================================================================
+// SELF-CHECK OF THE VIEWPORT LINE READING (no network)
+// linesAt and judgeLines decide whether P3-02 and L2-03 (venue lines) and P3-04, L1-02, L2-04 and T2-03 (drama lines) are red, skipped or green. S08 builds designed pages from index.html's OWN
+// stylesheet (so the rule that hides the featured card's drama line is the page's, not a copy of it), reads each with linesAt and requires the reading and the verdict; it also judges designed readings
+// and requires the printed line. Its first check is a precondition: on that stylesheet a featured card's drama line IS hidden, or the designed pages would not exercise the exclusion and would prove
+// nothing about it. Each rule is broken on purpose in outbox/viewport-line-reading-mutation-2026-12-07.mjs (Rule 90). NOT covered here: the three lines of expectLineShown that call these (read, skip, assert):
+// they need the live page, and the mutation engine's runs of V7 to V13 on a day that has lines are their proof.
+// =====================================================================================================================================
+test.describe('Viewport line reading (no network)', () => {
+  const line = (hidden) => `<div class="card-drama-line"${hidden ? ' style="display:none"' : ''}>Q3 tight game</div>`;
+  const venue = '<div class="venue-line">Rogers Arena</div>';
+  const card = (featured, inner) => `<div class="game-card${featured ? ' rn-featured' : ''}">${inner}</div>`;
+  // [label, page body, selector, the reading linesAt must give, the verdict judgeLines must give it]. Written from the rules, not from the output.
+  const PAGES = [
+    ['K01 the page\'s one line is on the featured card (the 2026-12-07 page)', card(true, line()), '.card-drama-line', { total: 0, shown: 0, featured: 1 }, 'skip'],
+    ['K02 the featured card\'s line beside an unfeatured card\'s shown line', card(true, line()) + card(false, line()), '.card-drama-line', { total: 1, shown: 1, featured: 1 }, 'pass'],
+    ['K03 the featured card\'s line beside an unfeatured card whose line is hidden', card(true, line()) + card(false, line(true)), '.card-drama-line', { total: 1, shown: 0, featured: 1 }, 'fail'],
+    ['K04 no drama line at all', card(false, venue), '.card-drama-line', { total: 0, shown: 0, featured: 0 }, 'skip'],
+    ['K05 two featured cards, a line on each, nothing else', card(true, line()) + card(true, line()), '.card-drama-line', { total: 0, shown: 0, featured: 2 }, 'skip'],
+    ['K06 an unfeatured card\'s shown line and no featured card', card(false, line()), '.card-drama-line', { total: 1, shown: 1, featured: 0 }, 'pass'],
+    ['K07 a venue line on the featured card is counted: the page hides only the drama line', card(true, venue), '.venue-line', { total: 1, shown: 1, featured: 0 }, 'pass'],
+    ['K08 a line inside an element that is featured but is not a game card is counted', `<div class="rn-featured">${line()}</div>`, '.card-drama-line', { total: 1, shown: 1, featured: 0 }, 'pass'],
+  ];
+  // [label, selector, reading, verdict, the printed line]. Written from the rules, not from the output.
+  const READINGS = [
+    ['R01 nothing at all', '.card-drama-line', { total: 0, shown: 0, featured: 0 }, 'skip', 'no .card-drama-line on any card today: that is data, not layout'],
+    ['R02 only the featured card\'s line', '.card-drama-line', { total: 0, shown: 0, featured: 1 }, 'skip', 'no .card-drama-line on any card today (1 on the featured card, which the page hides at every viewport, not counted): that is data, not layout'],
+    ['R03 lines, none shown', '.card-drama-line', { total: 3, shown: 0, featured: 0 }, 'fail', '3 .card-drama-line element(s) exist and none is shown at this viewport'],
+    ['R04 lines, none shown, two more on the featured card', '.card-drama-line', { total: 3, shown: 0, featured: 2 }, 'fail', '3 .card-drama-line element(s) exist (2 on the featured card, which the page hides at every viewport, not counted) and none is shown at this viewport'],
+    ['R05 two of three shown', '.card-drama-line', { total: 3, shown: 2, featured: 0 }, 'pass', '2 of 3 .card-drama-line element(s) are shown at this viewport'],
+    ['R06 one of three shown, one more on the featured card', '.card-drama-line', { total: 3, shown: 1, featured: 1 }, 'pass', '1 of 3 .card-drama-line element(s) are shown at this viewport (1 on the featured card, which the page hides at every viewport, not counted)'],
+    ['R07 the venue selector is printed as given', '.venue-line', { total: 0, shown: 0, featured: 0 }, 'skip', 'no .venue-line on any card today: that is data, not layout'],
+  ];
+  const same = (got, want) => ['total', 'shown', 'featured'].every((k) => got[k] === want[k]);
+
+  test('S08 — linesAt leaves the featured card\'s drama line out and counts every other line, and judgeLines tells a skip, a fail and a pass apart and prints what it left out', async ({ page }) => {
+    // Read here, not when the file is collected: a copy of this file run without index.html beside it (the chip oracle's mutation harness runs one) must still load, and only S08 needs the page.
+    const sheets = [...fs.readFileSync(nodePath.join(__dirname, 'index.html'), 'utf8').matchAll(/<style>([\s\S]*?)<\/style>/g)];
+    const wrong = [];
+    if (sheets.length !== 1) {
+      wrong.push(`P00 index.html has ${sheets.length} <style> blocks, not one: the designed pages cannot be built from the page's own stylesheet`);
+    } else {
+      const css = `<style>${sheets[0][1]}</style>`;
+      await page.setContent(`${css}${card(true, line())}`);
+      const raw = await page.evaluate(() => getComputedStyle(document.querySelector('.card-drama-line')).display);
+      if (raw !== 'none') wrong.push(`P01 index.html no longer hides the featured card's drama line (it reads display:${raw} at 1280x720): linesAt's exclusion rests on that rule and is stale (docs/CC-CMD-2026-12-07-featured-card-drama-line.md)`);
+      for (const [label, body, selector, wantReading, wantVerdict] of PAGES) {
+        await page.setContent(`${css}${body}`);
+        const got = await linesAt(page, selector);
+        const verdict = judgeLines(selector, got).verdict;
+        if (!same(got, wantReading)) wrong.push(`${label}: read ${JSON.stringify(got)}, wanted ${JSON.stringify(wantReading)}`);
+        else if (verdict !== wantVerdict) wrong.push(`${label}: verdict ${verdict}, wanted ${wantVerdict}`);
+      }
+    }
+    for (const [label, selector, reading, wantVerdict, wantSay] of READINGS) {
+      const j = judgeLines(selector, reading);
+      if (j.verdict !== wantVerdict) wrong.push(`${label}: verdict ${j.verdict}, wanted ${wantVerdict} (${j.say})`);
+      else if (j.say !== wantSay) wrong.push(`${label}: printed ${JSON.stringify(j.say)}, wanted ${JSON.stringify(wantSay)}`);
+    }
+    console.log(`S08: ${PAGES.length} designed pages read through linesAt and judged, ${READINGS.length} designed readings judged and printed, the page's own rule checked first: ${wrong.length === 0 ? 'all as designed' : `${wrong.length} not as designed`}`);
+    expect(wrong, 'readings and verdicts that were not as designed:').toEqual([]);
   });
 });

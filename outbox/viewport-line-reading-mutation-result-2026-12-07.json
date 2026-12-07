@@ -1,0 +1,288 @@
+{
+ "verified": "2026-12-07",
+ "method": "playwright over a mutated scratch copy of field_browser.test.js",
+ "coverage": "coverage: 17 of 17 runs (16 mutants, 1 control); anchors unique and applied: 16 of 16; 17 of 17 behaved exactly as declared; 13 of 13 non-equivalent mutants turned exactly their declared rows red; 3 equivalent survivors declared",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "ran": 1
+  },
+  {
+   "id": "L1",
+   "what": "the exclusion off (els = all)",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "observed": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "L2",
+   "what": "the exclusion applied to every selector",
+   "applied": true,
+   "declared": [
+    "K07"
+   ],
+   "observed": [
+    "K07"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "L3",
+   "what": "the exclusion inverted (keeps only the featured lines)",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K02",
+    "K05",
+    "K06",
+    "K08"
+   ],
+   "observed": [
+    "K01",
+    "K02",
+    "K05",
+    "K06",
+    "K08"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "L4",
+   "what": "the count left out is always 0",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "observed": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "L5",
+   "what": "the exclusion's selector typed wrong",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "observed": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "L6",
+   "what": "the exclusion's selector without .game-card",
+   "applied": true,
+   "declared": [
+    "K08"
+   ],
+   "observed": [
+    "K08"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J1",
+   "what": "the skip rule off",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K04",
+    "K05",
+    "R01",
+    "R02",
+    "R07"
+   ],
+   "observed": [
+    "K01",
+    "K04",
+    "K05",
+    "R01",
+    "R02",
+    "R07"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J2",
+   "what": "nothing shown is a skip",
+   "applied": true,
+   "declared": [
+    "K03",
+    "R03",
+    "R04"
+   ],
+   "observed": [
+    "K03",
+    "R03",
+    "R04"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J3",
+   "what": "a pass is returned as a fail",
+   "applied": true,
+   "declared": [
+    "K02",
+    "K06",
+    "K07",
+    "K08",
+    "R05",
+    "R06"
+   ],
+   "observed": [
+    "K02",
+    "K06",
+    "K07",
+    "K08",
+    "R05",
+    "R06"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J4",
+   "what": "the printed line drops what was left out",
+   "applied": true,
+   "declared": [
+    "R02",
+    "R04",
+    "R06"
+   ],
+   "observed": [
+    "R02",
+    "R04",
+    "R06"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J5",
+   "what": "the printed count is the total, not the count left out",
+   "applied": true,
+   "declared": [
+    "R02",
+    "R04",
+    "R06"
+   ],
+   "observed": [
+    "R02",
+    "R04",
+    "R06"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J6",
+   "what": "what was left out is printed when it is nothing",
+   "applied": true,
+   "declared": [
+    "R01",
+    "R03",
+    "R05",
+    "R07"
+   ],
+   "observed": [
+    "R01",
+    "R03",
+    "R05",
+    "R07"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "P1",
+   "what": "the page's stylesheet is not used",
+   "applied": true,
+   "declared": [
+    "P01"
+   ],
+   "observed": [
+    "P01"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "E1",
+   "what": "`total === 0` -> `total <= 0`",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 1,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "E2",
+   "what": "the precondition's trigger off",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 1,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "N0",
+   "what": "parentheses around byDesign (the no-op)",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 1,
+   "ok": true,
+   "equivalent": true
+  }
+ ]
+}
