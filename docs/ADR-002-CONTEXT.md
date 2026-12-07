@@ -321,6 +321,21 @@ repositories calls any pin entry point, so no current client can create the pins
 this push is addressed to; production storage was not queried. The two rulings
 above stand as written.
 
+**Ruling 2026-12-07 (owner): `late_deficit` leaves the push and stays on pull.**
+The owner's words: "delete late_deficit, wrap it in to task 5 comment fix".
+Probing the deletion found that `late_deficit` is also a pulled field: `_crunch`
+is served on `/v2/games` and the client's World Cup Watch Engine reads it
+(`_otwFindWCLiveGame` tier 3 and `_buildWCOTWLabel`, "LATE · 1 GOAL"). Asked
+which was meant, the owner chose "Push only". The relay now POSTs only
+`penalty_shootout`, `man_advantage` and `added_time` to `/crunch`
+(`CRUNCH_PUSH_CONDITIONS` in `field-relay-nba` `src/index.js`, pinned by
+`scripts/check-push-cron-live-absence.mjs`); `late_deficit` is still computed and
+served on pull, where Rule A allows it. This narrows the exception above from
+four conditions to three, one of which cannot fire. Measured the same day, with
+no shots data and no pregame odds `late_deficit` fires for any lead from minute
+61, so it was never an out-of-reach detector. Not a legal opinion; counsel was
+not consulted.
+
 ---
 
 ## What is PERMITTED
