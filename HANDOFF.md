@@ -1,5 +1,16 @@
 # FIELD HANDOFF
 
+## 2026-12-07 (ET, part 2) — the OpenF1 weekend is read and its schedule removed; the red on client main is recorded as two causes; a ratchet-before-push hook is proposed and held
+
+`SW_VERSION` unchanged (2026-12-07a). Session doc: outbox/cc-session-2026-12-07-openf1-weekend-and-two-cause-red.md
+
+- **Changed:** `.github/workflows/openf1-live-measure.yml` (the 17 cron entries removed; `workflow_dispatch` only). CC-CMDs: `docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md` (Section 1 reads the weekend; Task 1(b) NOT DONE, 1(d) DONE; Task 7 a to d all DONE with run ids), `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` (Task 10 read again with a per-run table; Task 11 added), `docs/CC-CMD-2026-12-07-ratchet-before-push.md` (new, PROPOSED and HELD for the owner's Q1). Relay: Status updates in `docs/CC-CMD-2026-12-04-nhl-leaders-allowlist.md` (DONE) and `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` (ADDENDUM). No source change, no deploy.
+- **Measured (OpenF1, 2026-12-04 to 06):** `node scripts/openf1-live-measure.mjs --summarize outbox/openf1-live-sample-*.json` prints `coverage: 19 samples read from 19 files`. One sample inside a running session (Practice 1, a dispatch): all five requests 401. Eighteen outside a session: sessions, drivers and position 200, race_control 404. The 30-minute margins are NOT measured: every scheduled run started at least 3 hours 21 minutes after the last slot of its day. Done condition 2's page-probe clause is not met and is not recoverable for 2026; the re-arm recipe is in Section 1.
+- **Red on client main (recorded, not fixed):** two causes, not one. F05 and F13 (broadcast chips) are first seen in the run created 00:45Z; F03, F04 and F10 are first seen in run 47761613687 (06:09Z), whose logs name a `403` on the relay's `/nba/liveData/scoreboard/todaysScoreboard_00.json`. An earlier chat statement that the red was the NBA 403 alone was incomplete. `smoke-and-verify` stays red until each cause is fixed. Task 10's runner probe (about 20 minutes) is unbuilt and unblocked; Task 11 (the 403) and the Rule 45 question for `api-web.nhle.com` are the owner's.
+- **Integration status:** NHL playoff leaders VERIFIED end to end (relay probe `f7f519b67`, client `2319eb051`, relay allow-list `2303ed6f6`, live-route-probe block 1c PASS, Layer 3 Mutation run 47712708586: `25 of 25 mutants as declared`). NBA scoreboard through the relay: UNRESOLVED, owner-gated (the client asks for it and gets 403).
+- **Not shown:** why CI loads from 00:45Z to 07:14Z found no `.stream-chip` where F13 looked while one load at about 08:31Z found 3 on 46 cards; why the NBA route answers 403 and since when; whether an owner decision exists on `api-web.nhle.com` (none found by the commands quoted in the CC-CMD; Drive and chat not searched); the relay allow-list CC-CMD's Done 2 "before" half (no committed artifact).
+- **Owner decisions waiting:** (1) the ratchet hook's Q1, what it does when `../field-relay-nba` is missing (recommendation: refuse and name the path); (2) Task 11, the NBA scoreboard 403; (3) Rule 45 for `api-web.nhle.com`. **Next:** Task 10's probe.
+
 ## 2026-12-07 (ET) — the tennis draw page has words for the relay's `supersededScheduledRowsExcluded` anomaly
 
 `SW_VERSION` 2026-12-07a. Session doc: outbox/cc-session-2026-12-07-superseded-anomaly-wording.md
