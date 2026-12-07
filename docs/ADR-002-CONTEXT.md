@@ -348,6 +348,24 @@ no shots data and no pregame odds `late_deficit` fires for any lead from minute
 61, so it was never an out-of-reach detector. Not a legal opinion; counsel was
 not consulted.
 
+**Ruling 2026-12-07 (owner), later the same day: the relay's crunch push is removed.**
+Asked how to resolve a mismatch found that day between the Durable Object that
+`handleV2Games` posted `/crunch` to (named by the game's own id) and the one the pin
+routes and the client use (named by sport and game id), the owner chose "Option C",
+remove the relay's `/crunch` POST, and asked for Claude's best recommendations on what
+follows. `field-relay-nba` `handleV2Games` now sets `_crunch` for the four conditions and
+posts nothing. The Durable Object's `/crunch` route is deleted with its only caller, and
+`scripts/check-push-cron-live-absence.mjs` holds the removal: no `/crunch` POST in any
+source file, no `CRUNCH_PUSH_CONDITIONS`, no `/crunch` route in `game-do.js`. `_crunch`
+stays on pull, where Rule A allows it. The browser-signalled `/signal/crunch` path, where
+a client names the condition and the Durable Object only delivers it, is untouched.
+This supersedes the sentence "That path, as built, stays." in the 2026-12-06 amendment
+above, which is left as written, and ends the exception: no relay-originated push of a
+crunch condition exists. Task 5's `sw.js` comment ("the originating client made the
+determination") is true again of every `CRUNCH_TIME_SIGNAL` push the system can send, so
+it needs no change and no `SW_VERSION` bump. Not a legal opinion; counsel was not
+consulted. Relay commit `bb0a75c5`, deploy run `47756366583`.
+
 ---
 
 ## What is PERMITTED
