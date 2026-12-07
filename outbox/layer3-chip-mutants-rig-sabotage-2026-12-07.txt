@@ -1,15 +1,42 @@
 === RIG_SABOTAGE=I:S1
+AS-DECLARED N0  on "cards all given nothing": red none (declared none), skipped F05 F13; announced true; same before and after the redraw true; control marks 0,0,0 (model 0,0,0), chips 0,0,0
+AS-DECLARED N0  on "cards given nothing and one given a bundle of 3": red none (declared none), skipped none; announced true; same before and after the redraw true; control marks 0,0,3 (model 0,0,3), chips 0,0,3
 MISMATCH    I   on "cards all given nothing": red F05 F13 (declared F05), skipped none; announced true; same before and after the redraw true
 MISMATCH    I   on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S1  on "cards all given nothing": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S1  on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S2  on "cards all given nothing": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S2  on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S3  on "cards all given nothing": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S3  on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
 coverage: 8 of 10 rows as declared (5 snippets x 2 model pages); the collector and judge are the test file's own, cut by anchors; the chips and the root attribute of the bundle-bearing card are the page's own, cut by anchors; SABOTAGED: I by I:S1
 exit=1
 === RIG_SABOTAGE=I+=throw 1;
+AS-DECLARED N0  on "cards all given nothing": red none (declared none), skipped F05 F13; announced true; same before and after the redraw true; control marks 0,0,0 (model 0,0,0), chips 0,0,0
+AS-DECLARED N0  on "cards given nothing and one given a bundle of 3": red none (declared none), skipped none; announced true; same before and after the redraw true; control marks 0,0,3 (model 0,0,3), chips 0,0,3
 MISMATCH    I   on "cards all given nothing": red F05 (declared F05), skipped none; announced false; same before and after the redraw true
 MISMATCH    I   on "cards given nothing and one given a bundle of 3": red F05 (declared F05), skipped none; announced false; same before and after the redraw true
+AS-DECLARED S1  on "cards all given nothing": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S1  on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S2  on "cards all given nothing": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S2  on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S3  on "cards all given nothing": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S3  on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
 coverage: 8 of 10 rows as declared (5 snippets x 2 model pages); the collector and judge are the test file's own, cut by anchors; the chips and the root attribute of the bundle-bearing card are the page's own, cut by anchors; SABOTAGED: I by I+=throw 1;
 exit=1
 === RIG_SABOTAGE=I=void 0;
+AS-DECLARED N0  on "cards all given nothing": red none (declared none), skipped F05 F13; announced true; same before and after the redraw true; control marks 0,0,0 (model 0,0,0), chips 0,0,0
+AS-DECLARED N0  on "cards given nothing and one given a bundle of 3": red none (declared none), skipped none; announced true; same before and after the redraw true; control marks 0,0,3 (model 0,0,3), chips 0,0,3
 MISMATCH    I   on "cards all given nothing": red none (declared F05), skipped F05 F13; announced true; same before and after the redraw true
 MISMATCH    I   on "cards given nothing and one given a bundle of 3": red none (declared F05), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S1  on "cards all given nothing": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S1  on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S2  on "cards all given nothing": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S2  on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S3  on "cards all given nothing": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
+AS-DECLARED S3  on "cards given nothing and one given a bundle of 3": red F05 F13 (declared F05 F13), skipped none; announced true; same before and after the redraw true
 coverage: 8 of 10 rows as declared (5 snippets x 2 model pages); the collector and judge are the test file's own, cut by anchors; the chips and the root attribute of the bundle-bearing card are the page's own, cut by anchors; SABOTAGED: I by I=void 0;
 exit=1
+=== RIG_SABOTAGE= (set, and empty)
+ABORT: RIG_SABOTAGE names , which is none of N0 I S1 S2 S3
+exit=2

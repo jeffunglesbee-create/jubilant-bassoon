@@ -66,14 +66,17 @@ setTimeout(window.draw, 700); // the page redraws every card from its strings: n
 </script></body></html>`;
 
 // ── the rows ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const SABOTAGE = process.env.RIG_SABOTAGE || '';
+// Undefined when the variable is not set, so absence stays absence: a default written here collapses "not asked" and "asked for nothing" into one value, which is the pattern the absence-collapse
+// ratchet counts (scripts/check-absence-collapse.mjs), and this line was the one new site that turned the first push of this rig red (run 47844975799, job 146718243665: 10 sites against a baseline of 9).
+// A variable that is set and names nothing is a mistake, and the rig stops on it (the abort below).
+const SABOTAGE = process.env.RIG_SABOTAGE;
 const wanted = ['N0', 'I', 'S1', 'S2', 'S3'].map((id) => {
   const m = MUTANTS.find((x) => x.id === id);
   if (!m) abort(`the engine has no mutant ${id}`);
   return { id, snippet: m.snippet, red: m.red.filter((t) => t === 'F05' || t === 'F13') };
 });
 let sabotaged = null;
-const sab = SABOTAGE.match(/^([A-Z0-9]+)([:=]|\+=)(.*)$/s);
+const sab = SABOTAGE === undefined ? null : SABOTAGE.match(/^([A-Z0-9]+)([:=]|\+=)(.*)$/s);
 const rows = wanted.map((w) => {
   if (!sab || sab[1] !== w.id) return w;
   sabotaged = w.id;
@@ -81,7 +84,7 @@ const rows = wanted.map((w) => {
   if (sab[2] === '+=') return { ...w, snippet: `${w.snippet}\n${sab[3]}` };
   return { ...w, snippet: sab[3] };
 });
-if (SABOTAGE && !sabotaged) abort(`RIG_SABOTAGE names ${SABOTAGE.slice(0, 20)}, which is none of ${wanted.map((w) => w.id).join(' ')}`);
+if (SABOTAGE !== undefined && !sabotaged) abort(`RIG_SABOTAGE names ${SABOTAGE.slice(0, 20)}, which is none of ${wanted.map((w) => w.id).join(' ')}`);
 
 const browser = await chromium.launch(arg('--chromium') ? { executablePath: arg('--chromium') } : {});
 const lines = [];
