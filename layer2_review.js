@@ -22,7 +22,7 @@ const SCREENSHOTS_DIR = path.join(__dirname, 'viewport-screenshots');
 const COMMIT_MSG      = (process.env.COMMIT_MESSAGE || '').slice(0, 200) || '(no commit message)';
 const IS_CI           = !!process.env.GITHUB_ACTIONS;
 const COURIER_URL     = 'https://field-deploy.jeffunglesbee.workers.dev/layer2';
-const MODEL           = 'claude-sonnet-4-20250514';
+const MODEL           = 'claude-haiku-4-5-20251001';
 
 const VP_META = {
   360:  { label: 'Galaxy A36 / iPhone SE — small phone' },
