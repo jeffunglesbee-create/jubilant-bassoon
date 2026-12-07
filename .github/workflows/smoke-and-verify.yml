@@ -46,6 +46,13 @@ jobs:
       - name: Run unit tests
         run: node field_unit.js
 
+      # Layer 2's gate (2026-12-07): the decision whether a run spends vision calls, over enumerated cases and a stub of GitHub's compare API, and the 27 mutants that must each turn it red.
+      # The live read of the compare API is the gate step's own log line in the viewport job, on the first push after this lands.
+      - name: Layer 2 gate — its self-test, and the mutants turn it red
+        run: |
+          node layer2_gate.js --self-test
+          node scripts/mutate-layer2-gate.mjs
+
       # A vendor the owner ruled out (2026-09-19 and 2026-12-02) stays out of this repository. Its relay routes were removed on the first date; three of its
       # workflows kept running in THIS public repository, green, for months after, because nothing asked whether they belonged. This does: no tracked file
       # outside docs/ and outbox/ (records) may carry the declared term. The term lives only in the script, which is why neither this step nor the script's name
@@ -220,8 +227,18 @@ jobs:
         # Remove continue-on-error once first green run is confirmed.
         continue-on-error: true
 
-      - name: AI Screenshot Review (Layer 2)
+      # Layer 2 is a vision call per screenshot, four per run, and each push used to spend them (cost per run unmeasured: no call had succeeded until the Courier's model id was fixed).
+      # It runs on workflow_dispatch and when the push changed a file that deploys; every other push prints why it skipped. layer2_gate.js, owner 2026-12-07 ("go with Claude's best recommendations").
+      - name: Layer 2 gate — does this run spend vision calls?
+        id: layer2gate
         if: always()
+        env:
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: node layer2_gate.js
+
+      - name: AI Screenshot Review (Layer 2)
+        if: always() && steps.layer2gate.outputs.run == 'true'
         env:
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
