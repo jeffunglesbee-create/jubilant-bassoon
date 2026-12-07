@@ -1,0 +1,669 @@
+{
+ "verified": "2026-12-07",
+ "method": "playwright over a mutated scratch copy of field_browser.test.js",
+ "coverage": "coverage: 48 of 48 runs (47 mutants, 1 control); anchors unique and applied: 47 of 47; 48 of 48 behaved exactly as declared; tests under mutation: S05 S05b S06 S07; each shown red by at least one as-declared mutant: S05 true, S05b true, S06 true, S07 true",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "ran": 4,
+   "failed": []
+  },
+  {
+   "id": "M1",
+   "what": "the unmarked rule off",
+   "applied": true,
+   "declared": [
+    "S05"
+   ],
+   "observed": [
+    "S05"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M2",
+   "what": "an empty marker is a count",
+   "applied": true,
+   "declared": [
+    "S05"
+   ],
+   "observed": [
+    "S05"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M3",
+   "what": "a negative number is a count",
+   "applied": true,
+   "declared": [
+    "S05"
+   ],
+   "observed": [
+    "S05"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M4",
+   "what": "the malformed rule off",
+   "applied": true,
+   "declared": [
+    "S05"
+   ],
+   "observed": [
+    "S05"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M5",
+   "what": "the liar rule off",
+   "applied": true,
+   "declared": [
+    "S05"
+   ],
+   "observed": [
+    "S05"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M6",
+   "what": "a zero marker counts as given",
+   "applied": true,
+   "declared": [
+    "S05",
+    "S05b"
+   ],
+   "observed": [
+    "S05",
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M7",
+   "what": "the skip is returned as a pass",
+   "applied": true,
+   "declared": [
+    "S05",
+    "S05b"
+   ],
+   "observed": [
+    "S05",
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M8",
+   "what": "a card given a bundle that drew nothing is not counted",
+   "applied": true,
+   "declared": [
+    "S05",
+    "S05b"
+   ],
+   "observed": [
+    "S05",
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M9",
+   "what": "names are never required",
+   "applied": true,
+   "declared": [
+    "S05",
+    "S05b"
+   ],
+   "observed": [
+    "S05",
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M10",
+   "what": "names are always required",
+   "applied": true,
+   "declared": [
+    "S05",
+    "S05b"
+   ],
+   "observed": [
+    "S05",
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M11",
+   "what": "only the first card given a bundle is judged",
+   "applied": true,
+   "declared": [
+    "S05"
+   ],
+   "observed": [
+    "S05"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M12",
+   "what": "no card read is a skip, not a fail",
+   "applied": true,
+   "declared": [
+    "S05"
+   ],
+   "observed": [
+    "S05"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "M13",
+   "what": "the printed line loses its denominator",
+   "applied": true,
+   "declared": [
+    "S05"
+   ],
+   "observed": [
+    "S05"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "E1",
+   "what": "`c.mark === null` -> `c.mark == null`",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 4,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "C1",
+   "what": "the card selector typed wrong",
+   "applied": true,
+   "declared": [
+    "S05b"
+   ],
+   "observed": [
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "C2",
+   "what": "the marker attribute typed wrong",
+   "applied": true,
+   "declared": [
+    "S05b"
+   ],
+   "observed": [
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "C3",
+   "what": "the chip selector typed wrong",
+   "applied": true,
+   "declared": [
+    "S05b"
+   ],
+   "observed": [
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "C4",
+   "what": "chips read page-wide, not inside the card",
+   "applied": true,
+   "declared": [
+    "S05b"
+   ],
+   "observed": [
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "C5",
+   "what": "the name is the chip's whole textContent",
+   "applied": true,
+   "declared": [
+    "S05b"
+   ],
+   "observed": [
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "C6",
+   "what": "the name is not trimmed",
+   "applied": true,
+   "declared": [
+    "S05b"
+   ],
+   "observed": [
+    "S05b"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "C7",
+   "what": "the first text node, blank or not",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 4,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "T1",
+   "what": "F05 asks for no names",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T2",
+   "what": "F13 asks for names",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T3",
+   "what": "F05's expect removed",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T4",
+   "what": "F13 skips on anything but a pass",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T5",
+   "what": "F13 reads the cards before waiting for data-ready",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T6",
+   "what": "a third caller of the judge, in F14",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T7",
+   "what": "F05 prints nothing",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T8",
+   "what": "F13's card gate removed",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T9",
+   "what": "F05 asserts the verdict is a fail",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T10",
+   "what": "F05's failure message drops the verdict line",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W1",
+   "what": "a zero marker ends the wait (> 0 -> >= 0)",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W2",
+   "what": "a marker that is not a count ends the wait (the count rule off)",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W3",
+   "what": "any error is read as \"none appeared\" (the rethrow removed)",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W4",
+   "what": "the cap is 1 ms, not the one passed in",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W5",
+   "what": "a wait that ran out still says one is on the page",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W6",
+   "what": "the printed time is the cap, not the time waited",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W7",
+   "what": "the clock starts after the wait",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W8",
+   "what": "the printed verdict is inverted",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W9",
+   "what": "the printed cap is the constant, not the one passed in",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W10",
+   "what": "only the first card is looked at",
+   "applied": true,
+   "declared": [
+    "S07"
+   ],
+   "observed": [
+    "S07"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "E2",
+   "what": "`e && e.name !== 'TimeoutError'` -> `e.name !== 'TimeoutError'`",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 4,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "T11",
+   "what": "F05 does not wait for a card given a bundle",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T12",
+   "what": "F13 waits for a card given a bundle after it has read the cards",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T13",
+   "what": "F13 passes a cap of its own (0)",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T14",
+   "what": "F05's wait carries F13's label",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T15",
+   "what": "a third caller of the wait, in F14",
+   "applied": true,
+   "declared": [
+    "S06"
+   ],
+   "observed": [
+    "S06"
+   ],
+   "ran": 4,
+   "ok": true,
+   "equivalent": false
+  }
+ ]
+}

@@ -1,0 +1,145 @@
+control   AS-DECLARED  4 tests ran (S05, S05b, S06, S07); failing: []
+M1        AS-DECLARED  the unmarked rule off
+          declared: [S05]
+          observed: [S05]  (4 tests ran)
+M2        AS-DECLARED  an empty marker is a count
+          declared: [S05]
+          observed: [S05]  (4 tests ran)
+M3        AS-DECLARED  a negative number is a count
+          declared: [S05]
+          observed: [S05]  (4 tests ran)
+M4        AS-DECLARED  the malformed rule off
+          declared: [S05]
+          observed: [S05]  (4 tests ran)
+M5        AS-DECLARED  the liar rule off
+          declared: [S05]
+          observed: [S05]  (4 tests ran)
+M6        AS-DECLARED  a zero marker counts as given
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (4 tests ran)
+M7        AS-DECLARED  the skip is returned as a pass
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (4 tests ran)
+M8        AS-DECLARED  a card given a bundle that drew nothing is not counted
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (4 tests ran)
+M9        AS-DECLARED  names are never required
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (4 tests ran)
+M10       AS-DECLARED  names are always required
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (4 tests ran)
+M11       AS-DECLARED  only the first card given a bundle is judged
+          declared: [S05]
+          observed: [S05]  (4 tests ran)
+M12       AS-DECLARED  no card read is a skip, not a fail
+          declared: [S05]
+          observed: [S05]  (4 tests ran)
+M13       AS-DECLARED  the printed line loses its denominator
+          declared: [S05]
+          observed: [S05]  (4 tests ran)
+E1        AS-DECLARED  `c.mark === null` -> `c.mark == null`  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (4 tests ran)
+C1        AS-DECLARED  the card selector typed wrong
+          declared: [S05b]
+          observed: [S05b]  (4 tests ran)
+C2        AS-DECLARED  the marker attribute typed wrong
+          declared: [S05b]
+          observed: [S05b]  (4 tests ran)
+C3        AS-DECLARED  the chip selector typed wrong
+          declared: [S05b]
+          observed: [S05b]  (4 tests ran)
+C4        AS-DECLARED  chips read page-wide, not inside the card
+          declared: [S05b]
+          observed: [S05b]  (4 tests ran)
+C5        AS-DECLARED  the name is the chip's whole textContent
+          declared: [S05b]
+          observed: [S05b]  (4 tests ran)
+C6        AS-DECLARED  the name is not trimmed
+          declared: [S05b]
+          observed: [S05b]  (4 tests ran)
+C7        AS-DECLARED  the first text node, blank or not  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (4 tests ran)
+T1        AS-DECLARED  F05 asks for no names
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T2        AS-DECLARED  F13 asks for names
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T3        AS-DECLARED  F05's expect removed
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T4        AS-DECLARED  F13 skips on anything but a pass
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T5        AS-DECLARED  F13 reads the cards before waiting for data-ready
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T6        AS-DECLARED  a third caller of the judge, in F14
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T7        AS-DECLARED  F05 prints nothing
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T8        AS-DECLARED  F13's card gate removed
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T9        AS-DECLARED  F05 asserts the verdict is a fail
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T10       AS-DECLARED  F05's failure message drops the verdict line
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+W1        AS-DECLARED  a zero marker ends the wait (> 0 -> >= 0)
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+W2        AS-DECLARED  a marker that is not a count ends the wait (the count rule off)
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+W3        AS-DECLARED  any error is read as "none appeared" (the rethrow removed)
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+W4        AS-DECLARED  the cap is 1 ms, not the one passed in
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+W5        AS-DECLARED  a wait that ran out still says one is on the page
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+W6        AS-DECLARED  the printed time is the cap, not the time waited
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+W7        AS-DECLARED  the clock starts after the wait
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+W8        AS-DECLARED  the printed verdict is inverted
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+W9        AS-DECLARED  the printed cap is the constant, not the one passed in
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+W10       AS-DECLARED  only the first card is looked at
+          declared: [S07]
+          observed: [S07]  (4 tests ran)
+E2        AS-DECLARED  `e && e.name !== 'TimeoutError'` -> `e.name !== 'TimeoutError'`  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (4 tests ran)
+T11       AS-DECLARED  F05 does not wait for a card given a bundle
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T12       AS-DECLARED  F13 waits for a card given a bundle after it has read the cards
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T13       AS-DECLARED  F13 passes a cap of its own (0)
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T14       AS-DECLARED  F05's wait carries F13's label
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+T15       AS-DECLARED  a third caller of the wait, in F14
+          declared: [S06]
+          observed: [S06]  (4 tests ran)
+
+coverage: 48 of 48 runs (47 mutants, 1 control); anchors unique and applied: 47 of 47; 48 of 48 behaved exactly as declared; tests under mutation: S05 S05b S06 S07; each shown red by at least one as-declared mutant: S05 true, S05b true, S06 true, S07 true
+exit 0

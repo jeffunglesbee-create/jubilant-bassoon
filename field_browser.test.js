@@ -260,6 +260,30 @@ function judgeStreamCards(cards, { needNames }) {
   return { verdict: 'pass', say: needNames ? `${counts}; every card given a bundle has a named chip` : counts };
 }
 
+// F05 and F13 read the cards at data-ready + 2000 ms, and a card the page gives a bundle is not always drawn by then. The Golf card is not part of the first render: fetchSchedule sets the
+// data-ready sentinel and THEN arms a 4000 ms timer whose callback calls loadPGASlate, which fetches from the relay and redraws behind scheduleRenderAll's 150 ms debounce (src/legacy/field.js,
+// the block that creates the Golf section). A read at data-ready + 2000 ms cannot see it, whatever the page does afterwards. Measured 2026-12-07 with the handoff browser, polling once a second:
+// 12 cards, every data-streams 0, at 5.6 s after navigation; 13 at 7.6 s, the thirteenth data-streams 3 with three named chips and one .venue-line; unchanged to 24.6 s. The Layer 3 job of
+// 389c2ea read 12 cards at data-ready + 2000 ms and skipped, printing "none of 12 cards was given a broadcast bundle" on a page that drew one a few seconds later. So both tests first wait, at most
+// STREAM_CARRIER_WAIT_MS, for a card given a bundle, and print how long they waited and whether one appeared (Rule 91). A page that never draws one still skips, after the cap. The predicate is the
+// judge's own count rule (STREAM_MARK, then > 0), so what ends the wait is what the judge will read as given. Only a wait that ran out means "none appeared": any other error (a closed page, a
+// function that does not run) is a failure of the test, not an absence on the page. S07 runs this against a real page and against stubbed errors.
+const STREAM_CARRIER_WAIT_MS = 15000;
+async function awaitStreamCarrier(page, id, maxMs = STREAM_CARRIER_WAIT_MS) {
+  const t0 = Date.now();
+  let found = true;
+  try {
+    await page.waitForFunction((src) => {
+      const count = new RegExp(src);
+      return Array.from(document.querySelectorAll('.game-card')).some((card) => { const mark = card.getAttribute('data-streams'); return mark !== null && count.test(mark) && Number(mark) > 0; });
+    }, STREAM_MARK.source, { timeout: maxMs });
+  } catch (e) {
+    if (e && e.name !== 'TimeoutError') throw e;
+    found = false;
+  }
+  console.log(`${id}: waited ${Date.now() - t0} ms (cap ${maxMs} ms) for a card given a broadcast bundle: ${found ? 'one is on the page' : 'none appeared'}`);
+}
+
 // window._fieldErrors is created by the first captureFieldError() call, so undefined means none was captured: [] is the answer there, not a stand-in for a missing one.
 async function fieldErrorsOf(page) {
   const list = await page.evaluate(() => window._fieldErrors);
@@ -347,13 +371,15 @@ test.describe('Structural — always blocking', () => {
   // on the card. F13 asserts chips EXIST; this asserts they say who is broadcasting. If this fails: Pipeline B did not deploy, or the SR registry renders empty chips.
   // BEFORE (2026-12-07): any `.game-card .stream-chip` whose textContent was non-empty, anywhere on the page. That was red on a page whose cards were all given no bundle (every V2 card),
   // and `textContent` includes the tooltip, so it was also green for a chip with no name. AFTER: every card the page says it GAVE a bundle (data-streams > 0) must draw a chip whose own
-  // text names a provider (collectStreamCards and judgeStreamCards above). When no card was given a bundle the test SKIPS and prints why; it does not pass. Not caught here, stated so it is
+  // text names a provider (collectStreamCards and judgeStreamCards above). When no card was given a bundle the test SKIPS and prints why; it does not pass. It first waits, at most
+  // STREAM_CARRIER_WAIT_MS, for a card given one (awaitStreamCarrier above): the Golf card is drawn seconds after the point at which this test used to read. Not caught here, stated so it is
   // not inferred away: a regression that empties every bundle (every card then reads data-streams="0") skips this test. The V2 cards drawing no chip at all is the owner's decision
   // (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, addendum 2026-12-07), not something a test can settle.
   test('F05 — Pipeline B deployed: broadcast chips on game cards name a provider', async ({ page }) => {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
     if (!(await cardsRendered(page))) { test.skip(true, 'No game cards — skip broadcast provider test'); return; }
     await awaitReady(page, 2000);
+    await awaitStreamCarrier(page, 'F05');
 
     const v = judgeStreamCards(await collectStreamCards(page), { needNames: true });
     console.log(`F05: ${v.say}`);
@@ -515,11 +541,12 @@ test.describe('Data-dependent — skip if no games', () => {
   // Verifies broadcast data (SR registry) is actually reaching the live DOM, for the cards that carry any.
   // BEFORE (2026-12-07): `.stream-chip` counted over the whole page once, the moment the first card appeared, and required > 0. It was red whenever no card had been given a bundle (every V2
   // card, see the comment above collectStreamCards) or the one that had was not drawn yet, and a chip from renderRightNow's compact rows would have satisfied it. AFTER: the same judge as
-  // F05 without the name requirement, after the data-ready sentinel. Skips, with its reason printed, when no card was given a bundle; the same stated gap as F05.
+  // F05 without the name requirement, after the data-ready sentinel and the same wait for a card given a bundle. Skips, with its reason printed, when none appears; the same stated gap as F05.
   test('F13 — a game card given a broadcast bundle draws its stream chips', async ({ page }) => {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
     if (!(await cardsRendered(page))) { test.skip(true, 'No game cards — skip stream chip test'); return; }
     await awaitReady(page, 2000);
+    await awaitStreamCarrier(page, 'F13');
 
     const v = judgeStreamCards(await collectStreamCards(page), { needNames: false });
     console.log(`F13: ${v.say}`);
@@ -941,8 +968,8 @@ test.describe('Observation windows (no network)', () => {
 // GROUP 6: BROADCAST CHIP ORACLE (no network)
 // F05 and F13 are only as good as the two functions they call. A judge that cannot tell a card given nothing from a card given a bundle that drew nothing would make both vacuous,
 // a collector that read the wrong selector would make them skip for ever, and a test that stopped asserting on the verdict would pass whatever the page said. S05 judges designed card
-// sets, S05b runs the collector over a real DOM and composes it with the judge, and S06 reads this file's own source for the wiring (the two tests need the live page and cannot be run
-// here). Each rule is broken on purpose in outbox/stream-chips-oracle-mutation-2026-12-07.mjs (Rule 90).
+// sets, S05b runs the collector over a real DOM and composes it with the judge, S06 reads this file's own source for the wiring (the two tests need the live page and cannot be run
+// here), and S07 runs the wait for a card given a bundle against real pages and stubbed errors. Each rule is broken on purpose in outbox/stream-chips-oracle-mutation-2026-12-07.mjs (Rule 90).
 // ══════════════════════════════════════════════════════════════════════════════
 test.describe('Broadcast chip oracle (no network)', () => {
   const C = (mark, ...chips) => ({ mark, chips });
@@ -1020,7 +1047,7 @@ test.describe('Broadcast chip oracle (no network)', () => {
     expect(wrong, 'pages whose collected cards were not judged as designed:').toEqual([]);
   });
 
-  test('S06 — F05 and F13 each wait for data-ready, read the cards, judge them (F05 asks for names, F13 does not), print the verdict, skip on a skip and assert on anything else', () => {
+  test('S06 — F05 and F13 each wait for data-ready and then for a card given a bundle, read the cards, judge them (F05 asks for names, F13 does not), print the verdict, skip on a skip and assert on anything else', () => {
     const src = fs.readFileSync(__filename, 'utf8');
     const bodyOf = (id) => {
       const from = src.indexOf(`test('${id} — `);
@@ -1031,24 +1058,75 @@ test.describe('Broadcast chip oracle (no network)', () => {
     const rows = [['F05', true], ['F13', false]].map(([id, names]) => {
       const body = bodyOf(id);
       const ready = body.indexOf('await awaitReady(page, 2000);');
+      const wait = body.indexOf(`await awaitStreamCarrier(page, '${id}');`);
       return {
         id,
         gated: body.includes('if (!(await cardsRendered(page))) { test.skip(true,'),
         waits: ready >= 0 && ready < body.indexOf('collectStreamCards(page)'),
+        carrier: ready >= 0 && wait > ready && wait < body.indexOf('collectStreamCards(page)'),
         judges: body.includes(`judgeStreamCards(await collectStreamCards(page), { needNames: ${names} })`),
         prints: body.includes('console.log(`' + id + ': ${v.say}`);'),
         skips: body.includes("if (v.verdict === 'skip') { test.skip(true, v.say); return; }"),
         asserts: /expect\(v\.verdict, `[^`\n]*\$\{v\.say\}`\)\.toBe\('pass'\);/.test(body),
         calls: [...body.matchAll(/judgeStreamCards\(/g)].length,
+        carrierCalls: [...body.matchAll(/awaitStreamCarrier\(/g)].length,
       };
     });
-    const bad = rows.filter((r) => !(r.gated && r.waits && r.judges && r.prints && r.skips && r.asserts && r.calls === 1)).map((r) => `${r.id}: ${JSON.stringify(r)}`);
+    const bad = rows.filter((r) => !(r.gated && r.waits && r.carrier && r.judges && r.prints && r.skips && r.asserts && r.calls === 1 && r.carrierCalls === 1)).map((r) => `${r.id}: ${JSON.stringify(r)}`);
     expect(bad, 'tests whose chip verdict is not read, printed, skipped on or asserted as designed').toEqual([]);
     // a third caller of judgeStreamCards would judge cards nobody pins: add it to `rows`. Counted over the source BEFORE this group only (S05 and S05b call it too, and this test's own
     // text names it).
     const beforeThisGroup = src.slice(0, src.indexOf("test.describe('Broadcast chip oracle (no network)'"));
     const allCalls = [...beforeThisGroup.matchAll(/judgeStreamCards\(/g)].length - 1; // minus the function's own declaration
     expect(allCalls, 'every call of judgeStreamCards is inside F05 or F13').toBe(rows.reduce((n, r) => n + r.calls, 0));
-    console.log(`S06: ${rows.length} chip tests read (${rows.map((r) => r.id).join(', ')}), each gated on a card, waiting for data-ready, judging with the right needNames, printing and asserting; ${allCalls} calls of judgeStreamCards, all inside them`);
+    // the same count for the wait: a third caller would wait for a card nobody pins. Counted over the source before this group, minus the function's own declaration.
+    const allWaits = [...beforeThisGroup.matchAll(/awaitStreamCarrier\(/g)].length - 1;
+    expect(allWaits, 'every call of awaitStreamCarrier is inside F05 or F13').toBe(rows.reduce((n, r) => n + r.carrierCalls, 0));
+    console.log(`S06: ${rows.length} chip tests read (${rows.map((r) => r.id).join(', ')}), each gated on a card, waiting for data-ready and then for a card given a bundle, judging with the right needNames, printing and asserting; ${allCalls} calls of judgeStreamCards and ${allWaits} of awaitStreamCarrier, all inside them`);
+  });
+
+  // The wait both tests make before they conclude that no card was given a bundle. Run against real pages (setContent, no network) with a short cap, and against stubbed errors for the two
+  // branches no real page can be made to take. Each rule is broken on purpose in outbox/stream-chips-oracle-mutation-2026-12-07.mjs (Rule 90).
+  test('S07 — awaitStreamCarrier ends at a card given a bundle, waits for one that arrives late, gives up at its cap without failing, prints what it did, and lets any other error through', async ({ page }) => {
+    const printed = [];
+    const realLog = console.log;
+    console.log = (...args) => { printed.push(args.join(' ')); };
+    const rows = [];
+    let afterTimeout;
+    let afterOther;
+    try {
+      const cardWith = (mark) => `<div class="game-card"${mark === null ? '' : ` data-streams="${mark}"`}></div>`;
+      const arrives = (mark, ms) => `<script>setTimeout(() => { document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(cardWith(mark))}); }, ${ms});</script>`;
+      const run = async (label, html, maxMs) => {
+        await page.setContent(html);
+        const before = printed.length;
+        await awaitStreamCarrier(page, 'S07', maxMs);
+        const line = printed.slice(before).join('\n');
+        const m = line.match(/^S07: waited (\d+) ms \(cap (\d+) ms\) for a card given a broadcast bundle: (one is on the page|none appeared)$/);
+        rows.push({ label, line, waited: m ? Number(m[1]) : null, cap: m ? Number(m[2]) : null, said: m ? m[3] : null });
+      };
+      await run('a card given a bundle is already there', `${cardWith('0')}${cardWith('3')}`, 3000);
+      await run('a card given a bundle arrives after 400 ms', `${cardWith('0')}${arrives('3', 400)}`, 3000);
+      await run('only cards given nothing, and markers that are not counts', ['0', '00', 'x', '', '-1', '1.5', null].map(cardWith).join(''), 600);
+      await run('no card at all', '', 600);
+      await run('a card given nothing arrives, and nothing else', `${cardWith('0')}${arrives('0', 200)}`, 600);
+      const stubbed = async (err) => { try { await awaitStreamCarrier({ waitForFunction: async () => { throw err; } }, 'S07', 50); return 'returned'; } catch (e) { return e; } };
+      afterTimeout = await stubbed(Object.assign(new Error('Timeout 50ms exceeded.'), { name: 'TimeoutError' }));
+      afterOther = await stubbed(new Error('Target page, context or browser has been closed'));
+    } finally { console.log = realLog; }
+    const [there, late, nothing, empty, lateZero] = rows;
+    const wrong = [];
+    for (const r of rows) if (r.said === null) wrong.push(`${r.label}: the printed line is not the designed one: ${JSON.stringify(r.line)}`);
+    if (wrong.length === 0) {
+      if (there.said !== 'one is on the page' || there.cap !== 3000 || there.waited >= 1500) wrong.push(`${there.label}: ${JSON.stringify(there.line)} (wanted: one is on the page, cap 3000, no wait to speak of)`);
+      if (late.said !== 'one is on the page' || late.cap !== 3000 || late.waited < 150 || late.waited >= 2500) wrong.push(`${late.label}: ${JSON.stringify(late.line)} (wanted: one is on the page, cap 3000, waited from 150 ms to under 2500 ms for an arrival at 400 ms)`);
+      for (const r of [nothing, empty, lateZero]) {
+        if (r.said !== 'none appeared' || r.cap !== 600 || r.waited < 500 || r.waited >= 2500) wrong.push(`${r.label}: ${JSON.stringify(r.line)} (wanted: none appeared, cap 600, waited the cap: from 500 ms to under 2500 ms)`);
+      }
+    }
+    if (afterTimeout !== 'returned') wrong.push(`a wait that ran out did not return: ${afterTimeout && afterTimeout.message}`);
+    if (!(afterOther instanceof Error) || !afterOther.message.includes('closed')) wrong.push(`any other error must reach the caller, and ${afterOther instanceof Error ? afterOther.message : afterOther} did`);
+    console.log(`S07: ${rows.length} pages and 2 stubbed errors waited on (already there ${there.waited} ms, arriving at 400 ms ${late.waited} ms, none of 3 pages ${nothing.waited}, ${empty.waited}, ${lateZero.waited} ms of a 600 ms cap; a timeout returned, another error thrown), ${wrong.length === 0 ? 'each as designed' : wrong.length + ' not as designed'}`);
+    expect(wrong, 'waits that did not behave as designed:').toEqual([]);
   });
 });

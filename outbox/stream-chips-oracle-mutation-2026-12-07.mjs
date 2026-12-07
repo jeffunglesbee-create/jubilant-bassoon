@@ -47,6 +47,32 @@
 //   T8  F13's card gate removed                                   -> S06: F13 is not gated on a card.
 //   T9  F05 asserts the verdict is a fail                         -> S06: the assertion is not `.toBe('pass')`.
 //   T10 F05's failure message drops the verdict line              -> S06: the assertion's message no longer carries ${v.say}.
+//
+// REVISION 2 (2026-12-07, later in the session). F05 and F13 now wait for a card given a bundle before they conclude there is none (awaitStreamCarrier in field_browser.test.js): the Golf card is created
+// by a 4000 ms timer that fetchSchedule arms AFTER it sets the data-ready sentinel, and both tests read at sentinel + 2000 ms, so on a day whose first render gave no card a bundle they could never see it
+// (the Layer 3 job of 389c2ea read 12 cards and skipped; the handoff browser read 13 a few seconds later). S07 tests the wait on real pages and stubbed errors. The control must now run exactly S05, S05b, S06
+// and S07 and pass all four. DECLARED BEFORE THE FIRST RUN OF THIS REVISION, from what each edit changes in the helper and from what S06 and S07 read; the first run's files are kept, and a mismatch is
+// investigated, never re-declared. Two existing anchors (the collector's card selector and marker line) were lengthened so they stay unique now that the helper also reads cards; T5's edit is the same
+// edit at the new F13 text. S07 reads five pages (a card given a bundle already there; one arriving at 400 ms; cards given nothing and markers that are not counts; no card; a card given nothing
+// arriving at 200 ms) and two stubbed errors (a timeout, and a closed page).
+//   helper, S07:
+//   W1  a zero marker ends the wait (> 0 -> >= 0)                          -> S07: the page of markers that are not given ends the wait at once and says one is on the page.
+//   W2  a marker that is not a count ends the wait (the count rule off)    -> S07: the same page, through its "1.5".
+//   W3  any error is read as "none appeared" (the rethrow removed)         -> S07: the stubbed closed-page error is returned, not thrown.
+//   W4  the cap is 1 ms, not the one passed in                             -> S07: the card that arrives after 400 ms is not waited for.
+//   W5  a wait that ran out still says one is on the page                  -> S07: the pages with no card given a bundle say one is.
+//   W6  the printed time is the cap, not the time waited                   -> S07: the page with a card already there prints its 3000 ms cap as the time waited.
+//   W7  the clock starts after the wait                                    -> S07: every printed wait is 0 ms (the late card, and the pages that waited their whole cap).
+//   W8  the printed verdict is inverted                                    -> S07: every line says the other thing.
+//   W9  the printed cap is the constant, not the one passed in             -> S07: the lines print 15000 where 3000 and 600 were passed.
+//   W10 only the first card is looked at                                   -> S07: the page whose first card is given nothing and second a bundle waits its cap and says none appeared.
+//   E2  `e && e.name !== 'TimeoutError'` -> `e.name !== 'TimeoutError'`     -> BOTH PASS: equivalent here. It differs only for a thrown null or undefined, which Playwright does not throw.
+//   wiring, S06 reads the source:
+//   T11 F05 does not wait for a card given a bundle                        -> S06: F05 has no wait between data-ready and the read.
+//   T12 F13 waits for a card given a bundle after it has read the cards    -> S06: the wait is not between data-ready and the read.
+//   T13 F13 passes a cap of its own (0)                                    -> S06: the call is not the designed one.
+//   T14 F05's wait carries F13's label                                     -> S06: F05's call is not the designed one.
+//   T15 a third caller of the wait, in F14                                 -> S06: three calls against the two rows.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -59,7 +85,7 @@ const flag = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 
 const OUT = flag('--json-out');
 const CHROMIUM = flag('--chromium');
 
-const TESTS = ['S05', 'S05b', 'S06'];
+const TESTS = ['S05', 'S05b', 'S06', 'S07'];
 
 // anchors: each must occur exactly once in the test file, and each edit must change it
 const A = {
@@ -72,8 +98,8 @@ const A = {
   bad: "const bad = given.filter((c) => c.chips.length === 0 || (needNames && !c.chips.some((name) => name !== '')));",
   empty: "if (n === 0) return { verdict: 'fail',",
   counts: "const counts = `${given.length} of ${n} cards were given a bundle and drew",
-  cardSel: "document.querySelectorAll('.game-card')",
-  attr: "card.getAttribute('data-streams')",
+  cardSel: "Array.from(document.querySelectorAll('.game-card')).map((card) => ({",
+  attr: "mark: card.getAttribute('data-streams'),",
   chipSel: "card.querySelectorAll('.stream-chip')",
   nameBody: "      const first = Array.from(chip.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim() !== '');\n      return first ? first.textContent.trim() : '';",
   trim: "return first ? first.textContent.trim() : '';",
@@ -82,7 +108,16 @@ const A = {
   f13Judge: "const v = judgeStreamCards(await collectStreamCards(page), { needNames: false });",
   f05Expect: "    expect(v.verdict, `Broadcast chips do not name a provider — Pipeline B or the SR registry is not rendering: ${v.say}`).toBe('pass');",
   f13SkipLine: "console.log(`F13: ${v.say}`);\n    if (v.verdict === 'skip') { test.skip(true, v.say); return; }",
-  f13Wait: "    await awaitReady(page, 2000);\n\n    const v = judgeStreamCards(await collectStreamCards(page), { needNames: false });",
+  f13Wait: "    await awaitReady(page, 2000);\n    await awaitStreamCarrier(page, 'F13');\n\n    const v = judgeStreamCards(await collectStreamCards(page), { needNames: false });",
+  f05Carrier: "    await awaitStreamCarrier(page, 'F05');\n",
+  f13Carrier: "    await awaitStreamCarrier(page, 'F13');\n",
+  wGiven: "return mark !== null && count.test(mark) && Number(mark) > 0; });",
+  wRethrow: "    if (e && e.name !== 'TimeoutError') throw e;\n",
+  wTimeout: "}, STREAM_MARK.source, { timeout: maxMs });",
+  wFound: "    found = false;\n",
+  wPrint: "console.log(`${id}: waited ${Date.now() - t0} ms (cap ${maxMs} ms) for a card given a broadcast bundle: ${found ? 'one is on the page' : 'none appeared'}`);",
+  wClock: "  const t0 = Date.now();\n  let found = true;\n  try {",
+  wSome: ".some((card) => { const mark = card.getAttribute('data-streams');",
   f14Gate: "    if (!(await cardsRendered(page))) { test.skip(true, 'No game data — skip arbitrage report data test'); return; }",
   f05Print: "    console.log(`F05: ${v.say}`);\n",
   f13Gate: "    if (!(await cardsRendered(page))) { test.skip(true, 'No game cards — skip stream chip test'); return; }",
@@ -103,8 +138,8 @@ const MUTANTS = [
   { id: 'M12', what: 'no card read is a skip, not a fail', edits: [[A.empty, "if (n === 0) return { verdict: 'skip',"]], declared: ['S05'] },
   { id: 'M13', what: 'the printed line loses its denominator', edits: [[A.counts, "const counts = `${given.length} cards were given a bundle and drew"]], declared: ['S05'] },
   { id: 'E1', what: '`c.mark === null` -> `c.mark == null`', edits: [[A.unmarked, "const unmarked = cards.filter((c) => c.mark == null);"]], declared: [], equivalent: true },
-  { id: 'C1', what: 'the card selector typed wrong', edits: [[A.cardSel, "document.querySelectorAll('.game-cardx')"]], declared: ['S05b'] },
-  { id: 'C2', what: 'the marker attribute typed wrong', edits: [[A.attr, "card.getAttribute('data-stream')"]], declared: ['S05b'] },
+  { id: 'C1', what: 'the card selector typed wrong', edits: [[A.cardSel, A.cardSel.replace('.game-card', '.game-cardx')]], declared: ['S05b'] },
+  { id: 'C2', what: 'the marker attribute typed wrong', edits: [[A.attr, "mark: card.getAttribute('data-stream'),"]], declared: ['S05b'] },
   { id: 'C3', what: 'the chip selector typed wrong', edits: [[A.chipSel, "card.querySelectorAll('.stream-chipx')"]], declared: ['S05b'] },
   { id: 'C4', what: 'chips read page-wide, not inside the card', edits: [[A.chipSel, "document.querySelectorAll('.stream-chip')"]], declared: ['S05b'] },
   { id: 'C5', what: 'the name is the chip\'s whole textContent', edits: [[A.nameBody, "      return chip.textContent.trim();"]], declared: ['S05b'] },
@@ -114,12 +149,29 @@ const MUTANTS = [
   { id: 'T2', what: 'F13 asks for names', edits: [[A.f13Judge, A.f13Judge.replace('needNames: false', 'needNames: true')]], declared: ['S06'] },
   { id: 'T3', what: 'F05\'s expect removed', edits: [[A.f05Expect, '']], declared: ['S06'] },
   { id: 'T4', what: 'F13 skips on anything but a pass', edits: [[A.f13SkipLine, A.f13SkipLine.replace("v.verdict === 'skip'", "v.verdict !== 'pass'")]], declared: ['S06'] },
-  { id: 'T5', what: 'F13 reads the cards before waiting for data-ready', edits: [[A.f13Wait, A.f13Wait.replace('    await awaitReady(page, 2000);\n\n', '\n')]], declared: ['S06'] },
+  { id: 'T5', what: 'F13 reads the cards before waiting for data-ready', edits: [[A.f13Wait, A.f13Wait.replace('    await awaitReady(page, 2000);\n', '')]], declared: ['S06'] },
   { id: 'T6', what: 'a third caller of the judge, in F14', edits: [[A.f14Gate, `${A.f14Gate}\n    judgeStreamCards([], { needNames: false });`]], declared: ['S06'] },
   { id: 'T7', what: 'F05 prints nothing', edits: [[A.f05Print, '']], declared: ['S06'] },
   { id: 'T8', what: 'F13\'s card gate removed', edits: [[A.f13Gate, '']], declared: ['S06'] },
   { id: 'T9', what: 'F05 asserts the verdict is a fail', edits: [[A.f05Expect, A.f05Expect.replace(".toBe('pass')", ".toBe('fail')")]], declared: ['S06'] },
   { id: 'T10', what: 'F05\'s failure message drops the verdict line', edits: [[A.f05Expect, A.f05Expect.replace(': ${v.say}`', '`')]], declared: ['S06'] },
+  // revision 2: the wait for a card given a bundle (awaitStreamCarrier), read by S07, and its wiring, read by S06
+  { id: 'W1', what: 'a zero marker ends the wait (> 0 -> >= 0)', edits: [[A.wGiven, A.wGiven.replace('> 0', '>= 0')]], declared: ['S07'] },
+  { id: 'W2', what: 'a marker that is not a count ends the wait (the count rule off)', edits: [[A.wGiven, 'return mark !== null && Number(mark) > 0; });']], declared: ['S07'] },
+  { id: 'W3', what: 'any error is read as "none appeared" (the rethrow removed)', edits: [[A.wRethrow, '']], declared: ['S07'] },
+  { id: 'W4', what: 'the cap is 1 ms, not the one passed in', edits: [[A.wTimeout, A.wTimeout.replace('timeout: maxMs', 'timeout: 1')]], declared: ['S07'] },
+  { id: 'W5', what: 'a wait that ran out still says one is on the page', edits: [[A.wFound, '']], declared: ['S07'] },
+  { id: 'W6', what: 'the printed time is the cap, not the time waited', edits: [[A.wPrint, A.wPrint.replace('${Date.now() - t0} ms (cap', '${maxMs} ms (cap')]], declared: ['S07'] },
+  { id: 'W7', what: 'the clock starts after the wait', edits: [[A.wClock, '  let found = true;\n  try {'], [A.wPrint, `const t0 = Date.now();\n  ${A.wPrint}`]], declared: ['S07'] },
+  { id: 'W8', what: 'the printed verdict is inverted', edits: [[A.wPrint, A.wPrint.replace("${found ? 'one is on the page' : 'none appeared'}", "${found ? 'none appeared' : 'one is on the page'}")]], declared: ['S07'] },
+  { id: 'W9', what: 'the printed cap is the constant, not the one passed in', edits: [[A.wPrint, A.wPrint.replace('(cap ${maxMs} ms)', '(cap ${STREAM_CARRIER_WAIT_MS} ms)')]], declared: ['S07'] },
+  { id: 'W10', what: 'only the first card is looked at', edits: [[A.wSome, `.slice(0, 1)${A.wSome}`]], declared: ['S07'] },
+  { id: 'E2', what: '`e && e.name !== \'TimeoutError\'` -> `e.name !== \'TimeoutError\'`', edits: [[A.wRethrow, "    if (e.name !== 'TimeoutError') throw e;\n"]], declared: [], equivalent: true },
+  { id: 'T11', what: 'F05 does not wait for a card given a bundle', edits: [[A.f05Carrier, '']], declared: ['S06'] },
+  { id: 'T12', what: 'F13 waits for a card given a bundle after it has read the cards', edits: [[A.f13Carrier, ''], [A.f13Judge, `${A.f13Judge}\n    await awaitStreamCarrier(page, 'F13');`]], declared: ['S06'] },
+  { id: 'T13', what: 'F13 passes a cap of its own (0)', edits: [[A.f13Carrier, "    await awaitStreamCarrier(page, 'F13', 0);\n"]], declared: ['S06'] },
+  { id: 'T14', what: 'F05\'s wait carries F13\'s label', edits: [[A.f05Carrier, "    await awaitStreamCarrier(page, 'F13');\n"]], declared: ['S06'] },
+  { id: 'T15', what: 'a third caller of the wait, in F14', edits: [[A.f14Gate, `${A.f14Gate}\n    await awaitStreamCarrier(page, 'F14');`]], declared: ['S06'] },
 ];
 
 const count = (s, needle) => { if (needle === '') return 0; let n = 0; for (let i = s.indexOf(needle); i >= 0; i = s.indexOf(needle, i + needle.length)) n += 1; return n; };
