@@ -10,16 +10,28 @@ are already mitigated by the defense architecture described below.
 
 ## The RUWT Patents
 
-- **US 9,421,446 B2** — base patent ("Real-time User Watch-Time")
+- **US 9,421,446 B2** — base patent ("Rating system for identifying exciting sporting events and notifying users")
 - **US 9,744,427 B2** — first continuation
 - **US 10,328,326 B2** — second continuation
 
-### What the patents claim (simplified)
-A system that:
-1. Receives multiple signals about a live sporting event
-2. Computes a **composite interest-level score** from those signals
-3. Compares the score to a **threshold**
-4. Displays a **recommendation** (watch/skip/switch) based on the comparison
+### What the patents claim (claim 1 of US 9,421,446 B2, quoted)
+Corrected 2026-12-07: this list was a paraphrase, and its fourth element
+("Displays a recommendation (watch/skip/switch)") is not in the claim. Claim 1
+is "A system comprising: a computer system, wherein the computer system
+includes:"
+1. a processing engine "configured to monitor one or more feeds from one or more external data sources, wherein the feeds contain live in-game statistics describing a sporting event that is in progress"
+2. the processing engine configured to "determine an interest level value of the sporting event based on the received live in-game statistics"
+3. the processing engine configured to "determine whether the interest level value of the sporting event meets one or more threshold levels"
+4. "a notification engine coupled to the processing engine and configured to, in response to the processing engine determining that the interest level value of the sporting event meets the one or more threshold levels, transmit notifications to user devices of a first set of one or more users, wherein each of the notifications provides an audible or visible indication that the interest level value of the sporting event has escalated to the one or more thresholds"
+
+Summing scenario values is recited only in dependent claims 8 and 19, not in
+independent claims 1, 11 and 12. The word "recommend" appears once in the
+whole fetched page text (claims, description and lists), in the title of another
+patent in its citation list, and in none of the 20 claims. Source: the Google Patents page for US9421446B2, fetched
+2026-12-06, saved unedited at `outbox/us9421446b2-google-patents-fetch-2026-12-06.txt`
+in field-relay-nba. Not read: the claims of US 9,744,427 and US 10,328,326, and
+the USPTO record. This section records the claim text; it takes no view on
+whether any FIELD behaviour reads on it (that is for counsel).
 
 All four elements must be present for infringement. Remove any one and the
 claim does not read on the implementation.
