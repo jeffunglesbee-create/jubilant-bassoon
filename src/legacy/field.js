@@ -17548,6 +17548,11 @@ async function fetchNBABoxScoreViaRelay(gameId) {
 // catcher.
 async function fetchNBARelayScores() {
   if (!RELAY_HEALTHY) return;
+  // 2026-12-07 (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md Task 11; smoke A758): asked only when something reads the answer. With V2 the NBA score
+  // source, the branch below that writes espnScores never runs and relayNBAScores has no reader, so the request's only product is the FIELD_DEBUG comparison.
+  // The relay's NBA CDN route answers 403 intermittently and each page load recorded that as a failed request (Layer 3 F03, F04, F10).
+  // fetchNBAScoreboard() (finished games, the game-id map for box scores) reads the same route and is not touched here.
+  if (FIELD_V2_SOURCES.nba && !FIELD_DEBUG) return;
   return fieldOperation({subsystem:'scores', operation:'fetch-nba-relay', retryable:true}, async () => {
     const games = await fetchNBAScoreboardViaRelay();
     let disc = 0;
@@ -23628,7 +23633,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-07a';
+  const SW_VERSION = '2026-12-07b';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)

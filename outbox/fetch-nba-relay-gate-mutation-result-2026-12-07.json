@@ -1,0 +1,229 @@
+{
+ "verified": "2026-12-07",
+ "method": "smoke.js on edited copies of index.html; the failing A758 assertion ids read from its own output",
+ "coverage": "coverage: 12 variants (1 control, 11 mutants), each a full run of smoke.js on an edited copy of index.html; 12 of 12 as declared; anchors unique and applied: 13 of 13",
+ "rows": [
+  {
+   "id": "control",
+   "what": "the file as it is",
+   "declared": [],
+   "observed": [],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1207 passed, 0 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P1",
+   "what": "the gate line removed",
+   "declared": [
+    "G1",
+    "G2"
+   ],
+   "observed": [
+    "G1",
+    "G2"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1205 passed, 2 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P2",
+   "what": "the gate inverted",
+   "declared": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G8"
+   ],
+   "observed": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G8"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1200 passed, 7 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P3",
+   "what": "the debug clause dropped",
+   "declared": [
+    "G3",
+    "G4"
+   ],
+   "observed": [
+    "G3",
+    "G4"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1205 passed, 2 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P4",
+   "what": "the V2 clause dropped",
+   "declared": [
+    "G5",
+    "G6",
+    "G8"
+   ],
+   "observed": [
+    "G5",
+    "G6",
+    "G8"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1204 passed, 3 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P5",
+   "what": "the gate reads the NHL key",
+   "declared": [
+    "G1",
+    "G2",
+    "G5",
+    "G6",
+    "G8"
+   ],
+   "observed": [
+    "G1",
+    "G2",
+    "G5",
+    "G6",
+    "G8"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1202 passed, 5 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P6",
+   "what": "the clauses joined with ||",
+   "declared": [
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G8"
+   ],
+   "observed": [
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G8"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1202 passed, 5 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P7",
+   "what": "the RELAY_HEALTHY guard removed",
+   "declared": [
+    "G7"
+   ],
+   "observed": [
+    "G7"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1206 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P8",
+   "what": "the gate sits after the request, inside the callback",
+   "declared": [
+    "G1",
+    "G2"
+   ],
+   "observed": [
+    "G1",
+    "G2"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1205 passed, 2 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "P9",
+   "what": "the existing branch loses its !FIELD_V2_SOURCES.nba",
+   "declared": [
+    "G3"
+   ],
+   "observed": [
+    "G3"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1206 passed, 1 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Y",
+   "what": "relayNBAScores removed (declaration and its one write)",
+   "declared": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G8",
+    "coverage"
+   ],
+   "observed": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G8",
+    "coverage"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1198 passed, 9 failed ──────────────",
+   "ok": true
+  },
+  {
+   "id": "Y2",
+   "what": "a second copy of the cut's start anchor in a comment",
+   "declared": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G8",
+    "coverage"
+   ],
+   "observed": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G8",
+    "coverage"
+   ],
+   "otherFailures": [],
+   "smokeResults": "── Results: 1198 passed, 9 failed ──────────────",
+   "ok": true
+  }
+ ]
+}

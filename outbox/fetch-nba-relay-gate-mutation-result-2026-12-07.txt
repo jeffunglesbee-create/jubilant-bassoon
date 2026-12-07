@@ -1,0 +1,38 @@
+control  AS-DECLARED  the file as it is
+         declared: (none fail)    observed: (none fail)
+         smoke: ── Results: 1207 passed, 0 failed ──────────────
+P1       AS-DECLARED  the gate line removed
+         declared: G1 G2    observed: G1 G2
+         smoke: ── Results: 1205 passed, 2 failed ──────────────
+P2       AS-DECLARED  the gate inverted
+         declared: G1 G2 G3 G4 G5 G6 G8    observed: G1 G2 G3 G4 G5 G6 G8
+         smoke: ── Results: 1200 passed, 7 failed ──────────────
+P3       AS-DECLARED  the debug clause dropped
+         declared: G3 G4    observed: G3 G4
+         smoke: ── Results: 1205 passed, 2 failed ──────────────
+P4       AS-DECLARED  the V2 clause dropped
+         declared: G5 G6 G8    observed: G5 G6 G8
+         smoke: ── Results: 1204 passed, 3 failed ──────────────
+P5       AS-DECLARED  the gate reads the NHL key
+         declared: G1 G2 G5 G6 G8    observed: G1 G2 G5 G6 G8
+         smoke: ── Results: 1202 passed, 5 failed ──────────────
+P6       AS-DECLARED  the clauses joined with ||
+         declared: G3 G4 G5 G6 G8    observed: G3 G4 G5 G6 G8
+         smoke: ── Results: 1202 passed, 5 failed ──────────────
+P7       AS-DECLARED  the RELAY_HEALTHY guard removed
+         declared: G7    observed: G7
+         smoke: ── Results: 1206 passed, 1 failed ──────────────
+P8       AS-DECLARED  the gate sits after the request, inside the callback
+         declared: G1 G2    observed: G1 G2
+         smoke: ── Results: 1205 passed, 2 failed ──────────────
+P9       AS-DECLARED  the existing branch loses its !FIELD_V2_SOURCES.nba
+         declared: G3    observed: G3
+         smoke: ── Results: 1206 passed, 1 failed ──────────────
+Y        AS-DECLARED  relayNBAScores removed (declaration and its one write)
+         declared: G1 G2 G3 G4 G5 G6 G7 G8 coverage    observed: G1 G2 G3 G4 G5 G6 G7 G8 coverage
+         smoke: ── Results: 1198 passed, 9 failed ──────────────
+Y2       AS-DECLARED  a second copy of the cut's start anchor in a comment
+         declared: G1 G2 G3 G4 G5 G6 G7 G8 coverage    observed: G1 G2 G3 G4 G5 G6 G7 G8 coverage
+         smoke: ── Results: 1198 passed, 9 failed ──────────────
+
+coverage: 12 variants (1 control, 11 mutants), each a full run of smoke.js on an edited copy of index.html; 12 of 12 as declared; anchors unique and applied: 13 of 13

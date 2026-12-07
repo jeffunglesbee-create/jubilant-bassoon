@@ -9525,5 +9525,108 @@ for (const c of nlCases) {
 assert(`A757 — coverage: executed ${nlRun.results.length} of ${nlCases.length} designed cases; ${nlSandbox.error ? 'EXTRACTION FAILED' : 'real nhlSeasonIdForDate and fetchNHLPlayoffLeaders cut from the source, with the builder and the cache beside them (fetch, localStorage and captureFieldError stubbed; NHL_RELAY, FIELD_DEBUG and TODAY_ISO supplied)'}`,
   !nlRun.error && nlRun.results.length === nlCases.length, nlRun.error);
 
+// ── A758 — fetchNBARelayScores asks the relay's NBA CDN route only when something reads the answer (EXECUTED) ─────────────────────────────────────────
+// Layer 3 F03, F04 and F10 went red in every run from 2026-12-07 06:09Z (5 of 5 to 12:31Z; docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Task 11): the page's request
+// to the relay's /nba/liveData/scoreboard/todaysScoreboard_00.json was answered 403 (8 log lines naming that URL, all 403, in each of the five; none in the six runs before
+// them, 00:45Z to 02:41Z, where these three passed). F03 and F10 count a non-2xx response by URL; F04 reads the scores:fetch-nba-relay entry that fetchNBARelayScores records
+// when fetchNBAScoreboardViaRelay throws `RELAY scoreboard 403`.
+// The answer has no reader under V2. FIELD_V2_SOURCES.nba is a literal true, so the one branch that writes espnScores (`RELAY_PRIMARY && !FIELD_V2_SOURCES.nba`)
+// never runs; relayNBAScores is written and never read (its declaration and that write are its only two lines in src/legacy/field.js); what is left is the
+// FIELD_DEBUG comparison with its log lines, and a renderESPNScores() after a function that changed no score table. So the function returns before the request when
+// V2 owns NBA and FIELD_DEBUG is off. FIELD_DEBUG is the localStorage flag (line 40 of src/legacy/field.js); ?debug=1 does not set it, so F10's load is gated too.
+// fetchNBAScoreboard(), the live reader of the same route for finished games (the game-id map for box scores), is NOT touched here: its direction is the
+// owner's (field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md).
+//
+// The section is RUN (the A750 idiom: the real declarations cut from the source; fetch, FIELD_DEBUG, FIELD_V2_SOURCES, the score tables and renderESPNScores
+// supplied or stubbed; the real fieldOperation, normalizeNBAGameRelay and fetchNBAScoreboardViaRelay run, on the vendor's own scoreboard shape). The request is
+// counted at fetch, by URL. The V2 object differs per sport key (nba true with nhl false, nba false with nhl true), so a gate that reads another sport's key is
+// wrong in some case. G1 and G2 fail on the pre-fix source; G3 and G4 fail on a gate that ignores FIELD_DEBUG; G5, G6 and G8 fail on one that ignores V2; G7 is
+// the guard that was already there. Coverage is printed in the last assertion's own label (Rule 91).
+const nbSandbox = (() => {
+  try {
+    const cut = (from, to) => {
+      const i = html.indexOf(from);
+      if (i < 0) throw new Error('anchor missing: ' + from);
+      if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+      const j = html.indexOf(to, i);
+      if (j < 0) throw new Error('end anchor missing: ' + to);
+      return html.slice(i, j);
+    };
+    return { error: null, code:
+      cut('window._fieldOperations = window._fieldOperations || [];', '// ── FIELD Health Panel')
+      + cut('const relayNBAScores = {};', '// ── Midnight crossover watcher') };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const nbCdn = { scoreboard: { games: [{ gameId: '0022600301', gameStatus: 2, gameStatusText: 'Q3 5:02', gameClock: 'PT05M02.00S', period: 3,
+  homeTeam: { teamName: 'Pacers', teamCity: 'Indiana', teamTricode: 'IND', score: 88 }, awayTeam: { teamName: 'Heat', teamCity: 'Miami', teamTricode: 'MIA', score: 85 } }] } };
+const nbV2 = { on: { nba: true, nhl: false }, off: { nba: false, nhl: true } };
+const nb403 = 'scores:fetch-nba-relay: RELAY scoreboard 403';
+const nbCases = [
+  { id: 'G1', label: 'V2 owns NBA, FIELD_DEBUG off, the route answering 200 with a game', healthy: true, v2: 'on', debug: false, primary: true, status: 200,
+    want: { requests: 0, errors: 0, message: null, renders: 0, wrote: 0, espnSource: null, relay: 0, warns: 0 } },
+  { id: 'G2', label: 'V2 owns NBA, FIELD_DEBUG off, the route answering 403 (the Layer 3 red)', healthy: true, v2: 'on', debug: false, primary: true, status: 403,
+    want: { requests: 0, errors: 0, message: null, renders: 0, wrote: 0, espnSource: null, relay: 0, warns: 0 } },
+  { id: 'G3', label: 'V2 owns NBA, FIELD_DEBUG on, 200 with a game the V2 table scores differently (the debug comparison keeps its source)', healthy: true, v2: 'on', debug: true, primary: true, status: 200,
+    want: { requests: 1, errors: 0, message: null, renders: 1, wrote: 0, espnSource: null, relay: 1, warns: 1 } },
+  { id: 'G4', label: 'V2 owns NBA, FIELD_DEBUG on, 403 (a debug session still sees the failure it asked for)', healthy: true, v2: 'on', debug: true, primary: true, status: 403,
+    want: { requests: 1, errors: 1, message: nb403, renders: 0, wrote: 0, espnSource: null, relay: 0, warns: 0 } },
+  { id: 'G5', label: 'V2 does not own NBA, RELAY_PRIMARY on, 200: the relay writes the score table and renders', healthy: true, v2: 'off', debug: false, primary: true, status: 200,
+    want: { requests: 1, errors: 0, message: null, renders: 1, wrote: 1, espnSource: 'relay', relay: 1, warns: 0 } },
+  { id: 'G6', label: 'V2 does not own NBA, RELAY_PRIMARY off, 200: asked, kept in relayNBAScores, no score table written, no render', healthy: true, v2: 'off', debug: false, primary: false, status: 200,
+    want: { requests: 1, errors: 0, message: null, renders: 0, wrote: 0, espnSource: null, relay: 1, warns: 0 } },
+  { id: 'G7', label: 'the relay is not healthy: no request, whatever else is set (the guard that was already there)', healthy: false, v2: 'off', debug: true, primary: true, status: 200,
+    want: { requests: 0, errors: 0, message: null, renders: 0, wrote: 0, espnSource: null, relay: 0, warns: 0 } },
+  { id: 'G8', label: 'V2 does not own NBA, FIELD_DEBUG off, 403: asked, and the failure is recorded', healthy: true, v2: 'off', debug: false, primary: true, status: 403,
+    want: { requests: 1, errors: 1, message: nb403, renders: 0, wrote: 0, espnSource: null, relay: 0, warns: 0 } },
+];
+const nbRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+(async () => {
+  const out = [];
+  const route = 'https://relay.test/nba/liveData/scoreboard/todaysScoreboard_00.json';
+  const key = 'Indiana Pacers|Miami Heat';
+  for (const c of input.cases) {
+    const errors = [], warns = [], urls = []; let renders = 0;
+    // what the V2 poll holds for the game: the debug comparison reads it, and scores it 87, not the vendor's 88
+    const espnScores = { [key]: { homeScore: 87, awayScore: 85 } };
+    const espnScoreTs = {};
+    const ctx = { RELAY_BASE: 'https://relay.test/nba', AbortSignal, performance, window: {},
+      FIELD_DEBUG: c.debug, FIELD_V2_SOURCES: input.v2[c.v2], espnScores, espnScoreTs,
+      resolveGameIdByHome: () => 'g1', renderESPNScores: () => { renders++; },
+      captureFieldError(fn, e) { errors.push(fn + ': ' + (e && e.message)); },
+      console: { warn: (...a) => warns.push(a.join(' ')), log() {}, debug() {} },
+      fetch: async (url) => { urls.push(String(url)); return { ok: c.status >= 200 && c.status < 300, status: c.status, json: async () => input.cdn }; } };
+    vm.createContext(ctx);
+    vm.runInContext(input.code + '\\n;globalThis.__x = { fetchNBARelayScores, relayNBAScores };', ctx);
+    vm.runInContext('RELAY_HEALTHY = ' + c.healthy + '; RELAY_PRIMARY = ' + c.primary + ';', ctx);
+    await ctx.__x.fetchNBARelayScores();
+    const requests = urls.filter((u) => u === route).length;
+    out.push({ id: c.id, requests, otherRequests: urls.length - requests, errors: errors.length, message: errors.length ? errors[0] : null, renders,
+      wrote: Object.keys(espnScoreTs).length, espnSource: (espnScores[key] && espnScores[key].source) || null,
+      relay: Object.keys(ctx.__x.relayNBAScores).length, warns: warns.length });
+  }
+  console.log(JSON.stringify(out));
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(2); });
+`;
+const nbRun = (() => {
+  if (nbSandbox.error) return { error: nbSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', nbRunner], {
+      input: JSON.stringify({ code: nbSandbox.code, cases: nbCases, cdn: nbCdn, v2: nbV2 }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of nbCases) {
+  const r = nbRun.results.find((x) => x.id === c.id) || null;
+  const w = c.want;
+  assert(`A758/${c.id} — fetchNBARelayScores, ${c.label}: ${w.requests} request(s) for todaysScoreboard_00.json, ${w.errors} recorded error(s)${w.message ? ' (' + JSON.stringify(w.message) + ')' : ''}, ${w.renders} render(s), ${w.wrote} score-table write(s)${w.espnSource ? ' (source ' + JSON.stringify(w.espnSource) + ')' : ''}, ${w.relay} relayNBAScores entr${w.relay === 1 ? 'y' : 'ies'}, ${w.warns} debug warning(s)`,
+    !!r && r.otherRequests === 0 && r.requests === w.requests && r.errors === w.errors && r.message === w.message && r.renders === w.renders && r.wrote === w.wrote
+      && r.espnSource === w.espnSource && r.relay === w.relay && r.warns === w.warns,
+    nbRun.error ? 'sandbox: ' + nbRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+assert(`A758 — coverage: executed ${nbRun.results.length} of ${nbCases.length} designed cases; ${nbSandbox.error ? 'EXTRACTION FAILED' : 'real fieldOperation, normalizeNBAGameRelay, fetchNBAScoreboardViaRelay and fetchNBARelayScores cut from the source (fetch and captureFieldError stubbed; RELAY_BASE, FIELD_DEBUG, FIELD_V2_SOURCES, the score tables and renderESPNScores supplied)'}`,
+  !nbRun.error && nbRun.results.length === nbCases.length, nbRun.error);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);
