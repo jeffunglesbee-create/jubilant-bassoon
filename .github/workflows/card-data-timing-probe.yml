@@ -1,0 +1,106 @@
+name: Card Data Timing Probe
+# When does the live page's per-card data arrive, and from which sources? docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Task 10. Layer 3's F05 and F13 (broadcast chips) failed in
+# ten consecutive runs on 2026-12-07 with no change to the deployed page, and the failure says only "0 chips". The sandbox cannot reach *.workers.dev, so this is a runner: it loads
+# the deployed page five times in the Layer 3 browser setup (Desktop Chrome, headless, a fresh context per load) and, per load, records a 250 ms timeline of card, chip, venue-line and
+# drama-line counts (drama presence only, never its text), every card with the chips it renders, the chips that sit on NO card (F13 counts a `.stream-chip` anywhere, F05 only on a card, and
+# the lazy media grid renders "Watch" links of the same class) with where the media section sits against the viewport, the relay /v2/games and ESPN scoreboard responses the page itself
+# fetched (field names read from the response), every non-2xx response and failed request from those hosts, the join of the relay's games to the cards, and each card's `data-streams` marker
+# (the size of the broadcast bundle the page says the card was given) with the six counts the Layer 3 judge tells apart. The controls run first (nine fixture pages of known behaviour and one refused
+# navigation, including a chip that arrives 2.5 s late, a chip with no name, one card of every marker kind and a blocked main thread): a control that disagrees ends the run before the page is touched.
+# Script: scripts/card-data-timing-probe.mjs. Rule 90 proof: outbox/card-data-timing-probe-mutation-2026-12-07.mjs (123 mutants over the probe as shipped, 123 of 123 as declared in the
+# fifth run, one of them a declared survivor, M15: outbox/card-data-timing-probe-mutation-2026-12-07.json).
+# Done condition (Task 10): a committed outbox/card-data-timing-<stamp>.json whose per-load facts say how many cards carry a relay broadcast value and how many render a chip.
+# Exit codes of the probe: 0 every load observed, 1 self-test or a control failed, 2 at least one load was not observed. The manifest is committed in every case where one was written.
+# Trigger: workflow_dispatch only. A scheduled run would sample one hour a day; the hour matters (H4 in the CC-CMD), so each dispatch is a deliberate sample.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: card-data-timing-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Self-test (a probe is not trusted until its own checks pass)
+        run: node scripts/card-data-timing-probe.mjs --self-test
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright (the same two commands as Layer 3)
+        run: |
+          npm install @playwright/test
+          npx playwright install chromium --with-deps
+
+      - name: Artifact stamp
+        # Date, minute, run id and attempt: a name that two runs can share is a name two runs overwrite (run 47243030377, layer-suites-probe, 2026-12-04: success, artifacts lost).
+        run: echo "STAMP=$(date -u +%Y-%m-%dT%H%MZ)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      - name: Probe the deployed page (controls first, then five loads of 25 s)
+        run: |
+          set -o pipefail
+          node scripts/card-data-timing-probe.mjs --loads 5 --json-out "outbox/card-data-timing-${STAMP}.json" 2>&1 | tee "$RUNNER_TEMP/probe-out.txt"
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.email "probe@field"
+          git config user.name "Card Data Timing Probe"
+          # The probe writes its manifest only after the controls pass, so a run that ended at a red control has none to add.
+          if [ -f "outbox/card-data-timing-${STAMP}.json" ]; then
+            git add -- "outbox/card-data-timing-${STAMP}.json"
+          fi
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          # The files this run is about to commit, by name: what "landed" is judged against below.
+          git diff --cached --name-only > "$RUNNER_TEMP/probe-artifacts.txt"
+          git commit -m "card data timing probe result [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when EVERY attempt fails (its last command is `sleep`), so a lost artifact would read as a green step.
+          # A check on ancestry (`git merge-base --is-ancestor HEAD origin/main`) is VACUOUS after a conflicted rebase: the rebase stops with HEAD at the upstream tip, which is an ancestor
+          # of origin/main by definition (layer-suites-probe run 47243030377 passed it with nothing pushed). What landed is read from the files: each one this run wrote must be on
+          # origin/main, byte for byte.
+          git fetch -q origin main
+          total=0; landed=0
+          while IFS= read -r f; do
+            total=$((total + 1))
+            if git cat-file -e "origin/main:$f" 2>/dev/null && git show "origin/main:$f" | cmp -s - "$f"; then
+              landed=$((landed + 1))
+            else
+              echo "FAIL: $f is not on origin/main as this run wrote it"
+            fi
+          done < "$RUNNER_TEMP/probe-artifacts.txt"
+          echo "coverage: ${landed} of ${total} artifact files are on origin/main byte for byte"
+          [ "$total" -gt 0 ] && [ "$landed" -eq "$total" ] \
+            || { echo "FAIL: the artifacts of this run did not land"; exit 1; }
+
+      - name: What the probe printed
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/probe-out.txt" ]; then
+            { echo '```'; cat "$RUNNER_TEMP/probe-out.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "the probe printed nothing" >> "$GITHUB_STEP_SUMMARY"
+          fi
