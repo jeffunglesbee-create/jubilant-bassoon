@@ -9,12 +9,13 @@
 
 ## Why
 
-Two pushes went red on the Rule 99 ratchet only after they landed. The step is "Absence-collapse ratchet (Rule 99) — mutations, then both repos", in job "Smoke test (static)" of `smoke-and-verify.yml`:
+Three pushes went red on the Rule 99 ratchet only after they landed (the third added 2026-12-07 14:50Z, under BUILD-ON-A: found by content in this CC-CMD, not filed again). The step is "Absence-collapse ratchet (Rule 99) — mutations, then both repos", in job "Smoke test (static)" of `smoke-and-verify.yml`:
 
 - `8f9fe137` (2026-12-03 20:10Z): run 47193055397, that step failed.
 - `54ea6611` (2026-12-04 09:42Z): runs 47309059917 and 47309065320, that step failed. Fixed by code in `ccc69317` (HANDOFF.md, "Seen, not touched").
+- `da266cf` (2026-12-07 14:41Z): run 47844975799, job 146718243665, that step failed with `RATCHET FAILED: jubilant-bassoon flagged [|| ''] 10 > baseline 9`. One new site, `const SABOTAGE = process.env.RIG_SABOTAGE || '';`, in `outbox/layer3-chip-mutants-rig-2026-12-07.mjs`: a proof script, not served code, so the scanner counts files under `outbox/` too. The step before it passed and the step after it ("Every push-retry loop verifies the push landed") was skipped, as were Layer 1, Smoke test (live) and Layer 3, so the push also withheld the Layer 3 result it was written to produce. Fixed by code in `389c2ea` (the variable stays undefined when unset). Reproduced on the machine before the fix, with the CI step's own command against a fresh `git clone --depth 1` of the relay placed in a directory named `field-relay-nba` (the `--require` path names that directory): exit 1 with the same line before the edit, exit 0 after, and `scripts/mutate-absence-collapse-ratchet.mjs` plus the three `check-push-lands` commands pass. In the job log the failing step ran 2.5 s (14:44:56 to 14:44:59, clone included), after about 3 minutes of earlier steps.
 
-`scripts/pre-commit` does not run the ratchet, so neither push could have been stopped on the machine that made it. HANDOFF.md records the gap and no CC-CMD proposes closing it.
+`scripts/pre-commit` does not run the ratchet, so none of the three pushes could have been stopped on the machine that made it. HANDOFF.md records the gap and this CC-CMD is the one that proposes closing it; the third instance is a session's own proof script, which the hook would have refused under any answer to Q1 whenever the relay checkout is beside this one (Q1 only decides what happens when it is not).
 
 **BUILD-ON-A, searched 2026-12-07 by content.** `git grep -n -i "pre-push\|before push\|pre-commit" -- 'docs/CC-CMD-*.md'`, filtered for `ratchet`, `absence-collapse` and `rule 99`, matches one line, in `docs/CC-CMD-2026-12-03-chrome-audit-espn-denial.md`: a build instruction to run the pre-commit hook and the deploy gate's steps by hand on the clean committed tree before a push, citing "the 2026-12-03 ratchet incidents". It builds no hook, and nothing in it is undone by this file. `docs/CC-CMD-2026-10-16-absence-collapse-ratchet.md` (DONE 2026-10-17) defines the ratchet; its constraints bind this proposal and are repeated under "Not to do".
 
