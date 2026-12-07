@@ -1,0 +1,97 @@
+control   AS-DECLARED  3 tests ran (S05, S05b, S06); failing: []
+M1        AS-DECLARED  the unmarked rule off
+          declared: [S05]
+          observed: [S05]  (3 tests ran)
+M2        AS-DECLARED  an empty marker is a count
+          declared: [S05]
+          observed: [S05]  (3 tests ran)
+M3        AS-DECLARED  a negative number is a count
+          declared: [S05]
+          observed: [S05]  (3 tests ran)
+M4        AS-DECLARED  the malformed rule off
+          declared: [S05]
+          observed: [S05]  (3 tests ran)
+M5        AS-DECLARED  the liar rule off
+          declared: [S05]
+          observed: [S05]  (3 tests ran)
+M6        AS-DECLARED  a zero marker counts as given
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (3 tests ran)
+M7        AS-DECLARED  the skip is returned as a pass
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (3 tests ran)
+M8        AS-DECLARED  a card given a bundle that drew nothing is not counted
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (3 tests ran)
+M9        AS-DECLARED  names are never required
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (3 tests ran)
+M10       AS-DECLARED  names are always required
+          declared: [S05, S05b]
+          observed: [S05, S05b]  (3 tests ran)
+M11       AS-DECLARED  only the first card given a bundle is judged
+          declared: [S05]
+          observed: [S05]  (3 tests ran)
+M12       AS-DECLARED  no card read is a skip, not a fail
+          declared: [S05]
+          observed: [S05]  (3 tests ran)
+M13       AS-DECLARED  the printed line loses its denominator
+          declared: [S05]
+          observed: [S05]  (3 tests ran)
+E1        AS-DECLARED  `c.mark === null` -> `c.mark == null`  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (3 tests ran)
+C1        AS-DECLARED  the card selector typed wrong
+          declared: [S05b]
+          observed: [S05b]  (3 tests ran)
+C2        AS-DECLARED  the marker attribute typed wrong
+          declared: [S05b]
+          observed: [S05b]  (3 tests ran)
+C3        AS-DECLARED  the chip selector typed wrong
+          declared: [S05b]
+          observed: [S05b]  (3 tests ran)
+C4        AS-DECLARED  chips read page-wide, not inside the card
+          declared: [S05b]
+          observed: [S05b]  (3 tests ran)
+C5        AS-DECLARED  the name is the chip's whole textContent
+          declared: [S05b]
+          observed: [S05b]  (3 tests ran)
+C6        AS-DECLARED  the name is not trimmed
+          declared: [S05b]
+          observed: [S05b]  (3 tests ran)
+C7        AS-DECLARED  the first text node, blank or not  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (3 tests ran)
+T1        AS-DECLARED  F05 asks for no names
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+T2        AS-DECLARED  F13 asks for names
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+T3        AS-DECLARED  F05's expect removed
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+T4        AS-DECLARED  F13 skips on anything but a pass
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+T5        AS-DECLARED  F13 reads the cards before waiting for data-ready
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+T6        AS-DECLARED  a third caller of the judge, in F14
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+T7        AS-DECLARED  F05 prints nothing
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+T8        AS-DECLARED  F13's card gate removed
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+T9        AS-DECLARED  F05 asserts the verdict is a fail
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+T10       AS-DECLARED  F05's failure message drops the verdict line
+          declared: [S06]
+          observed: [S06]  (3 tests ran)
+
+coverage: 32 of 32 runs (31 mutants, 1 control); anchors unique and applied: 31 of 31; 32 of 32 behaved exactly as declared; tests under mutation: S05 S05b S06; each shown red by at least one as-declared mutant: S05 true, S05b true, S06 true
+exit=0

@@ -219,6 +219,47 @@ async function cardsRendered(page) {
   try { await page.waitForSelector('.game-card', { timeout: LOAD_WAIT_MS }); return true; } catch { return false; }
 }
 
+// ── Broadcast chips: what a card was GIVEN against what it drew (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, Task 10) ─────────────────────────────────────────
+// Every card root states the size of the broadcast bundle it was given: data-streams="N" (src/legacy/field.js streamBundleSize, smoke A759). F05 and F13 used to ask whether a chip
+// exists anywhere on the page. A V2 card is given no bundle (_v2SectionGame sets no `streams`) and so draws none, the page is mostly V2 cards, and on 2026-12-07 the only card given
+// a bundle was one legacy schedule row (Golf, data-streams="3", three chips), so both tests turned on whether that one row had been drawn by the moment they counted. A chip can only
+// be required of a card that was given something to draw; a card that was given a bundle and drew nothing is the defect, and the marker is what tells the two apart.
+//
+// A chip's NAME is its first direct text node: chipHTML() writes `>${s.name}` ahead of its badge, price and tooltip spans, and the tooltip is text too ("Subscription required"), so
+// `textContent` is non-empty for a chip whose name is empty and cannot tell the two apart. Measured 2026-12-07 on the deployed page (handoff browser, 1280 px): NBC, Golf Chnl, Peacock.
+// `.stream-chip` is also written by renderRightNow's compact rows and by the media schedule, neither inside a `.game-card`, so chips are read per card, never page-wide.
+async function collectStreamCards(page) {
+  return page.evaluate(() => Array.from(document.querySelectorAll('.game-card')).map((card) => ({
+    mark: card.getAttribute('data-streams'),
+    chips: Array.from(card.querySelectorAll('.stream-chip')).map((chip) => {
+      const first = Array.from(chip.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim() !== '');
+      return first ? first.textContent.trim() : '';
+    }),
+  })));
+}
+
+// Pure (S05 judges designed card sets; S05b composes it with the collector over a real DOM). `cards` is collectStreamCards' answer. `needNames` asks that a card given a bundle also
+// draw a chip that NAMES a provider (F05); without it a chip is enough (F13). The verdict is 'fail' when the page contradicts itself, 'skip' when no card was given anything (there is
+// nothing to judge, and a skip is not a pass), and 'pass' otherwise. `say` is the line each test prints (Rule 91): it carries the counts, so a pass or a skip states its denominator.
+const STREAM_MARK = /^\d+$/;
+function judgeStreamCards(cards, { needNames }) {
+  const n = cards.length;
+  if (n === 0) return { verdict: 'fail', say: 'the page showed a .game-card and the collector read none: the two disagree about the page' };
+  const unmarked = cards.filter((c) => c.mark === null);
+  if (unmarked.length > 0) return { verdict: 'fail', say: `${unmarked.length} of ${n} cards carry no data-streams marker, so the page no longer says what each card was given (src/legacy/field.js streamBundleSize, smoke A759)` };
+  const malformed = cards.filter((c) => !STREAM_MARK.test(c.mark));
+  if (malformed.length > 0) return { verdict: 'fail', say: `${malformed.length} of ${n} cards carry a data-streams value that is not a count, e.g. ${JSON.stringify(malformed[0].mark)}` };
+  const liars = cards.filter((c) => Number(c.mark) === 0 && c.chips.length > 0);
+  if (liars.length > 0) return { verdict: 'fail', say: `${liars.length} of ${n} cards drew a chip although data-streams says they were given none: the marker and the card disagree` };
+  const given = cards.filter((c) => Number(c.mark) > 0);
+  if (given.length === 0) return { verdict: 'skip', say: `none of ${n} cards was given a broadcast bundle (every data-streams is 0, which is what a V2 card carries), so there is no chip to require` };
+  const drew = given.reduce((k, c) => k + c.chips.length, 0);
+  const counts = `${given.length} of ${n} cards were given a bundle and drew ${drew} chip${drew === 1 ? '' : 's'}; ${n - given.length} were given none`;
+  const bad = given.filter((c) => c.chips.length === 0 || (needNames && !c.chips.some((name) => name !== '')));
+  if (bad.length > 0) return { verdict: 'fail', say: `${bad.length} of ${given.length} cards given a bundle ${needNames ? 'drew no chip that names a provider' : 'drew no chip'} (data-streams ${bad.map((c) => c.mark).join(', ')}); ${counts}` };
+  return { verdict: 'pass', say: needNames ? `${counts}; every card given a bundle has a named chip` : counts };
+}
+
 // window._fieldErrors is created by the first captureFieldError() call, so undefined means none was captured: [] is the answer there, not a stand-in for a missing one.
 async function fieldErrorsOf(page) {
   const list = await page.evaluate(() => window._fieldErrors);
@@ -304,14 +345,20 @@ test.describe('Structural — always blocking', () => {
   // BEFORE: `typeof resolveGameBroadcast === 'function'` read as a page global. The deployed page is an ES module (scripts/build-bundle.mjs, format 'esm'), so no function
   // declaration is a global and that could never pass (layer3-dom-probe: typeof resolveGameBroadcast 'undefined'). What Pipeline B produces on the deployed page is the chip text
   // on the card. F13 asserts chips EXIST; this asserts they say who is broadcasting. If this fails: Pipeline B did not deploy, or the SR registry renders empty chips.
+  // BEFORE (2026-12-07): any `.game-card .stream-chip` whose textContent was non-empty, anywhere on the page. That was red on a page whose cards were all given no bundle (every V2 card),
+  // and `textContent` includes the tooltip, so it was also green for a chip with no name. AFTER: every card the page says it GAVE a bundle (data-streams > 0) must draw a chip whose own
+  // text names a provider (collectStreamCards and judgeStreamCards above). When no card was given a bundle the test SKIPS and prints why; it does not pass. Not caught here, stated so it is
+  // not inferred away: a regression that empties every bundle (every card then reads data-streams="0") skips this test. The V2 cards drawing no chip at all is the owner's decision
+  // (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, addendum 2026-12-07), not something a test can settle.
   test('F05 — Pipeline B deployed: broadcast chips on game cards name a provider', async ({ page }) => {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
     if (!(await cardsRendered(page))) { test.skip(true, 'No game cards — skip broadcast provider test'); return; }
     await awaitReady(page, 2000);
 
-    const names = await page.locator('.game-card .stream-chip').evaluateAll(
-      els => els.map(el => el.textContent.trim()).filter(t => t.length > 0));
-    expect(names.length, 'No broadcast chip on any card names a provider — Pipeline B or the SR registry is not rendering').toBeGreaterThan(0);
+    const v = judgeStreamCards(await collectStreamCards(page), { needNames: true });
+    console.log(`F05: ${v.say}`);
+    if (v.verdict === 'skip') { test.skip(true, v.say); return; }
+    expect(v.verdict, `Broadcast chips do not name a provider — Pipeline B or the SR registry is not rendering: ${v.say}`).toBe('pass');
   });
 
   // F06 — Arbitrage Finder deployed: #field-arb is either hidden or fully rendered, and no arbitrage error was captured.
@@ -464,25 +511,20 @@ test.describe('Data-dependent — skip if no games', () => {
     }
   });
 
-  // F13 — Stream chips populated on game cards
-  // Verifies broadcast data (SR registry) is actually reaching the live DOM.
-  test('F13 — game cards have broadcast stream chips', async ({ page }) => {
+  // F13 — a card that was GIVEN a broadcast bundle draws its stream chips.
+  // Verifies broadcast data (SR registry) is actually reaching the live DOM, for the cards that carry any.
+  // BEFORE (2026-12-07): `.stream-chip` counted over the whole page once, the moment the first card appeared, and required > 0. It was red whenever no card had been given a bundle (every V2
+  // card, see the comment above collectStreamCards) or the one that had was not drawn yet, and a chip from renderRightNow's compact rows would have satisfied it. AFTER: the same judge as
+  // F05 without the name requirement, after the data-ready sentinel. Skips, with its reason printed, when no card was given a bundle; the same stated gap as F05.
+  test('F13 — a game card given a broadcast bundle draws its stream chips', async ({ page }) => {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    if (!(await cardsRendered(page))) { test.skip(true, 'No game cards — skip stream chip test'); return; }
+    await awaitReady(page, 2000);
 
-    let hasCards = false;
-    try {
-      await page.waitForSelector('.game-card', { timeout: LOAD_WAIT_MS });
-      hasCards = true;
-    } catch { /* no games */ }
-
-    if (!hasCards) {
-      test.skip(true, 'No game cards — skip stream chip test');
-      return;
-    }
-
-    const chipCount = await page.locator('.stream-chip').count();
-    expect(chipCount, 'Game cards have no broadcast chips — SR registry not rendering?')
-      .toBeGreaterThan(0);
+    const v = judgeStreamCards(await collectStreamCards(page), { needNames: false });
+    console.log(`F13: ${v.say}`);
+    if (v.verdict === 'skip') { test.skip(true, v.say); return; }
+    expect(v.verdict, `A game card given a broadcast bundle drew no chip — SR registry not rendering?: ${v.say}`).toBe('pass');
   });
 
   // F14 — The arbitrage bar counts free games when the schedule has any.
@@ -892,5 +934,121 @@ test.describe('Observation windows (no network)', () => {
     const allCalls = [...beforeThisGroup.matchAll(/assertResponsesAccounted\(/g)].length - 1; // minus the function's own declaration
     expect(allCalls, 'every call of assertResponsesAccounted is inside one of the four tests above').toBe(rows.reduce((n, r) => n + r.calls, 0));
     console.log(`S04b: ${rows.length} observing tests read (${ids.join(', ')}), each defines one WINDOW_MS, waits it and prints it; ${allCalls} calls of assertResponsesAccounted, all inside them`);
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// GROUP 6: BROADCAST CHIP ORACLE (no network)
+// F05 and F13 are only as good as the two functions they call. A judge that cannot tell a card given nothing from a card given a bundle that drew nothing would make both vacuous,
+// a collector that read the wrong selector would make them skip for ever, and a test that stopped asserting on the verdict would pass whatever the page said. S05 judges designed card
+// sets, S05b runs the collector over a real DOM and composes it with the judge, and S06 reads this file's own source for the wiring (the two tests need the live page and cannot be run
+// here). Each rule is broken on purpose in outbox/stream-chips-oracle-mutation-2026-12-07.mjs (Rule 90).
+// ══════════════════════════════════════════════════════════════════════════════
+test.describe('Broadcast chip oracle (no network)', () => {
+  const C = (mark, ...chips) => ({ mark, chips });
+  // [label, cards, needNames, verdict, a fragment the printed line must carry]. Written from the rules, not from the judge's output.
+  const CASES = [
+    ['J01 no card read at all (the caller saw one)', [], false, 'fail', 'disagree'],
+    ['J02 one card with no marker', [C('0'), C(null)], false, 'fail', '1 of 2 cards carry no data-streams marker'],
+    ['J03 a card given a bundle does not excuse two without a marker', [C(null), C(null), C('2', 'NBC')], false, 'fail', '2 of 3 cards carry no data-streams marker'],
+    ['J04 an empty marker is not a count', [C('')], false, 'fail', 'not a count, e.g. ""'],
+    ['J05 a word is not a count', [C('x')], false, 'fail', 'not a count, e.g. "x"'],
+    ['J06 a negative number is not a count', [C('-1')], false, 'fail', 'not a count, e.g. "-1"'],
+    ['J07 a fraction is not a count', [C('1.5')], false, 'fail', 'not a count, e.g. "1.5"'],
+    ['J08 every card given nothing: nothing to judge, a skip and not a pass', [C('0'), C('0'), C('0')], false, 'skip', 'none of 3 cards was given a broadcast bundle'],
+    ['J09 a card given a bundle that drew chips', [C('2', 'Peacock', 'ESPN')], false, 'pass', '1 of 1 cards were given a bundle and drew 2 chips; 0 were given none'],
+    ['J10 a card given a bundle that drew none', [C('2')], false, 'fail', '1 of 1 cards given a bundle drew no chip (data-streams 2)'],
+    ['J11 V2 cards beside one card given a bundle that drew its chips (the 2026-12-07 page)', [C('0'), C('0'), C('3', 'NBC')], false, 'pass', '1 of 3 cards were given a bundle and drew 1 chip; 2 were given none'],
+    ['J12 one good card given a bundle beside one that drew none', [C('3', 'NBC'), C('2')], false, 'fail', '1 of 2 cards given a bundle drew no chip (data-streams 2)'],
+    ['J13 the same, in the other order', [C('2'), C('3', 'NBC')], false, 'fail', '1 of 2 cards given a bundle drew no chip (data-streams 2)'],
+    ['J14 fewer chips than the bundle (a cap of 3 and an overflow badge, which is not a chip)', [C('5', 'A', 'B', 'C')], false, 'pass', 'drew 3 chips'],
+    ['J15 F13 asks for chips: an unnamed one is enough', [C('1', '')], false, 'pass', 'drew 1 chip;'],
+    ['J16 F05 asks for a name: an unnamed chip is not', [C('1', '')], true, 'fail', 'drew no chip that names a provider (data-streams 1)'],
+    ['J17 F05: one named chip among unnamed ones is enough', [C('2', '', 'ESPN')], true, 'pass', 'every card given a bundle has a named chip'],
+    ['J18 a card given nothing that drew a chip: the marker lies', [C('0', 'Peacock')], false, 'fail', 'although data-streams says they were given none'],
+    ['J19 the same liar among honest cards', [C('0'), C('0', 'Peacock'), C('2', 'NBC')], false, 'fail', '1 of 3 cards drew a chip although data-streams says they were given none'],
+    ['J20 F05: a named chip', [C('1', 'NBC')], true, 'pass', 'every card given a bundle has a named chip'],
+    ['J21 F05: one card with only unnamed chips beside one with a name', [C('1', 'NBC'), C('2', '', '')], true, 'fail', '1 of 2 cards given a bundle drew no chip that names a provider (data-streams 2)'],
+    ['J22 a missing marker is reported before anything else', [C(null), C('0', 'x')], false, 'fail', '1 of 2 cards carry no data-streams marker'],
+  ];
+
+  test('S05 — judgeStreamCards tells a card given nothing from one given a bundle that drew nothing, and a chip from a named chip', () => {
+    const wrong = [];
+    for (const [label, cards, needNames, verdict, fragment] of CASES) {
+      const got = judgeStreamCards(cards, { needNames });
+      if (got.verdict !== verdict) wrong.push(`${label}: verdict ${got.verdict}, wanted ${verdict} (${got.say})`);
+      else if (!got.say.includes(fragment)) wrong.push(`${label}: printed ${JSON.stringify(got.say)}, which lacks ${JSON.stringify(fragment)}`);
+    }
+    console.log(`S05: ${CASES.length} designed card sets judged, ${CASES.length - wrong.length} with the verdict and the printed line as written`);
+    expect(wrong, 'card sets the judge did not judge as the rules say:').toEqual([]);
+  });
+
+  // The markup is chipHTML()'s own shape (src/legacy/field.js): `>${s.name}` right after the anchor's tag, then the badge, the price span and the tooltip span.
+  const chip = (name, badge = '') => `<a class="stream-chip" data-srkey="k" href="https://example.invalid/k" target="_blank" rel="noopener"\n    >${name}${badge}<span class="chip-have"></span><span class="chip-tip"><strong>Subscription required</strong><br>tooltip text</span></a>`;
+  const card = (mark, inner) => `<div class="game-card"${mark === null ? '' : ` data-streams="${mark}"`}><div class="stream-row">${inner}<button class="cal-btn">cal</button></div></div>`;
+
+  test('S05b — collectStreamCards reads each card\'s marker and each chip\'s own name from a page, and the judge reads what it returns', async ({ page }) => {
+    await page.setContent([
+      `<div id="ambient-panel">${chip('Outside')}</div>`, // a chip on no card: never counted
+      card('0', ''),
+      card('4', `${chip('Peacock', '<span class="chip-free-badge">FREE</span>')}${chip('  ESPN ')}<span class="chip-overflow">+2</span>`),
+      card('1', '<a class="stream-chip"><span class="chip-tip">Subscription required</span></a>'), // a chip with no name, and a tooltip that is text
+      card(null, ''),
+    ].join(''));
+    const got = await collectStreamCards(page);
+    expect(got, 'one entry per card in page order: the marker as written (null when absent), the chips as their own first text, trimmed, "" when a chip has none, the overflow badge and a chip on no card not counted').toEqual([
+      { mark: '0', chips: [] },
+      { mark: '4', chips: ['Peacock', 'ESPN'] },
+      { mark: '1', chips: [''] },
+      { mark: null, chips: [] },
+    ]);
+
+    const verdictOf = async (html, needNames) => { await page.setContent(html); return judgeStreamCards(await collectStreamCards(page), { needNames }); };
+    const pages = [
+      ['a V2 card beside a card given three named chips (the 2026-12-07 page)', `${card('0', '')}${card('3', chip('NBC') + chip('Golf Chnl') + chip('Peacock'))}`, true, 'pass'],
+      ['cards that were all given nothing', `${card('0', '')}${card('0', '')}`, true, 'skip'],
+      ['a card given a bundle that drew nothing', `${card('2', '')}`, false, 'fail'],
+      ['a card whose only chip has no name: F05 fails it', `${card('1', '<a class="stream-chip"><span class="chip-tip">Subscription required</span></a>')}`, true, 'fail'],
+      ['the same page for F13, which asks only for a chip', `${card('1', '<a class="stream-chip"><span class="chip-tip">Subscription required</span></a>')}`, false, 'pass'],
+    ];
+    const wrong = [];
+    for (const [label, html, needNames, want] of pages) {
+      const v = await verdictOf(html, needNames);
+      if (v.verdict !== want) wrong.push(`${label}: ${v.verdict}, wanted ${want} (${v.say})`);
+    }
+    console.log(`S05b: collector read 4 cards (marker, named chips, an unnamed chip, no marker) and ${pages.length} pages through collector and judge, ${pages.length - wrong.length} as designed`);
+    expect(wrong, 'pages whose collected cards were not judged as designed:').toEqual([]);
+  });
+
+  test('S06 — F05 and F13 each wait for data-ready, read the cards, judge them (F05 asks for names, F13 does not), print the verdict, skip on a skip and assert on anything else', () => {
+    const src = fs.readFileSync(__filename, 'utf8');
+    const bodyOf = (id) => {
+      const from = src.indexOf(`test('${id} — `);
+      expect(from, `${id} is in this file`).toBeGreaterThanOrEqual(0);
+      const next = src.indexOf('\n  test(', from + 1); // the next test at the same indent ends this one
+      return src.slice(from, next < 0 ? src.length : next);
+    };
+    const rows = [['F05', true], ['F13', false]].map(([id, names]) => {
+      const body = bodyOf(id);
+      const ready = body.indexOf('await awaitReady(page, 2000);');
+      return {
+        id,
+        gated: body.includes('if (!(await cardsRendered(page))) { test.skip(true,'),
+        waits: ready >= 0 && ready < body.indexOf('collectStreamCards(page)'),
+        judges: body.includes(`judgeStreamCards(await collectStreamCards(page), { needNames: ${names} })`),
+        prints: body.includes('console.log(`' + id + ': ${v.say}`);'),
+        skips: body.includes("if (v.verdict === 'skip') { test.skip(true, v.say); return; }"),
+        asserts: /expect\(v\.verdict, `[^`\n]*\$\{v\.say\}`\)\.toBe\('pass'\);/.test(body),
+        calls: [...body.matchAll(/judgeStreamCards\(/g)].length,
+      };
+    });
+    const bad = rows.filter((r) => !(r.gated && r.waits && r.judges && r.prints && r.skips && r.asserts && r.calls === 1)).map((r) => `${r.id}: ${JSON.stringify(r)}`);
+    expect(bad, 'tests whose chip verdict is not read, printed, skipped on or asserted as designed').toEqual([]);
+    // a third caller of judgeStreamCards would judge cards nobody pins: add it to `rows`. Counted over the source BEFORE this group only (S05 and S05b call it too, and this test's own
+    // text names it).
+    const beforeThisGroup = src.slice(0, src.indexOf("test.describe('Broadcast chip oracle (no network)'"));
+    const allCalls = [...beforeThisGroup.matchAll(/judgeStreamCards\(/g)].length - 1; // minus the function's own declaration
+    expect(allCalls, 'every call of judgeStreamCards is inside F05 or F13').toBe(rows.reduce((n, r) => n + r.calls, 0));
+    console.log(`S06: ${rows.length} chip tests read (${rows.map((r) => r.id).join(', ')}), each gated on a card, waiting for data-ready, judging with the right needNames, printing and asserting; ${allCalls} calls of judgeStreamCards, all inside them`);
   });
 });
