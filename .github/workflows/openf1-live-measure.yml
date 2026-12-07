@@ -5,39 +5,23 @@ name: OpenF1 Live Measure
 # so an unauthenticated 401, 402 or 403 inside the window is a possible answer, and it would end the question before any session picker is written. The sandbox cannot reach the host and no
 # real session runs anywhere near a working session, so this is a runner, on a clock: five paced requests a sample (scripts/openf1-live-measure.mjs), 17 samples over the Abu Dhabi weekend.
 #
-# The 17 schedule entries are in UTC and each is placed by the session list the script carries (read from the vendor 2026-12-04). At each entry:
-#   12-04  08:52 outside-before (P1)   09:07 lead-in (P1)   09:52 running (P1)   10:37 lead-out (P1)   11:07 outside-after (P1)
-#          12:37 lead-in (P2)          13:22 running (P2)   14:07 lead-out (P2)
-#   12-05  10:07 lead-in (P3)          10:52 running (P3)   11:37 lead-out (P3)
-#          13:37 lead-in (Qualifying)  14:22 running        15:07 lead-out
-#   12-06  12:37 lead-in (Race)        13:52 running        15:07 lead-out
-# GitHub delays scheduled runs under load, so the phase is NOT taken from this table: the script classifies the moment it actually ran, and the artifact and the summary say what phase each
-# sample really landed in. Minutes are :07, :22, :37 and :52, away from the top of the hour where the delay is worst. outbox/openf1-live-measure-workflow-proof-2026-12-04.mjs reads this file
-# back and proves the table, the guard dates and the commit step (Rule 90).
-#
-# It SELF-EXPIRES: the script is given the three UTC dates and asks 0 requests on any other day, so a yearly firing of these entries (same day and month) is a no-op that commits nothing.
-# The entries themselves are removed once the samples are read (CC-CMD Section 1 names that as the unblock step).
-# Trigger: the schedule below OR workflow_dispatch (one more sample now, under the same day guard)
+# SCHEDULE REMOVED 2026-12-07. The 17 cron entries for the Abu Dhabi weekend (2026-12-04 to 2026-12-06) were removed once the samples were read, which is the unblock step Section 1 names.
+# What the weekend measured (19 samples in outbox/openf1-live-sample-*.json; `node scripts/openf1-live-measure.mjs --summarize outbox/openf1-live-sample-*.json` prints one line per request):
+#   Inside a running session, ONE sample (a dispatch, 2026-12-04 10:27Z, Practice 1, 57.6 minutes after its start): all five requests answered 401, "Live F1 session in progress. Global API access
+#   (including past sessions) is restricted to authenticated users until the session ends."
+#   Outside a session, 18 samples (1 before Practice 1, 17 after sessions): sessions, drivers and position answered 200 and race_control answered 404 "No results found."
+#   NOT measured: the 30 minutes before a session and the 30 minutes after one. All 17 scheduled runs started late. The first run of each day started at 17:28Z (12-04), 18:44Z (12-05) and 20:51Z (12-06),
+#   and the last slot of those days was 14:07Z, 15:07Z and 15:07Z, so every scheduled run started after the session it was placed for and classified itself outside-after (the script reads the clock when it runs).
+#   GitHub's scheduler is not a clock for a window this narrow. The one dispatch that landed in a window ran about a minute after it was dispatched (10:26:35Z dispatched, 10:27:38Z sampled).
+# What is left: workflow_dispatch. The script's day guard (--only-on, in the Sample step) names 2026-12-04 to 2026-12-06, so a dispatch on any other day asks 0 requests and commits nothing.
+# A window in a later season is a small build, not a switch: REFERENCE_SESSIONS in scripts/openf1-live-measure.mjs and the self-test cases that name the 2026 sessions take the vendor's list for that weekend,
+# the --only-on dates in the Sample step change to match, and the sample is dispatched by hand inside the window. Steps: docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, Section 1,
+# "The Abu Dhabi weekend's samples, read 2026-12-07".
+# outbox/openf1-live-measure-workflow-proof-2026-12-04.mjs read this file back on 2026-12-04 and proved the schedule table, the guard dates and the commit step as they were then. Its schedule checks (C1 to C4
+# and mutants W1 to W7) describe entries that no longer exist, and nothing runs it: `git grep` over .github, scripts, package.json and the three smoke files, 2026-12-07, finds it only in this comment.
+# Trigger: workflow_dispatch only (one more sample now, under the same day guard)
 
 on:
-  schedule:
-    - cron: '52 8 4 12 *'
-    - cron: '7 9 4 12 *'
-    - cron: '52 9 4 12 *'
-    - cron: '37 10 4 12 *'
-    - cron: '7 11 4 12 *'
-    - cron: '37 12 4 12 *'
-    - cron: '22 13 4 12 *'
-    - cron: '7 14 4 12 *'
-    - cron: '7 10 5 12 *'
-    - cron: '52 10 5 12 *'
-    - cron: '37 11 5 12 *'
-    - cron: '37 13 5 12 *'
-    - cron: '22 14 5 12 *'
-    - cron: '7 15 5 12 *'
-    - cron: '37 12 6 12 *'
-    - cron: '52 13 6 12 *'
-    - cron: '7 15 6 12 *'
   workflow_dispatch:
 
 permissions:
