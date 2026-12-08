@@ -1,6 +1,6 @@
 # CC-CMD 2026-12-08: The chrome inventory's comment stripper pairs a `/*` inside a `//` comment with a `*/` up to 258,734 characters later, so its counts were never the page's
 
-**Status:** IN PROGRESS 2026-12-08. Tasks 1 to 4 are built and proven; Task 5 (land it, then read the Deploy gate) is under way; Task 6 (two other gates with the same defect) is OPEN and unblocked; Task 7 is the owner's. Results are appended below when the Deploy gate has been read, not before.
+**Status:** IN PROGRESS 2026-12-08. Tasks 1 to 5 are DONE: landed as `d39eb4a`, the Deploy gate run 48139395818 concluded `success`, and the live site serves SW `2026-12-08e` (Results below). Task 6 (two other gates with the same defect) is OPEN and unblocked; Task 7 is the owner's. The Status stays IN PROGRESS until Task 6 lands.
 
 **Scope:** `jubilant-bassoon`: `scripts/check-chrome-inventory.mjs`, `docs/chrome-inventory.txt`, and this document. The proof apparatus is in `field-laboratory`'s `outbox/` (LAB-FIRST-A, direct owner order 2026-10-18): `chrome-inventory-lexer-oracle-2026-12-08.mjs`, `chrome-inventory-lexer-mutation-2026-12-08.mjs`, `chrome-inventory-old-swallow-2026-12-08.mjs` (how far the old rule reached, premise 2 below) and `chrome-inventory-new-fixtures-2026-12-08.mjs` (the four fixtures added after the first mutation run, judged by espree), each with its committed output. Not touched: the page, `src/legacy/field.js`, every other gate.
 
@@ -68,7 +68,7 @@ Declared before this change: 4 / 0 / 4 / 92 / 39 / 30 / 6 / 12 / 10 / 25 / 1 / 2
    - M17 *a template substitution is read as text*: the "templates nest" fixture read the same either way. Now a comment after the inner template inside the outer substitution.
    - M39 *a hashbang line is read as code*: no check existed. Now `#!/usr/bin/env node 'x`, where the quote is an unterminated string if the line is read as code.
    One prediction in the harness's own header was wrong, and it is left standing and corrected below it: I expected M25 (*an extra body ignores its `jsx` flag*) to survive. It did not: read without JSX, `/b>` opens a regex that never ends, so the fixture throws.
-5. **IN PROGRESS: re-baseline and land it.** `docs/chrome-inventory.txt` is raised on four lines (4→9, 0→5, 39→91, 0→5) with the reason written at the top of that file and under each line. **This is an admission, and it is flagged to the owner, not hidden in a diff.** Then: fast-forward onto `origin/main`, run the whole local gate set (`mirror-gate.mjs`, `RUNNER_TEMP=/tmp`), commit once, push to `main`, dispatch `deploy-gate.yml` (a push touching only `scripts/**` and `docs/**` may not trigger it), and read the run.
+5. **DONE: re-baseline and land it.** `docs/chrome-inventory.txt` is raised on four lines (4→9, 0→5, 39→91, 0→5) with the reason written at the top of that file and under each line. **This is an admission, and it is flagged to the owner, not hidden in a diff.** Landed as `d39eb4a` after a fast-forward onto `origin/main`, the whole local gate set (`mirror-gate.mjs` with `RUNNER_TEMP=/tmp`: 23 of 26 steps run, 23 passed) and one commit. A push touching only `scripts/` and `docs/` does not trigger `deploy-gate.yml` (its paths are `index.html`, `sw.js`, `field_utils.js`, `wrangler.jsonc`), so it was dispatched on `main` by hand and its run read (Results).
 6. **OPEN, unblocked, its own commits: the same defect in two other client gates.** Census (`grep -rIn -F '\*[\s\S]*?\*'` over `scripts/`, `smoke.js`, `field_*.js`, `.github/` and `src/legacy/`, run 2026-12-08 on `c477090`): seven lines hold the block-comment regex. Four are CSS (`styleBlockOf` in this script, `unreferenced-css-check.mjs:92`, `derive-touched-selectors.mjs:45`, `smoke.js:3263`) and are not this class, since CSS has no `//` comment. Two are in this script: the markup rule kept on purpose (`stripMarkup`) and the legacy copy inside the self-test. **One is a JavaScript reader with the defect:** `scripts/check-v2-section-labels.mjs:44` (`.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')`, over the `FIELD_V2_SOURCES` object of `field.js`, where a `// /v2/*` comment would swallow keys, and a URL would be cut). **A second has it without the regex, so the grep cannot find it and it was found by reading:** `scripts/check-js-var-tokens.mjs` (a state machine that is not regex-aware, with an `isProseLine` backstop). Each moves onto `stripJsComments`, as its own commit, with a mutation that fails first. Doing it means the scanner leaves `check-chrome-inventory.mjs` for `scripts/lib/js-comments.mjs` (there is no `scripts/lib/` here yet; the relay has the precedent), so the oracle's `--module` and the harness's anchors move with it in the same change.
 7. **THE OWNER'S, not built: should the glyphs be reduced?** The ratchet now sees 5 captioned emoji and 91 status glyphs it could not see. Whether to remove or replace them is a design decision under the unslop-ui checklist and is not made here. The ceilings sit at what is on the page, so no new one gets in unseen.
 
@@ -90,4 +90,35 @@ Declared before this change: 4 / 0 / 4 / 92 / 39 / 30 / 6 / 12 / 10 / 25 / 1 / 2
 
 ## Results
 
-*(appended after the Deploy gate has been read; until then this section is empty on purpose.)*
+**2026-12-08, Tasks 1 to 5.** Client `d39eb4a`; field-laboratory evidence `2474be32`.
+
+- **Deploy gate, `workflow_dispatch` on `main` at `d39eb4a`: run 48139395818, `success`** (job 147736567611, started 2026-12-08T19:12:57Z). Step 27, "Chrome inventory (unslop-ui checklist, ratcheted)", `success`; its own lines, copied from the job log:
+
+  ```
+  PASS  chrome inventory self-test: 0 failing
+    unslop-ui checklist, counted in index.html + 4 bundled source file(s)
+    comments removed by the scanner: 11804 (782324 characters, longest 1270)
+    ok    decorative-emoji      9  of 9
+    ok    decorative-emoji-labelled    5  of 5
+    ok    decorative-emoji-alone    4  of 4
+    ok    flag-emoji           92  of 92
+    ok    status-glyph         91  of 91
+    ok    gradient             30  of 30
+    ok    gradient-text         6  of 6
+    ok    backdrop-filter      12  of 12
+    ok    coloured-shadow      10  of 10
+    ok    keyframes            25  of 25
+    ok    icon-in-a-box         1  of 1
+    ok    emoji-announced       2  of 2
+    ok    glyph-ambiguity       1  of 1
+    ok    glyph-singleton       5  of 5
+  PASS  0 pattern(s) above their declared count
+  ```
+
+  Step 30, "Deploy to Cloudflare Workers", `success`. Step 31, "Confirm — assert the LIVE site actually serves this deploy": `✅ Deployed d39eb4a9e2fc5abf919f1f383c822bf92a0afb0c — live site confirmed serving 2026-12-08e (attempt 1)`. So `4d56897` (the NBA box score read from ESPN's summary through the relay, SW `2026-12-08e`) is live. Its own Deploy gate had been red since 16:59Z because step 27 stops everything after it; nothing about the page changed between.
+- The push-triggered `chrome inventory` workflow, run 48139331562, `success`.
+- Local gates before the push: `--self-test` 0 failing; the live run exit 0 at 9 / 5 / 4 / 92 / 91 / 30 / 6 / 12 / 10 / 25 / 1 / 2 / 1 / 5; `mirror-gate.mjs` 23 of 26 steps run, 23 passed, 0 failed (the 3 not run write to the repo or need a secret); the pre-commit hook (smoke, per-day invariants, units, ESLint on errors, uPlot CSS drift, generated-artifact check); the pre-push Rule 99 ratchet.
+- **The scanner's text on `main` is the text the harness was run against:** the harness result records script sha256 `fb06e1d5c870b685…`, and `sha256sum scripts/check-chrome-inventory.mjs` at `d39eb4a` begins `fb06e1d5c870b685`.
+- Oracle against the merged trees afterwards (two files from another session's `5676868` and `5e7bfb8` had joined the corpus): 1,367 of 1,367 texts, 96,982 comments, 0 mismatches, run uncommitted. The committed result is the one beside the harness run (1,365 of 1,365): the count moves with the repositories, as the oracle's coverage line says.
+
+**Open after this entry:** Task 6, and Task 7 (the owner's).
