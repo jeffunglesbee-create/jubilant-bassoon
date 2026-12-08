@@ -1,0 +1,120 @@
+{
+  "spec": "A761",
+  "rows": [
+    {
+      "id": "Z0",
+      "what": "control: the source as committed",
+      "expected": [],
+      "got": [],
+      "passed": 1252,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "N1",
+      "what": "the label STARTS WITH an SR name (DAZN IND would be DAZN)",
+      "expected": [
+        "A761/B1",
+        "A761/B10",
+        "A761/B11",
+        "A761/B2",
+        "A761/B8",
+        "A761/M1"
+      ],
+      "got": [
+        "A761/B1",
+        "A761/B10",
+        "A761/B11",
+        "A761/B2",
+        "A761/B8",
+        "A761/M1"
+      ],
+      "passed": 1246,
+      "failed": 6,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "N2",
+      "what": "the label CONTAINS an SR name",
+      "expected": [
+        "A761/B1",
+        "A761/B10",
+        "A761/B11",
+        "A761/B2",
+        "A761/B8",
+        "A761/M1"
+      ],
+      "got": [
+        "A761/B1",
+        "A761/B10",
+        "A761/B11",
+        "A761/B2",
+        "A761/B8",
+        "A761/M1"
+      ],
+      "passed": 1246,
+      "failed": 6,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "N3",
+      "what": "an SR name CONTAINS the label (the reverse)",
+      "expected": [
+        "A761/B2",
+        "A761/B7",
+        "A761/B8"
+      ],
+      "got": [
+        "A761/B2",
+        "A761/B7",
+        "A761/B8"
+      ],
+      "passed": 1249,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "N4",
+      "what": "a regional suffix is stripped before the lookup: (YES), IND, Deportes",
+      "expected": [
+        "A761/B1",
+        "A761/B11",
+        "A761/B2",
+        "A761/M1"
+      ],
+      "got": [
+        "A761/B1",
+        "A761/B11",
+        "A761/B2",
+        "A761/M1"
+      ],
+      "passed": 1248,
+      "failed": 4,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "N5",
+      "what": "padding around the label is tolerated (trim)",
+      "expected": [
+        "A761/B8"
+      ],
+      "got": [
+        "A761/B8"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "E1",
+      "what": "EQUIVALENT: the comparison parenthesised",
+      "expected": [],
+      "got": [],
+      "passed": 1252,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    }
+  ],
+  "anchorsOk": 6,
+  "anchorsNeeded": 6
+}

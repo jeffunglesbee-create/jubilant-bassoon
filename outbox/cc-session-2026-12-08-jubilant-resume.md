@@ -49,3 +49,23 @@ Rule 67 session document. Date 2026-12-08 (UTC, 14:08Z to the time of the last c
 - Owner decisions still waiting: Q3 of the featured CC-CMD; the NBA route's (a), (b) or (c); the CollegeFootballData.com vendor questions (Rule 45, human); the Standings `L5`; the 14-shard mutation re-record.
 
 Session doc: this file.
+
+## Part 2 (2026-12-08, 16:10Z onward): the owner's three rulings
+
+The order: "Delete the dead .65 dimming rule, go with best recommendations for nba route choice, DAZN has various regional contracts as well as the streaming service so they are not the same." Part 1 above is unchanged.
+
+| ruling | what was done | status, and the proof |
+|---|---|---|
+| Q3 (b): delete the dead dimming rule | `6d08c51d`, SW `2026-12-08d`: the rule is out of the CSS, the comment says why, A760's R and O changed | smoke 1252 passed, 0 failed; mutation `outbox/featured-dimming-removed-mutation-result-2026-12-08.txt`, 19 of 19 as declared (first run kept, and the run on the unedited page that aborts); the S08 harness lost its E3 anchor and re-ran 27 of 27. Deployed: PENDING: the deployed read (computed opacity and the line at the probe's four viewports, SW 2026-12-08d, and the deployed CSS holding the class once). The deploy gate of 6d08c51d (run 48105387405) was in_progress at 16:26Z; the poll that waits for it is armed in this session and fills this line. |
+| NBA route: best recommendation | NOT built here. field-relay-nba `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` already records "DECISION 2026-12-08: the owner chose (b)" (`c998d04`) and the build plan (`0aa16d5`), and the session that wrote them ("Next to score") was running. Messaged twice: the order matches its decision; take SW `2026-12-08e`, `d` is on main | NOTHING BUILT from this session (BUILD-ON-A). F03, F04 and F10 are as part 6 of the masked-reds CC-CMD left them until its commit 1 deploys; part 8 of that CC-CMD records the hand-off |
+| DAZN regional contracts are not the DAZN service | no code change: SR stays an exact-display-name lookup | `outbox/v2-near-name-mutation-2026-12-08.mjs`: 7 of 7 as declared on the first run and on the final tree; A761/B11 is red under 3 of 5 mutants (starts-with, contains, regional-suffix strip) |
+
+**Findings.**
+- **A check that had only ever passed.** A761/B11 asserts the near-name ruling, and no mutant of the V2 chips harness turned it red (V3 turns only B8, on case); the padding half of B8 had no mutant either. Found by reading the harness before relying on the assertion; closed by the near-name harness (N1 to N5), whose declared sets came from the lookup's text, SR's key order and the case labels before the first run.
+- **An inherited claim was stale.** This session's own record said the NBA choice was "the owner's, still open" (read 14:08Z, part 6 of the masked-reds CC-CMD). The relay CC-CMD recorded the choice at 14:55Z and a build plan at 16:05Z, written by another running session. The owner's new order named no repo, so the Status and DECISION entries of the CC-CMD it points to were read before anything was built, and nothing was. Task #57's subject ("(b) is not approved") was wrong and is corrected.
+- **Two harnesses anchored on the deleted rule** (the S08 viewport harness, through E3 and W1's wrapper text; the Q1 A760 harness, through its wrapper). Found by grep before the edit. The first is fixed and re-run; the second aborts on its first anchor by design.
+- **The sync guard fired on my own earlier sync** (the field.js comment added, synced, then dropped, leaving index.html's script block different from both field.js and the last commit). Fixed by restoring index.html and re-applying the CSS edit; no bypass. The comment was dropped so the window keeps ONE deploy-triggering commit and one SW bump; the ruling lives in the harness, the existing B11 and the docs.
+
+**Not covered (Rule 91).** The NBA build (not mine); the look at any viewport other than the four of the deployed probe, in one reading each; the four body modes (wc, pickem, stats, tennis); a card that has not played the entrance animation (it can no longer show `.65`: nothing sets it).
+
+Session doc: this file.

@@ -1,0 +1,24 @@
+spec A761 (near names are not the SR entry: exact display name only)
+Z0  AS-DECLARED failed= 0  control: the source as committed
+      declared: []
+      observed: []
+N1  AS-DECLARED failed= 6  the label STARTS WITH an SR name (DAZN IND would be DAZN)
+      declared: [B1, B10, B11, B2, B8, M1]
+      observed: [B1, B10, B11, B2, B8, M1]
+N2  AS-DECLARED failed= 6  the label CONTAINS an SR name
+      declared: [B1, B10, B11, B2, B8, M1]
+      observed: [B1, B10, B11, B2, B8, M1]
+N3  AS-DECLARED failed= 3  an SR name CONTAINS the label (the reverse)
+      declared: [B2, B7, B8]
+      observed: [B2, B7, B8]
+N4  AS-DECLARED failed= 4  a regional suffix is stripped before the lookup: (YES), IND, Deportes
+      declared: [B1, B11, B2, M1]
+      observed: [B1, B11, B2, M1]
+N5  AS-DECLARED failed= 1  padding around the label is tolerated (trim)
+      declared: [B8]
+      observed: [B8]
+E1  AS-DECLARED failed= 0  EQUIVALENT: the comparison parenthesised
+      declared: []
+      observed: []
+
+coverage: 7 of 7 runs (5 mutants that must turn rows red, 1 equivalent survivor declared, 1 control); anchors unique and applied: 6 of 6 (the control has none); 7 of 7 behaved exactly as declared; B11 turned red by 3 mutants

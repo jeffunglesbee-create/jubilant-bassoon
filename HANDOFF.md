@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-08 (ET, part 6) — the owner's three rulings: the dead featured-card dimming rule is deleted, the NBA route is (b) and stays with the relay CC-CMD's session, DAZN regional names are not the DAZN entry
+
+`SW_VERSION` 2026-12-08d (was 2026-12-08c). Session doc: outbox/cc-session-2026-12-08-jubilant-resume.md (Part 2). CC-CMDs: `docs/CC-CMD-2026-12-07-featured-card-drama-line.md` (Q3 BUILT), `docs/CC-CMD-2026-12-07-v2-cards-broadcast-chips.md` (near names RULED), `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` (part 8). Relay: field-relay-nba `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` (DECISION and PLAN entries).
+
+- **Result:** (1) `6d08c51d` deleted `.game-card.rn-featured{opacity:.65}` (it never applied: the entrance animation's fill beats it); the look is unchanged. A760: R wants the line rule alone in its block, O wants the class once. Mutation 19 of 19 as declared; the S08 harness 27 of 27. Deployed: PENDING: the deployed read (computed opacity and the line at the probe's four viewports, SW 2026-12-08d, and the deployed CSS holding the class once). The deploy gate of 6d08c51d (run 48105387405) was in_progress at 16:26Z; the poll that waits for it is armed in this session and fills this line. (2) NBA route: the owner's "best recommendation" is (b), which the relay CC-CMD already records as chosen with a build plan, owned by the running session "Next to score"; NOT built from here, that session was messaged (SW `2026-12-08e` is its). (3) DAZN: no code; `outbox/v2-near-name-mutation-2026-12-08.mjs` 7 of 7, so A761/B11 is now proven red under a fuzzy lookup (it had only ever passed).
+- **Changed:** `index.html` (CSS), `smoke.js` (A760), `sw.js`, `src/legacy/field.js` (SW line only), outbox harnesses and results, three CC-CMDs, this file and the session doc.
+- **Integration status:** Q3 VERIFIED under smoke and mutation; the deployed read is in the first bullet. NBA: STAGED in the relay CC-CMD with its own unblock criteria; nothing of mine.
+- **Not shown:** the NBA build; any viewport beyond the probe's four; the four body modes.
+- **Next:** the owner's remaining: the golf allowance (part 5 above), the relay CC-CMD's stint figure (recommendation: do not show it), the Standings `L5`, the CollegeFootballData.com vendor questions (Rule 45), the 14-shard mutation re-record. Mine: nothing pending.
+
 ## 2026-12-08 (ET, part 5) — Layer 3 probe B and probe C read against the page and the relay's source: the D3 toggle click was blocked by the first-visit dialog, the relay's contract file was missing both documented 404s (written, both copies identical), and a third-party golf 429 has no table entry
 
 `SW_VERSION` unchanged (2026-12-08c). Session doc: outbox/cc-session-2026-12-08-layer3-probe-bc-contracts.md. CC-CMD: `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` ("Status addendum 2026-12-08, part 7", Status paragraph updated). Relay: field-relay-nba `CONTRACTS.md` (find the commit with `git -C ../field-relay-nba log --format=%h -1 --grep='UserDO routes corrected from the source'`).
