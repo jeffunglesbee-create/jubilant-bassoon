@@ -1,0 +1,51 @@
+read at: 2026-12-08T15:48:24Z; the summary job's log was fetched at 2026-12-08T15:48Z
+what this is: the Desktop Safari audit's own "summary" job, in the audit run that the push of the step itself started, in which one leg was never given a runner
+run: 48086005370 "Desktop Safari Viewport Audit", event push, head c107f6617385e6b9251fd49748f8bdc3c4d0d7b7, created 2026-12-08T14:49:28Z, status completed, conclusion failure, updated 2026-12-08T15:47:04Z, run_attempt 1
+ccf52f7cc (the commit that changed the summary job) is an ancestor of this head: yes, by git merge-base --is-ancestor
+jobs (id, name, runner, started, completed, conclusion, steps), from gh api .../actions/runs/48086005370/jobs (a queued job's started_at is its queue time):
+  147546546838 desktop-safari (D1, Laptop ESSENTIALS) | runner "" | 2026-12-08T14:49:28Z | 2026-12-08T15:46:57Z | cancelled | 0 steps
+  147546547851 desktop-safari (D3, Desktop ESSENTIALS) | runner "GitHub Actions 1000055743" | 2026-12-08T15:30:39Z | 2026-12-08T15:34:13Z | success | 15 steps
+  147588457682 summary | runner "GitHub Actions 1000055837" | 2026-12-08T15:46:59Z | 2026-12-08T15:47:03Z | success | 3 steps
+the D1 leg waited 3449s (57m29s) from the run's start to the job's completion, and never had a runner. Its check-run annotations (gh api jeffunglesbee-create/jubilant-bassoon check-runs/147546546838/annotations; level | message):
+  failure | The job was not acquired by Runner of type hosted even after multiple attempts
+  notice | Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+  notice | Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+read command: gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/147588457682/logs
+kept: the GITHUB_TOKEN Permissions block and the step's own output, verbatim with timestamps. Omitted: runner set-up, the download-artifact step, and the script text the step echoes
+
+== run 48086005370, job 147588457682 (summary)
+2026-12-08T15:46:59.7348127Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T15:46:59.7349965Z Actions: read
+2026-12-08T15:46:59.7350525Z Metadata: read
+2026-12-08T15:46:59.7351058Z ##[endgroup]
+[...runner set-up and the step's own script text omitted...]
+2026-12-08T15:47:00.8786548Z # Desktop Safari Viewport Audit Results
+2026-12-08T15:47:00.8814448Z Timestamp: 2026-12-08T15:47:00Z
+2026-12-08T15:47:00.8814925Z 
+2026-12-08T15:47:01.4742228Z ---
+2026-12-08T15:47:01.4828728Z D1 — Laptop ESSENTIALS: NOT RUN — the job was cancelled with no runner and 0 steps, so no assertion was made at this viewport
+2026-12-08T15:47:01.4847154Z ##[warning]D1 — Laptop ESSENTIALS: NOT RUN — the job was cancelled with no runner and 0 steps, so no assertion was made at this viewport
+2026-12-08T15:47:01.4855286Z ---
+2026-12-08T15:47:01.4856075Z D3 — Desktop ESSENTIALS: 13/13 passed
+2026-12-08T15:47:01.4856871Z ---
+2026-12-08T15:47:01.4858184Z legs listed by the jobs API: 2; asserted: 1; not run: 1; ran without results: 0; asserted nothing: 0; results unreadable: 0
+
+annotations of the summary job (gh api jeffunglesbee-create/jubilant-bassoon check-runs/147588457682/annotations; level | title | first words of the message):
+  warning | (no title) | Node.js 20 is deprecated. The following actions target Node.js 20 but are being 
+  warning | Safari audit leg D1 has no result | D1 — Laptop ESSENTIALS: NOT RUN — the job was cancelled with no runner and 0 ste
+the run's conclusion is failure (a cancelled leg turns the run red) and the summary job's is success: the step names the leg and warns, and does not change the run's result
+
+the check that decides the verdict below (counts must read 1, 1, 1, 1, 0, 2, 0), broken on purpose on copies of the log before it was trusted:
+  red    the denominator altered to asserted: 2; not run: 0: denominator 0, D1 NOT RUN line 1, D3 passed line 1, D1 warning line 1, emitted failure lines 0, token lines 2, Contents lines 0
+  red    the D1 NOT RUN line deleted: denominator 1, D1 NOT RUN line 0, D3 passed line 1, D1 warning line 1, emitted failure lines 0, token lines 2, Contents lines 0
+  red    the D3 passed line deleted: denominator 1, D1 NOT RUN line 1, D3 passed line 0, D1 warning line 1, emitted failure lines 0, token lines 2, Contents lines 0
+  red    an emitted LEG NOT FINISHED line appended: denominator 1, D1 NOT RUN line 1, D3 passed line 1, D1 warning line 1, emitted failure lines 1, token lines 2, Contents lines 0
+  red    a Contents permission in the token block: denominator 1, D1 NOT RUN line 1, D3 passed line 1, D1 warning line 1, emitted failure lines 0, token lines 1, Contents lines 1
+mutated copies: 5 of 5 red as declared
+the check on the saved log: denominator 1, D1 NOT RUN line 1, D3 passed line 1, D1 warning line 1, emitted failure lines 0, token lines 2, Contents lines 0
+coverage: 1 summary job read, in 1 audit run; 2 of 2 legs listed: 1 asserted (D3, 13 of 13), 1 not run (D1). With the two reads in outbox/safari-summary-audit-own-read-2026-12-08.txt that is 3 of the audit runs whose head has ccf52f7cc as an ancestor; the fourth listed there (48088295582) still had D1 queued at 15:47Z
+not shown by this read (each is a limit, not a pass):
+  1. Why this leg was never given a runner. It waited 3449s here; nine of the census's twelve legs ended at 15 min 01 s, one after the pin at 29 min 37 s. No timer is established.
+  2. A leg that ran without a results file, ran and asserted nothing, or had an unreadable results file, inside an audit run: not seen. The probe shows the first on a runner (outbox/safari-summary-live-probe-2026-12-08.txt); the other two only the harness shows.
+  3. The Chrome audit. Not covered.
+RESULT: PASS (the audit's own summary job, token actions: read and metadata: read only, named the unacquired leg NOT RUN, raised its warning, printed asserted: 1; not run: 1, and left the run's conclusion alone; the check is red on 5 of 5 mutated copies)
