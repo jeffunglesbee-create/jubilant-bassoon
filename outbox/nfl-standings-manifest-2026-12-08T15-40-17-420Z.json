@@ -1,0 +1,40 @@
+{
+  "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt=1",
+  "ts": "2026-12-08T15-40-17-420Z",
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "pageErrors": [],
+  "espnRequests": [
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/espn-standings/basketball/nba/standings?limit=100&seasontype=2",
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/nhl/v1/standings/now",
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/squiggle?q=standings;year=2026",
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/mlb-stats/standings?leagueId=103,104&season=2026&standingsTypes=regularSeason&fields=records,teamRec",
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playo"
+  ],
+  "swVersion": "2026-12-08c",
+  "diag": {
+    "standingsBtnCount": 17,
+    "standingsBtnSports": [
+      "EFL Championship",
+      "UEFA Champions League"
+    ],
+    "cardSports": [
+      "NHL",
+      "NBA",
+      "EFL Championship",
+      "UEFA Champions League",
+      "Golf"
+    ]
+  },
+  "nflStandingsBtnFound": false,
+  "standingsWorks": false,
+  "note": "no standings-btn for sport 'NFL' on the slate this run"
+}
