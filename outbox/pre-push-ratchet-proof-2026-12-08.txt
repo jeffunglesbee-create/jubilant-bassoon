@@ -1,0 +1,44 @@
+# pre-push ratchet proof, 2026-12-08T15:00:03.384Z. Client clone at cf9e3e10 (this repo's HEAD), relay clone at 63b4667, every scenario a real `git push` to a bare repository.
+
+## control: the hook as committed
+S1  AS-DECLARED  exit=0  ref CREATED  pre-push: Rule 99 ratchet, client /tmp/prepush-BoAcfx/jubilant-bassoon, relay /tmp/prepush-BoAcfx/jubilant-bassoon/../field-relay-nba at 63b4667 | ratchet OK: no op in jubilant-bassoon, field-relay-nba rose above docs/absence-collapse-baseline.json + ../field-
+S2  AS-DECLARED  exit=1  ref absent  pre-push: Rule 99 ratchet, client /tmp/prepush-BoAcfx/jubilant-bassoon, relay /tmp/prepush-BoAcfx/jubilant-bassoon/../field-relay-nba at 63b4667 | RATCHET FAILED: jubilant-bassoon flagged [|| []] 14 > baseline 13. New site(s): | pre-push: BLOCKED, the ratchet 
+S3  AS-DECLARED  exit=1  ref absent  pre-push: REFUSED. The Rule 99 ratchet reads the relay checkout, and /tmp/prepush-BoAcfx/jubilant-bassoon/../field-relay-nba is not one. | pre-push: a check that could not run is not a pass. Put a field-relay-nba checkout there, or bypass on purpose: git push 
+S4  AS-DECLARED  exit=1  ref absent  pre-push: Rule 99 ratchet, client /tmp/prepush-BoAcfx/jubilant-bassoon, relay /tmp/prepush-BoAcfx/jubilant-bassoon/../field-relay-nba at 63b4667 | RATCHET NOT EVALUATED: a --require missed, so a low count here could be a matcher | pre-push: BLOCKED, the ratche
+S5  AS-DECLARED  exit=0  ref CREATED  pre-push: Rule 99 ratchet, client /tmp/prepush-BoAcfx/jubilant-bassoon, relay /tmp/prepush-BoAcfx/jubilant-bassoon/../field-relay-nba at 63b4667 | ratchet OK: no op in jubilant-bassoon, field-relay-nba rose above docs/absence-collapse-baseline.json + ../field-
+S6  AS-DECLARED  exit=0  ref CREATED  pre-push: Rule 99 ratchet, client /tmp/prepush-BoAcfx/jubilant-bassoon, relay /tmp/prepush-BoAcfx/jubilant-bassoon/../field-relay-nba at 63b4667 | ratchet OK: no op in jubilant-bassoon, field-relay-nba rose above docs/absence-collapse-baseline.json + ../field-
+
+## mutants of the hook
+H1   AS-DECLARED  the relay root dropped from the invocation
+      declared red: [S1, S2, S5, S6]   observed red: [S1, S2, S5, S6]
+H2   AS-DECLARED  --require=field-relay-nba/src/index.js dropped
+      declared red: [S1, S2, S5, S6]   observed red: [S1, S2, S5, S6]
+H3   AS-DECLARED  the exit status swallowed
+      declared red: [S2, S4]   observed red: [S2, S4]
+H4   AS-DECLARED  the relay baseline dropped
+      declared red: [S1, S5, S6]   observed red: [S1, S5, S6]
+H5   AS-DECLARED  the invocation's relay path pointed at ../field-relay-nbx
+      declared red: [S1, S2, S5, S6]   observed red: [S1, S2, S5, S6]
+H6   AS-DECLARED  the refusal exits 0
+      declared red: [S3]   observed red: [S3]
+H7   AS-DECLARED  the refusal does not name the path
+      declared red: [S3]   observed red: [S3]
+H8   AS-DECLARED  the relay-checkout test removed
+      declared red: [S3]   observed red: [S3]
+H9   AS-DECLARED  the ratchet never runs
+      declared red: [S2, S4]   observed red: [S2, S4]
+H10  AS-DECLARED  the NOTE ignores a dirty tree
+      declared red: [S5]   observed red: [S5]
+H11  AS-DECLARED  the NOTE ignores a pushed ref that is not HEAD
+      declared red: [S6]   observed red: [S6]
+E1   AS-DECLARED  EQUIVALENT: `cd "$REPO" || exit 1` without the exit  [equivalent mutant: survives by design]
+      declared red: []   observed red: []
+
+## the bare repository after the control run (refs/heads/control-*)
+  refs/heads/control-s1 cf9e3e1
+  refs/heads/control-s5 cf9e3e1
+  refs/heads/control-s6 95f316b
+
+coverage: 4 of 4 scenarios as declared (S1 to S4, the CC-CMD's); 6 of 6 including the hook's own NOTE (S5, S6)
+coverage: 12 of 12 mutants as declared (0 not applied); 11 of 11 non-equivalent mutants turned exactly their declared scenarios red; 1 equivalent survivor declared
+NOT covered: a relay checkout at another commit than its origin/main; a push from a machine whose relay checkout is dirty; Windows; the hook run by a tool other than git (no stdin).
