@@ -232,3 +232,53 @@ The same job also shows, for the first time on a deployed page, the path that "N
 ### Residuals and owner decisions
 
 Stint figure display (recommendation: do not show it). Lineup Edge revival (needs the provider's GOAT tier and a V2 id path). The chrome inventory's raised ceilings (5 captioned emoji, 91 status glyphs). Whether the pre-push hook should ignore what git ignores. V2 broadcast chips Q1 and the two featured-card questions stay held.
+
+## Part 4 (2026-12-08, 23:00Z to about 00:05Z): the chrome inventory's scanner is a shared module and two more gates read through it (Task 6: `3a73fa6`, `bd5db43`, `de5e71f`); the repaired var() gate's one finding is a chart that draws black, filed as its own CC-CMD
+
+### Result
+
+1. **Task 6 of `docs/CC-CMD-2026-12-08-chrome-inventory-comment-scanner.md` is done**, in three commits of one concern each, the mutation rows written and run red against the old code before any gate changed. `3a73fa6` moves the lexing scanner to `scripts/lib/js-comments.mjs` (the laboratory's oracle: 1,380 of 1,380 texts, 0 mismatches; its harness: 52 of 52 as declared, now over two targets). `bd5db43` puts `check-v2-section-labels.mjs` on it: before, L6 (comments the block already allows) was a FALSE ALARM and L7 (an unterminated string) NOT CAUGHT; after, 7 of 7, and the gate's output on today's tree is the same 482 bytes. `de5e71f` puts `check-js-var-tokens.mjs` on it and retires its line-start prose filter: before, J1, J5, J6 and J7 NOT CAUGHT and J2 a FALSE ALARM; after, 7 of 7. Its harness is a step of `token-resolution-probe.yml`; on a runner (run 48187740522) that step is `success` and the gate step fails only on the one real finding.
+2. **That finding is more than it looks.** The gate exits 1 on `--c-live` at `field.js:28941` (`colors: ['var(--c-live)']`, the win-probability trend chart). Measured: a canvas does not resolve `var()`, so both `fieldChart` callers draw black, the EPA chart's `var(--c-nba,#f97316)` included, although `--c-nba` is defined: 606 of 606 opaque pixels (0,0,0) in Chromium 157 with uPlot 1.6.32, against a literal-colour control that reads (249,115,22). Filed as `docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md`. It honours the 2026-08-09 audit's ruling (`outbox/cc-session-2026-08-09-phantom-css-token-audit.md`, Task 2 stop-list) that `--c-live` is not repointed at `--live`.
+3. **The same old state machine is in `smoke.js` twice** (`blankComments` at `:8357`, `blank` at `:8540`, identical bodies, both over the whole page). Task 8 of the chrome CC-CMD, measure first.
+
+### HEAD progression and smoke (client main, UTC)
+
+| commit | UTC | what |
+|---|---|---|
+| `400f9be` | 22:59 | start of this part (a bot commit) |
+| `3a73fa6` | 23:11 | the scanner moves to `scripts/lib/js-comments.mjs`; `chrome-inventory.yml` now also triggers on it |
+| `bd5db43` | 23:25 | `check-v2-section-labels.mjs` on the scanner; harness rows L6, L7 |
+| `de5e71f` | 23:31 | `check-js-var-tokens.mjs` on the scanner; new `mutate-js-var-tokens.mjs`; one workflow step |
+
+Smoke: 1291 passed, 0 failed before and after (`node smoke.js index.html`, 3 s, read at `de5e71f`); no page, `sw.js`, `smoke.js` or test file changed in this part (`git diff --stat 400f9be..de5e71f`: 10 files, all under `scripts/`, `.github/workflows/`, `docs/chrome-inventory.txt` and the bot's current-state file). SW_VERSION not touched (2026-12-08g stands).
+
+### Verified, and what stays STAGED (Rule 74)
+
+- **VERIFIED:** the three gates' outputs on today's tree (above); the harnesses 7 of 7 each; the consumers of the v2 gate re-run (`mutate-past-date-cups.mjs` 15 of 15, `mutate-relay-date-sections.mjs` 4 of 4); the local mirror of the deploy gate (23 of 26 steps run, 23 of 23 passing after one re-run of a step my mirror's own clone target had broken); the new harness step on a runner (run 48187740522). Workflows on `bd5db43`: Smoke Test + Live Verify 48187084288, Desktop Chrome 48187084170, Desktop Safari 48187084276, all `success`. On `de5e71f`: Smoke Test + Live Verify 48187659956, Desktop Chrome 48187659871, Desktop Safari 48187659872, all `success`.
+- **STAGED, the v2 labels gate and its harness on a runner.** Blocked by: they run only in `deploy-gate.yml` (one step runs `check-v2-section-labels.mjs` then `mutate-v2-section-labels.mjs`), whose paths a scripts-only push does not match. Unblocked when: a push touching `index.html`, `sw.js`, `field_utils.js` or `wrangler.jsonc` (the chart CC-CMD's Task 1 push is one). Verify: `gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/runs/<id>/jobs --jq '.jobs[].steps[] | select(.name|test("section label")) | [.name,.conclusion]|@tsv'`.
+- **STAGED, `check-js-var-tokens` exiting 0.** Blocked by: `--c-live` (chart CC-CMD Task 1(c)). Unblocked when that lands. Verify: `node scripts/check-js-var-tokens.mjs; echo $?` prints `0` and no `UNRESOLVABLE, no fallback (fatal)` line.
+
+### Corrections to my own earlier statements (Rule 100)
+
+1. The laboratory's running note gave a cause for the misread at lines 1337 and 6010 that I had not measured. The phase diagnostic (`chrome-inventory-task6-phase-2026-12-08.{mjs,txt}`) measured it: the apostrophe in `/'/g` at `field.js:883` opens a "string" and the old machine stays out of phase for 1,829 of 43,430 lines in 22 stretches. The note's row was rewritten to that and committed (`bbe9da3e`).
+2. The local mirror of the deploy gate printed one failed step (the Rule 99 ratchet, exit 128). It was my mirror's own clone target (`/tmp/field-relay-nba`, left by an earlier run), not the tree: that step's own commands with a fresh `RUNNER_TEMP` printed `ratchet OK`.
+3. The chart probe's first run read 0 opaque pixels in all four rows, the literal-colour control included, because uPlot draws in a microtask after construction. The control showed the instrument void before any row was read; the read now waits.
+
+### Not verified and not determined (each with the command that would answer)
+
+- Whether WebKit and Firefox also ignore a `var()` canvas stroke (expected from the canvas specification, not measured): the `engine-probes.yml` workflow can carry a stroke check.
+- Whether the served page carries `colors: ['var(--c-live)']` (the sandbox's proxy refuses `workers.dev`: `CONNECT tunnel failed, response 403`): chart CC-CMD Task 0, from a runner.
+- How the black line looks on the product's card: unmeasured.
+- Which `smoke.js` assertions would change if its two copies of the old machine moved onto the lexer: Task 8.0, `node smoke.js index.html` in a copy.
+- Whether `require()` of the ESM lib works for `smoke.js` on CI's Node 22 and prints a warning: unmeasured (local 22.23.5).
+
+### Integration state (Rule 65)
+
+1. **Relay contract:** none touched.
+2. **Client consumers of `scripts/lib/js-comments.mjs`:** `check-chrome-inventory.mjs`, `check-v2-section-labels.mjs`, `check-js-var-tokens.mjs`, `mutate-js-var-tokens.mjs`, and, from field-laboratory, the oracle and harness by path.
+3. **Status:** VERIFIED locally and, for the var-tokens harness, on a runner; the v2 harness on a runner is STAGED (above).
+4. **Known mismatches:** the comment above `smoke.js`'s FA block still names `scripts/check-js-var-tokens.mjs` as the source of the state machine it copies; no longer true after `de5e71f`.
+
+### Residuals and owner decisions
+
+The colour of the win-probability line, if not the default ink (chart CC-CMD Task 3; recommendation: none until a token with that meaning exists). The earlier owner decisions of Part 3 stand: the stint figure, Lineup Edge, the 57 glyphs behind the raised ceilings, the pre-push hook and gitignored files, V2 broadcast chips Q1 and the two featured-card questions.
