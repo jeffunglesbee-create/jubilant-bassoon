@@ -1,0 +1,256 @@
+{
+  "spec": "A760",
+  "rows": [
+    {
+      "id": "Z0",
+      "what": "control: the source as committed",
+      "expected": [],
+      "got": [],
+      "passed": 1252,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z1",
+      "what": "the pre-change source: the two rules unscoped, at every viewport",
+      "expected": [
+        "A760",
+        "A760/E",
+        "A760/R"
+      ],
+      "got": [
+        "A760",
+        "A760/E",
+        "A760/R"
+      ],
+      "passed": 1249,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z2",
+      "what": "the block opens with `@media all`: scoped to nothing in particular",
+      "expected": [
+        "A760/E"
+      ],
+      "got": [
+        "A760/E"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z3",
+      "what": "portrait window widened: max-width 600px to 700px",
+      "expected": [
+        "A760/E"
+      ],
+      "got": [
+        "A760/E"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z4",
+      "what": "landscape window widened: max-width 819px to 899px",
+      "expected": [
+        "A760/E"
+      ],
+      "got": [
+        "A760/E"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z5",
+      "what": "the landscape window is dropped from the block (portrait only)",
+      "expected": [
+        "A760/E"
+      ],
+      "got": [
+        "A760/E"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z6",
+      "what": "a third window is added to the block (min-width 820px)",
+      "expected": [
+        "A760/E"
+      ],
+      "got": [
+        "A760/E"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z7",
+      "what": "Right Now's portrait window moves (max-width 600px to 640px): the featured block no longer matches it",
+      "expected": [
+        "A760/E"
+      ],
+      "got": [
+        "A760/E"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z8",
+      "what": "Right Now stops being displayed in landscape 700 to 819px (display:none)",
+      "expected": [
+        "A760",
+        "A760/E",
+        "A760/W"
+      ],
+      "got": [
+        "A760",
+        "A760/E",
+        "A760/W"
+      ],
+      "passed": 1249,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z9",
+      "what": "the opacity rule is removed from the block",
+      "expected": [
+        "A760",
+        "A760/E",
+        "A760/O",
+        "A760/R"
+      ],
+      "got": [
+        "A760",
+        "A760/E",
+        "A760/O",
+        "A760/R"
+      ],
+      "passed": 1248,
+      "failed": 4,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z10",
+      "what": "the drama-line rule is removed from the block",
+      "expected": [
+        "A760",
+        "A760/E",
+        "A760/O",
+        "A760/R"
+      ],
+      "got": [
+        "A760",
+        "A760/E",
+        "A760/O",
+        "A760/R"
+      ],
+      "passed": 1248,
+      "failed": 4,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z11",
+      "what": "the opacity value changes (.65 to .5)",
+      "expected": [
+        "A760",
+        "A760/E",
+        "A760/R"
+      ],
+      "got": [
+        "A760",
+        "A760/E",
+        "A760/R"
+      ],
+      "passed": 1249,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z12",
+      "what": "the opacity rule moves out of the block (one rule scoped, one not)",
+      "expected": [
+        "A760",
+        "A760/E",
+        "A760/R"
+      ],
+      "got": [
+        "A760",
+        "A760/E",
+        "A760/R"
+      ],
+      "passed": 1249,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z13",
+      "what": "a third `.rn-featured` rule is added outside the block",
+      "expected": [
+        "A760",
+        "A760/O"
+      ],
+      "got": [
+        "A760",
+        "A760/O"
+      ],
+      "passed": 1250,
+      "failed": 2,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z14",
+      "what": "a second <style> block is added: the rules are no longer read from one sheet",
+      "expected": [
+        "A760",
+        "A760/E",
+        "A760/O",
+        "A760/R",
+        "A760/S",
+        "A760/W"
+      ],
+      "got": [
+        "A760",
+        "A760/E",
+        "A760/O",
+        "A760/R",
+        "A760/S",
+        "A760/W"
+      ],
+      "passed": 1246,
+      "failed": 6,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z15",
+      "what": "EQUIVALENT: the block's window list in other case and spacing",
+      "expected": [],
+      "got": [],
+      "passed": 1252,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "Z16",
+      "what": "EQUIVALENT: the block's two windows in the other order",
+      "expected": [],
+      "got": [],
+      "passed": 1252,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    }
+  ],
+  "anchorsOk": 16,
+  "anchorsNeeded": 16
+}
