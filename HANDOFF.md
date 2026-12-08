@@ -1,5 +1,16 @@
 # FIELD HANDOFF
 
+## 2026-12-08 (ET) — a push's own Layer 3 went red in an NBA window, once, on the held scoreboard route's 403; TASK 0 of that route's CC-CMD is run and its choice waits for the owner
+
+`SW_VERSION` unchanged (2026-12-07c). Session doc: outbox/cc-session-2026-12-08-venue-line-wait.md. CC-CMDs: field-relay-nba `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` (addendum "TASK 0 run", `900e71c`) and `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` ("Status addendum 2026-12-08, part 5").
+
+- **Result:** push run 47973542600 (head `ad622a1`) concluded `failure`. Its Layer 3 job 147167812865 (02:52:26Z to 02:54:52Z, three NBA games live) read 35 passed, 2 failed (F03 and F10), 4 skipped. Each failure has the single entry `403 .../nba/liveData/scoreboard/todaysScoreboard_00.json`, and `gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/147167812865/logs | grep -a -c todaysScoreboard_00.json` prints 8. P3-02 waited 296 ms and L2-03 179 ms and passed. By elimination the asker is the un-gated `fetchNBAScoreboard()` (`src/legacy/field.js` line 36838 at `ad622a1`). The 02:25Z push run 47969794732, also with games live, was green, so the request is not made on every load.
+- **TASK 0 of the relay CC-CMD** (supersedes "TASK 0 there is read-only and unrun" in part 7 below): (1) held: under a 403 scoreboard a live game's evaluation makes 0 CDN box-score and 0 CDN play-by-play requests, shown with positive controls and 11 mutants (field-laboratory `aff2072e`); (2) held: the relay's `/espn-summary` route served per-player lines for a live game (12,026 of 396,922 bytes read); (3) refuted: that route exists and three client functions already read it; (4) refuted for 1 of the 5 other readers (`field-data.yml` reads `/v2/games`), the other 4 meet the 403.
+- **Changed:** docs only in this repo (this entry and part 5 of the masked-reds CC-CMD). Elsewhere: field-relay-nba `900e71c` (docs) and field-laboratory `aff2072e` (outbox proof). No code changed in any repo.
+- **Integration status:** VERIFIED for the measurements, each with its command in the CC-CMD entries. No relay contract is involved.
+- **Not shown:** which page action evaluates a live or final NBA card inside a Layer 3 load; whether a push with no game live is green (the push that carries this entry is that control; its result is appended to part 5 by the armed follow-up `trig_01XDS7CyYEgi3vWEkhw6JZcZ`).
+- **Next:** the owner's choice among (a), (b) and (c) for the NBA CDN readers; my recommendation is (c). Until it is made, a Layer 3 job or engine run made while an NBA game is final or live can be red on F03 or F10 for the same 403.
+
 ## 2026-12-07 (ET, part 7) — Task 12 is built and closed: the venue-line wait was proven on the deployed page and under mutation; the engine's re-run on it reads 22 of 28, and the six misses are the held NBA scoreboard route's 403 turning F03 red on a live NBA evening
 
 `SW_VERSION` unchanged (2026-12-07c). Session doc: outbox/cc-session-2026-12-08-venue-line-wait.md. CC-CMDs: `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` ("Status addendum 2026-12-08, part 4", Status line updated) and field-relay-nba `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` (addendum 2026-12-08, `9f2c29d`).
