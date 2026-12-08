@@ -1,0 +1,68 @@
+read at: 2026-12-08T15:41:53Z; the summary job's log was fetched at 2026-12-08T15:40Z
+what this is: the Desktop Safari audit's own "summary" job, in two audit runs of their own (the second block below), with the step of commit ccf52f7cc and the job's own declared token (actions: read only)
+run: 48088965361 "Desktop Safari Viewport Audit", event push, head 957624e8fdcc4abb310430863b93b8fee283fbe3, created 2026-12-08T15:04:08Z, status completed, conclusion success, updated 2026-12-08T15:37:29Z, run_attempt 1
+head commit message (first line): ci: the V2 streams census (Task 0 and Task 1 of the broadcast-chips CC-CMD), run on a runner because the sandbox cannot reach the relay
+ccf52f7cc (the commit that changed the summary job) is an ancestor of this head: yes, by git merge-base --is-ancestor
+jobs (id, name, runner, started, completed, conclusion, steps), from gh api .../actions/runs/48088965361/jobs:
+  147557044409 desktop-safari (D3, Desktop ESSENTIALS) | GitHub Actions 1000055756 | 2026-12-08T15:33:41Z | 2026-12-08T15:36:00Z | success | 15 steps
+  147557044997 desktop-safari (D1, Laptop ESSENTIALS) | GitHub Actions 1000055763 | 2026-12-08T15:34:18Z | 2026-12-08T15:36:23Z | success | 15 steps
+  147580771824 summary | GitHub Actions 1000055782 | 2026-12-08T15:37:24Z | 2026-12-08T15:37:28Z | success | 4 steps
+artifacts of the run: desktop-safari-D3 1170 bytes, expired false; desktop-safari-D1 1168 bytes, expired false
+read command: gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/147580771824/logs
+kept: the GITHUB_TOKEN Permissions block and the step's own output, verbatim with timestamps. Omitted: runner set-up, the download-artifact steps, and the script text the step echoes
+
+== run 48088965361, job 147580771824 (summary)
+2026-12-08T15:37:24.9666443Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T15:37:24.9669677Z Actions: read
+2026-12-08T15:37:24.9670661Z Metadata: read
+2026-12-08T15:37:24.9671748Z ##[endgroup]
+[...runner set-up and the step's own script text omitted...]
+2026-12-08T15:37:26.2911973Z # Desktop Safari Viewport Audit Results
+2026-12-08T15:37:26.2943748Z Timestamp: 2026-12-08T15:37:26Z
+2026-12-08T15:37:26.2944197Z 
+2026-12-08T15:37:26.8325014Z ---
+2026-12-08T15:37:26.8421023Z D1 — Laptop ESSENTIALS: 13/13 passed
+2026-12-08T15:37:26.8422149Z ---
+2026-12-08T15:37:26.8423066Z D3 — Desktop ESSENTIALS: 13/13 passed
+2026-12-08T15:37:26.8424079Z ---
+2026-12-08T15:37:26.8425607Z legs listed by the jobs API: 2; asserted: 2; not run: 0; ran without results: 0; asserted nothing: 0; results unreadable: 0
+
+== second read, run 48090633968 (created 2026-12-08T15:12:16Z, head e00c72a8eddb9bc9ee8e649fb008431ac573d38d, conclusion success), job 147582587427 (summary)
+  147562996615 desktop-safari (D3, Desktop ESSENTIALS) | GitHub Actions 1000055774 | 2026-12-08T15:36:06Z | 2026-12-08T15:38:53Z | success | 15 steps
+  147562997277 desktop-safari (D1, Laptop ESSENTIALS) | GitHub Actions 1000055775 | 2026-12-08T15:36:25Z | 2026-12-08T15:38:04Z | success | 15 steps
+  147582587427 summary | GitHub Actions 1000055799 | 2026-12-08T15:39:25Z | 2026-12-08T15:39:29Z | success | 4 steps
+2026-12-08T15:39:26.1373585Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T15:39:26.1376091Z Actions: read
+2026-12-08T15:39:26.1376790Z Metadata: read
+2026-12-08T15:39:26.1377356Z ##[endgroup]
+[...runner set-up and the step's own script text omitted...]
+2026-12-08T15:39:27.5957757Z # Desktop Safari Viewport Audit Results
+2026-12-08T15:39:27.5991937Z Timestamp: 2026-12-08T15:39:27Z
+2026-12-08T15:39:27.5992653Z 
+2026-12-08T15:39:28.0812681Z ---
+2026-12-08T15:39:28.0925241Z D1 — Laptop ESSENTIALS: 13/13 passed
+2026-12-08T15:39:28.0926332Z ---
+2026-12-08T15:39:28.0927197Z D3 — Desktop ESSENTIALS: 13/13 passed
+2026-12-08T15:39:28.0928205Z ---
+2026-12-08T15:39:28.0929652Z legs listed by the jobs API: 2; asserted: 2; not run: 0; ran without results: 0; asserted nothing: 0; results unreadable: 0
+
+annotations of the summary job (gh api jeffunglesbee-create/jubilant-bassoon check-runs/147580771824/annotations): warning | (no title) | Node.js 20 is deprecated. The following actions target Node.js 20 but 
+
+the check that decides the verdict below (counts must read 1, 2, 0, 2, 0), broken on purpose on copies of the first log before it was trusted:
+  red    the denominator altered to not run: 1: denominator lines 0, legs read as passed 2, emitted failure lines 0, token lines (Actions, Metadata) 2, Contents lines 0
+  red    the D3 leg line deleted: denominator lines 1, legs read as passed 1, emitted failure lines 0, token lines (Actions, Metadata) 2, Contents lines 0
+  red    an emitted LEG STATUS UNAVAILABLE line appended: denominator lines 1, legs read as passed 2, emitted failure lines 1, token lines (Actions, Metadata) 2, Contents lines 0
+  red    a Contents permission in the token block: denominator lines 1, legs read as passed 2, emitted failure lines 0, token lines (Actions, Metadata) 1, Contents lines 1
+mutated copies: 4 of 4 red as declared
+the check on the saved log audit-summary-job-147580771824.log: denominator lines 1, legs read as passed 2, emitted failure lines 0, token lines (Actions, Metadata) 2, Contents lines 0
+the check on the saved log audit-summary-job-147582587427.log: denominator lines 1, legs read as passed 2, emitted failure lines 0, token lines (Actions, Metadata) 2, Contents lines 0
+coverage: 2 summary jobs read, one per run, each listing 2 of 2 legs, all 4 asserted (13 of 13 each); 2 of 4 audit runs whose head has ccf52f7cc as an ancestor read (the 30 newest runs of the workflow were listed at read time; each run's own status below):
+    48090633968 e00c72a8e created 2026-12-08T15:12:16Z: completed success
+    48088965361 957624e8f created 2026-12-08T15:04:08Z: completed success
+    48088295582 89201c05c created 2026-12-08T15:00:53Z: queued -
+    48086005370 c107f6617 created 2026-12-08T14:49:28Z: queued -
+not shown by this read (each is a limit, not a pass):
+  1. A leg that never got a runner, in the audit's own run. Both legs ran in both runs read, so the NOT RUN path was exercised on a runner only by the live probe (outbox/safari-summary-live-probe-2026-12-08.txt, three older runs), not inside the audit's own summary job. STAGED: unblocked when an audit run with this step has a leg that ends cancelled with no runner and 0 steps; verify with gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/runs/<id>/jobs, the summary job's id, then gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/<id>/logs and grep for 'NOT RUN'.
+  2. A leg that ran without a results file, ran and asserted nothing, or had an unreadable results file: not seen in either run.
+  3. The Chrome audit. Not covered.
+RESULT: PASS (the audit's own summary job, token actions: read and metadata: read only, listed 2 legs and printed asserted: 2; the check is red on 4 of 4 mutated copies)

@@ -1,0 +1,109 @@
+read at: 2026-12-08T15:39:06Z; the three job logs were fetched 2026-12-08T15:24Z (job 147552691572) and 15:35Z (the other two)
+what this is: the Desktop Safari audit's real "Summarize results" step, run on an ubuntu runner with the probe job's own token, against three real finished runs of that workflow
+run: 48087721729 "Safari Summary Live Probe", event workflow_dispatch, head 387dc5786c49ba96ea334ed51dafb811e4dd1436 on main, run_attempt 1, created 2026-12-08T14:58:03Z, concluded success at 2026-12-08T15:34:55Z
+workflow: .github/workflows/safari-summary-live-probe.yml; the step it runs is what `node outbox/safari-summary-mutation-2026-12-08.mjs --extract` prints from .github/workflows/desktop-safari-audit.yml at that head
+first dispatch: run 48086048551 (head c107f6617385e6b9251fd49748f8bdc3c4d0d7b7, created 14:49:41Z) was cancelled while its three jobs were queued: conclusion cancelled; 3 jobs, each cancelled, no runner, 0 steps. It read nothing. Its assertion block counted a leg's annotation line as a second NOT RUN line; fixed in 387dc5786 before this run (docs/CC-CMD-2026-12-08-safari-audit-leg-never-runs.md, Task 2)
+read command per job: gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/<id>/logs
+kept per job: the GITHUB_TOKEN Permissions block, and the step's own output from its heading line to its probe: PASS line, verbatim with timestamps. Omitted: runner set-up, checkout, setup-node, and the script text the step echoes
+jobs (id, name, runner, started, completed, conclusion), from gh api .../actions/runs/48087721729/jobs:
+  147552691572 probe (47175020553, 2) GitHub Actions 1000055714 15:03:38Z 15:04:41Z success
+  147552692173 probe (47889076377, 1) GitHub Actions 1000055746 15:32:00Z 15:33:15Z success
+  147552692283 probe (47969794793, 0) GitHub Actions 1000055758 15:33:43Z 15:34:55Z success
+the matrix declares how many legs of each run must read NOT RUN: 47175020553 -> 2 (neither leg got a runner), 47889076377 -> 1 (D3 never got one, D1 ran), 47969794793 -> 0 (both ran; the negative control)
+
+== job 147552691572 (probe (47175020553, 2))
+2026-12-08T15:03:39.3821939Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T15:03:39.3824796Z Actions: read
+2026-12-08T15:03:39.3825451Z Contents: read
+2026-12-08T15:03:39.3826038Z Metadata: read
+2026-12-08T15:03:39.3826751Z ##[endgroup]
+[...runner set-up and the step's own script text omitted...]
+2026-12-08T15:04:38.1402731Z # Desktop Safari Viewport Audit Results
+2026-12-08T15:04:38.1419955Z Timestamp: 2026-12-08T15:04:38Z
+2026-12-08T15:04:38.1420255Z 
+2026-12-08T15:04:38.8228334Z ---
+2026-12-08T15:04:38.8229884Z D1 — Laptop ESSENTIALS: NOT RUN — the job was cancelled with no runner and 0 steps, so no assertion was made at this viewport
+2026-12-08T15:04:38.8249713Z ##[warning]D1 — Laptop ESSENTIALS: NOT RUN — the job was cancelled with no runner and 0 steps, so no assertion was made at this viewport
+2026-12-08T15:04:38.8256412Z ---
+2026-12-08T15:04:38.8257822Z D3 — Desktop ESSENTIALS: NOT RUN — the job was cancelled with no runner and 0 steps, so no assertion was made at this viewport
+2026-12-08T15:04:38.8259633Z ##[warning]D3 — Desktop ESSENTIALS: NOT RUN — the job was cancelled with no runner and 0 steps, so no assertion was made at this viewport
+2026-12-08T15:04:38.8260906Z ---
+2026-12-08T15:04:38.8261816Z legs listed by the jobs API: 2; asserted: 0; not run: 2; ran without results: 0; asserted nothing: 0; results unreadable: 0
+2026-12-08T15:04:38.8312420Z probe: run 47175020553: 2 NOT RUN line(s), expected 2; 2 warning(s), expected 2
+2026-12-08T15:04:38.8327574Z probe: PASS for run 47175020553 (2 legs listed)
+
+== job 147552692173 (probe (47889076377, 1))
+2026-12-08T15:32:01.2648357Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T15:32:01.2650304Z Actions: read
+2026-12-08T15:32:01.2651254Z Contents: read
+2026-12-08T15:32:01.2651723Z Metadata: read
+2026-12-08T15:32:01.2652166Z ##[endgroup]
+[...runner set-up and the step's own script text omitted...]
+2026-12-08T15:33:10.3999588Z # Desktop Safari Viewport Audit Results
+2026-12-08T15:33:10.4011831Z Timestamp: 2026-12-08T15:33:10Z
+2026-12-08T15:33:10.4012071Z 
+2026-12-08T15:33:11.1954734Z ---
+2026-12-08T15:33:11.1955967Z D1 — Laptop ESSENTIALS: RAN, NO RESULTS FILE — the job concluded success and results/desktop-safari-D1/desktop-safari-D1-results.json does not exist
+2026-12-08T15:33:11.1972451Z ##[warning]D1 — Laptop ESSENTIALS: RAN, NO RESULTS FILE — the job concluded success and results/desktop-safari-D1/desktop-safari-D1-results.json does not exist
+2026-12-08T15:33:11.1979070Z ---
+2026-12-08T15:33:11.1979746Z D3 — Desktop ESSENTIALS: NOT RUN — the job was cancelled with no runner and 0 steps, so no assertion was made at this viewport
+2026-12-08T15:33:11.1981898Z ##[warning]D3 — Desktop ESSENTIALS: NOT RUN — the job was cancelled with no runner and 0 steps, so no assertion was made at this viewport
+2026-12-08T15:33:11.1983170Z ---
+2026-12-08T15:33:11.1983887Z legs listed by the jobs API: 2; asserted: 0; not run: 1; ran without results: 1; asserted nothing: 0; results unreadable: 0
+2026-12-08T15:33:11.2024608Z probe: run 47889076377: 1 NOT RUN line(s), expected 1; 2 warning(s), expected 2
+2026-12-08T15:33:11.2036391Z probe: PASS for run 47889076377 (2 legs listed)
+
+== job 147552692283 (probe (47969794793, 0))
+2026-12-08T15:33:44.0761207Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T15:33:44.0762803Z Actions: read
+2026-12-08T15:33:44.0763570Z Contents: read
+2026-12-08T15:33:44.0764439Z Metadata: read
+2026-12-08T15:33:44.0764897Z ##[endgroup]
+[...runner set-up and the step's own script text omitted...]
+2026-12-08T15:34:50.8400606Z # Desktop Safari Viewport Audit Results
+2026-12-08T15:34:50.8412604Z Timestamp: 2026-12-08T15:34:50Z
+2026-12-08T15:34:50.8412829Z 
+2026-12-08T15:34:51.5477008Z ---
+2026-12-08T15:34:51.5478479Z D1 — Laptop ESSENTIALS: RAN, NO RESULTS FILE — the job concluded success and results/desktop-safari-D1/desktop-safari-D1-results.json does not exist
+2026-12-08T15:34:51.5495599Z ##[warning]D1 — Laptop ESSENTIALS: RAN, NO RESULTS FILE — the job concluded success and results/desktop-safari-D1/desktop-safari-D1-results.json does not exist
+2026-12-08T15:34:51.5501411Z ---
+2026-12-08T15:34:51.5502159Z D3 — Desktop ESSENTIALS: RAN, NO RESULTS FILE — the job concluded success and results/desktop-safari-D3/desktop-safari-D3-results.json does not exist
+2026-12-08T15:34:51.5504304Z ##[warning]D3 — Desktop ESSENTIALS: RAN, NO RESULTS FILE — the job concluded success and results/desktop-safari-D3/desktop-safari-D3-results.json does not exist
+2026-12-08T15:34:51.5505357Z ---
+2026-12-08T15:34:51.5505840Z legs listed by the jobs API: 2; asserted: 0; not run: 0; ran without results: 2; asserted nothing: 0; results unreadable: 0
+2026-12-08T15:34:51.5544507Z probe: run 47969794793: 0 NOT RUN line(s), expected 0; 2 warning(s), expected 2
+2026-12-08T15:34:51.5556477Z probe: PASS for run 47969794793 (2 legs listed)
+
+annotations per job (gh api repos/jeffunglesbee-create/jubilant-bassoon/check-runs/<job id>/annotations; level | title | first words of the message):
+  job 147552691572
+    warning | (no title) | Node.js 20 is deprecated. The following actions target Node.
+    warning | Safari audit leg D3 has no result | D3 — Desktop ESSENTIALS: NOT RUN — the job was cancelled wit
+    warning | Safari audit leg D1 has no result | D1 — Laptop ESSENTIALS: NOT RUN — the job was cancelled with
+  job 147552692173
+    warning | (no title) | Node.js 20 is deprecated. The following actions target Node.
+    warning | Safari audit leg D3 has no result | D3 — Desktop ESSENTIALS: NOT RUN — the job was cancelled wit
+    warning | Safari audit leg D1 has no result | D1 — Laptop ESSENTIALS: RAN, NO RESULTS FILE — the job concl
+  job 147552692283
+    warning | (no title) | Node.js 20 is deprecated. The following actions target Node.
+    warning | Safari audit leg D3 has no result | D3 — Desktop ESSENTIALS: RAN, NO RESULTS FILE — the job conc
+    warning | Safari audit leg D1 has no result | D1 — Laptop ESSENTIALS: RAN, NO RESULTS FILE — the job concl
+
+the check that decides the verdict below (each count must read 1, 1, 1, 0), broken on purpose on copies of the first log before it was trusted:
+  red    the PASS line deleted: PASS lines 0, count lines 1, denominator lines 1, emitted FAILED lines 0
+  red    an emitted PROBE FAILED line appended: PASS lines 1, count lines 1, denominator lines 1, emitted FAILED lines 1
+  red    the denominator line altered to not run: 9: PASS lines 1, count lines 1, denominator lines 0, emitted FAILED lines 0
+  red    the count line altered to read 1 NOT RUN line: PASS lines 1, count lines 0, denominator lines 1, emitted FAILED lines 0
+mutated copies: 4 of 4 red as declared
+the check on the three saved logs:
+  job 147552691572 (run 47175020553, expects 2 NOT RUN): PASS lines 1, count lines 1, denominator lines 1, emitted FAILED lines 0
+  job 147552692173 (run 47889076377, expects 1 NOT RUN): PASS lines 1, count lines 1, denominator lines 1, emitted FAILED lines 0
+  job 147552692283 (run 47969794793, expects 0 NOT RUN): PASS lines 1, count lines 1, denominator lines 1, emitted FAILED lines 0
+coverage: 3 of 3 matrix jobs read; 3 of the 77 audit runs the census read (2026-12-03 to 2026-12-08T14:20Z); 6 legs read in all, 2 per run; annotations read for 3 of 3 jobs: 2 "Safari audit leg ... has no result" warnings each, plus one Node.js 20 deprecation warning each (not ours)
+NOT RUN lines as the matrix declares / as read: 2 / 2, 1 / 1, 0 / 0
+not shown by this run (each is a limit, not a pass):
+  1. The audit's own summary job. Its token declares actions: read only (desktop-safari-audit.yml lines 126-127); this job's token also held contents: read. The jobs endpoint answered here with actions: read, contents: read, metadata: read. Whether actions: read alone suffices is shown only by the audit run's own summary job (run 48086005370; its summary job had not run when this file was assembled).
+  2. A results file. The results directory was empty on purpose, so the asserted path (a leg with a results file) was not exercised here; only the NOT RUN and RAN, NO RESULTS FILE paths were.
+  3. A run that summarises itself. These are three other, finished runs, read with GITHUB_RUN_ID overridden; the step's needs and if: always() context in its own run is not exercised.
+  4. The Chrome audit. Not covered.
+  5. The three runs are old. If one is deleted the API answers 404 and the step stops with LEG STATUS UNAVAILABLE, a red probe and not a silent pass. Retention of those runs was not read.
+RESULT: PASS (run 48087721729 concluded success; 3 of 3 jobs printed probe: PASS with the declared counts; the check is red on 4 of 4 mutated copies)
