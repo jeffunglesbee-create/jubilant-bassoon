@@ -1,0 +1,246 @@
+{
+  "readAt": "2026-12-08T14:42:00.943Z",
+  "since": "2026-12-03",
+  "runsRead": 77,
+  "runsListed": 77,
+  "legsRead": 154,
+  "controlsOk": true,
+  "annotationOk": true,
+  "annotationsRead": 154,
+  "noRunnerLegs": 12,
+  "runsWithNoRunnerLeg": 11,
+  "mutants": [
+    {
+      "name": "M-INVERT",
+      "controlsMatched": 3,
+      "flagged": 0,
+      "verdict": "CAUGHT",
+      "declared": "CAUGHT",
+      "asDeclared": true
+    },
+    {
+      "name": "M-NEVER",
+      "controlsMatched": 3,
+      "flagged": 0,
+      "verdict": "CAUGHT",
+      "declared": "CAUGHT",
+      "asDeclared": true
+    },
+    {
+      "name": "M-CANCELLED-ONLY",
+      "controlsMatched": 6,
+      "flagged": 12,
+      "verdict": "EQUIVALENT",
+      "declared": "EQUIVALENT",
+      "asDeclared": true
+    },
+    {
+      "name": "M-RUNNER-ONLY",
+      "controlsMatched": 6,
+      "flagged": 12,
+      "verdict": "EQUIVALENT",
+      "declared": "EQUIVALENT",
+      "asDeclared": true
+    },
+    {
+      "name": "M-STEPS-ONLY",
+      "controlsMatched": 6,
+      "flagged": 12,
+      "verdict": "EQUIVALENT",
+      "declared": "EQUIVALENT",
+      "asDeclared": true
+    },
+    {
+      "name": "A-INVERT",
+      "flagged": 142,
+      "verdict": "CAUGHT",
+      "declared": "CAUGHT",
+      "asDeclared": true
+    },
+    {
+      "name": "A-NEVER",
+      "flagged": 0,
+      "verdict": "CAUGHT",
+      "declared": "CAUGHT",
+      "asDeclared": true
+    },
+    {
+      "name": "A-LOOSE",
+      "flagged": 12,
+      "verdict": "EQUIVALENT",
+      "declared": "EQUIVALENT",
+      "asDeclared": true
+    }
+  ],
+  "noRunner": [
+    {
+      "run": 47889076377,
+      "head": "55d8c0e0a",
+      "created": "2026-12-07T18:18:31Z",
+      "event": "push",
+      "leg": "D3",
+      "jobId": 146874050038,
+      "conclusion": "cancelled",
+      "durationS": 902,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47859318506,
+      "head": "5ee89f802",
+      "created": "2026-12-07T15:52:07Z",
+      "event": "push",
+      "leg": "D1",
+      "jobId": 146768803005,
+      "conclusion": "cancelled",
+      "durationS": 901,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47840938612,
+      "head": "46fc3a715",
+      "created": "2026-12-07T14:21:36Z",
+      "event": "push",
+      "leg": "D1",
+      "jobId": 146704098907,
+      "conclusion": "cancelled",
+      "durationS": 901,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47242061882,
+      "head": "cf3a8cf18",
+      "created": "2026-12-04T01:16:58Z",
+      "event": "push",
+      "leg": "D3",
+      "jobId": 144735238479,
+      "conclusion": "cancelled",
+      "durationS": 920,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47200873494,
+      "head": "6c096d541",
+      "created": "2026-12-03T20:54:09Z",
+      "event": "push",
+      "leg": "D1",
+      "jobId": 144591826334,
+      "conclusion": "cancelled",
+      "durationS": 1031,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47195479889,
+      "head": "ba790d4b1",
+      "created": "2026-12-03T20:23:48Z",
+      "event": "push",
+      "leg": "D1",
+      "jobId": 144572265718,
+      "conclusion": "cancelled",
+      "durationS": 1963,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47193055389,
+      "head": "8f9fe137e",
+      "created": "2026-12-03T20:10:26Z",
+      "event": "push",
+      "leg": "D1",
+      "jobId": 144563520051,
+      "conclusion": "cancelled",
+      "durationS": 901,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47188274881,
+      "head": "101cd1366",
+      "created": "2026-12-03T19:44:14Z",
+      "event": "push",
+      "leg": "D1",
+      "jobId": 144546283899,
+      "conclusion": "cancelled",
+      "durationS": 901,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47182141014,
+      "head": "8a819da95",
+      "created": "2026-12-03T19:11:01Z",
+      "event": "push",
+      "leg": "D1",
+      "jobId": 144524026228,
+      "conclusion": "cancelled",
+      "durationS": 901,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47175020553,
+      "head": "a3990c1a0",
+      "created": "2026-12-03T18:32:51Z",
+      "event": "push",
+      "leg": "D3",
+      "jobId": 144498380763,
+      "conclusion": "cancelled",
+      "durationS": 901,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47175020553,
+      "head": "a3990c1a0",
+      "created": "2026-12-03T18:32:51Z",
+      "event": "push",
+      "leg": "D1",
+      "jobId": 144498381193,
+      "conclusion": "cancelled",
+      "durationS": 901,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "run": 47146863746,
+      "head": "ccb91ce23",
+      "created": "2026-12-03T16:07:41Z",
+      "event": "push",
+      "leg": "D3",
+      "jobId": 144397149189,
+      "conclusion": "cancelled",
+      "durationS": 901,
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    }
+  ]
+}

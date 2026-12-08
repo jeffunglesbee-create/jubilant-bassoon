@@ -1,0 +1,47 @@
+read at: 2026-12-08T14:42:00.939Z; runs created 2026-12-03..2026-12-08T14:20:00Z
+coverage: 77 runs read of 77 listed since 2026-12-03; 154 matrix legs read, 154 completed and judged, 0 not completed (queued or running) and left out of every count below; 0 runs without exactly 2 legs listed
+control 47889076377: declared 1, read 1 OK
+control 47859318506: declared 1, read 1 OK
+control 47840938612: declared 1, read 1 OK
+control 47854558913: declared 0, read 0 OK
+control 47844975779: declared 0, read 0 OK
+control 47838564909: declared 0, read 0 OK
+controls: 6 of 6 as declared
+legs with no runner and 0 steps: 12 of 154; runs with at least one: 11 of 77; runs with both legs: 1
+no-runner legs (run, head, created UTC, event, leg, conclusion, duration | run conclusion):
+  47146863746 ccb91ce23 12-03T16:07 push D3 cancelled 15m01s (at the 15-minute mark) | failure
+  47175020553 a3990c1a0 12-03T18:32 push D3 cancelled 15m01s (at the 15-minute mark) | failure
+  47175020553 a3990c1a0 12-03T18:32 push D1 cancelled 15m01s (at the 15-minute mark) | failure
+  47182141014 8a819da95 12-03T19:11 push D1 cancelled 15m01s (at the 15-minute mark) | failure
+  47188274881 101cd1366 12-03T19:44 push D1 cancelled 15m01s (at the 15-minute mark) | failure
+  47193055389 8f9fe137e 12-03T20:10 push D1 cancelled 15m01s (at the 15-minute mark) | failure
+  47195479889 ba790d4b1 12-03T20:23 push D1 cancelled 32m43s (NOT at 15 minutes) | failure
+  47200873494 6c096d541 12-03T20:54 push D1 cancelled 17m11s (NOT at 15 minutes) | failure
+  47242061882 cf3a8cf18 12-04T01:16 push D3 cancelled 15m20s (NOT at 15 minutes) | failure
+  47840938612 46fc3a715 12-07T14:21 push D1 cancelled 15m01s (at the 15-minute mark) | failure
+  47859318506 5ee89f802 12-07T15:52 push D1 cancelled 15m01s (at the 15-minute mark) | failure
+  47889076377 55d8c0e0a 12-07T18:18 push D3 cancelled 15m02s (at the 15-minute mark) | failure
+wait for a runner, legs that got one (142): {"<1m":111,"~5m":20,"~10m":7,"1-4.5m":1,"5.5-9.5m":1,">=15m":2}; max 1435s
+legs that waited 15 minutes or more and then ran (the 15-minute timeout did not cancel them):
+  47199382462 f8168ca01 12-03T20:45 D1 waited 15m51s, ran 3m07s, success
+  47195479889 ba790d4b1 12-03T20:23 D3 waited 23m55s, ran 2m12s, success
+legs that ran: 142: conclusions {"success":100,"failure":42}
+cancelled legs that HAD a runner or steps: 0
+by UTC day (legs, no-runner legs): 2026-12-03 58/8  2026-12-04 72/1  2026-12-06 2/0  2026-12-07 20/3  2026-12-08 2/0
+no-runner legs by leg: {"D3":4,"D1":8}
+annotations read: 154 of 154 legs
+"not acquired by Runner of type hosted" is on 12 of 12 no-runner legs and on 0 of 142 legs that ran
+"capacity constraints" is on 12 of 12 no-runner legs and on 142 of 142 legs that ran
+distinct annotation texts on the no-runner legs: ["The job was not acquired by Runner of type hosted even after multiple attempts","Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."]
+the set of legs with the annotation equals the set the predicate flags: true
+mutants of the predicate (controls matched of 6; legs flagged; verdict; declared):
+  M-INVERT: 3 of 6, 0 flagged (shipped 12), CAUGHT, declared CAUGHT
+  M-NEVER: 3 of 6, 0 flagged (shipped 12), CAUGHT, declared CAUGHT
+  M-CANCELLED-ONLY: 6 of 6, 12 flagged (shipped 12), EQUIVALENT, declared EQUIVALENT
+  M-RUNNER-ONLY: 6 of 6, 12 flagged (shipped 12), EQUIVALENT, declared EQUIVALENT
+  M-STEPS-ONLY: 6 of 6, 12 flagged (shipped 12), EQUIVALENT, declared EQUIVALENT
+mutants of the annotation test (legs flagged; verdict; declared):
+  A-INVERT: 142 flagged (predicate 12), CAUGHT, declared CAUGHT
+  A-NEVER: 0 flagged (predicate 12), CAUGHT, declared CAUGHT
+  A-LOOSE: 12 flagged (predicate 12), EQUIVALENT, declared EQUIVALENT
+mutants: 8 of 8 behaved as declared; 4 caught, 4 equivalent on this data
