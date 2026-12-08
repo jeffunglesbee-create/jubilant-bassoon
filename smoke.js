@@ -9702,5 +9702,29 @@ assert('A759/R1 — the card root tag carries data-streams="${streamBundleSize(g
 assert(`A759 — coverage: executed ${sbRun.results.length} of ${sbCases.length} designed helper cases over the real function text, and the root tag (${sbRoot.text ? sbRoot.text.length : 0} chars) cut from the template and checked`,
   !sbRun.error && sbRun.results.length === sbCases.length && !sbRoot.error, sbRun.error || sbRoot.error);
 
+// ── A760 — the featured card's two rules apply only where Right Now is displayed ───────────────────────────────────
+// docs/CC-CMD-2026-12-07-featured-card-drama-line.md, Q1 (a). `.game-card.rn-featured{opacity:.65}` and `.game-card.rn-featured .card-drama-line{display:none}` carry the comment "already shown in Right Now", and
+// Right Now is displayed at only some viewports. The windows are READ from the page's own `#field-right-now{display:block}` rules, not copied here, so a change to Right Now's windows that leaves these two rules
+// behind turns this red. Checked: (1) the page has exactly one <style> block (the rules are read from it); (2) exactly two media windows display Right Now; (3) both rules sit in ONE @media block whose window list is
+// exactly those two (compared as sets, whitespace and case ignored), in the order opacity then line; (4) `.rn-featured` is written in no rule outside that block (the CSS text holds it exactly twice).
+// NOT covered: the four body modes that also hide Right Now (wc-mode, pickem-mode, stats-mode, tennis-mode); what a browser does with the windows (the S08 viewport rows and the deployed-page manifest read that).
+const fcSheets = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)];
+const fcCss = fcSheets.length === 1 ? fcSheets[0][1] : '';
+const fcNorm = (s) => s.replace(/\s+/g, '').toLowerCase();
+const fcRnWindows = [...fcCss.matchAll(/@media\s*([^{]+)\{\s*#field-right-now\s*\{\s*display\s*:\s*block/g)].map((m) => fcNorm(m[1])).sort();
+const fcWrap = fcCss.match(/@media\s*([^{]+)\{\s*\.game-card\.rn-featured\s*\{\s*opacity\s*:\s*\.65\s*;?\s*\}\s*\.game-card\.rn-featured\s+\.card-drama-line\s*\{\s*display\s*:\s*none\s*;?\s*\}\s*\}/);
+const fcWrapWindows = fcWrap ? fcWrap[1].split(',').map(fcNorm).sort() : [];
+const fcMentions = fcCss.split('.rn-featured').length - 1;
+assert('A760/S — index.html has exactly one <style> block (the featured rules are read from it)', fcSheets.length === 1, `found ${fcSheets.length}`);
+assert('A760/W — exactly two media windows display #field-right-now (portrait to 600px, landscape 700 to 819px), read from the page\'s own rules',
+  fcRnWindows.length === 2, `found ${fcRnWindows.length}: ${JSON.stringify(fcRnWindows)}`);
+assert('A760/R — both featured rules sit in ONE @media block (opacity .65, then the drama line display:none)', !!fcWrap, fcWrap ? '' : 'no such block: the rules are unscoped, or one of them changed');
+assert('A760/E — that block\'s window list is exactly the windows that display Right Now',
+  !!fcWrap && fcWrapWindows.length === fcRnWindows.length && fcWrapWindows.every((w, i) => w === fcRnWindows[i]),
+  `featured block: ${JSON.stringify(fcWrapWindows)}; Right Now: ${JSON.stringify(fcRnWindows)}`);
+assert('A760/O — `.rn-featured` is written in no other rule (the CSS holds it exactly twice, both inside that block)', fcMentions === 2, `found ${fcMentions}`);
+assert(`A760 — coverage: ${fcSheets.length} <style> block(s) read, ${fcRnWindows.length} Right Now window(s) read from the page, ${fcWrapWindows.length} window(s) in the featured block, ${fcMentions} mention(s) of .rn-featured in the CSS`,
+  fcSheets.length === 1 && fcRnWindows.length === 2 && !!fcWrap && fcMentions === 2);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

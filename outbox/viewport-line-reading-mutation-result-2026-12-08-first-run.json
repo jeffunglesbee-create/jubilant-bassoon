@@ -1,0 +1,494 @@
+{
+ "verified": "2026-12-08",
+ "method": "playwright over a mutated scratch copy of field_browser.test.js, and of index.html for the W mutants",
+ "coverage": "coverage: 28 of 28 runs (27 mutants, 1 control); anchors unique and applied: 27 of 27; 27 of 28 behaved exactly as declared; 23 of 24 non-equivalent mutants turned exactly their declared rows red; 3 equivalent survivors declared",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "ran": 1
+  },
+  {
+   "id": "L1",
+   "what": "the exclusion off (els = all)",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "observed": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "L2",
+   "what": "the exclusion applied to every selector",
+   "applied": true,
+   "declared": [
+    "K07"
+   ],
+   "observed": [
+    "K07"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "L3",
+   "what": "the exclusion inverted (keeps only the featured lines)",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K02",
+    "K05",
+    "K06",
+    "K08"
+   ],
+   "observed": [
+    "K01",
+    "K03",
+    "K05",
+    "K06",
+    "K08"
+   ],
+   "ran": 1,
+   "ok": false,
+   "equivalent": false
+  },
+  {
+   "id": "L4",
+   "what": "the count left out is always 0",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "observed": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "L5",
+   "what": "the exclusion's selector typed wrong",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "observed": [
+    "K01",
+    "K02",
+    "K03",
+    "K05"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "L6",
+   "what": "the exclusion's selector without .game-card",
+   "applied": true,
+   "declared": [
+    "K08"
+   ],
+   "observed": [
+    "K08"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J1",
+   "what": "the skip rule off",
+   "applied": true,
+   "declared": [
+    "K01",
+    "K04",
+    "K05",
+    "R01",
+    "R02",
+    "R07"
+   ],
+   "observed": [
+    "K01",
+    "K04",
+    "K05",
+    "R01",
+    "R02",
+    "R07"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J2",
+   "what": "nothing shown is a skip",
+   "applied": true,
+   "declared": [
+    "K03",
+    "R03",
+    "R04"
+   ],
+   "observed": [
+    "K03",
+    "R03",
+    "R04"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J3",
+   "what": "a pass is returned as a fail",
+   "applied": true,
+   "declared": [
+    "K02",
+    "K06",
+    "K07",
+    "K08",
+    "R05",
+    "R06"
+   ],
+   "observed": [
+    "K02",
+    "K06",
+    "K07",
+    "K08",
+    "R05",
+    "R06"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J4",
+   "what": "the printed line drops what was left out",
+   "applied": true,
+   "declared": [
+    "R02",
+    "R04",
+    "R06"
+   ],
+   "observed": [
+    "R02",
+    "R04",
+    "R06"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J5",
+   "what": "the printed count is the total, not the count left out",
+   "applied": true,
+   "declared": [
+    "R02",
+    "R04",
+    "R06"
+   ],
+   "observed": [
+    "R02",
+    "R04",
+    "R06"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "J6",
+   "what": "what was left out is printed when it is nothing",
+   "applied": true,
+   "declared": [
+    "R01",
+    "R03",
+    "R05",
+    "R07"
+   ],
+   "observed": [
+    "R01",
+    "R03",
+    "R05",
+    "R07"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "P1",
+   "what": "the page's stylesheet is not used",
+   "applied": true,
+   "declared": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11"
+   ],
+   "observed": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T1",
+   "what": "the viewport is never set",
+   "applied": true,
+   "declared": [
+    "F01",
+    "F02",
+    "F06",
+    "F07"
+   ],
+   "observed": [
+    "F01",
+    "F02",
+    "F06",
+    "F07"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W1",
+   "what": "PAGE: the wrapper removed (the two rules unscoped, the pre-change page)",
+   "applied": true,
+   "declared": [
+    "F03",
+    "F04",
+    "F05",
+    "F08",
+    "F09",
+    "F10",
+    "F11"
+   ],
+   "observed": [
+    "F03",
+    "F04",
+    "F05",
+    "F08",
+    "F09",
+    "F10",
+    "F11"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W2",
+   "what": "PAGE: the wrapper's portrait window widened, max-width 600px to 700px",
+   "applied": true,
+   "declared": [
+    "F03"
+   ],
+   "observed": [
+    "F03"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W3",
+   "what": "PAGE: the wrapper's landscape window widened, max-width 819px to 899px",
+   "applied": true,
+   "declared": [
+    "F08"
+   ],
+   "observed": [
+    "F08"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W4",
+   "what": "PAGE: the wrapper's landscape window widened down, min-width 700px to 600px",
+   "applied": true,
+   "declared": [
+    "F04",
+    "F05"
+   ],
+   "observed": [
+    "F04",
+    "F05"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W5",
+   "what": "PAGE: the wrapper's landscape window dropped",
+   "applied": true,
+   "declared": [
+    "F06",
+    "F07"
+   ],
+   "observed": [
+    "F06",
+    "F07"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W6",
+   "what": "PAGE: the wrapper's portrait window dropped",
+   "applied": true,
+   "declared": [
+    "F01",
+    "F02"
+   ],
+   "observed": [
+    "F01",
+    "F02"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W7",
+   "what": "PAGE: the wrapper's portrait window narrowed, max-width 600px to 599px",
+   "applied": true,
+   "declared": [
+    "F02"
+   ],
+   "observed": [
+    "F02"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W8",
+   "what": "PAGE: Right Now's own portrait window moved, max-width 600px to 640px",
+   "applied": true,
+   "declared": [
+    "F03"
+   ],
+   "observed": [
+    "F03"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W9",
+   "what": "PAGE: Right Now's own landscape window widened down, min-width 700px to 650px",
+   "applied": true,
+   "declared": [
+    "F04",
+    "F05"
+   ],
+   "observed": [
+    "F04",
+    "F05"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "W10",
+   "what": "PAGE: the line hidden by visibility instead of display",
+   "applied": true,
+   "declared": [
+    "F01",
+    "F02",
+    "F06",
+    "F07"
+   ],
+   "observed": [
+    "F01",
+    "F02",
+    "F06",
+    "F07"
+   ],
+   "ran": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "E1",
+   "what": "`total === 0` -> `total <= 0`",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 1,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "E3",
+   "what": "PAGE: the opacity rule removed from the wrapper (S08 reads display only; smoke A760 reads that rule)",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 1,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "N0",
+   "what": "parentheses around byDesign (the no-op)",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "ran": 1,
+   "ok": true,
+   "equivalent": true
+  }
+ ]
+}
