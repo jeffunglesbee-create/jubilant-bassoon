@@ -10087,5 +10087,112 @@ assert('A762/S5 — the two places that carry the STAGED empties (fetchNBALiveBo
 assert(`A762 — coverage: executed ${nbxRun.results.filter((x) => !x.error).length} of ${nbxCases.length} designed cases over the real text of ${nbxPieces.length} pieces (the relay URL constant, _multiWordNicks, _gameSport, teamNick, the NBA box-score region from the caches through buildNBAScoreLeadersContext, buildNBAPlayerContext; fetch, the clock, AbortSignal and captureFieldError stubbed); H1 compares the two helper copies; S1 to S5 are text pins over the page (S3 covers 5 id sites and S4 3 callers that are not run here); ESPN's live period and clock and the meaning of \`active\` are not exercised (UNVERIFIED until the live probe)`,
   !nbxRun.error && nbxRun.results.length === nbxCases.length && nbxRun.results.every((x) => !x.error), nbxRun.error ? nbxRun.error : '');
 
+// ── A763 — scheduleRenderAll handles the one rejection a skipped view transition raises, EXECUTED ─────────────────────────────────────────
+// docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, Section 8 and Task 6(b). Viewport Tests run 47309072258 saw WebKit report
+// "Old view transition aborted by new view transition." as an unhandled rejection (the #1 recorder; 1 WebKit run in 22), because the page drops the object
+// document.startViewTransition(doRender) returns. The runner probe of 2026-12-08 (engine-probes.yml run 48137799579, outbox/engine-view-transition-probe-2026-12-08-48137799579-1.txt)
+// read it in WebKit, Chromium and Firefox: when a second call skips the first, THE FIRST'S `ready` rejects with an AbortError (the three engines' own texts are cases A1 to A3), its
+// `finished` and `updateCallbackDone` fulfil, the skipped transition's update still runs, and a handler on `ready` alone leaves no unhandled rejection. A text pin on
+// "vt.ready.catch" would pass for as long as the words stay, so the REAL scheduleRenderAll is cut from the page and run in a child node process (the A750 idiom) against a stub
+// document.startViewTransition whose `ready` settles on a later tick, as an engine's does, with the process's own 'unhandledRejection' event as the observation.
+//
+// Designed cases. A1 to A3: ready rejects with a DOMException named AbortError (each engine's own message): no unhandled rejection. B1 to B3: ready rejects with anything else (a
+// TypeError, a DOMException named InvalidStateError, undefined): exactly one unhandled rejection that carries the original reason, so no other fault is hidden. C1: ready fulfils.
+// D1: reduced motion (the page does not call startViewTransition and runs the update itself). D2: no startViewTransition in the engine (the same).
+// Every case: the update runs once and renderESPNScores once.
+const vtSandbox = (() => {
+  try {
+    const i = html.indexOf('function scheduleRenderAll(){');
+    if (i < 0) throw new Error('anchor missing: function scheduleRenderAll(){');
+    if (html.indexOf('function scheduleRenderAll(){', i + 1) >= 0) throw new Error('anchor not unique: function scheduleRenderAll(){');
+    const j = html.indexOf('function reportFieldRenderPipeline(){', i);
+    if (j < 0) throw new Error('end anchor missing: function reportFieldRenderPipeline(){');
+    return { error: null, code: html.slice(i, j) };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const vtMsg = { webkit: 'Old view transition aborted by new view transition.', chromium: 'Transition was skipped', firefox: 'Skipped ViewTransition due to another transition starting' };
+const vtOne = { vt: 1, renderAll: 1, espn: 1 };
+const vtCases = [
+  { id: 'A1', label: "WebKit's skipped transition (ready rejects AbortError 'Old view transition aborted by new view transition.')", mode: 'api', ready: 'reject', rejectWith: { kind: 'dom', name: 'AbortError', message: vtMsg.webkit }, want: { ...vtOne, unhandled: [] } },
+  { id: 'A2', label: "Chromium's skipped transition (ready rejects AbortError 'Transition was skipped')", mode: 'api', ready: 'reject', rejectWith: { kind: 'dom', name: 'AbortError', message: vtMsg.chromium }, want: { ...vtOne, unhandled: [] } },
+  { id: 'A3', label: "Firefox's skipped transition (ready rejects AbortError 'Skipped ViewTransition due to another transition starting')", mode: 'api', ready: 'reject', rejectWith: { kind: 'dom', name: 'AbortError', message: vtMsg.firefox }, want: { ...vtOne, unhandled: [] } },
+  { id: 'B1', label: 'ready rejects a TypeError', mode: 'api', ready: 'reject', rejectWith: { kind: 'type', message: 'boom' }, want: { ...vtOne, unhandled: ['TypeError: boom'] } },
+  { id: 'B2', label: 'ready rejects a DOMException that is not an AbortError (InvalidStateError)', mode: 'api', ready: 'reject', rejectWith: { kind: 'dom', name: 'InvalidStateError', message: 'document is not active' }, want: { ...vtOne, unhandled: ['InvalidStateError: document is not active'] } },
+  { id: 'B3', label: 'ready rejects undefined', mode: 'api', ready: 'reject', rejectWith: { kind: 'undefined' }, want: { ...vtOne, unhandled: ['undefined'] } },
+  { id: 'C1', label: 'ready fulfils (nothing skipped it)', mode: 'api', ready: 'fulfil', rejectWith: { kind: 'undefined' }, want: { ...vtOne, unhandled: [] } },
+  { id: 'D1', label: 'reduced motion: startViewTransition is not called and the update runs directly', mode: 'reduced', ready: 'fulfil', rejectWith: { kind: 'undefined' }, want: { vt: 0, renderAll: 1, espn: 1, unhandled: [] } },
+  { id: 'D2', label: 'the engine has no startViewTransition: the update runs directly', mode: 'noapi', ready: 'fulfil', rejectWith: { kind: 'undefined' }, want: { vt: 0, renderAll: 1, espn: 1, unhandled: [] } },
+];
+const vtRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const seen = [];
+process.on('unhandledRejection', (reason) => { seen.push(reason); });
+const settle = () => new Promise((r) => setTimeout(r, 30));
+const describe = (r) => (r === undefined ? 'undefined' : (r && typeof r === 'object' ? r.name + ': ' + r.message : String(r)));
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    seen.length = 0;
+    const n = { vt: 0, renderAll: 0, espn: 0 };
+    let timerFn = null;
+    const rejection = () => {
+      if (c.rejectWith.kind === 'dom') return new DOMException(c.rejectWith.message, c.rejectWith.name);
+      if (c.rejectWith.kind === 'type') return new TypeError(c.rejectWith.message);
+      return undefined;
+    };
+    const doc = {};
+    if (c.mode !== 'noapi') {
+      doc.startViewTransition = (cb) => {
+        n.vt++;
+        queueMicrotask(cb);
+        return {
+          ready: new Promise((res, rej) => setImmediate(() => { if (c.ready === 'fulfil') res(); else rej(rejection()); })),
+          finished: Promise.resolve(),
+          updateCallbackDone: Promise.resolve(),
+        };
+      };
+    }
+    const ctx = {
+      document: doc,
+      window: {
+        FIELD_RENDER_PIPELINE: { scheduled: 0, structuralRenders: 0, skippedStructuralRenders: 0, lastSignature: null },
+        matchMedia: () => ({ matches: c.mode === 'reduced' }),
+      },
+      setTimeout: (fn) => { timerFn = fn; return 1; },
+      clearTimeout: () => {},
+      _fieldVisibleRenderSignature: () => 'sig',
+      _fieldRefreshDynamicSurfaces: () => {},
+      renderAll: () => { n.renderAll++; },
+      renderESPNScores: () => { n.espn++; },
+    };
+    vm.createContext(ctx);
+    vm.runInContext('let _renderAllPending = null;\\n' + input.code + '\\n;globalThis.__x = { scheduleRenderAll };', ctx);
+    ctx.__x.scheduleRenderAll();
+    if (!timerFn) throw new Error('scheduleRenderAll did not arm its timer');
+    timerFn();
+    await settle();
+    out.push({ id: c.id, vt: n.vt, renderAll: n.renderAll, espn: n.espn, unhandled: seen.map(describe) });
+  }
+  console.log(JSON.stringify(out));
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(2); });
+`;
+const vtRun = (() => {
+  if (vtSandbox.error) return { error: vtSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', vtRunner], {
+      input: JSON.stringify({ code: vtSandbox.code, cases: vtCases }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of vtCases) {
+  const r = vtRun.results.find((x) => x.id === c.id) || null;
+  assert(`A763/${c.id} — scheduleRenderAll, ${c.label}: startViewTransition called ${c.want.vt}x, the update runs ${c.want.renderAll}x, ${c.want.unhandled.length} unhandled rejection(s)${c.want.unhandled.length ? ' (' + c.want.unhandled.join(' | ') + ')' : ''}`,
+    !!r && r.vt === c.want.vt && r.renderAll === c.want.renderAll && r.espn === c.want.espn && JSON.stringify(r.unhandled) === JSON.stringify(c.want.unhandled),
+    vtRun.error ? 'sandbox: ' + vtRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
+}
+assert(`A763 — coverage: executed ${vtRun.results.length} of ${vtCases.length} designed cases; ${vtSandbox.error ? 'EXTRACTION FAILED' : 'the real scheduleRenderAll cut from the page (document.startViewTransition, setTimeout, matchMedia and the render functions stubbed; the stub transition\'s ready settles on a later tick)'}; the three AbortError texts are the ones read on a runner 2026-12-08 (run 48137799579); a real engine is NOT exercised here (the runner probe is that)`,
+  !vtRun.error && vtRun.results.length === vtCases.length, vtRun.error);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

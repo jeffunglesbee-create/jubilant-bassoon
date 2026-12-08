@@ -1,0 +1,222 @@
+{
+  "spec": "A763",
+  "rows": [
+    {
+      "id": "Z0",
+      "what": "control: the source as committed",
+      "expected": [],
+      "got": [],
+      "passed": 1285,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M1",
+      "what": "the handler removed (the page before this fix)",
+      "expected": [
+        "A763/A1",
+        "A763/A2",
+        "A763/A3"
+      ],
+      "got": [
+        "A763/A1",
+        "A763/A2",
+        "A763/A3"
+      ],
+      "passed": 1282,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M2",
+      "what": "an empty handler (every other fault swallowed)",
+      "expected": [
+        "A763/B1",
+        "A763/B2",
+        "A763/B3"
+      ],
+      "got": [
+        "A763/B1",
+        "A763/B2",
+        "A763/B3"
+      ],
+      "passed": 1282,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M3",
+      "what": "the name check removed (rethrow everything)",
+      "expected": [
+        "A763/A1",
+        "A763/A2",
+        "A763/A3"
+      ],
+      "got": [
+        "A763/A1",
+        "A763/A2",
+        "A763/A3"
+      ],
+      "passed": 1282,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M4",
+      "what": "the rethrow removed (return for every error)",
+      "expected": [
+        "A763/B1",
+        "A763/B2",
+        "A763/B3"
+      ],
+      "got": [
+        "A763/B1",
+        "A763/B2",
+        "A763/B3"
+      ],
+      "passed": 1282,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M5",
+      "what": "the `!e` guard removed",
+      "expected": [
+        "A763/B3"
+      ],
+      "got": [
+        "A763/B3"
+      ],
+      "passed": 1284,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M6",
+      "what": "the handler on `finished` instead of `ready`",
+      "expected": [
+        "A763/A1",
+        "A763/A2",
+        "A763/A3"
+      ],
+      "got": [
+        "A763/A1",
+        "A763/A2",
+        "A763/A3"
+      ],
+      "passed": 1282,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M7",
+      "what": "the AbortError matched by WebKit's message, not by name",
+      "expected": [
+        "A763/A2",
+        "A763/A3"
+      ],
+      "got": [
+        "A763/A2",
+        "A763/A3"
+      ],
+      "passed": 1283,
+      "failed": 2,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M8",
+      "what": "every error whose name ends in Error is swallowed",
+      "expected": [
+        "A763/B1",
+        "A763/B2"
+      ],
+      "got": [
+        "A763/B1",
+        "A763/B2"
+      ],
+      "passed": 1283,
+      "failed": 2,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M9",
+      "what": "the update callback replaced by an empty function",
+      "expected": [
+        "A763/A1",
+        "A763/A2",
+        "A763/A3",
+        "A763/B1",
+        "A763/B2",
+        "A763/B3",
+        "A763/C1"
+      ],
+      "got": [
+        "A763/A1",
+        "A763/A2",
+        "A763/A3",
+        "A763/B1",
+        "A763/B2",
+        "A763/B3",
+        "A763/C1"
+      ],
+      "passed": 1278,
+      "failed": 7,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M10",
+      "what": "the reduced-motion gate removed",
+      "expected": [
+        "A763/D1"
+      ],
+      "got": [
+        "A763/D1"
+      ],
+      "passed": 1284,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "M11",
+      "what": "the feature test removed (the page calls a missing function)",
+      "expected": [
+        "A763",
+        "A763/A1",
+        "A763/A2",
+        "A763/A3",
+        "A763/B1",
+        "A763/B2",
+        "A763/B3",
+        "A763/C1",
+        "A763/D1",
+        "A763/D2"
+      ],
+      "got": [
+        "A763",
+        "A763/A1",
+        "A763/A2",
+        "A763/A3",
+        "A763/B1",
+        "A763/B2",
+        "A763/B3",
+        "A763/C1",
+        "A763/D1",
+        "A763/D2"
+      ],
+      "passed": 1275,
+      "failed": 10,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "E1",
+      "what": "EQUIVALENT: braces added around the throw",
+      "expected": [],
+      "got": [],
+      "passed": 1285,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    }
+  ],
+  "anchorsOk": 12,
+  "anchorsNeeded": 12
+}

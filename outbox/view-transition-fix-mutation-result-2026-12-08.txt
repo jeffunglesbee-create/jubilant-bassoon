@@ -1,0 +1,42 @@
+spec A763 (scheduleRenderAll handles the AbortError of a skipped view transition by name, and nothing else)
+Z0  AS-DECLARED failed= 0  control: the source as committed
+      declared: []
+      observed: []
+M1  AS-DECLARED failed= 3  the handler removed (the page before this fix)
+      declared: [A1, A2, A3]
+      observed: [A1, A2, A3]
+M2  AS-DECLARED failed= 3  an empty handler (every other fault swallowed)
+      declared: [B1, B2, B3]
+      observed: [B1, B2, B3]
+M3  AS-DECLARED failed= 3  the name check removed (rethrow everything)
+      declared: [A1, A2, A3]
+      observed: [A1, A2, A3]
+M4  AS-DECLARED failed= 3  the rethrow removed (return for every error)
+      declared: [B1, B2, B3]
+      observed: [B1, B2, B3]
+M5  AS-DECLARED failed= 1  the `!e` guard removed
+      declared: [B3]
+      observed: [B3]
+M6  AS-DECLARED failed= 3  the handler on `finished` instead of `ready`
+      declared: [A1, A2, A3]
+      observed: [A1, A2, A3]
+M7  AS-DECLARED failed= 2  the AbortError matched by WebKit's message, not by name
+      declared: [A2, A3]
+      observed: [A2, A3]
+M8  AS-DECLARED failed= 2  every error whose name ends in Error is swallowed
+      declared: [B1, B2]
+      observed: [B1, B2]
+M9  AS-DECLARED failed= 7  the update callback replaced by an empty function
+      declared: [A1, A2, A3, B1, B2, B3, C1]
+      observed: [A1, A2, A3, B1, B2, B3, C1]
+M10  AS-DECLARED failed= 1  the reduced-motion gate removed
+      declared: [D1]
+      observed: [D1]
+M11  AS-DECLARED failed=10  the feature test removed (the page calls a missing function)
+      declared: [A763, A1, A2, A3, B1, B2, B3, C1, D1, D2]
+      observed: [A763, A1, A2, A3, B1, B2, B3, C1, D1, D2]
+E1  AS-DECLARED failed= 0  EQUIVALENT: braces added around the throw
+      declared: []
+      observed: []
+
+coverage: 13 of 13 runs (11 mutants that must turn rows red, 1 equivalent survivor declared, 1 control); anchors unique and applied: 12 of 12; as declared 13 of 13
