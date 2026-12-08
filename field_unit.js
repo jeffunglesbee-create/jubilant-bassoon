@@ -34,6 +34,8 @@ const {
   isAmnestyState,
   fieldTodayIso,
   scheduleForDate,
+  espnEventIdOf,
+  shapeNBAEspnBox,
 } = require('./field_utils.js');
 
 let pass = 0, fail = 0;
@@ -676,79 +678,136 @@ test('v1.4: matchMeta propagates through computeGroupScenarios via outcomeProbs'
     `Curaçao qualifies top-2 <10% as heavy underdogs, got ${curInfo.pQualifyTop2?.toFixed(3)}`);
 });
 
-// ── parseNBAScoreboardGames (Scoreboard P0 synthetic test) ────────────────────
-// Pretend it's 8:30 PM ET on June 5 2026. The NBA CDN has populated G2.
-// Shape confirmed from probe outbox/scoreboard-probe-20260605T140635Z.*:
-//   scoreboard.games[n].gameId / homeTeam.teamTricode / awayTeam.teamTricode
-//   homeTeam.teamName / awayTeam.teamName
-// These tests answer: "if the CDN returns game data, does the parsing produce
-// the right _nbaGameIdMap keys for fetchNBAPBP to find the game?"
+// ── espnEventIdOf + shapeNBAEspnBox (the NBA box score from ESPN's summary) ────────────────────
+// field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, owner choice (b), 2026-12-08. The real document is
+// docs/adapter-fixtures-espn-nba-summary-ok.json: the final 401937103 (Indiana 138, Miami 110) read through the relay's /espn-summary
+// route and trimmed to the fields the client reads (capture command, hash and what it leaves out: field-laboratory
+// outbox/nba-espn-summary-fixture-provenance-2026-12-08.md). Cases marked "designed" are that document edited in memory: no live game
+// has been read yet, so a document in play, an overtime game and a bare "-" in +/- exist here only as edits, and each says so.
+const _nbaBoxFixtureText = require('fs').readFileSync(require('path').join(__dirname, 'docs', 'adapter-fixtures-espn-nba-summary-ok.json'), 'utf8');
+const nbaBoxDoc = () => JSON.parse(_nbaBoxFixtureText);   // a fresh copy per case, so one case's edit never reaches another
+const canonJson = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) : x);
+function assertJson(got, want, msg) {
+  if (canonJson(got) !== canonJson(want)) throw new Error(`${msg || 'not equal'}\n     got  ${canonJson(got)}\n     want ${canonJson(want)}`);
+}
 
-const { parseNBAScoreboardGames } = require('./field_utils.js');
-
-test('parseNBAScoreboardGames: NYK@SAS Finals G2 — 4 keys written', () => {
-  const map = {};
-  parseNBAScoreboardGames([{
-    gameId: '0042500402',
-    homeTeam: { teamTricode: 'SAS', teamName: 'Spurs' },
-    awayTeam: { teamTricode: 'NYK', teamName: 'Knicks' },
-  }], map);
-  assert(map['sas_nyk'] === '0042500402', 'tricode home_away key missing');
-  assert(map['nyk_sas'] === '0042500402', 'tricode away_home key missing');
-  assert(map['spurs_knicks'] === '0042500402', 'teamName home_away key missing');
-  assert(map['knicks_spurs'] === '0042500402', 'teamName away_home key missing');
-  assertEqual(Object.keys(map).length, 4, 'should write exactly 4 keys for one game');
+test('NBA ESPN summary fixture: the file is the one the provenance note hashes (FNV-1a 64 501c18954eb4617b, 10203 bytes)', () => {
+  const buf = Buffer.from(_nbaBoxFixtureText);
+  let x = 0xcbf29ce484222325n;
+  for (const b of buf) { x ^= BigInt(b); x = (x * 0x100000001b3n) & 0xffffffffffffffffn; }
+  assertEqual(buf.length, 10203, 'size');
+  assertEqual(x.toString(16), '501c18954eb4617b', 'hash');
 });
 
-test('parseNBAScoreboardGames: fetchNBAPBP lookup uses teamNick (last word)', () => {
-  // fetchNBAPBP calls teamNick("San Antonio Spurs") → "spurs"
-  // so we confirm full display names also map correctly
-  const map = {};
-  parseNBAScoreboardGames([{
-    gameId: '0042500402',
-    homeTeam: { teamTricode: 'SAS', teamName: 'Spurs' },
-    awayTeam: { teamTricode: 'NYK', teamName: 'Knicks' },
-  }], map);
-  // teamNick("New York Knicks") = "Knicks" = "knicks" lowercased
-  // teamNick("San Antonio Spurs") = "Spurs" = "spurs" lowercased
-  assert(map['spurs_knicks'] === '0042500402', 'fetchNBAPBP teamNick path: spurs_knicks');
-  assert(map['knicks_spurs'] === '0042500402', 'fetchNBAPBP teamNick path: knicks_spurs');
+test('espnEventIdOf: enumerated input -> id pairs', () => {
+  const cases = [
+    ['espn:401937103', '401937103'], ['401937103', '401937103'], [401937103, '401937103'],
+    ['', null], [null, null], [undefined, null],
+    ['espn:', null], ['nba:123', null], ['espn:12ab', null], ['espn:espn:123', null],
+    [' 123', null], [['401937103'], null], [{}, null], [1.5, null], [-5, null],
+  ];
+  assertEqual(cases.length, 15, 'the table has 15 pairs');
+  let ran = 0;
+  for (const [input, want] of cases) { assertEqual(espnEventIdOf(input), want, `espnEventIdOf(${JSON.stringify(input)})`); ran++; }
+  assertEqual(ran, cases.length, 'every enumerated pair must run');
 });
 
-test('parseNBAScoreboardGames: skips games without gameId', () => {
-  const map = {};
-  parseNBAScoreboardGames([
-    { homeTeam: { teamTricode: 'SAS', teamName: 'Spurs' }, awayTeam: { teamTricode: 'NYK', teamName: 'Knicks' } },
-  ], map);
-  assertEqual(Object.keys(map).length, 0, 'should skip game with missing gameId');
+// what the real document gives, written out by hand from the fixture's own cells (pts/reb/ast of each row, read with a separate script, not with the function)
+const nbaBoxWant = () => ({
+  state: 'post', period: null,
+  home: { abbr: 'IND',
+    scorers: [{ name: 'Tyrese Haliburton', pts: 33, reb: 3, ast: 4 }, { name: 'Pascal Siakam', pts: 22, reb: 1, ast: 4 }],
+    leader: { name: 'Tyrese Haliburton', pts: 33, reb: 3, ast: 4, tricode: 'IND' }, foulTrouble: null },
+  away: { abbr: 'MIA',
+    scorers: [{ name: 'Bam Adebayo', pts: 20, reb: 1, ast: 1 }, { name: 'Pelle Larsson', pts: 14, reb: 6, ast: 2 }],
+    leader: { name: 'Bam Adebayo', pts: 20, reb: 1, ast: 1, tricode: 'MIA' }, foulTrouble: null },
+  officials: [{ name: 'Jacyn Goble', assignment: 'Referee' }, { name: 'Karl Lane', assignment: 'Referee' }, { name: 'Scott Twardoski', assignment: 'Referee' }],
 });
+const nbaTeam = (d, abbr) => d.boxscore.players.find((p) => p.team.abbreviation === abbr);
+const nbaRow = (d, name) => { for (const p of d.boxscore.players) { const r = p.statistics[0].athletes.find((a) => a.athlete.displayName === name); if (r) return r; } throw new Error('no row ' + name); };
+const nbaFoul = (name, tri, fouls, period) => ({ name, tricode: tri, fouls, isStarter: true, period });
+const nbaCases = [];
+const nbaCase = (label, edit, want, arg) => nbaCases.push({ label, edit, want, arg });
 
-test('parseNBAScoreboardGames: empty games array → empty map', () => {
-  const map = {};
-  parseNBAScoreboardGames([], map);
-  assertEqual(Object.keys(map).length, 0, 'empty games should produce empty map');
+nbaCase('real: the final 401937103 as captured (finals carry no period, so foul trouble is null, never a guess)', () => {}, () => nbaBoxWant());
+nbaCase('designed: in play, period 2 (threshold 3): the three Indiana starters and the one Miami starter at 3 fouls; Jovic (4 fouls, a reserve) is not listed', (d) => {
+  d.header.competitions[0].status.type.state = 'in'; d.header.competitions[0].status.period = 2;
+}, () => {
+  const w = nbaBoxWant(); w.state = 'in'; w.period = 2;
+  w.home.foulTrouble = [nbaFoul('Ivica Zubac', 'IND', 3, 2), nbaFoul('Andrew Nembhard', 'IND', 3, 2), nbaFoul('Aaron Nesmith', 'IND', 3, 2)];
+  w.away.foulTrouble = [nbaFoul('Bam Adebayo', 'MIA', 3, 2)];
+  return w;
 });
+nbaCase('designed: in play, period 3 (threshold 4): nobody listed, both lists empty rather than null', (d) => {
+  d.header.competitions[0].status.type.state = 'in'; d.header.competitions[0].status.period = 3;
+}, () => { const w = nbaBoxWant(); w.state = 'in'; w.period = 3; w.home.foulTrouble = []; w.away.foulTrouble = []; return w; });
+nbaCase('designed: period 3 and a starter (Haliburton) on exactly 4 fouls: listed (the threshold is reached, not passed)', (d) => {
+  d.header.competitions[0].status.period = 3; nbaRow(d, 'Tyrese Haliburton').stats[12] = '4';
+}, () => { const w = nbaBoxWant(); w.period = 3; w.home.foulTrouble = [nbaFoul('Tyrese Haliburton', 'IND', 4, 3)]; w.away.foulTrouble = []; return w; });
+nbaCase('designed: period 2 and every starter on 2 fouls: nobody listed (one under the threshold)', (d) => {
+  d.header.competitions[0].status.period = 2;
+  for (const p of d.boxscore.players) for (const a of p.statistics[0].athletes) if (a.starter && a.stats.length) a.stats[12] = '2';
+}, () => { const w = nbaBoxWant(); w.period = 2; w.home.foulTrouble = []; w.away.foulTrouble = []; return w; });
+nbaCase('designed: the period arrives as the digit string "2": read as 2', (d) => { d.header.competitions[0].status.period = '2'; },
+  () => { const w = nbaBoxWant(); w.period = 2; w.home.foulTrouble = [nbaFoul('Ivica Zubac', 'IND', 3, 2), nbaFoul('Andrew Nembhard', 'IND', 3, 2), nbaFoul('Aaron Nesmith', 'IND', 3, 2)]; w.away.foulTrouble = [nbaFoul('Bam Adebayo', 'MIA', 3, 2)]; return w; });
+for (const bad of [0, -1, 2.5, 'x', '0', null]) {
+  nbaCase(`designed: period ${JSON.stringify(bad)} is not a period: null, and foul trouble null with it`, (d) => { d.header.competitions[0].status.period = bad; }, () => nbaBoxWant());
+}
+nbaCase('designed: a bare "-" and a blank in two +/- cells: the box score does not read +/-, so nothing changes', (d) => {
+  nbaRow(d, 'Bam Adebayo').stats[13] = '-'; nbaRow(d, 'Pascal Siakam').stats[13] = '';
+}, () => nbaBoxWant());
+nbaCase('designed: an overtime game (a fifth period score on each side): linescores are not read, nothing changes', (d) => {
+  for (const c of d.header.competitions[0].competitors) c.linescores.push({ displayValue: '9' });
+}, () => nbaBoxWant());
+nbaCase('designed: the top scorer\'s stats array is one cell short: that row is not read, the next two scorers stand', (d) => { nbaRow(d, 'Tyrese Haliburton').stats.pop(); },
+  () => { const w = nbaBoxWant(); w.home.scorers = [{ name: 'Pascal Siakam', pts: 22, reb: 1, ast: 4 }, { name: 'Aaron Nesmith', pts: 17, reb: 2, ast: 4 }]; w.home.leader = { name: 'Pascal Siakam', pts: 22, reb: 1, ast: 4, tricode: 'IND' }; return w; });
+nbaCase('designed: the top scorer\'s rebounds cell is blank and his assists cell is "--": null for each, not 0; points kept', (d) => {
+  const r = nbaRow(d, 'Tyrese Haliburton'); r.stats[5] = ''; r.stats[6] = '--';
+}, () => { const w = nbaBoxWant(); w.home.scorers[0].reb = null; w.home.scorers[0].ast = null; w.home.leader.reb = null; w.home.leader.ast = null; return w; });
+nbaCase('designed: Miami has nobody with a point: no scorers and no leader (null), Indiana unchanged', (d) => {
+  for (const a of nbaTeam(d, 'MIA').statistics[0].athletes) if (a.stats.length) a.stats[1] = '0';
+}, () => { const w = nbaBoxWant(); w.away.scorers = []; w.away.leader = null; return w; });
+nbaCase('designed: a tie at 33 (Siakam raised to Haliburton\'s total): the earlier row first', (d) => { nbaRow(d, 'Pascal Siakam').stats[1] = '33'; },
+  () => { const w = nbaBoxWant(); w.home.scorers = [{ name: 'Pascal Siakam', pts: 33, reb: 1, ast: 4 }, { name: 'Tyrese Haliburton', pts: 33, reb: 3, ast: 4 }]; w.home.leader = { name: 'Pascal Siakam', pts: 33, reb: 1, ast: 4, tricode: 'IND' }; return w; });
+nbaCase('designed: boxscore.players in the other order (Indiana first): teams are matched by id, so nothing changes', (d) => { d.boxscore.players.reverse(); }, () => nbaBoxWant());
+nbaCase('designed: the header names Indiana away and Miami home: the two sides swap', (d) => {
+  for (const c of d.header.competitions[0].competitors) c.homeAway = c.homeAway === 'home' ? 'away' : 'home';
+}, () => { const w = nbaBoxWant(); const h = w.home; w.home = w.away; w.away = h; return w; });
+nbaCase('designed: the header\'s team ids match neither box team: not a box score this function can read', (d) => {
+  for (const c of d.header.competitions[0].competitors) c.team.id = c.team.id + '0';
+}, () => null);
+nbaCase('designed: the header calls both teams home: not readable', (d) => { for (const c of d.header.competitions[0].competitors) c.homeAway = 'home'; }, () => null);
+nbaCase('designed: the stat names carry no PF: not readable', (d) => { for (const p of d.boxscore.players) p.statistics[0].names[12] = 'XX'; }, () => null);
+nbaCase('designed: one team has no abbreviation: not readable', (d) => { delete nbaTeam(d, 'MIA').team.abbreviation; }, () => null);
+nbaCase('designed: no boxscore: null', (d) => { delete d.boxscore; }, () => null);
+nbaCase('designed: no header: null', (d) => { delete d.header; }, () => null);
+nbaCase('designed: only one team in boxscore.players: null', (d) => { d.boxscore.players.pop(); }, () => null);
+nbaCase('designed: boxscore.players is not an array: null', (d) => { d.boxscore.players = {}; }, () => null);
+nbaCase('designed: a team\'s athletes is not an array: null', (d) => { nbaTeam(d, 'IND').statistics[0].athletes = 'none'; }, () => null);
+nbaCase('designed: no gameInfo: officials null, the rest unchanged', (d) => { delete d.gameInfo; }, () => { const w = nbaBoxWant(); w.officials = null; return w; });
+nbaCase('designed: gameInfo.officials is an empty list: [] (the document says there are none)', (d) => { d.gameInfo.officials = []; }, () => { const w = nbaBoxWant(); w.officials = []; return w; });
+nbaCase('designed: an official without a displayName is dropped and one without a position has a null assignment', (d) => {
+  d.gameInfo.officials = [{ order: 1 }, { displayName: 'Karl Lane' }, { displayName: 'Scott Twardoski', position: { name: 'Referee' } }];
+}, () => { const w = nbaBoxWant(); w.officials = [{ name: 'Karl Lane', assignment: null }, { name: 'Scott Twardoski', assignment: 'Referee' }]; return w; });
+nbaCase('designed: no plays array: plays are not read, nothing changes', (d) => { delete d.plays; }, () => nbaBoxWant());
+nbaCase('designed: state "pre" is carried', (d) => { d.header.competitions[0].status.type.state = 'pre'; }, () => { const w = nbaBoxWant(); w.state = 'pre'; return w; });
+nbaCase('designed: an unknown state value ("weird"): state null', (d) => { d.header.competitions[0].status = { type: { state: 'weird' } }; }, () => { const w = nbaBoxWant(); w.state = null; return w; });
+nbaCase('designed: no status object at all: state null and period null', (d) => { delete d.header.competitions[0].status; }, () => { const w = nbaBoxWant(); w.state = null; return w; });
+for (const [what, v] of [['null', null], ['undefined', undefined], ['a string', 'summary'], ['an array', []]]) {
+  nbaCase(`designed: the document is ${what}: null`, null, () => null, v);
+}
 
-test('parseNBAScoreboardGames: null/undefined games → empty map (CDN early-day state)', () => {
-  // CDN returns games: [] at 10am ET — parseFn receives undefined from d?.scoreboard?.games
-  const map = {};
-  parseNBAScoreboardGames(undefined, map);
-  assertEqual(Object.keys(map).length, 0, 'undefined games should not throw');
-  parseNBAScoreboardGames(null, map);
-  assertEqual(Object.keys(map).length, 0, 'null games should not throw');
-});
-
-test('parseNBAScoreboardGames: multiple games populate map correctly', () => {
-  const map = {};
-  parseNBAScoreboardGames([
-    { gameId: '0042500402', homeTeam: { teamTricode: 'SAS', teamName: 'Spurs' }, awayTeam: { teamTricode: 'NYK', teamName: 'Knicks' } },
-    { gameId: '0032500102', homeTeam: { teamTricode: 'VGK', teamName: 'Golden Knights' }, awayTeam: { teamTricode: 'CAR', teamName: 'Hurricanes' } },
-  ], map);
-  assert(map['nyk_sas'] === '0042500402', 'NBA Finals G2 key present');
-  assert(map['car_vgk'] === '0032500102', 'SCF G3 tricode key present');
-  assert(map['hurricanes_golden knights'] === '0032500102', 'SCF G3 teamName key present');
-  assertEqual(Object.keys(map).length, 8, '2 games × 4 keys each = 8');
-});
+let nbaRan = 0;
+for (const c of nbaCases) {
+  test(`shapeNBAEspnBox, ${c.label}`, () => {
+    let doc;
+    if (c.edit === null) doc = c.arg;
+    else { doc = nbaBoxDoc(); c.edit(doc); }
+    assertJson(shapeNBAEspnBox(doc), c.want(), 'shape');
+    nbaRan++;
+  });
+}
+test('shapeNBAEspnBox: every designed case ran', () => { assertEqual(nbaRan, nbaCases.length, `executed ${nbaRan} of ${nbaCases.length} designed cases`); });
 
 // ── isAmnestyState (ADR-002 amnesty gate) ──────────────────────────────────
 // Enumerated pairs, not spot checks. The 'POST' row is the counterexample:

@@ -4036,19 +4036,11 @@ assert('A490 — Drama Dial OTW wiring: both FIRE callsites use getDramaDial() n
   !html.includes('_otwFindLiveGame(50)'),
   'Drama Dial OTW wiring: _otwFindLiveGame now reads getDramaDial() at both FIRE-state callsites (main OTW banner, ambient panel mirror). The user\'s Drama Sensitivity setting governs both badge display (getDramaScore) AND the One To Watch recommendation (previously hardcoded 50, ignoring user preference). STATE 2 fallback correctly stays at 0 — it fires for any live game regardless of drama threshold. RUWT Rule 95: threshold is now user-controlled localStorage value (range 45-90, default 65) not a fixed server-assigned score, addressing the MODERATE risk documented in the RUWT Deep Analysis.');
 
-// ── Scoreboard P0: parseNBAScoreboardGames extraction (June 5 2026) ──────────
-// The original P0 carry-forward was "probe route not in allow-list" — resolved
-// via relay e0b44e7. However the parsing behavior (does fetchNBAScoreboard
-// populate _nbaGameIdMap correctly when the CDN has data?) was never tested.
-// A491 verifies the extraction to field_utils.js (unit-testable) and that
-// fetchNBAScoreboard delegates to it. Unit tests in field_unit.js provide
-// the "pretend it's 8:30pm ET" synthetic verification — 6 tests, 60→66.
-
-assert('A491 — Scoreboard P0: fetchNBAScoreboard delegates parsing to parseNBAScoreboardGames',
-  html.includes('function parseNBAScoreboardGames(games, gameIdMap)') &&
-  html.includes('parseNBAScoreboardGames(d?.scoreboard?.games, _nbaGameIdMap)') &&
-  !html.includes("const hTri = (g.homeTeam?.teamTricode || '').toLowerCase(); // 'sas'"),
-  'Scoreboard P0 parsing extraction: the inner parsing loop from fetchNBAScoreboard is extracted to parseNBAScoreboardGames in field_utils.js. fetchNBAScoreboard delegates to it. Unit tests in field_unit.js (60→66) cover NYK@SAS Finals G2 4-key map, teamNick lookup path, skip on missing gameId, empty array, null/undefined CDN early-day state, and multiple games. These tests run at CI time without needing live CDN data — the "pretend it\'s 8:30pm ET" synthetic equivalent. The probe route was already allow-listed (relay e0b44e7) — this closes the functional verification gap.');
+// ── Scoreboard P0: parseNBAScoreboardGames extraction (June 5 2026) ── RETIRED 2026-12-08 ──────────
+// A491 asserted that fetchNBAScoreboard delegated parsing to parseNBAScoreboardGames. Both functions are gone (owner choice (b) of
+// field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md): the game id now comes from /v2/games and the box score from ESPN's
+// summary. A762 replaces it with the id rule, the shaper, the readers and the builders EXECUTED, and A762/S1 asserts the old names are absent;
+// field_unit.js tests espnEventIdOf and shapeNBAEspnBox on the real final in docs/adapter-fixtures-espn-nba-summary-ok.json.
 
 // ── RUWT compliance — Drama Dial UI + manifest (June 5 2026) ─────────────────
 // RUWT US 9,421,446 B2 covers "displaying a combined interest level score for
@@ -4284,7 +4276,7 @@ assert('A500 — PM-28 Context Richness: recordLinescores/getLinescores/buildLin
   html.includes("'pm28-nba-boxscore-quarters'") &&
   html.includes("'pm28-nhl-period-scores'") &&
   html.includes("'pm28-build-goal-timeline'"),
-  'PM-28 Context Richness Layer (A500): recordLinescores() + getLinescores() persist homeLinescores/awayLinescores to localStorage per period boundary. buildLinescoreContext() formats [LINE SCORE] Q1-Q4/P1-P3/Inn1-9 for compound + Night Owl (its own call site was later removed 2026-06-20, function retained -- see its own REMOVED comment). buildGoalTimeline() reads _fdGoalCache + _afEventCache → [GOAL TIMELINE] with HT score. buildNBAPlayerContext() reads _nbaBoxscoreCache (populated by fetchNBABoxScoreViaRelay in checkForNewFinals) → [NBA BOX] top scorers. PM-28e NHL byPeriod extraction writes homeLinescores/awayLinescores from bd.linescore.byPeriod in fetchNHLLiveStats boxscore try-block. All three context builders injected into buildCompoundPrompt (after extremeNote) and fetchNightOwlFromClaude (_owlStatCtx). _afEventCache declared for AF soccer events. Midnight prune: field_linescore_ keys auto-pruned by existing .t field check — no new code needed.');
+  '[2026-12-08, superseded in part: _nbaBoxscoreCache is now filled by fetchNBAFinalBox from ESPN\'s summary (owner choice (b), field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md); the clause naming fetchNBABoxScoreViaRelay below describes the earlier build. A762 runs the current one.] PM-28 Context Richness Layer (A500): recordLinescores() + getLinescores() persist homeLinescores/awayLinescores to localStorage per period boundary. buildLinescoreContext() formats [LINE SCORE] Q1-Q4/P1-P3/Inn1-9 for compound + Night Owl (its own call site was later removed 2026-06-20, function retained -- see its own REMOVED comment). buildGoalTimeline() reads _fdGoalCache + _afEventCache → [GOAL TIMELINE] with HT score. buildNBAPlayerContext() reads _nbaBoxscoreCache (populated by fetchNBABoxScoreViaRelay in checkForNewFinals) → [NBA BOX] top scorers. PM-28e NHL byPeriod extraction writes homeLinescores/awayLinescores from bd.linescore.byPeriod in fetchNHLLiveStats boxscore try-block. All three context builders injected into buildCompoundPrompt (after extremeNote) and fetchNightOwlFromClaude (_owlStatCtx). _afEventCache declared for AF soccer events. Midnight prune: field_linescore_ keys auto-pruned by existing .t field check — no new code needed.');
 
 // ── PM-29: Postgame Drama Context Revival (A501) ──────────────────────────────
 assert('A501 — PM-29 Postgame Drama Context: buildScoreNarrativeContext + buildDramaArcDescription + Night Owl + bottom sheet + compound',
@@ -4321,7 +4313,7 @@ assert('A502 — PM-30 NBA Live Boxscore: fetchNBALiveBoxscore + oncourt Tier0 i
   html.includes("'pm30-nba-rai-tier0'") &&
   html.includes("'pm30-nba-foul-trouble'") &&
   html.includes('0.4 * p.plusMinus + 0.6 * seasonPM'),
-  'PM-30 NBA Live Boxscore: fetchNBALiveBoxscore(nbaId) polls CDN every 90s during live games. Gap 1: oncourt:"1" flag → Tier 0 in RAI (replaces fragile PBP tricode matching). Gap 2: 0.4×live stint plusMinusPoints + 0.6×season +/- blended quality signal. Gap 3: buildFoulTroubleContext() → [FOUL TROUBLE] starters ≥3 fouls Q1-Q2, ≥4 Q3+. Gap 5: [OFFICIALS] tag from CDN. Gap 6: parseNBAScoreboardGames extracts gameLeaders → _nbaScoreLeaders → buildNBAScoreLeadersContext() zero-cost [LEADERS] tag. All wired into buildCompoundPrompt parallel prefetch + Night Owl _owlStatCtx. RUWT: all named observable facts — oncourt (binary), fouls (NBA rule threshold), officials (identity), plusMinusPoints (factual score differential).');
+  '[2026-12-08, superseded in part: fetchNBALiveBoxscore(eventId) now reads ESPN\'s summary through the relay\'s /espn-summary route, not the NBA CDN; on-court (Gap 1) and the stint figure (Gap 2) ship empty (STAGED) until the live probe meets U0 to U3 in field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md; [LEADERS] (Gap 6) is filled by the live and final box readers, not parseNBAScoreboardGames, which is removed. The CDN wording below describes the earlier build. A762 runs the current one.] PM-30 NBA Live Boxscore: fetchNBALiveBoxscore(nbaId) polls CDN every 90s during live games. Gap 1: oncourt:"1" flag → Tier 0 in RAI (replaces fragile PBP tricode matching). Gap 2: 0.4×live stint plusMinusPoints + 0.6×season +/- blended quality signal. Gap 3: buildFoulTroubleContext() → [FOUL TROUBLE] starters ≥3 fouls Q1-Q2, ≥4 Q3+. Gap 5: [OFFICIALS] tag from CDN. Gap 6: parseNBAScoreboardGames extracts gameLeaders → _nbaScoreLeaders → buildNBAScoreLeadersContext() zero-cost [LEADERS] tag. All wired into buildCompoundPrompt parallel prefetch + Night Owl _owlStatCtx. RUWT: all named observable facts — oncourt (binary), fouls (NBA rule threshold), officials (identity), plusMinusPoints (factual score differential).');
 
 // ── PM-26-P: State Transition Performance Marks + CLS Phase Tagging (A503) ───
 assert('A503 — PM-26-P: performance.mark at load-phase transitions + CLS phase tagging in recordShift',
@@ -9805,6 +9797,295 @@ for (const c of v2cCases) {
 }
 assert(`A761 — coverage: executed ${v2cRun.results.filter((x) => !x.error).length} of ${v2cCases.length} designed cases over the real text of ${v2cPieces.length} pieces (the SR registry, expandStreams, v2StreamsToBundle, mapV2ToESPN, _v2SectionGame, injectV2SportSection; the page's other globals stubbed); the past-date caller fetchRelayDateSections and the card's chip drawing are not run here`,
   !v2cRun.error && v2cRun.results.length === v2cCases.length && v2cRun.results.every((x) => !x.error), v2cRun.error ? v2cRun.error : '');
+
+// ── A762 — the NBA box score is read from ESPN's summary by the ESPN event id /v2/games names (EXECUTED: the live reader, the final-box reader, the three context builders and the two pure helpers, over the real function text) ───────────
+// field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, owner choice (b) of 2026-12-08. The NBA CDN readers and the id map built from its scoreboard are gone. The client takes the game id from /v2/games
+// ("espn:<digits>", espnEventIdOf) and reads the box score from the relay's /espn-summary route (fetchNBAEspnSummary, shaped by shapeNBAEspnBox). Four things are RUN, none read:
+//   (R) fetchNBALiveBoxscore against a stubbed fetch and a fake clock, on the real final 401937103 (IND 138, MIA 110: docs/adapter-fixtures-espn-nba-summary-ok.json) and on designed in-play copies of it: the request
+//       URL, the result's keys, the STAGED empties (on-court lists, stint figure), the foul-trouble threshold by period, the 90 s gate, the failure paths (a 403, an unreadable body, a document that is not a box score)
+//       and what each records;
+//   (F) fetchNBAFinalBox, then buildNBAPlayerContext: the id the writer keys the cache with is the id the reader looks up, `_gameId` before `_id`, an id that names no ESPN event makes no request, a failure leaves no cache;
+//   (H) field_utils.js and the page carry the same text for the two pure helpers (the unit tests run one copy, the page runs the other);
+//   (S) text pins: the CDN readers and the id map are gone, the scoreboard route the Layer 3 proof counts is read in one place, each id site applies the rule.
+// Not run here: the five id sites outside the two box-score readers (compound PM-30, the live trigger, RAI Tier 0, the final snapshot, Night Owl) and checkForNewFinals, which are text-pinned only; ESPN's live
+// `status.period` and `displayClock` and the meaning of `active` are UNVERIFIED until the live probe (the CC-CMD, "6. STAGED", thresholds U0 to U3), so the in-play documents below are designed copies of the final.
+// Mutation first (Rule 90): outbox/nba-espn-box-mutation-2026-12-08.mjs. Coverage is in the last label.
+const nbxCut = (from, end) => {
+  const i = html.indexOf(from);
+  if (i < 0) return { error: 'anchor missing: ' + from };
+  if (html.indexOf(from, i + 1) >= 0) return { error: 'anchor not unique: ' + from };
+  const j = html.indexOf(end, i + from.length);
+  if (j < 0) return { error: 'end not found after: ' + from };
+  return { code: html.slice(i, j + end.length) };
+};
+const nbxCutBefore = (from, stop) => {
+  const i = html.indexOf(from);
+  if (i < 0) return { error: 'anchor missing: ' + from };
+  if (html.indexOf(from, i + 1) >= 0) return { error: 'anchor not unique: ' + from };
+  const j = html.indexOf(stop, i + from.length);
+  if (j < 0) return { error: 'stop not found after: ' + from };
+  return { code: html.slice(i, j) };
+};
+const nbxPieces = [
+  ['ESPN_SUMMARY_RELAY', nbxCut("const ESPN_SUMMARY_RELAY = '", "';")],
+  ['_multiWordNicks', nbxCut('const _multiWordNicks={', "'New Zealand':'New Zealand'};")],
+  ['_gameSport', nbxCut('function _gameSport(g){', "|| ''; }")],
+  ['teamNick', nbxCut('function teamNick(name){', '\n}\n')],
+  ['the NBA box-score region (caches, espnEventIdOf, shapeNBAEspnBox, the three readers, the three builders)', nbxCutBefore('const _nbaBoxscoreCache = {};', '// Parse ESPN plays[]')],
+  ['buildNBAPlayerContext', nbxCut('function buildNBAPlayerContext(game, eData) {', '\n}\n')],
+];
+const nbxError = (nbxPieces.find(([, r]) => r.error) || [null, {}])[1].error || null;
+const nbxCode = nbxError ? null : nbxPieces.map(([, r]) => r.code).join('\n');
+const nbxFixture = (() => { try { return fs.readFileSync('docs/adapter-fixtures-espn-nba-summary-ok.json', 'utf8'); } catch (_) { return null; } })();
+const nbxUrl = 'https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/nba/summary?event=';
+const nbxId = '401937103';
+const nbxBoxLine = '[NBA BOX] Haliburton 33pts (Pacers) · Siakam 22pts (Pacers) · Adebayo 20pts (Heat)';
+const nbxLeadersLine = '[LEADERS] Adebayo 20pts/1reb/1ast (MIA) · Haliburton 33pts/3reb/4ast (IND)';
+const nbxCases = [
+  { id: 'R1', label: `fetchNBALiveBoxscore('${nbxId}') on the real final: one request to the relay's /espn-summary route for that event with a timeout, nine result keys, on-court lists empty and the stint figure null (STAGED), no period so no foul-trouble list, the three referees, no error`,
+    want: { requests: 1, url: nbxUrl + nbxId, timeout: true, keys: 'awayOncourt,awayStintPM,foulTrouble,homeOncourt,homeStintPM,officials,oncourt,period,ts', oncourt: [], homeOncourt: [], awayOncourt: [], homeStintPM: null, awayStintPM: null, foulTrouble: null, period: null, officials: [{ name: 'Jacyn Goble', assignment: 'Referee' }, { name: 'Karl Lane', assignment: 'Referee' }, { name: 'Scott Twardoski', assignment: 'Referee' }], ts: 1000000, errors: 0 } },
+  { id: 'R2', label: 'the same document marked in play, period 2 (threshold 3): the four starters at 3 fouls are listed home side first, [FOUL TROUBLE] prints the first three, [LEADERS] names the away scorer first, [ON COURT] prints nothing although the document carries `active` flags (STAGED), no stint figure',
+    want: { period: 2, foul: ['Ivica Zubac/3/IND/true/2', 'Andrew Nembhard/3/IND/true/2', 'Aaron Nesmith/3/IND/true/2', 'Bam Adebayo/3/MIA/true/2'], foulLine: '[FOUL TROUBLE] Zubac 3 fouls (IND) · Nembhard 3 fouls (IND) · Nesmith 3 fouls (IND)', leaders: nbxLeadersLine, oncourt: [], stint: [null, null], oncourtLine: '', errors: 0 } },
+  { id: 'R3', label: 'period 3 (threshold 4): no starter has 4 fouls, so the list is empty and no line prints (the reserve with 4 fouls is not a starter and is not listed)',
+    want: { period: 3, foulTrouble: [], foulLine: '' } },
+  { id: 'R4', label: 'period 4 with one starter set to 4 fouls: he is listed with period 4 and the line prints him alone; the starters at 3 are not',
+    want: { period: 4, foul: ['Ivica Zubac/4/IND/true/4'], foulLine: '[FOUL TROUBLE] Zubac 4 fouls (IND)' } },
+  { id: 'R5', label: 'the 90 s gate: a second call 89,999 ms after the first makes no request and returns the same object; one at 90,000 ms makes the second request and returns a new object',
+    want: { requests: [1, 1, 2], sameWithinGate: true, freshAfterGate: true } },
+  { id: 'R6', label: 'a 403 from the relay: null, one request, one silent error "nba:live-boxscore" with the status; a call 10 s later makes no request (the failed attempt holds the gate); a call 91 s after the first asks again and reads the box',
+    want: { first: null, errors: ['nba:live-boxscore|espn-summary 403|true'], requestsAfterFirst: 1, second: null, requestsAfterSecond: 1, thirdPeriod: 2, requestsAfterThird: 2, errorsAfterThird: 1 } },
+  { id: 'R7', label: 'a 200 that is not a readable box score (an empty object, no players, players with no teams, a string): null each, no error recorded, no leaders written',
+    want: { results: [null, null, null, null], requests: 4, errors: 0, leaders: 0 } },
+  { id: 'R8', label: 'a 200 whose body is not JSON: null and one silent "nba:live-boxscore" error',
+    want: { result: null, errors: ['nba:live-boxscore|bad json|true'] } },
+  { id: 'R9', label: 'a good read, then (91 s later) a 403: the earlier reading is returned (the same object), one error recorded',
+    want: { stale: true, period: 2, requests: 2, errors: ['nba:live-boxscore|espn-summary 403|true'] } },
+  { id: 'R10', label: 'an empty, null, undefined or zero id: no request, null, no error',
+    want: { results: [null, null, null, null], requests: 0, errors: 0 } },
+  { id: 'F1', label: "fetchNBAFinalBox on the real final: one request for that event, the cache is keyed by the event id and holds the two top scorers a side with the team labels, buildNBAPlayerContext (same game object) reads it back as [NBA BOX], [LEADERS] was filled, no error",
+    want: { requests: 1, url: nbxUrl + nbxId, cached: [nbxId], home: ['Tyrese Haliburton/33/Indiana Pacers', 'Pascal Siakam/22/Indiana Pacers'], away: ['Bam Adebayo/20/Miami Heat', 'Pelle Larsson/14/Miami Heat'], labels: ['Indiana Pacers', 'Miami Heat'], hasTs: true, line: nbxBoxLine, leaders: nbxLeadersLine, errors: 0 } },
+  { id: 'F2', label: 'a second call for a game already cached makes no request',
+    want: { requests: 1 } },
+  { id: 'F3', label: 'ids that name no ESPN event (an SR id, an empty one, none, a null game, "espn:abc", an "nba:" id, "espn:" alone, an object): no request, nothing cached, no error',
+    want: { requests: 0, cached: 0, errors: 0 } },
+  { id: 'F4', label: '`_gameId` before `_id`: with both set the read is for the `_gameId` event, the cache is keyed by it, buildNBAPlayerContext finds it for that game and finds nothing for a game whose id is the other one',
+    want: { url: nbxUrl + '111', cached: ['111'], line: true, otherLine: '' } },
+  { id: 'F5', label: '`_id` alone is read ("espn:222"), and so is a bare number (333)',
+    want: { urls: [nbxUrl + '222', nbxUrl + '333'], cached: ['222', '333'] } },
+  { id: 'F6', label: 'a 403 leaves no cache and records one silent "nba:final-boxscore" error; a later call for the same game asks again and caches it',
+    want: { afterFail: { cached: 0, errors: ['nba:final-boxscore|espn-summary 403|true'], requests: 1 }, afterRetry: { requests: 2, cached: [nbxId] } } },
+  { id: 'F7', label: 'a 200 that is not a readable box score caches nothing and records no error; a body that is not JSON caches nothing and records one silent "nba:final-boxscore" error',
+    want: { unreadable: { requests: 1, cached: 0, errors: 0 }, notJson: { requests: 2, cached: 0, errors: ['nba:final-boxscore|bad json|true'] } } },
+];
+const nbxRunner = '(' + async function () {
+  const vm = require('vm');
+  const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+  const fx = JSON.parse(input.fixture);
+  const ctx = vm.createContext({
+    FIELD_DEBUG: false, console, __now: 1000000, __reqs: [], __errs: [], __serve: null,
+    Date: { now() { return ctx.__now; } },
+    AbortSignal: { timeout(ms) { return { __ms: ms }; } },
+    captureFieldError(fn, err, silent) { ctx.__errs.push({ fn, message: String(err && err.message), silent }); },
+    async fetch(url, opts) {
+      ctx.__reqs.push({ url, ms: opts && opts.signal ? opts.signal.__ms : null });
+      const a = ctx.__serve(url);
+      return { ok: a.status >= 200 && a.status < 300, status: a.status, json: async () => { if (a.badJson) throw new SyntaxError('bad json'); return a.body; } };
+    },
+  });
+  vm.runInContext(input.code, ctx);
+  const run = (src) => vm.runInContext(src, ctx);
+  const ID = '401937103';
+  const reset = () => {
+    run('for (const o of [_nbaBoxscoreCache, _nbaLiveBoxscoreCache, _nbaLiveBoxscoreTs, _nbaScoreLeaders]) for (const k of Object.keys(o)) delete o[k];');
+    ctx.__reqs.length = 0; ctx.__errs.length = 0; ctx.__now = 1000000; ctx.__serve = () => ({ status: 200, body: fx });
+  };
+  const live = (period, pf) => {
+    const d = JSON.parse(JSON.stringify(fx));
+    d.header.competitions[0].status = { period, type: { id: '2', name: 'STATUS_IN_PROGRESS', state: 'in', completed: false } };
+    for (const t of d.boxscore.players) {
+      const g = t.statistics[0], iPf = g.names.indexOf('PF');
+      for (const a of g.athletes) if (pf && pf[a.athlete.displayName] && a.stats.length) a.stats[iPf] = pf[a.athlete.displayName];
+    }
+    return d;
+  };
+  const errs = () => ctx.__errs.map((e) => e.fn + '|' + e.message + '|' + e.silent);
+  const cachedIds = () => Object.keys(run('_nbaBoxscoreCache')).sort();
+  const game = (extra) => Object.assign({ home: 'Indiana Pacers', away: 'Miami Heat', _sport: 'nba' }, extra);
+  const liveBox = (id) => { ctx.__a = id; return run('fetchNBALiveBoxscore(__a)'); };
+  const finalBox = (g) => { ctx.__g = g; return run('fetchNBAFinalBox(__g)'); };
+  const S = {};
+  S.R1 = async () => {
+    reset();
+    const r = await liveBox(ID);
+    const q = ctx.__reqs[0] || {};
+    return { requests: ctx.__reqs.length, url: q.url, timeout: typeof q.ms === 'number' && q.ms > 0 && q.ms <= 10000, keys: Object.keys(r).sort().join(), oncourt: r.oncourt, homeOncourt: r.homeOncourt, awayOncourt: r.awayOncourt, homeStintPM: r.homeStintPM, awayStintPM: r.awayStintPM, foulTrouble: r.foulTrouble, period: r.period, officials: r.officials, ts: r.ts, errors: ctx.__errs.length };
+  };
+  S.R2 = async () => {
+    reset(); ctx.__serve = () => ({ status: 200, body: live(2) });
+    const r = await liveBox(ID);
+    const foul = r.foulTrouble.map((p) => p.name + '/' + p.fouls + '/' + p.tricode + '/' + p.isStarter + '/' + p.period);
+    return { period: r.period, foul, foulLine: run("buildFoulTroubleContext('" + ID + "')"), leaders: run("buildNBAScoreLeadersContext('" + ID + "')"), oncourt: r.oncourt, stint: [r.homeStintPM, r.awayStintPM], oncourtLine: run("buildNBAOncourtContext('" + ID + "', 'Indiana Pacers', 'Miami Heat')"), errors: ctx.__errs.length };
+  };
+  S.R3 = async () => {
+    reset(); ctx.__serve = () => ({ status: 200, body: live(3) });
+    const r = await liveBox(ID);
+    return { period: r.period, foulTrouble: r.foulTrouble, foulLine: run("buildFoulTroubleContext('" + ID + "')") };
+  };
+  S.R4 = async () => {
+    reset(); ctx.__serve = () => ({ status: 200, body: live(4, { 'Ivica Zubac': '4' }) });
+    const r = await liveBox(ID);
+    return { period: r.period, foul: r.foulTrouble.map((p) => p.name + '/' + p.fouls + '/' + p.tricode + '/' + p.isStarter + '/' + p.period), foulLine: run("buildFoulTroubleContext('" + ID + "')") };
+  };
+  S.R5 = async () => {
+    reset(); ctx.__serve = () => ({ status: 200, body: live(2) });
+    const a = await liveBox(ID); const n1 = ctx.__reqs.length;
+    ctx.__now += 89999; const b = await liveBox(ID); const n2 = ctx.__reqs.length;
+    ctx.__now += 1; const c = await liveBox(ID); const n3 = ctx.__reqs.length;
+    return { requests: [n1, n2, n3], sameWithinGate: a === b, freshAfterGate: c !== a && c.ts === 1090000 };
+  };
+  S.R6 = async () => {
+    reset(); ctx.__serve = () => ({ status: 403, body: {} });
+    const first = await liveBox(ID); const e1 = errs(); const n1 = ctx.__reqs.length;
+    ctx.__now += 10000; const second = await liveBox(ID); const n2 = ctx.__reqs.length;
+    ctx.__serve = () => ({ status: 200, body: live(2) }); ctx.__now += 81000;
+    const third = await liveBox(ID);
+    return { first, errors: e1, requestsAfterFirst: n1, second, requestsAfterSecond: n2, thirdPeriod: third && third.period, requestsAfterThird: ctx.__reqs.length, errorsAfterThird: ctx.__errs.length };
+  };
+  S.R7 = async () => {
+    reset();
+    const bodies = [{}, { header: { competitions: [{ competitors: [] }] }, boxscore: { players: [] } }, { header: fx.header, boxscore: { players: [{}, {}] } }, 'a string'];
+    const results = [];
+    for (let i = 0; i < bodies.length; i++) { ctx.__serve = () => ({ status: 200, body: bodies[i] }); results.push(await liveBox('900' + i)); }
+    return { results, requests: ctx.__reqs.length, errors: ctx.__errs.length, leaders: Object.keys(run('_nbaScoreLeaders')).length };
+  };
+  S.R8 = async () => {
+    reset(); ctx.__serve = () => ({ status: 200, badJson: true });
+    const result = await liveBox(ID);
+    return { result, errors: errs() };
+  };
+  S.R9 = async () => {
+    reset(); ctx.__serve = () => ({ status: 200, body: live(2) });
+    const a = await liveBox(ID);
+    ctx.__now += 91000; ctx.__serve = () => ({ status: 403, body: {} });
+    const b = await liveBox(ID);
+    return { stale: b === a, period: b && b.period, requests: ctx.__reqs.length, errors: errs() };
+  };
+  S.R10 = async () => {
+    reset();
+    const results = [];
+    for (const id of ['', null, undefined, 0]) results.push(await liveBox(id));
+    return { results, requests: ctx.__reqs.length, errors: ctx.__errs.length };
+  };
+  S.F1 = async () => {
+    reset();
+    const g = game({ _gameId: 'espn:' + ID, _id: 'espn:' + ID });
+    await finalBox(g);
+    const c = run('_nbaBoxscoreCache[' + JSON.stringify(ID) + ']') || { homePlayers: [], awayPlayers: [] };
+    ctx.__g = g;
+    return { requests: ctx.__reqs.length, url: (ctx.__reqs[0] || {}).url, cached: cachedIds(), home: c.homePlayers.map((p) => p.name + '/' + p.pts + '/' + p.team), away: c.awayPlayers.map((p) => p.name + '/' + p.pts + '/' + p.team), labels: [c.homeLabel, c.awayLabel], hasTs: typeof c.ts === 'number', line: run('buildNBAPlayerContext(__g, {})'), leaders: run("buildNBAScoreLeadersContext('" + ID + "')"), errors: ctx.__errs.length };
+  };
+  S.F2 = async () => {
+    reset();
+    const g = game({ _gameId: 'espn:' + ID });
+    await finalBox(g); await finalBox(g);
+    return { requests: ctx.__reqs.length };
+  };
+  S.F3 = async () => {
+    reset();
+    const bad = [game({ _gameId: 'sr:match:123' }), game({ _gameId: '' }), game({}), null, game({ _gameId: 'espn:abc' }), game({ _id: 'nba:' + ID }), game({ _gameId: 'espn:' }), game({ _gameId: {} })];
+    for (const g of bad) await finalBox(g);
+    return { requests: ctx.__reqs.length, cached: cachedIds().length, errors: ctx.__errs.length };
+  };
+  S.F4 = async () => {
+    reset();
+    const g = game({ _gameId: 'espn:111', _id: 'espn:222' });
+    await finalBox(g);
+    ctx.__g = g; ctx.__h = game({ _id: 'espn:222' });
+    return { url: (ctx.__reqs[0] || {}).url, cached: cachedIds(), line: !!run('buildNBAPlayerContext(__g, {})'), otherLine: run('buildNBAPlayerContext(__h, {})') };
+  };
+  S.F5 = async () => {
+    reset();
+    await finalBox(game({ _id: 'espn:222' })); await finalBox(game({ _id: 333 }));
+    return { urls: ctx.__reqs.map((q) => q.url), cached: cachedIds() };
+  };
+  S.F6 = async () => {
+    reset(); ctx.__serve = () => ({ status: 403, body: {} });
+    const g = game({ _gameId: 'espn:' + ID });
+    await finalBox(g);
+    const afterFail = { cached: cachedIds().length, errors: errs(), requests: ctx.__reqs.length };
+    ctx.__serve = () => ({ status: 200, body: fx });
+    await finalBox(g);
+    return { afterFail, afterRetry: { requests: ctx.__reqs.length, cached: cachedIds() } };
+  };
+  S.F7 = async () => {
+    reset(); ctx.__serve = () => ({ status: 200, body: {} });
+    const g = game({ _gameId: 'espn:' + ID });
+    await finalBox(g);
+    const unreadable = { requests: ctx.__reqs.length, cached: cachedIds().length, errors: ctx.__errs.length };
+    ctx.__serve = () => ({ status: 200, badJson: true });
+    await finalBox(g);
+    return { unreadable, notJson: { requests: ctx.__reqs.length, cached: cachedIds().length, errors: errs() } };
+  };
+  const out = [];
+  for (const id of Object.keys(S)) {
+    try { out.push({ id, got: await S[id]() }); } catch (e) { out.push({ id, error: String((e && e.message) || e).slice(0, 160) }); }
+  }
+  console.log(JSON.stringify(out));
+} + ')().catch((e) => { console.error(e); process.exit(1); })';
+const nbxRun = (() => {
+  if (nbxError) return { error: nbxError, results: [] };
+  if (nbxFixture === null) return { error: 'fixture missing: docs/adapter-fixtures-espn-nba-summary-ok.json', results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', nbxRunner], {
+      input: JSON.stringify({ code: nbxCode, fixture: nbxFixture }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of nbxCases) {
+  const r = nbxRun.results.find((x) => x.id === c.id) || null;
+  const same = !!r && !r.error && JSON.stringify(r.got) === JSON.stringify(c.want);
+  assert(`A762/${c.id} — ${c.label}`, same, nbxRun.error ? 'sandbox: ' + nbxRun.error : (r ? (r.error ? 'threw: ' + r.error : 'got ' + JSON.stringify(r.got) + ', want ' + JSON.stringify(c.want)) : 'case did not run'));
+}
+const nbxCount = (needle) => html.split(needle).length - 1;
+const nbxUtils = (() => { try { return fs.readFileSync('./field_utils.js', 'utf8'); } catch (_) { return null; } })();
+const nbxBlockOf = (text) => {
+  const mark = "// ── NBA box score from ESPN's summary";
+  if (typeof text !== 'string') return null;
+  const i = text.indexOf(mark);
+  if (i < 0 || text.indexOf(mark, i + 1) >= 0) return null;
+  const f = text.indexOf('function shapeNBAEspnBox(summary) {', i);
+  const j = f < 0 ? -1 : text.indexOf('\n}\n', f);
+  return j < 0 ? null : text.slice(i, j + 3);
+};
+const nbxUtilsBlock = nbxBlockOf(nbxUtils), nbxHtmlBlock = nbxBlockOf(html);
+assert('A762/H1 — espnEventIdOf and shapeNBAEspnBox are the same text in field_utils.js (what field_unit.js runs) and in the page (what the browser runs)',
+  !!nbxUtilsBlock && nbxUtilsBlock === nbxHtmlBlock && nbxUtilsBlock.length > 3000,
+  nbxUtilsBlock === null || nbxHtmlBlock === null ? 'block not found (field_utils.js ' + (nbxUtilsBlock === null) + ', page ' + (nbxHtmlBlock === null) + ')' : 'the two blocks differ (' + nbxUtilsBlock.length + ' against ' + nbxHtmlBlock.length + ' characters)');
+const nbxGone = ['_nbaGameIdMap', '_nbaScoreboardTs', 'NBA_SCOREBOARD_TTL', 'fetchNBAScoreboard(', 'parseNBAScoreboardGames', 'fetchNBAPBP', 'parseNBACDNActions', 'fetchNBABoxScoreViaRelay', 'NBA_CDN_RELAY', 'liveData/boxscore', 'liveData/playbyplay'];
+const nbxStill = nbxGone.filter((n) => nbxCount(n) > 0);
+assert(`A762/S1 — the NBA CDN readers and the id map built from its scoreboard are gone from the page (${nbxGone.length} names, comments included, none left)`, nbxStill.length === 0, 'still present: ' + nbxStill.map((n) => n + ' x' + nbxCount(n)).join(', '));
+assert('A762/S2 — the scoreboard route a Layer 3 run counts is read in one place: todaysScoreboard_00.json occurs once (fetchNBAScoreboardViaRelay, called by fetchNBARelayScores, which A758 gates)', nbxCount('todaysScoreboard_00.json') === 1, 'found ' + nbxCount('todaysScoreboard_00.json') + ' occurrence(s)');
+const nbxSites = [
+  'const _nbaId30=espnEventIdOf(g._gameId||g._id);',
+  'const id = espnEventIdOf(g._gameId || g._id);',
+  'const eid = espnEventIdOf(game?._gameId || game?._id);',
+  'const eidR = espnEventIdOf(espnGameId);',
+  'const nbaId = espnEventIdOf(game?._gameId || game?._id);',
+  'const nbaIdS = espnEventIdOf(game._gameId || game._id);',
+  'const _nbaId30 = espnEventIdOf(topGame._gameId || topGame._id);',
+];
+const nbxSiteMiss = nbxSites.filter((s) => nbxCount(s) !== 1);
+assert(`A762/S3 — each of the ${nbxSites.length} places that turn a game's id into an ESPN event id applies espnEventIdOf to \`_gameId\` before \`_id\` (compound PM-30, the live trigger, fetchNBAFinalBox, RAI Tier 0, buildNBAPlayerContext, the final snapshot, Night Owl; two of them are run above)`, nbxSiteMiss.length === 0, 'not found exactly once: ' + nbxSiteMiss.join(' | '));
+const nbxCalls = [
+  "if (_sp28.includes('nba') || _sp28.includes('basketball')) fetchNBAFinalBox(game);",
+  'return id ? fetchNBALiveBoxscore(id) : Promise.resolve(null);',
+  'const liveBS = await fetchNBALiveBoxscore(eidR);',
+];
+const nbxCallMiss = nbxCalls.filter((s) => nbxCount(s) !== 1);
+assert('A762/S4 — the three callers of the box-score readers pass an ESPN event id or the game itself: checkForNewFinals calls fetchNBAFinalBox(game), the live trigger and RAI Tier 0 call fetchNBALiveBoxscore with the id the rule returned', nbxCallMiss.length === 0, 'not found exactly once: ' + nbxCallMiss.join(' | '));
+assert('A762/S5 — the two places that carry the STAGED empties (fetchNBALiveBoxscore and RAI Tier 0) each name the CC-CMD section that holds their unblock thresholds (Rule 74)', nbxCount('docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "6. STAGED"') === 2, 'found ' + nbxCount('docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "6. STAGED"') + ' pointer(s), want 2');
+assert(`A762 — coverage: executed ${nbxRun.results.filter((x) => !x.error).length} of ${nbxCases.length} designed cases over the real text of ${nbxPieces.length} pieces (the relay URL constant, _multiWordNicks, _gameSport, teamNick, the NBA box-score region from the caches through buildNBAScoreLeadersContext, buildNBAPlayerContext; fetch, the clock, AbortSignal and captureFieldError stubbed); H1 compares the two helper copies; S1 to S5 are text pins over the page (S3 covers 5 id sites and S4 3 callers that are not run here); ESPN's live period and clock and the meaning of \`active\` are not exercised (UNVERIFIED until the live probe)`,
+  !nbxRun.error && nbxRun.results.length === nbxCases.length && nbxRun.results.every((x) => !x.error), nbxRun.error ? nbxRun.error : '');
 
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

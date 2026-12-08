@@ -1,0 +1,327 @@
+// Mutation proof for smoke A762 and for the espnEventIdOf / shapeNBAEspnBox unit tests in field_unit.js. Rule 90 / MUTATE-FIRST-A: an assertion is not trusted until it has failed on purpose.
+// Spec: field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, owner choice (b) of 2026-12-08 (the client reads ESPN's summary through /espn-summary; the NBA CDN readers are gone).
+//
+//   node outbox/nba-espn-box-mutation-2026-12-08.mjs            (from the repo root; reads ./index.html, ./smoke.js, ./field_utils.js, ./field_unit.js and the fixture; index.html must be in sync with src/legacy/field.js)
+//   OUT=<path.json> writes the rows; the exit code is 0 only if every mutation behaved exactly as declared.
+//
+// Nothing in the repo is modified. Every run happens in a temp directory: a page mutant is a COPY of index.html handed to `node smoke.js <copy>`; a field_utils.js or fixture mutant gets a temp working
+// directory whose entries are symlinks to the repo's, except the mutated file (smoke.js reads those relative to the working directory); a unit mutant gets copies of field_unit.js, the mutated
+// field_utils.js and the fixture (field_unit.js reads them by __dirname, so a symlink would resolve back to the repo). The harness ABORTS, it does not report, unless every anchor occurs exactly once
+// and the replacement changed the text, and (unit group) unless every declared test name resolves to exactly one line of the control run.
+//
+// The sets below were declared BEFORE the first run, from the mechanism. Smoke group: compared EXACTLY (the set of A762 labels, and any other smoke label, that turn red). Unit group: the tests
+// DESIGNED to catch the mutant must all be red (a mutant of one line turns many tests red by design, so the full set is printed as `also red` and not compared; a designated test that stays green
+// is a MISMATCH, and so is any red in a mutant declared equivalent). The cost of exactness there was judged higher than its value: what matters is that the intended killer fires.
+//
+// The mechanism, smoke group. A762 cuts the real text of six pieces out of the page and runs them in a vm sandbox (fetch, the clock, AbortSignal and captureFieldError stubbed) over the real final
+// 401937103 and in-play copies of it: R1-R10 the live reader and its builders, F1-F7 the final-box reader and buildNBAPlayerContext. H1 compares the two copies of the pure helpers (field_utils.js and
+// the page). S1-S5 are text pins. The coverage label `A762` turns red when a piece cannot be cut out or a case throws (it does not for a case that merely disagrees).
+//   Every mutant of the shared helpers (espnEventIdOf, shapeNBAEspnBox) in the PAGE also turns H1 red, because the page copy no longer equals field_utils.js: H1 is in those declared sets.
+//   P51 is EQUIVALENT by design: R1 pins that a timeout is passed and is at most 10 s, not its value.
+//   Known not pinned by A762 (the unit tests carry them, see the unit group): a bare `-` in +/-, null reb/ast cells, a one-cell-short row, the digit-string period, officials edge cases.
+//   CORRECTED AFTER THE FIRST RUN (kept: outbox/nba-espn-box-mutation-first-run-2026-12-08.{txt,json}; 83 of 84 rows as declared, one mismatch, a declaration error and not a surprise of the page):
+//     U01 (teams mapped by position, position 0 = HOME) was declared to turn the unit test "the header names Indiana away and Miami home" red, and that test stayed green. The reason is in the
+//     fixture: boxscore.players[0] is the AWAY team (Miami; probe P10), so a mutant that calls position 0 home gives Miami as home, which is exactly what the swapped header asks for, and the test
+//     cannot tell the two apart. The test that does catch that variant is the real final (U01's designated set is now REAL, IDS, BOTHHOME). The variant a careless reader of P10 would write is the
+//     other one, position 0 = AWAY: it equals the right answer on the real document, so only the tests that change the header or the order catch it (REORD, SWAP, IDS, BOTHHOME). That variant is
+//     added as U01b, and as P09b in the smoke group, where it is declared to turn H1 red alone: A762 executes the real order and the real header, on which the variant is correct, so only the
+//     unit tests (and H1, which ties the page's copy to the tested one) stand between the page and that mistake. The first run's other 83 rows are unchanged.
+//     Also seen, not a defect: a failing shapeNBAEspnBox case leaves the "every designed case ran" test red as well, because the case counter is incremented after its assertion; that is the `also red: 1` on most rows.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const OUT = process.env.OUT || null;
+const REPO = process.cwd();
+const rd = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
+const SRC = { page: rd('index.html'), utils: rd('field_utils.js'), fixture: rd('docs/adapter-fixtures-espn-nba-summary-ok.json') };
+const FIXTURE_REL = 'docs/adapter-fixtures-espn-nba-summary-ok.json';
+
+const L = (...xs) => xs.map((x) => `A762/${x}`);
+const RF = L('R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7');
+
+// ── anchors (each must occur exactly once in the file it is applied to) ─────────────────────────────────────────────────────────────────────
+const A = {
+  URL: '`${ESPN_SUMMARY_RELAY}/sports/basketball/nba/summary?event=${eid}`',
+  SIGNAL: '    { signal: AbortSignal.timeout(timeoutMs) });',
+  OK: '  if (!r.ok) throw new Error(`espn-summary ${r.status}`);\n',
+  MSG: 'throw new Error(`espn-summary ${r.status}`)',
+  GATE: 'if (_nbaLiveBoxscoreTs[eid] && now - _nbaLiveBoxscoreTs[eid] < NBA_LIVE_BS_TTL) {',
+  LT: 'now - _nbaLiveBoxscoreTs[eid] < NBA_LIVE_BS_TTL',
+  TTL: 'const NBA_LIVE_BS_TTL = 90 * 1000;',
+  STAMP1: '  _nbaLiveBoxscoreTs[eid] = now;\n  try {\n    const box = shapeNBAEspnBox(await fetchNBAEspnSummary(eid, 5000));',
+  STAMP2: '    _nbaLiveBoxscoreCache[eid] = result;\n',
+  SIDE: '    const side = sideOf[p?.team?.id];',
+  GE: 'r.pf >= (period <= 2 ? 3 : 4)',
+  PER: '(period <= 2 ? 3 : 4)',
+  STARTER: 'rows.filter(r => r.starter && r.pf != null && r.pf >= (period <= 2 ? 3 : 4))',
+  SORT: '.sort((x, y) => y.pts - x.pts)',
+  SLICE2: 'y.pts - x.pts).slice(0, 2)',
+  FT: 'foulTrouble:  box.period == null ? null : [...box.home.foulTrouble, ...box.away.foulTrouble],',
+  ONC: '      oncourt:      [],',
+  STINT: '      homeStintPM:  null,',
+  LDR_LIVE: '    _nbaScoreLeaders[eid] = { home: box.home.leader, away: box.away.leader, ts: now };\n    const result = {',
+  CATCH_RET: "    captureFieldError('nba:live-boxscore', e, true);\n    return _nbaLiveBoxscoreCache[eid] || null;",
+  GATE_RET: '    return _nbaLiveBoxscoreCache[eid] || null;\n  }\n  _nbaLiveBoxscoreTs[eid] = now;',
+  CAP_LIVE: "    captureFieldError('nba:live-boxscore', e, true);\n",
+  CAP_SILENT: "captureFieldError('nba:live-boxscore', e, true)",
+  CAP_NAME: "captureFieldError('nba:live-boxscore'",
+  FALSY: 'async function fetchNBALiveBoxscore(eid) {\n  if (!eid) return null;',
+  NOBOX: '    if (!box) return null;\n    _nbaScoreLeaders[eid]',
+  FINAL_ORDER: 'const eid = espnEventIdOf(game?._gameId || game?._id);',
+  READER_ID: 'const nbaId = espnEventIdOf(game?._gameId || game?._id);',
+  CACHECHK: '    if (_nbaBoxscoreCache[eid]?.ts) return; // already fetched this game\n',
+  TEAM: "homePlayers: box.home.scorers.map(p => ({ ...p, team: game.home||'' })),",
+  LDR_FINAL: "    _nbaScoreLeaders[eid] = { home: box.home.leader, away: box.away.leader, ts: now };\n    if (FIELD_DEBUG) console.debug('[PM-28d]",
+  CAP_FINAL: "    captureFieldError('nba:final-boxscore', e, true);\n",
+  FINAL_GUARD: '    const eid = espnEventIdOf(game?._gameId || game?._id);\n    if (!eid) return;\n',
+  BARE: "const bare = s.startsWith('espn:') ? s.slice(5) : s;",
+  DIGITS: 'return /^\\d+$/.test(bare) ? bare : null;',
+  NUMS: "if (typeof raw !== 'string' && typeof raw !== 'number') return null;",
+  LEADERS: 'const parts = [fmt(leaders.away), fmt(leaders.home)].filter(Boolean);',
+  FOUL3: "      .slice(0, 3)\n      .map(p => `${p.name.split(' ').slice(-1)[0]} ${p.fouls} fouls",
+  BOX3: '      .slice(0,3)\n      .map(fmt).filter(Boolean);',
+  AST: 'if (p.ast >= 5) stats.push(`${p.ast}ast`);',
+  CDN: 'async function fetchNBAFinalBox(game) {',
+  ROUTE: 'async function fetchNBAStandingsViaRelay() {',
+  CALLER: "if (_sp28.includes('nba') || _sp28.includes('basketball')) fetchNBAFinalBox(game);",
+  SITE_LIVE: 'const id = espnEventIdOf(g._gameId || g._id);',
+  SITE_COMPOUND: 'const _nbaId30=espnEventIdOf(g._gameId||g._id);',
+  SITE_RAI: 'const eidR = espnEventIdOf(espnGameId);',
+  SITE_SNAP: 'const nbaIdS = espnEventIdOf(game._gameId || game._id);',
+  SITE_OWL: 'const _nbaId30 = espnEventIdOf(topGame._gameId || topGame._id);',
+  PTR_A: 'nba-boxscore-path-cdn-403.md, "6. STAGED"): on-court and the stint figure',
+  PTR_B: 'nba-boxscore-path-cdn-403.md, "6. STAGED"): fetchNBALiveBoxscore returns empty',
+  CUT: 'function buildNBAPlayerContext(game, eData) {',
+  TIMEOUT: 'await fetchNBAEspnSummary(eid, 5000)',
+};
+const e = (find, repl, file = 'page') => ({ file, find, repl });
+
+// ── smoke group: declared red sets ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+const SMOKE = [
+  { id: 'Z0', what: 'control: the source as committed', edits: [], expect: [] },
+  { id: 'P01', what: 'the request goes to the wnba route', edits: [e(A.URL, A.URL.replace('/nba/', '/wnba/'))], expect: L('R1', 'F1', 'F4', 'F5') },
+  { id: 'P02', what: 'no timeout signal is passed', edits: [e(A.SIGNAL, '    {});')], expect: L('R1') },
+  { id: 'P03', what: 'a non-2xx answer is no longer an error', edits: [e(A.OK, '')], expect: L('R6', 'R9', 'F6') },
+  { id: 'P04', what: 'the error message drops the status', edits: [e(A.MSG, "throw new Error('espn-summary')")], expect: L('R6', 'R9', 'F6') },
+  { id: 'P05', what: 'the 90 s gate removed', edits: [e(A.GATE, 'if (false) {')], expect: L('R5', 'R6') },
+  { id: 'P06', what: 'the gate compares with <= (exactly 90 s is still gated)', edits: [e(A.LT, 'now - _nbaLiveBoxscoreTs[eid] <= NBA_LIVE_BS_TTL')], expect: L('R5') },
+  { id: 'P07', what: 'the gate is 30 s', edits: [e(A.TTL, 'const NBA_LIVE_BS_TTL = 30 * 1000;')], expect: L('R5') },
+  { id: 'P08', what: 'the gate is stamped after a success, not before the request', edits: [e(A.STAMP1, '  try {\n    const box = shapeNBAEspnBox(await fetchNBAEspnSummary(eid, 5000));'), e(A.STAMP2, '    _nbaLiveBoxscoreCache[eid] = result;\n    _nbaLiveBoxscoreTs[eid] = now;\n')], expect: L('R6') },
+  { id: 'P09', what: 'teams are mapped home/away by position in boxscore.players, not by team id (page copy)', edits: [e(A.SIDE, "    const side = players.indexOf(p) === 0 ? 'home' : 'away';")], expect: L('R2', 'F1', 'H1') },
+  { id: 'P09b', what: 'teams are mapped by position the way probe P10 reports it (players[0] is away), not by team id (page copy): correct on the real document, so A762 cannot see it', edits: [e(A.SIDE, "    const side = players.indexOf(p) === 0 ? 'away' : 'home';")], expect: L('H1') },
+  { id: 'P10', what: 'foul threshold is passed (>), not reached (>=) (page copy)', edits: [e(A.GE, A.GE.replace('>=', '>'))], expect: L('R2', 'R4', 'H1') },
+  { id: 'P11', what: 'the early threshold runs through period 3 (page copy)', edits: [e(A.PER, '(period <= 3 ? 3 : 4)')], expect: L('R3', 'H1') },
+  { id: 'P12', what: 'reserves count toward foul trouble (starter filter dropped, page copy)', edits: [e(A.STARTER, 'rows.filter(r => r.pf != null && r.pf >= (period <= 2 ? 3 : 4))')], expect: L('R2', 'R3', 'R4', 'H1') },
+  { id: 'P13', what: 'scorers sorted ascending (page copy)', edits: [e(A.SORT, '.sort((x, y) => x.pts - y.pts)')], expect: L('R2', 'F1', 'H1') },
+  { id: 'P14', what: 'one scorer a side instead of two (page copy)', edits: [e(A.SLICE2, 'y.pts - x.pts).slice(0, 1)')], expect: L('F1', 'H1') },
+  { id: 'P15', what: 'no period gives an empty foul list, not null', edits: [e(A.FT, A.FT.replace('? null :', '? [] :'))], expect: L('R1') },
+  { id: 'P16', what: 'the on-court list is no longer empty (STAGED breached)', edits: [e(A.ONC, "      oncourt:      [{ name: 'X' }],")], expect: L('R1', 'R2') },
+  { id: 'P17', what: 'the stint figure is 0, not null (an absence collapsed to a number)', edits: [e(A.STINT, '      homeStintPM:  0,')], expect: L('R1', 'R2') },
+  { id: 'P18', what: 'the live read does not fill the leaders', edits: [e(A.LDR_LIVE, '    const result = {')], expect: L('R2') },
+  { id: 'P19', what: 'a failed read returns null instead of the earlier reading', edits: [e(A.CATCH_RET, "    captureFieldError('nba:live-boxscore', e, true);\n    return null;")], expect: L('R9') },
+  { id: 'P20', what: 'inside the gate the reader returns null instead of the cached reading', edits: [e(A.GATE_RET, '    return null;\n  }\n  _nbaLiveBoxscoreTs[eid] = now;')], expect: L('R5') },
+  { id: 'P21', what: 'the live reader records no error', edits: [e(A.CAP_LIVE, '')], expect: L('R6', 'R8', 'R9') },
+  { id: 'P22', what: 'the live error is not silent', edits: [e(A.CAP_SILENT, "captureFieldError('nba:live-boxscore', e, false)")], expect: L('R6', 'R8', 'R9') },
+  { id: 'P23', what: 'the live error is recorded under another name', edits: [e(A.CAP_NAME, "captureFieldError('nba:live-box'")], expect: L('R6', 'R8', 'R9') },
+  { id: 'P24', what: 'the live reader no longer refuses an empty id', edits: [e(A.FALSY, 'async function fetchNBALiveBoxscore(eid) {')], expect: L('R10') },
+  { id: 'P25', what: 'an unreadable document is not caught by `if (!box)`: it throws into the catch and is recorded', edits: [e(A.NOBOX, '    _nbaScoreLeaders[eid]')], expect: L('R7') },
+  { id: 'P26', what: 'fetchNBAFinalBox reads `_id` before `_gameId`', edits: [e(A.FINAL_ORDER, 'const eid = espnEventIdOf(game?._id || game?._gameId);')], expect: L('F4', 'S3') },
+  { id: 'P27', what: 'buildNBAPlayerContext looks the cache up by `_id` only', edits: [e(A.READER_ID, 'const nbaId = espnEventIdOf(game?._id);')], expect: L('F4', 'S3') },
+  { id: 'P28', what: 'the final box is read again for a game already cached', edits: [e(A.CACHECHK, '')], expect: L('F2') },
+  { id: 'P29', what: 'the cache drops the home team label', edits: [e(A.TEAM, "homePlayers: box.home.scorers.map(p => ({ ...p, team: '' })),")], expect: L('F1') },
+  { id: 'P30', what: 'the final read does not fill the leaders', edits: [e(A.LDR_FINAL, "    if (FIELD_DEBUG) console.debug('[PM-28d]")], expect: L('F1') },
+  { id: 'P31', what: 'the final reader records no error', edits: [e(A.CAP_FINAL, '')], expect: L('F6', 'F7') },
+  { id: 'P32', what: 'the final reader no longer refuses an id that names no event', edits: [e(A.FINAL_GUARD, '    const eid = espnEventIdOf(game?._gameId || game?._id);\n')], expect: L('F3') },
+  { id: 'P33', what: 'espnEventIdOf strips any prefix (an "nba:" id resolves; page copy)', edits: [e(A.BARE, "const bare = s.replace(/^[a-z]+:/, '');")], expect: L('F3', 'H1') },
+  { id: 'P34', what: 'espnEventIdOf does not require digits (page copy)', edits: [e(A.DIGITS, 'return bare || null;')], expect: L('F3', 'H1') },
+  { id: 'P35', what: 'espnEventIdOf rejects a bare number (page copy)', edits: [e(A.NUMS, "if (typeof raw !== 'string') return null;")], expect: L('F5', 'H1') },
+  { id: 'P36', what: '[LEADERS] names the home scorer first', edits: [e(A.LEADERS, 'const parts = [fmt(leaders.home), fmt(leaders.away)].filter(Boolean);')], expect: L('R2', 'F1') },
+  { id: 'P37', what: '[FOUL TROUBLE] prints four players, not three', edits: [e(A.FOUL3, A.FOUL3.replace('.slice(0, 3)', '.slice(0, 4)'))], expect: L('R2') },
+  { id: 'P38', what: '[NBA BOX] prints two players, not three', edits: [e(A.BOX3, '      .slice(0,2)\n      .map(fmt).filter(Boolean);')], expect: L('F1') },
+  { id: 'P39', what: '[NBA BOX] shows assists from 4, not 5', edits: [e(A.AST, 'if (p.ast >= 4) stats.push(`${p.ast}ast`);')], expect: L('F1') },
+  { id: 'P40', what: 'a CDN reader name comes back into the page', edits: [e(A.CDN, 'function fetchNBAPBP() {}\nasync function fetchNBAFinalBox(game) {')], expect: L('S1') },
+  { id: 'P41', what: 'the scoreboard route is named in a second place', edits: [e(A.ROUTE, '/* todaysScoreboard_00.json */\nasync function fetchNBAStandingsViaRelay() {')], expect: L('S2') },
+  { id: 'P42', what: 'checkForNewFinals no longer calls fetchNBAFinalBox', edits: [e(A.CALLER, "if (false) fetchNBAFinalBox(game);")], expect: L('S4') },
+  { id: 'P43', what: 'the live trigger reads `_id` only', edits: [e(A.SITE_LIVE, 'const id = espnEventIdOf(g._id);')], expect: L('S3') },
+  { id: 'P44', what: 'compound PM-30 reads `_id` only', edits: [e(A.SITE_COMPOUND, 'const _nbaId30=espnEventIdOf(g._id);')], expect: L('S3') },
+  { id: 'P45', what: 'RAI Tier 0 hands the raw game id to the reader', edits: [e(A.SITE_RAI, 'const eidR = espnGameId;')], expect: L('S3') },
+  { id: 'P46', what: 'the final snapshot reads `_id` raw', edits: [e(A.SITE_SNAP, 'const nbaIdS = game._id;')], expect: L('S3') },
+  { id: 'P47', what: 'Night Owl reads `_id` raw', edits: [e(A.SITE_OWL, 'const _nbaId30 = topGame._id;')], expect: L('S3') },
+  { id: 'P48', what: 'the STAGED pointer in fetchNBALiveBoxscore is broken', edits: [e(A.PTR_A, A.PTR_A.replace('"6. STAGED"', '"6. X"'))], expect: L('S5') },
+  { id: 'P49', what: 'the STAGED pointer in RAI Tier 0 is broken', edits: [e(A.PTR_B, A.PTR_B.replace('"6. STAGED"', '"6. X"'))], expect: L('S5') },
+  { id: 'P50', what: 'a piece cannot be cut out of the page (buildNBAPlayerContext renamed)', edits: [e(A.CUT, 'function buildNBAPlayerContextX(game, eData) {')], expect: [...RF, 'A762'] },
+  { id: 'P51', what: 'EQUIVALENT: the live read times out at 5001 ms, not 5000 (R1 pins "a timeout, at most 10 s", not its value)', edits: [e(A.TIMEOUT, 'await fetchNBAEspnSummary(eid, 5001)')], expect: [] },
+  { id: 'C1', what: 'field_utils.js copy of the foul rule drifts from the page copy (> for >=)', edits: [e(A.GE, A.GE.replace('>=', '>'), 'utils')], expect: L('H1') },
+  { id: 'C2', what: 'the fixture: Haliburton scored 34, not 33', edits: [{ file: 'fixture', fn: (o) => { const r = o.boxscore.players.find((t) => t.team.abbreviation === 'IND').statistics[0].athletes.find((a) => a.athlete.displayName === 'Tyrese Haliburton'); const i = o.boxscore.players[0].statistics[0].names.indexOf('PTS'); const before = r.stats[i]; r.stats[i] = '34'; return { before, after: r.stats[i] }; } }], expect: L('R2', 'F1') },
+  { id: 'C3', what: 'the fixture: the header names Miami home and Indiana away', edits: [{ file: 'fixture', fn: (o) => { const cs = o.header.competitions[0].competitors; const before = cs.map((c) => c.homeAway).join(); for (const c of cs) c.homeAway = c.homeAway === 'home' ? 'away' : 'home'; return { before, after: cs.map((c) => c.homeAway).join() }; } }], expect: L('R2', 'F1') },
+];
+
+// ── unit group: field_unit.js on a mutated field_utils.js (or fixture). `kill` names the tests designed to catch it, by a substring that must resolve to ONE line of the control run ───────────────
+const K = {
+  FIX: 'NBA ESPN summary fixture: the file is the one', ID: 'espnEventIdOf: enumerated input',
+  REAL: 'shapeNBAEspnBox, real: the final 401937103', P2: 'in play, period 2 (threshold 3)', P3: 'in play, period 3 (threshold 4)',
+  P3B: 'period 3 and a starter (Haliburton) on exactly 4 fouls', P2L: 'period 2 and every starter on 2 fouls', PSTR: 'the period arrives as the digit string',
+  B0: 'period 0 is not a period', BM1: 'period -1 is not a period', B25: 'period 2.5 is not a period', BX: 'period "x" is not a period', B0S: 'period "0" is not a period', BNULL: 'period null is not a period',
+  PM: 'a bare "-" and a blank in two +/- cells', OT: 'an overtime game', SHORT: 'stats array is one cell short', BLANK: 'rebounds cell is blank and his assists cell is "--"',
+  NOPTS: 'Miami has nobody with a point', TIE: 'a tie at 33', REORD: 'boxscore.players in the other order', SWAP: 'names Indiana away and Miami home', IDS: 'team ids match neither box team',
+  BOTHHOME: 'calls both teams home', NOPF: 'the stat names carry no PF', NOABBR: 'one team has no abbreviation', NOGI: 'no gameInfo', EMPOFF: 'officials is an empty list',
+  OFFPART: 'without a displayName', WEIRD: 'unknown state value', ANA: 'athletes is not an array',
+};
+const U = (what, edits, ...kill) => ({ what, edits, kill: kill.map((k) => K[k]) });
+const UNIT = [
+  { id: 'Zu', what: 'control: field_unit.js on the source as committed', edits: [], kill: [] },
+  { id: 'U01', ...U('teams mapped by position in boxscore.players (position 0 = home), not by team id', [e(A.SIDE, "    const side = players.indexOf(p) === 0 ? 'home' : 'away';", 'utils')], 'REAL', 'IDS', 'BOTHHOME') },
+  { id: 'U01b', ...U('teams mapped by position the way probe P10 reports it (position 0 = away), not by team id: right on the real document', [e(A.SIDE, "    const side = players.indexOf(p) === 0 ? 'away' : 'home';", 'utils')], 'REORD', 'SWAP', 'IDS', 'BOTHHOME') },
+  { id: 'U02', ...U('foul threshold passed (>), not reached (>=)', [e(A.GE, A.GE.replace('>=', '>'), 'utils')], 'P2', 'P3B') },
+  { id: 'U03', ...U('the early threshold runs through period 3', [e(A.PER, '(period <= 3 ? 3 : 4)', 'utils')], 'P3') },
+  { id: 'U04', ...U('reserves count toward foul trouble', [e(A.STARTER, 'rows.filter(r => r.pf != null && r.pf >= (period <= 2 ? 3 : 4))', 'utils')], 'P2', 'P3') },
+  { id: 'U05', ...U('an unknown period is guessed (foul trouble computed with no period)', [e('const foulTrouble = period == null ? null\n      : rows.filter(', 'const foulTrouble = rows.filter(', 'utils')], 'REAL', 'B0', 'BM1', 'B25', 'BX', 'B0S', 'BNULL') },
+  { id: 'U06', ...U('a digit-string period is not read', [e(": (typeof rawPeriod === 'string' && /^[1-9]\\d*$/.test(rawPeriod)) ? parseInt(rawPeriod, 10) : null;", ': null;', 'utils')], 'PSTR') },
+  { id: 'U07', ...U('a period of 0 or a negative one is accepted', [e('(Number.isInteger(rawPeriod) && rawPeriod > 0)', '(Number.isInteger(rawPeriod))', 'utils')], 'B0', 'BM1') },
+  { id: 'U08', ...U('the digit-string period "0" is accepted', [e('/^[1-9]\\d*$/.test(rawPeriod)', '/^\\d+$/.test(rawPeriod)', 'utils')], 'B0S') },
+  { id: 'U09', ...U('a scorer with 0 points is a scorer', [e('rows.filter(r => r.pts != null && r.pts > 0)', 'rows.filter(r => r.pts != null)', 'utils')], 'NOPTS') },
+  { id: 'U10', ...U('a blank rebounds or assists cell reads as 0 (an absence collapsed)', [e('reb: whole(a.stats[iReb]), ast: whole(a.stats[iAst]),', 'reb: whole(a.stats[iReb]) ?? 0, ast: whole(a.stats[iAst]) ?? 0,', 'utils')], 'BLANK') },
+  { id: 'U11', ...U('a row shorter than the stat names is read', [e(' || a.stats.length !== group.names.length) continue;', ') continue;', 'utils')], 'SHORT') },
+  { id: 'U12', ...U('scorers sorted ascending', [e(A.SORT, '.sort((x, y) => x.pts - y.pts)', 'utils')], 'REAL') },
+  { id: 'U13', ...U('officials read from fullName', [e("typeof o?.displayName === 'string' && o.displayName", "typeof o?.fullName === 'string' && o.fullName", 'utils'), e('.map(o => ({ name: o.displayName,', '.map(o => ({ name: o.fullName,', 'utils')], 'OFFPART') },
+  { id: 'U14', ...U('absent officials read as an empty list', [e(': null;\n  return { state, period, home: sides.home', ': [];\n  return { state, period, home: sides.home', 'utils')], 'NOGI') },
+  { id: 'U15', ...U('an official\'s assignment read from position.displayName', [e('o.position?.name === \'string\' ? o.position.name', 'o.position?.displayName === \'string\' ? o.position.displayName', 'utils')], 'OFFPART') },
+  { id: 'U16', ...U('an unknown state value is carried', [e("const state = (st === 'pre' || st === 'in' || st === 'post') ? st : null;", 'const state = st ?? null;', 'utils')], 'WEIRD') },
+  { id: 'U17', ...U('athletes that is not an array is not refused', [e('|| !Array.isArray(group.athletes)) return null;', ') return null;', 'utils')], 'ANA') },
+  { id: 'U18', ...U('a missing PF column is not refused', [e(' || iPf < 0) return null;', ') return null;', 'utils')], 'NOPF') },
+  { id: 'U19', ...U('a team with no abbreviation is read', [e(" || typeof abbr !== 'string' || !abbr) return null;", ') return null;', 'utils')], 'NOABBR') },
+  { id: 'U20', ...U('the leader carries no tricode', [e('leader: scorers.length ? { ...scorers[0], tricode: abbr } : null', 'leader: scorers.length ? { ...scorers[0] } : null', 'utils')], 'REAL') },
+  { id: 'U21', ...U('foul-trouble entries drop isStarter', [e('fouls: r.pf, isStarter: true, period }', 'fouls: r.pf, period }', 'utils')], 'P2') },
+  { id: 'E01', ...U('espnEventIdOf strips any prefix (an "nba:" id resolves)', [e(A.BARE, "const bare = s.replace(/^[a-z]+:/, '');", 'utils')], 'ID') },
+  { id: 'E02', ...U('espnEventIdOf does not require digits', [e(A.DIGITS, 'return bare || null;', 'utils')], 'ID') },
+  { id: 'E03', ...U('espnEventIdOf rejects a bare number', [e(A.NUMS, "if (typeof raw !== 'string') return null;", 'utils')], 'ID') },
+  { id: 'E04', ...U('espnEventIdOf strips a repeated prefix', [e(A.BARE, "const bare = s.replace(/^(espn:)+/, '');", 'utils')], 'ID') },
+  { id: 'E05', ...U('espnEventIdOf trims its input', [e('const s = String(raw);\n  const bare =', 'const s = String(raw).trim();\n  const bare =', 'utils')], 'ID') },
+  { id: 'E06', ...U('espnEventIdOf accepts a negative number', [e(A.DIGITS, 'return /^-?\\d+$/.test(bare) ? bare : null;', 'utils')], 'ID') },
+  { id: 'X1', what: 'the fixture: Haliburton scored 34, not 33', edits: [{ file: 'fixture', fn: C2fn }], kill: [K.FIX, K.REAL] },
+];
+function C2fn(o) {
+  const r = o.boxscore.players.find((t) => t.team.abbreviation === 'IND').statistics[0].athletes.find((a) => a.athlete.displayName === 'Tyrese Haliburton');
+  const i = o.boxscore.players[0].statistics[0].names.indexOf('PTS');
+  const before = r.stats[i]; r.stats[i] = '34';
+  return { before, after: r.stats[i] };
+}
+
+// ── applying edits, with the anchor discipline ──────────────────────────────────────────────────────────────────────────────────────────────
+let anchorsOk = 0, anchorsNeeded = 0;
+function apply(m) {
+  const text = { page: SRC.page, utils: SRC.utils, fixture: SRC.fixture };
+  const where = { page: 'index.html', utils: 'field_utils.js', fixture: FIXTURE_REL };
+  for (const ed of m.edits) {
+    anchorsNeeded++;
+    if (ed.fn) {
+      const o = JSON.parse(text.fixture);
+      const { before, after } = ed.fn(o);
+      if (before === after) { console.error(`ABORT ${m.id}: the fixture edit changed nothing (${before})`); process.exit(3); }
+      text.fixture = JSON.stringify(o);
+      anchorsOk++;
+      continue;
+    }
+    const src = text[ed.file];
+    const n = src.split(ed.find).length - 1;
+    if (n !== 1) { console.error(`ABORT ${m.id}: anchor occurs ${n} times in ${where[ed.file]} (must be exactly 1): ${JSON.stringify(ed.find.slice(0, 100))}`); process.exit(3); }
+    const next = src.replace(ed.find, () => ed.repl);
+    if (next === src) { console.error(`ABORT ${m.id}: the replacement did not change ${where[ed.file]}`); process.exit(3); }
+    text[ed.file] = next;
+    anchorsOk++;
+  }
+  return text;
+}
+
+// a working directory whose entries link to the repo's, except the overridden files
+function linkTree(srcDir, dstDir, over, prefix = '') {
+  fs.mkdirSync(dstDir, { recursive: true });
+  for (const name of fs.readdirSync(srcDir)) {
+    const rel = prefix + name;
+    const full = path.join(srcDir, name);
+    if (Object.prototype.hasOwnProperty.call(over, rel)) { fs.writeFileSync(path.join(dstDir, name), over[rel]); continue; }
+    if (Object.keys(over).some((k) => k.startsWith(rel + '/'))) { linkTree(full, path.join(dstDir, name), over, rel + '/'); continue; }
+    fs.symlinkSync(full, path.join(dstDir, name));
+  }
+}
+
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'nba-box-mutants-'));
+const runSmoke = (m) => {
+  const text = apply(m);
+  const over = {};
+  if (text.utils !== SRC.utils) over['field_utils.js'] = text.utils;
+  if (text.fixture !== SRC.fixture) over[FIXTURE_REL] = text.fixture;
+  const dir = path.join(TMP, m.id);
+  fs.mkdirSync(dir, { recursive: true });
+  const cwd = path.join(dir, 'cwd');
+  linkTree(REPO, cwd, over);
+  const htmlPath = path.join(dir, 'index.html');
+  fs.writeFileSync(htmlPath, text.page);
+  const r = spawnSync(process.execPath, [path.join(REPO, 'smoke.js'), htmlPath], { cwd, encoding: 'utf8', timeout: 180000, maxBuffer: 64 * 1024 * 1024 });
+  const out = (r.stdout || '') + (r.stderr || '');
+  const res = out.match(/── Results: (\d+) passed, (\d+) failed/);
+  const failedIds = [...out.matchAll(/^\s*❌\s+(\S+)/gm)].map((x) => x[1]);
+  return { res, failedIds };
+};
+const rows = [];
+for (const m of SMOKE) {
+  const { res, failedIds } = runSmoke(m);
+  const exp = [...m.expect].sort(), got = [...failedIds].sort();
+  const same = JSON.stringify(exp) === JSON.stringify(got);
+  const consistent = !!res && Number(res[2]) === failedIds.length;
+  rows.push({ group: 'smoke', id: m.id, what: m.what, expected: exp, got, passed: res ? Number(res[1]) : null, failed: res ? Number(res[2]) : null, verdict: same && consistent ? 'AS-DECLARED' : 'MISMATCH' });
+}
+
+// unit group
+const runUnit = (m) => {
+  const text = apply(m);
+  const dir = path.join(TMP, m.id);
+  fs.mkdirSync(path.join(dir, 'docs'), { recursive: true });
+  fs.copyFileSync(path.join(REPO, 'field_unit.js'), path.join(dir, 'field_unit.js'));
+  fs.writeFileSync(path.join(dir, 'field_utils.js'), text.utils);
+  fs.writeFileSync(path.join(dir, FIXTURE_REL), text.fixture);
+  const r = spawnSync(process.execPath, ['field_unit.js'], { cwd: dir, encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
+  const lines = ((r.stdout || '') + '\n' + (r.stderr || '')).split('\n');
+  const res = lines.join('\n').match(/── Results: (\d+) passed, (\d+) failed/);
+  return { res, red: lines.filter((l) => /^\s*❌/.test(l)), green: lines.filter((l) => /^\s*✅/.test(l)), crashed: r.status !== 0 && !res };
+};
+const control = runUnit(UNIT[0]);
+const resolve = (key) => {
+  const hits = [...control.green, ...control.red].filter((l) => l.includes(key));
+  if (hits.length !== 1) { console.error(`ABORT: the test key ${JSON.stringify(key)} matches ${hits.length} lines of the control run (must be exactly 1)`); process.exit(3); }
+  return hits[0].replace(/^\s*[✅❌]\s*/, '');
+};
+const unitRows = [];
+for (const m of UNIT) {
+  const kill = m.kill.map((k) => ({ key: k, name: resolve(k) }));
+  const r = m.id === 'Zu' ? control : runUnit(m);
+  const redNames = r.red.map((l) => l.replace(/^\s*❌\s*/, ''));
+  const hit = (name) => redNames.some((l) => l.startsWith(name));
+  const missing = kill.filter((k) => !hit(k.name)).map((k) => k.key);
+  const alsoRed = redNames.filter((l) => !kill.some((k) => l.startsWith(k.name))).map((l) => l.slice(0, 90));
+  const verdict = r.crashed ? 'MISMATCH' : (m.id === 'Zu' ? (redNames.length === 0 ? 'AS-DECLARED' : 'MISMATCH') : (missing.length === 0 && redNames.length > 0 ? 'AS-DECLARED' : 'MISMATCH'));
+  unitRows.push({ group: 'unit', id: m.id, what: m.what, designated: kill.map((k) => k.key), missing, red: redNames.length, alsoRed: alsoRed.length, passed: r.res ? Number(r.res[1]) : null, failed: r.res ? Number(r.res[2]) : null, verdict, crashed: r.crashed });
+}
+fs.rmSync(TMP, { recursive: true, force: true });
+
+console.log('spec A762 (the NBA box score from ESPN\'s summary) and the espnEventIdOf / shapeNBAEspnBox unit tests');
+console.log('\n── smoke group (A762 labels compared exactly) ──');
+for (const r of rows) {
+  console.log(`${r.id.padEnd(4)} ${r.verdict.padEnd(11)} failed=${String(r.failed).padStart(2)}  ${r.what}`);
+  console.log(`      declared: [${r.expected.map((x) => x.replace('A762/', '')).join(', ')}]`);
+  console.log(`      observed: [${r.got.map((x) => x.replace('A762/', '')).join(', ')}]`);
+}
+console.log('\n── unit group (designated tests must be red; the rest is printed, not compared) ──');
+for (const r of unitRows) {
+  console.log(`${r.id.padEnd(4)} ${r.verdict.padEnd(11)} red=${String(r.red).padStart(2)}  ${r.what}`);
+  if (r.id !== 'Zu') console.log(`      designated: [${r.designated.join(', ')}]  missing: [${r.missing.join(', ')}]  also red: ${r.alsoRed}`);
+}
+const badSmoke = rows.filter((r) => r.verdict !== 'AS-DECLARED'), badUnit = unitRows.filter((r) => r.verdict !== 'AS-DECLARED');
+const equiv = rows.filter((r) => r.expected.length === 0 && r.id !== 'Z0').length;
+console.log(`\ncoverage: smoke ${rows.length} runs (${rows.length - 1 - equiv} mutants that must turn labels red, ${equiv} equivalent survivor declared, 1 control) + unit ${unitRows.length} runs (${unitRows.length - 1} mutants, 1 control); anchors unique and applied: ${anchorsOk} of ${anchorsNeeded} edits (the controls have none); `
+  + `${rows.length - badSmoke.length} of ${rows.length} smoke rows and ${unitRows.length - badUnit.length} of ${unitRows.length} unit rows behaved as declared.`);
+console.log('not mutated: teamNick, _gameSport and _multiWordNicks (unchanged code the cases run), the sandbox stubs in A762, checkForNewFinals and the five id sites outside the two box-score readers (text pins S3/S4 only).');
+if (OUT) fs.writeFileSync(OUT, JSON.stringify({ spec: 'A762', smoke: rows, unit: unitRows, anchorsOk, anchorsNeeded }, null, 2));
+process.exit(badSmoke.length || badUnit.length ? 1 : 0);

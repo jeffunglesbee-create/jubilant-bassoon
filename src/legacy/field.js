@@ -1066,7 +1066,7 @@ const FIELD_FEATURES = {
   'pm28-record-linescores':     '2026-06-05',  // recordLinescores()/getLinescores() persist period/quarter/inning scores to localStorage
   'pm28-mlb-innings-extract':   '2026-06-05',  // normalizeMLBGame() now extracts linescore.innings[] H/R/E — fixes silent eData.innings=[] bug
   'pm28-nhl-period-scores':     '2026-06-05',  // fetchNHLLiveStats() extracts byPeriod goals into homeLinescores/awayLinescores
-  'pm28-nba-boxscore-quarters': '2026-06-05',  // fetchNBABoxScoreViaRelay() extracts per-quarter scores + player stats on post-game trigger
+  'pm28-nba-boxscore-quarters': '2026-06-05',  // fetchNBAFinalBox() reads ESPN's summary on the post-game trigger: top scorers; quarter scores dropped 2026-12-08 (no reader); the CDN box-score reader is removed
   'pm28-build-linescore-ctx':   '2026-06-05',  // buildLinescoreContext() formats [LINE SCORE] for all sports → journalism prompts
   'pm28-build-goal-timeline':   '2026-06-05',  // buildGoalTimeline() formats [GOAL TIMELINE] + [HT] from _fdGoalCache → journalism
   'pm29-score-narrative':       '2026-06-06',  // buildScoreNarrativeContext() — score snapshot log → [SCORE NARRATIVE] lead/comeback facts
@@ -1074,10 +1074,10 @@ const FIELD_FEATURES = {
   'pm29-owl-drama-ctx-fix':     '2026-06-06',  // _owlDramaPromptCtx: fixed undeclared var + added arc/score to Night Owl prompt
   'pm29-bs-postgame-drama':     '2026-06-06',  // Bottom sheet: postgame Game Summary section (peak + sustained + trend + score narrative)
   'pm29-compound-postgame':     '2026-06-06',  // buildCompoundPrompt: arc + score narrative injected for state=post games
-  'pm30-nba-live-boxscore':     '2026-06-06',  // fetchNBALiveBoxscore() 90s cadence — oncourt, foul trouble, stint +/-, officials
-  'pm30-nba-scoreboard-leaders':'2026-06-06',  // parseNBAScoreboardGames extracts gameLeaders → _nbaScoreLeaders (zero extra cost)
-  'pm30-nba-rai-tier0':         '2026-06-06',  // RAI Tier 0: CDN oncourt flag replaces fragile PBP sub-event parsing
-  'pm30-nba-rai-stint-blend':   '2026-06-06',  // RAI quality: 0.4×live stint +/- + 0.6×season average blended signal
+  'pm30-nba-live-boxscore':     '2026-06-06',  // fetchNBALiveBoxscore() 90s cadence from ESPN's summary (2026-12-08; was the CDN) — foul trouble, officials; oncourt and stint +/- STAGED (empty)
+  'pm30-nba-scoreboard-leaders':'2026-06-06',  // _nbaScoreLeaders top scorer per team; 2026-12-08 filled from ESPN's summary by fetchNBALiveBoxscore and fetchNBAFinalBox (the CDN scoreboard parser is removed)
+  'pm30-nba-rai-tier0':         '2026-06-06',  // RAI Tier 0: on-court flag from the live box score replaces fragile PBP sub-event parsing; STAGED 2026-12-08 (on-court ships empty until the live probe)
+  'pm30-nba-rai-stint-blend':   '2026-06-06',  // RAI quality: 0.4×live stint +/- + 0.6×season average blended signal; dormant while Tier 0 is STAGED (2026-12-08)
   'pm30-nba-foul-trouble':      '2026-06-06',  // buildFoulTroubleContext() — [FOUL TROUBLE] tag in compound + Night Owl
   'pm30-nba-officials':         '2026-06-06',  // [OFFICIALS] tag in compound + Night Owl from live boxscore
   'pm28-nba-player-context':    '2026-06-05',  // buildNBAPlayerContext() formats [NBA BOX] from boxscore cache → Night Owl
@@ -17065,9 +17065,6 @@ function startV2ScorePolling() {
 
 
 const ESPN_SUMMARY_RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev/espn-summary';
-// NBA CDN live data relay — /nba/* route already deployed on field-relay-nba
-// Whitelist includes: playbyplay_*, boxscore_*, todaysScoreboard_00.json
-const NBA_CDN_RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev/nba';
 // Baseball Savant GameFeed — CORS-open, no relay needed
 // Provides live WP (homeTeamWinProbability 0-1) + Statcast exit velocity per play
 // Confirmed CORS-open: access-control-allow-origin: * (May 21 2026)
@@ -17559,11 +17556,6 @@ async function fetchNBAStandingsViaRelay() {
   if (!r.ok) throw new Error(`RELAY standings ${r.status}`);
   return r.json();
 }
-async function fetchNBABoxScoreViaRelay(gameId) {
-  const r = await fetch(`${RELAY_BASE}/liveData/boxscore/boxscore_${gameId}.json`, {signal:AbortSignal.timeout(6000)});
-  if (!r.ok) throw new Error(`RELAY boxscore ${r.status}`);
-  return r.json();
-}
 // Parallel validation + primary path — fires after each ESPN poll cycle
 // 2026-07-13 (follow-up to CC-CMD-2026-07-13-fetchnhlrelayscores-migration,
 // same bug pattern confirmed by direct read, not assumed): migrated to
@@ -17579,7 +17571,7 @@ async function fetchNBARelayScores() {
   // 2026-12-07 (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md Task 11; smoke A758): asked only when something reads the answer. With V2 the NBA score
   // source, the branch below that writes espnScores never runs and relayNBAScores has no reader, so the request's only product is the FIELD_DEBUG comparison.
   // The relay's NBA CDN route answers 403 intermittently and each page load recorded that as a failed request (Layer 3 F03, F04, F10).
-  // fetchNBAScoreboard() (finished games, the game-id map for box scores) reads the same route and is not touched here.
+  // The NBA CDN game-id reader (finished games, the id map for box scores) read the same route; it was removed 2026-12-08 with the id map (owner choice (b), field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md).
   if (FIELD_V2_SOURCES.nba && !FIELD_DEBUG) return;
   return fieldOperation({subsystem:'scores', operation:'fetch-nba-relay', retryable:true}, async () => {
     const games = await fetchNBAScoreboardViaRelay();
@@ -17592,7 +17584,7 @@ async function fetchNBARelayScores() {
       if (RELAY_PRIMARY && !FIELD_V2_SOURCES.nba) {
         // Post-cutover NBA CDN write — only when V2 is NOT the NBA score source.
         // V2 pivot (2026-05-29) made api-sports.io primary for NBA; CDN relay is
-        // now used only for _nbaGameIdMap (PBP routing) via fetchNBAScoreboard().
+        // now used only by the FIELD_DEBUG comparison below (the game-id map that read it was removed 2026-12-08).
         espnScores[key] = {
           _gameId: resolveGameIdByHome(homeKey),
           state: g.state, period: g.period, clock: g.clock, detail: g.detail,
@@ -23661,7 +23653,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-08d';
+  const SW_VERSION = '2026-12-08e';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -27340,8 +27332,7 @@ function buildCompoundPrompt(sections) {
         if(!_eS||_eS.state==='post') return '';
         const _sp30=(_gameSport(g)).toLowerCase();
         if(!(_sp30.includes('nba')||_sp30.includes('basketball'))) return '';
-        const _hN=teamNick(g.home||'').toLowerCase(), _aN=teamNick(g.away||'').toLowerCase();
-        const _nbaId30=_nbaGameIdMap[`${_hN}_${_aN}`]||_nbaGameIdMap[`${_aN}_${_hN}`];
+        const _nbaId30=espnEventIdOf(g._gameId||g._id); // the ESPN event id (2026-12-08: the CDN id map is gone)
         if(!_nbaId30) return '';
         const parts30=[];
         // Gap 6: live leaders from scoreboard (zero extra cost)
@@ -27557,8 +27548,7 @@ async function fetchCompoundEditorial(sections) {
       })
       .slice(0, 2)
       .map(g => {
-        const hN = teamNick(g.home||'').toLowerCase(), aN = teamNick(g.away||'').toLowerCase();
-        const id = _nbaGameIdMap[`${hN}_${aN}`] || _nbaGameIdMap[`${aN}_${hN}`];
+        const id = espnEventIdOf(g._gameId || g._id); // the ESPN event id (2026-12-08: the CDN id map is gone)
         return id ? fetchNBALiveBoxscore(id) : Promise.resolve(null);
       }),
     // Item 4: BDL season averages — extract player names from series matchupNotes
@@ -36777,111 +36767,137 @@ const _raiCache = {};     // espnGameId → {edge, homeQ, awayQ, homeAbbr, awayA
 const RAI_TTL = 90000;    // 90s — one refresh per ESPN poll cycle
 
 // ═══════════════════════════════════════════════════════════════════════════
-// NBA CDN PLAY-BY-PLAY — Three-tier fallback for exact lineup tracking
-// Tier 1: NBA CDN  cdn.nba.com/static/json/liveData/playbyplay/playbyplay_{id}.json
-//         → exact 5-man lineup via SUB events + stint net score (Layer 3)
-// Tier 2: ESPN plays[] from summary relay (if site.web.api.espn.com route active)
-//         → SUB events from ESPN's own data
-// Tier 3: ESPN boxscore minutes (existing RAI approximation — always works)
-//
-// NBA CDN activation: add /nba-live/* route to field-relay-nba worker.
-// Until then, fetchNBAPBP() returns null and Tier 3 stays active.
-// PlayByPlayV2 deprecated 2025-26 — CDN endpoint is the correct live source.
+// NBA BOX SCORE AND LINEUP SOURCES
+// 2026-12-08, owner choice (b) of field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md: the NBA CDN readers are gone.
+// The game id comes from /v2/games (espnEventIdOf) and the box score from ESPN's summary, read through the relay's /espn-summary route
+// (fetchNBAEspnSummary, shaped by shapeNBAEspnBox). Nothing asks the CDN first and ESPN second.
+// Lineup tiers that remain in fetchRosterAdvantage:
+//   Tier 0  on-court players from the live box score. STAGED: fetchNBALiveBoxscore returns empty on-court lists until the live probe
+//           shows what ESPN's `active` flag marks (that CC-CMD, section "6. STAGED", thresholds U0 to U3); empty lists skip the tier.
+//   Tier 2  ESPN plays[] from the summary (substitution events)
+//   Tier 3  ESPN boxscore minutes (the RAI approximation, always works)
+// The play-by-play tier that read cdn.nba.com (Tier 1) is removed with the id map: its only caller was fetchRosterAdvantage.
 // ═══════════════════════════════════════════════════════════════════════════
 
-const _nbaGameIdMap   = {};    // 'homeLower_awayLower' → 10-digit NBA game ID
-const _nbaBoxscoreCache = {};  // gameId → {homeLinescores:[], awayLinescores:[], homePlayers:[], awayPlayers:[], ts}
-let   _nbaScoreboardTs = 0;    // last scoreboard fetch timestamp
-const NBA_SCOREBOARD_TTL = 10 * 60 * 1000; // refresh every 10 min
+const _nbaBoxscoreCache = {};  // ESPN event id → {homePlayers:[], awayPlayers:[], homeLabel, awayLabel, ts}, written once per final by fetchNBAFinalBox
 
 // ── NBA Live Boxscore Cache (PM-30) ──────────────────────────────────────────
 // Populated by fetchNBALiveBoxscore() on 90s cadence during live games.
-// Schema mirrors CDN /liveData/boxscore/boxscore_{gameId}.json per-player fields.
+// 2026-12-08: keyed by ESPN event id, filled from ESPN's summary. oncourt, homeOncourt and awayOncourt are always [] and homeStintPM and
+// awayStintPM always null (STAGED, see above); foulTrouble is null while ESPN's summary gives no period.
 // RUWT note: all fields are named observable facts (who is on court, foul count,
 // current stint +/-) — not composite interest scores. Safe for live display.
-const _nbaLiveBoxscoreCache = {}; // gameId → {
-//   oncourt: [{name, tricode, pts, reb, ast, plusMinus, fouls}],  ← on court NOW
-//   homeLeaders: {name, pts, reb, ast},                           ← top scorer home
-//   awayLeaders: {name, pts, reb, ast},                           ← top scorer away
-//   foulTrouble: [{name, tricode, fouls, isStarter}],             ← starters ≥3 fouls
+const _nbaLiveBoxscoreCache = {}; // eventId → {
+//   oncourt: [{name, tricode, pts, reb, ast, plusMinus, fouls}],  ← on court NOW (STAGED: always [])
+//   foulTrouble: [{name, tricode, fouls, isStarter, period}],     ← starters ≥3 fouls (null without a period)
 //   officials: [{name, assignment}],                              ← referees
-//   homeStintPM: number,  ← live current-lineup net (home)
-//   awayStintPM: number,  ← live current-lineup net (away)
+//   homeStintPM: number,  ← live current-lineup net (home) (STAGED: always null)
+//   awayStintPM: number,  ← live current-lineup net (away) (STAGED: always null)
 //   ts: timestamp }
-let _nbaLiveBoxscoreTs = {}; // gameId → last fetch timestamp
+let _nbaLiveBoxscoreTs = {}; // eventId → last fetch timestamp
 const NBA_LIVE_BS_TTL = 90 * 1000; // 90s — one per ESPN poll cycle
 
-// Gap 6 cache: gameLeaders from scoreboard (0-cost, already polled 30-60s)
-const _nbaScoreLeaders = {}; // gameId → {home:{name,pts,reb,ast}, away:{name,pts,reb,ast}}
+// Top scorer per team, the [LEADERS] line. 2026-12-08: filled from ESPN's summary by fetchNBALiveBoxscore (in play) and fetchNBAFinalBox (at a final);
+// the CDN scoreboard that used to fill it for every game on the board is gone, so a game outside the live box score's first two has no leaders until it is final.
+const _nbaScoreLeaders = {}; // eventId → {home:{name,pts,reb,ast,tricode}|null, away:{name,pts,reb,ast,tricode}|null, ts}
 
-// ── parseNBAScoreboardGames — pure parsing helper for fetchNBAScoreboard ──────
-// Extracted from the inner loop so it can be unit-tested synthetically (see
-// field_utils.js + field_unit.js) without needing a live CDN response.
-// Scoreboard P0 diagnostic confirmed CDN shape:
-//   g.gameId / homeTeam.teamTricode / awayTeam.teamTricode /
-//   homeTeam.teamName / awayTeam.teamName
-// Writes 4 keys per game (tricode h_a, tricode a_h, teamName h_a, teamName a_h)
-// so fetchNBAPBP can look up by either tricode or teamNick() output.
-function parseNBAScoreboardGames(games, gameIdMap) {
-  for (const g of (games || [])) {
-    const id    = g.gameId;
-    const hTri  = (g.homeTeam?.teamTricode || '').toLowerCase();
-    const aTri  = (g.awayTeam?.teamTricode || '').toLowerCase();
-    const hName = (g.homeTeam?.teamName    || '').toLowerCase();
-    const aName = (g.awayTeam?.teamName    || '').toLowerCase();
-    if (!id) continue;
-    for (const [h, a] of [[hTri, aTri], [hName, aName]]) {
-      if (h && a) {
-        gameIdMap[`${h}_${a}`] = id;
-        gameIdMap[`${a}_${h}`] = id;
-      }
-    }
-    // Gap 6: extract live gameLeaders (top scorer per team) from scoreboard.
-    // Zero extra cost — scoreboard is already polled every 30-60s.
-    // Writes into _nbaScoreLeaders[gameId] for compound prompt + RAI context.
-    try {
-      const hl = g.gameLeaders?.homeLeaders;
-      const al = g.gameLeaders?.awayLeaders;
-      if (hl || al) {
-        _nbaScoreLeaders[id] = {
-          home: hl?.name ? { name: hl.name, pts: hl.points||0, reb: hl.rebounds||0, ast: hl.assists||0, tricode: hl.teamTricode||'' } : null,
-          away: al?.name ? { name: al.name, pts: al.points||0, reb: al.rebounds||0, ast: al.assists||0, tricode: al.teamTricode||'' } : null,
-          ts: Date.now(),
-        };
-      }
-    } catch(_e30) {}
-  }
-  return gameIdMap;
+// ── NBA box score from ESPN's summary ─────────────────────────────────────────
+// docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, owner choice (b), 2026-12-08: the client takes the game id
+// from /v2/games and reads the box score from the relay's /espn-summary route. It no longer asks the NBA CDN.
+// Both functions are pure. field_utils.js and src/legacy/field.js carry this text byte for byte (smoke A191 needs the
+// definition in the page; A762 compares the two). The summary's shape is read from a real one,
+// docs/adapter-fixtures-espn-nba-summary-ok.json (how it was captured: field-laboratory
+// outbox/nba-espn-summary-fixture-provenance-2026-12-08.md), and from the probe of 34 finals the same day.
+
+// The ESPN event id inside a V2 game id ("espn:401937103") or a bare one ("401937103"); null for anything else.
+// The rule _pollNFLEpa already applies, in one place.
+function espnEventIdOf(raw) {
+  if (typeof raw !== 'string' && typeof raw !== 'number') return null;
+  const s = String(raw);
+  const bare = s.startsWith('espn:') ? s.slice(5) : s;
+  return /^\d+$/.test(bare) ? bare : null;
 }
 
-// Fetch today's NBA scoreboard to build ESPN team abbr → NBA game ID map.
-// Parsing logic extracted to parseNBAScoreboardGames (field_utils.js) so it
-// can be unit-tested with synthetic data independent of live CDN state.
-// Scoreboard P0 diagnostic: relay allow-list added (e0b44e7), CDN shape
-// confirmed via probe (outbox/scoreboard-probe-20260605T140635Z.*).
-async function fetchNBAScoreboard() {
-  const now = Date.now();
-  if (now - _nbaScoreboardTs < NBA_SCOREBOARD_TTL && Object.keys(_nbaGameIdMap).length) return;
-  _nbaScoreboardTs = now;
-  try {
-    const r = await fetch(`${NBA_CDN_RELAY}/liveData/scoreboard/todaysScoreboard_00.json`,
-      { signal: AbortSignal.timeout(4000) });
-    if (!r.ok) return;
-    const d = await r.json();
-    parseNBAScoreboardGames(d?.scoreboard?.games, _nbaGameIdMap);
-    if (FIELD_DEBUG) console.debug('[NBA-CDN] scoreboard mapped', Object.keys(_nbaGameIdMap).length/4, 'games');
-  } catch(e) {
-    if (FIELD_DEBUG) console.warn('[NBA-CDN] scoreboard:', e.message);
+// What the NBA context lines read from one summary document, or null when the document is not a box score this
+// function can read: no two teams, teams that do not match the header's home and away, or a stat table without
+// the columns PTS, REB, AST and PF.
+//   state    'pre' | 'in' | 'post' (header.competitions[0].status.type.state), else null
+//   period   header.competitions[0].status.period when it is a positive whole number, else null. Finals carry none
+//            (34 of 34, 2026-12-08). An unknown period gives a null foulTrouble below, never a guessed threshold.
+//   home, away   { abbr, scorers, leader, foulTrouble }
+//     scorers      the two highest scorers with points on the board, [{ name, pts, reb, ast }]; reb or ast is null
+//                  when the cell is not a whole number
+//     leader       scorers[0] with the team's abbreviation as tricode, or null when nobody has scored
+//     foulTrouble  starters with 3 or more fouls in period 1 or 2, 4 or more after, [{ name, tricode, fouls,
+//                  isStarter, period }]; null when period is null
+//   officials  [{ name, assignment }] from gameInfo.officials, or null when the document has none
+// A row is read only when its stats array is as long as the stat names (a did-not-play row has none).
+// Teams are matched to the header's home and away by team id, not by their position in boxscore.players.
+function shapeNBAEspnBox(summary) {
+  const whole = (s) => (typeof s === 'string' && /^-?\d+$/.test(s)) ? parseInt(s, 10) : null;
+  const comp = summary?.header?.competitions?.[0];
+  const players = summary?.boxscore?.players;
+  if (!comp || !Array.isArray(comp.competitors) || !Array.isArray(players) || players.length !== 2) return null;
+  const sideOf = {};
+  for (const c of comp.competitors) {
+    const tid = c?.team?.id;
+    if ((c?.homeAway === 'home' || c?.homeAway === 'away') && typeof tid === 'string' && tid) sideOf[tid] = c.homeAway;
   }
+  const st = comp.status?.type?.state;
+  const state = (st === 'pre' || st === 'in' || st === 'post') ? st : null;
+  const rawPeriod = comp.status?.period;
+  const period = (Number.isInteger(rawPeriod) && rawPeriod > 0) ? rawPeriod
+    : (typeof rawPeriod === 'string' && /^[1-9]\d*$/.test(rawPeriod)) ? parseInt(rawPeriod, 10) : null;
+  const sides = {};
+  for (const p of players) {
+    const side = sideOf[p?.team?.id];
+    const abbr = p?.team?.abbreviation;
+    const group = p?.statistics?.[0];
+    if (!side || sides[side] || typeof abbr !== 'string' || !abbr) return null;
+    if (!Array.isArray(group?.names) || !Array.isArray(group.athletes)) return null;
+    const iPts = group.names.indexOf('PTS'), iReb = group.names.indexOf('REB');
+    const iAst = group.names.indexOf('AST'), iPf = group.names.indexOf('PF');
+    if (iPts < 0 || iReb < 0 || iAst < 0 || iPf < 0) return null;
+    const rows = [];
+    for (const a of group.athletes) {
+      const name = a?.athlete?.displayName;
+      if (typeof name !== 'string' || !name || !Array.isArray(a.stats) || a.stats.length !== group.names.length) continue;
+      rows.push({ name, pts: whole(a.stats[iPts]), reb: whole(a.stats[iReb]), ast: whole(a.stats[iAst]), pf: whole(a.stats[iPf]), starter: a.starter === true });
+    }
+    const scorers = rows.filter(r => r.pts != null && r.pts > 0)
+      .sort((x, y) => y.pts - x.pts).slice(0, 2)
+      .map(r => ({ name: r.name, pts: r.pts, reb: r.reb, ast: r.ast }));
+    const foulTrouble = period == null ? null
+      : rows.filter(r => r.starter && r.pf != null && r.pf >= (period <= 2 ? 3 : 4))
+          .map(r => ({ name: r.name, tricode: abbr, fouls: r.pf, isStarter: true, period }));
+    sides[side] = { abbr, scorers, leader: scorers.length ? { ...scorers[0], tricode: abbr } : null, foulTrouble };
+  }
+  if (!sides.home || !sides.away) return null;
+  const offs = summary?.gameInfo?.officials;
+  const officials = Array.isArray(offs)
+    ? offs.filter(o => typeof o?.displayName === 'string' && o.displayName)
+        .map(o => ({ name: o.displayName, assignment: typeof o.position?.name === 'string' ? o.position.name : null }))
+    : null;
+  return { state, period, home: sides.home, away: sides.away, officials };
+}
+
+// The one reader of ESPN's NBA summary for a box score: the relay's /espn-summary route (allow-listed, edge-cached 25 s), the same route
+// fetchRosterAdvantage and fetchESPNWinProb already read. Throws on a non-2xx answer or an unreadable body; the callers record it.
+async function fetchNBAEspnSummary(eid, timeoutMs) {
+  const r = await fetch(`${ESPN_SUMMARY_RELAY}/sports/basketball/nba/summary?event=${eid}`,
+    { signal: AbortSignal.timeout(timeoutMs) });
+  if (!r.ok) throw new Error(`espn-summary ${r.status}`);
+  return r.json();
 }
 
 // ── fetchNBALiveBoxscore (PM-30) ─────────────────────────────────────────────
-// Fetches the CDN live boxscore for a game during play. Runs on 90s cadence
+// Reads ESPN's summary for a game in play, keyed by its ESPN event id. Runs on 90s cadence
 // (same as fetchNHLLiveStats). Extracts:
-//   Gap 1: oncourt[] — which 10 players are on the floor right now (oncourt:"1")
-//   Gap 2: live stint plusMinusPoints — blended with season +/- for RAI quality
-//   Gap 3: foul trouble — starters ≥ 3 fouls in Q1-Q2, or ≥ 4 in Q3 (named fact)
+//   Gap 1: oncourt[] — which 10 players are on the floor right now. STAGED: always [] (see the header above)
+//   Gap 2: live stint plusMinusPoints — blended with season +/- for RAI quality. STAGED: always null
+//   Gap 3: foul trouble — starters ≥ 3 fouls in Q1-Q2, or ≥ 4 in Q3 (named fact); null while ESPN's summary gives no period
 //   Gap 5: officials — referee names for compound prompt context
+//   Gap 6: the top scorer per team, into _nbaScoreLeaders
 //
 // RUWT compliance: all fields are named observable facts.
 //   - oncourt: who is physically on the court (binary observable)
@@ -36891,82 +36907,64 @@ async function fetchNBAScoreboard() {
 // None of these are composite interest/excitement scores. No threshold-comparison
 // for live recommendation purposes. Foul trouble threshold (3 in Q1-Q2) mirrors
 // the NBA rule threshold, not a FIELD interest score.
-async function fetchNBALiveBoxscore(nbaId) {
-  if (!nbaId) return null;
+async function fetchNBALiveBoxscore(eid) {
+  if (!eid) return null;
   const now = Date.now();
-  if (_nbaLiveBoxscoreTs[nbaId] && now - _nbaLiveBoxscoreTs[nbaId] < NBA_LIVE_BS_TTL) {
-    return _nbaLiveBoxscoreCache[nbaId] || null;
+  if (_nbaLiveBoxscoreTs[eid] && now - _nbaLiveBoxscoreTs[eid] < NBA_LIVE_BS_TTL) {
+    return _nbaLiveBoxscoreCache[eid] || null;
   }
-  _nbaLiveBoxscoreTs[nbaId] = now;
+  _nbaLiveBoxscoreTs[eid] = now;
   try {
-    const r = await fetch(`${RELAY_BASE}/liveData/boxscore/boxscore_${nbaId}.json`,
-      { signal: AbortSignal.timeout(5000) });
-    if (!r.ok) return _nbaLiveBoxscoreCache[nbaId] || null;
-    const d = await r.json();
-    const game = d?.game;
-    if (!game) return null;
-
-    const period = game.period || 0;
-
-    // Extract per-player data from both teams
-    const parseTeam = (team) => {
-      const players = team?.players || [];
-      const oncourt = [];
-      const foulTrouble = [];
-      let stintPM = 0, stintN = 0;
-      for (const p of players) {
-        const s = p.statistics || {};
-        const name = p.name || p.firstName + ' ' + p.familyName || '';
-        const isOnCourt = p.oncourt === '1' || p.oncourt === 1;
-        const fouls = s.foulsPersonal || 0;
-        const pm = s.plusMinusPoints ?? null;
-        const pts = s.points || 0;
-        const reb = s.reboundsTotal || 0;
-        const ast = s.assists || 0;
-        const mins = parseFloat((s.minutesCalculated||'PT0M').replace('PT','').replace('M','')) || 0;
-        const isStarter = p.starter === '1' || p.starter === 1;
-
-        if (isOnCourt) {
-          oncourt.push({ name, tricode: team.teamTricode || '', pts, reb, ast,
-                         plusMinus: pm, fouls, mins, isStarter });
-          if (pm != null) { stintPM += pm; stintN++; }
-        }
-        // Gap 3: foul trouble — starters with ≥3 fouls in Q1-Q2, or ≥4 in Q3+
-        const foulThreshold = period <= 2 ? 3 : 4;
-        if (isStarter && fouls >= foulThreshold && mins > 0) {
-          foulTrouble.push({ name, tricode: team.teamTricode || '', fouls, isStarter, period });
-        }
-      }
-      return { oncourt, foulTrouble, stintPM: stintN > 0 ? stintPM / stintN : null };
-    };
-
-    const home = parseTeam(game.homeTeam);
-    const away = parseTeam(game.awayTeam);
-
-    // Gap 5: officials (factual identity — no editorial weight)
-    const officials = (game.officials || [])
-      .filter(o => o.assignment !== 'ALTERNATE')
-      .map(o => ({ name: o.name || '', assignment: o.assignment || '' }));
-
+    const box = shapeNBAEspnBox(await fetchNBAEspnSummary(eid, 5000));
+    if (!box) return null;
+    _nbaScoreLeaders[eid] = { home: box.home.leader, away: box.away.leader, ts: now };
     const result = {
-      oncourt:      [...home.oncourt, ...away.oncourt],
-      homeOncourt:  home.oncourt,
-      awayOncourt:  away.oncourt,
-      foulTrouble:  [...home.foulTrouble, ...away.foulTrouble],
-      officials,
-      homeStintPM:  home.stintPM,
-      awayStintPM:  away.stintPM,
-      period,
+      // STAGED (field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "6. STAGED"): on-court and the stint figure ship empty until the live
+      // probe (outbox/nba-espn-box-probe-live-*.txt in field-laboratory) meets U0 to U3 there. buildNBAOncourtContext and RAI Tier 0 print nothing on empty input.
+      oncourt:      [],
+      homeOncourt:  [],
+      awayOncourt:  [],
+      foulTrouble:  box.period == null ? null : [...box.home.foulTrouble, ...box.away.foulTrouble],
+      officials:    box.officials,
+      homeStintPM:  null,
+      awayStintPM:  null,
+      period:       box.period,
       ts: now,
     };
-    _nbaLiveBoxscoreCache[nbaId] = result;
-    if (FIELD_DEBUG) console.debug('[PM-30] live boxscore cached:', nbaId,
-      'oncourt:', result.oncourt.length, 'foul trouble:', result.foulTrouble.length);
+    _nbaLiveBoxscoreCache[eid] = result;
+    if (FIELD_DEBUG) console.debug('[PM-30] live boxscore cached:', eid,
+      'foul trouble:', result.foulTrouble ? result.foulTrouble.length : 'no period');
     return result;
   } catch(e) {
     if (FIELD_DEBUG) console.warn('[PM-30] live boxscore failed:', e.message);
     captureFieldError('nba:live-boxscore', e, true);
-    return _nbaLiveBoxscoreCache[nbaId] || null;
+    return _nbaLiveBoxscoreCache[eid] || null;
+  }
+}
+
+// ── fetchNBAFinalBox (PM-28d) ────────────────────────────────────────────────
+// Once per game when checkForNewFinals sees it final: the two top scorers per team for [NBA BOX] (buildNBAPlayerContext) and the
+// leaders for [LEADERS]. Quarter scores are not carried: nothing read them (CC-CMD "4. What each field becomes").
+async function fetchNBAFinalBox(game) {
+  try {
+    const eid = espnEventIdOf(game?._gameId || game?._id);
+    if (!eid) return;
+    if (_nbaBoxscoreCache[eid]?.ts) return; // already fetched this game
+    const box = shapeNBAEspnBox(await fetchNBAEspnSummary(eid, 6000));
+    if (!box) return;
+    const now = Date.now();
+    _nbaBoxscoreCache[eid] = {
+      homePlayers: box.home.scorers.map(p => ({ ...p, team: game.home||'' })),
+      awayPlayers: box.away.scorers.map(p => ({ ...p, team: game.away||'' })),
+      homeLabel: game.home||'', awayLabel: game.away||'',
+      ts: now,
+    };
+    _nbaScoreLeaders[eid] = { home: box.home.leader, away: box.away.leader, ts: now };
+    if (FIELD_DEBUG) console.debug('[PM-28d] NBA boxscore cached:', eid,
+      'scorers:', box.home.scorers.length, 'vs', box.away.scorers.length);
+  } catch(e) {
+    if (FIELD_DEBUG) console.warn('[PM-28d] NBA boxscore fetch failed:', e.message);
+    captureFieldError('nba:final-boxscore', e, true);
   }
 }
 
@@ -37003,88 +37001,22 @@ function buildNBAOncourtContext(nbaId, homeLabel, awayLabel) {
 }
 
 // ── buildNBAScoreLeadersContext (Gap 6 display) ───────────────────────────────
-// Formats live game leaders from scoreboard (zero extra fetch cost).
+// Formats the top scorer per team from _nbaScoreLeaders (filled from ESPN's summary). A rebounds or assists cell ESPN left unreadable is null
+// in the leader and is left out of the line; points always print.
 function buildNBAScoreLeadersContext(nbaId) {
   try {
     const leaders = _nbaScoreLeaders[nbaId];
     if (!leaders) return '';
-    const fmt = (l) => l ? `${l.name.split(' ').slice(-1)[0]} ${l.pts}pts/${l.reb}reb/${l.ast}ast (${l.tricode})` : null;
+    const fmt = (l) => {
+      if (!l) return null;
+      const stats = [`${l.pts}pts`];
+      if (l.reb != null) stats.push(`${l.reb}reb`);
+      if (l.ast != null) stats.push(`${l.ast}ast`);
+      return `${l.name.split(' ').slice(-1)[0]} ${stats.join('/')} (${l.tricode})`;
+    };
     const parts = [fmt(leaders.away), fmt(leaders.home)].filter(Boolean);
     return parts.length ? `[LEADERS] ${parts.join(' · ')}` : '';
   } catch(_) { return ''; }
-}
-
-// Fetch live PBP actions for a game — returns actions[] or null
-async function fetchNBAPBP(homeLabel, awayLabel) {
-  await fetchNBAScoreboard();
-  // teamNick returns last word: "San Antonio Spurs" → "Spurs" → lowercase "spurs"
-  // _nbaGameIdMap stores teamName keys: "spurs_thunder", "sas_okc", etc.
-  const hNick = teamNick(homeLabel||'').toLowerCase() || (homeLabel||'').toLowerCase();
-  const aNick = teamNick(awayLabel||'').toLowerCase() || (awayLabel||'').toLowerCase();
-  const nbaId = _nbaGameIdMap[`${hNick}_${aNick}`] || _nbaGameIdMap[`${aNick}_${hNick}`];
-  if (!nbaId) {
-    if (FIELD_DEBUG) console.debug('[NBA-CDN] no ID for', homeLabel, 'vs', awayLabel, '| map keys:', Object.keys(_nbaGameIdMap).slice(0,6));
-    return null;
-  }
-  try {
-    const r = await fetch(`${NBA_CDN_RELAY}/liveData/playbyplay/playbyplay_${nbaId}.json`,
-      { signal: AbortSignal.timeout(4000) });
-    if (!r.ok) { if(FIELD_DEBUG) console.warn('[NBA-CDN] PBP HTTP', r.status); return null; }
-    const d = await r.json();
-    return d?.game?.actions || null;
-  } catch(e) {
-    if (FIELD_DEBUG) console.warn('[NBA-CDN] PBP:', e.message);
-    captureFieldError('roster:nba-pbp', e, true);
-    return null;
-  }
-}
-
-// Parse NBA CDN actions[] → exact current lineup + stint statistics per team
-function parseNBACDNActions(actions, homeTricode, awayTricode) {
-  if (!actions?.length) return null;
-  const hTri = (homeTricode||'').toUpperCase();
-  const aTri = (awayTricode||'').toUpperCase();
-  const homeLineup = new Set();
-  const awayLineup = new Set();
-  let homeStintScore = null; // {scoreHome, scoreAway} when current home lineup started
-  let awayStintScore = null;
-  let scoreHome = 0, scoreAway = 0;
-
-  for (const a of actions) {
-    if (a.scoreHome != null) scoreHome = parseInt(a.scoreHome) || scoreHome;
-    if (a.scoreAway != null) scoreAway = parseInt(a.scoreAway) || scoreAway;
-    const type = (a.actionType || '').toLowerCase();
-    if (type !== 'substitution' && type !== 'sub') continue;
-    const tri = (a.teamTricode || '').toUpperCase();
-    const isH = tri === hTri;
-    const isA = tri === aTri;
-    if (!isH && !isA) continue;
-    const name = a.playerName || a.playerNameI || '';
-    if (!name) continue;
-    if (a.subType === 'in') {
-      (isH ? homeLineup : awayLineup).add(name);
-      if (isH) homeStintScore = { scoreHome, scoreAway };
-      if (isA) awayStintScore = { scoreHome, scoreAway };
-    } else if (a.subType === 'out') {
-      (isH ? homeLineup : awayLineup).delete(name);
-    }
-  }
-
-  // Stint net: positive = that team outscored opponent during this lineup stint
-  const homeStintNet = homeStintScore
-    ? (scoreHome - homeStintScore.scoreHome) - (scoreAway - homeStintScore.scoreAway)
-    : null;
-  const awayStintNet = awayStintScore
-    ? (scoreAway - awayStintScore.scoreAway) - (scoreHome - awayStintScore.scoreHome)
-    : null;
-
-  return {
-    homeLineup: [...homeLineup].slice(0, 5),
-    awayLineup: [...awayLineup].slice(0, 5),
-    homeStintNet,
-    awayStintNet,
-    source: 'cdn'
-  };
 }
 
 // Parse ESPN plays[] → current lineup via SUB events (Tier 2 fallback)
@@ -37118,7 +37050,7 @@ function parseESPNPlays(plays, homeLabel, awayLabel) {
 }
 
 async function fetchRosterAdvantage(espnGameId, homeLabel, awayLabel) {
-  // espnGameId required for ESPN boxscore (Tier 3); NBA CDN (Tier 1) uses labels only
+  // espnGameId (ESPN's event id, bare or "espn:"-prefixed) is what Tiers 0, 2 and 3 read; without one there is no source (2026-12-08: the label-keyed NBA CDN tier is gone)
   const cacheKey = espnGameId || `${homeLabel}|${awayLabel}`;
   if (!cacheKey) return null;
   const now = Date.now();
@@ -37136,23 +37068,16 @@ async function fetchRosterAdvantage(espnGameId, homeLabel, awayLabel) {
       }
     }
 
-    // ── Tier 0: NBA CDN live boxscore oncourt flag (PM-30) ────────────────────
-    // More reliable than PBP sub-event parsing — direct "oncourt":"1" per player.
-    // Also extracts live stint plusMinusPoints for Gap 2 blending.
-    // RUWT: oncourt is a named binary observable fact. plusMinusPoints is the
+    // ── Tier 0: on-court players from the live box score (PM-30) ──────────────
+    // STAGED (field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "6. STAGED"): fetchNBALiveBoxscore returns empty on-court lists
+    // until the live probe shows what ESPN's `active` flag marks (thresholds U0 to U3 there), so this tier is skipped and Tiers 2 and 3 decide.
+    // When it is built: oncourt is a named binary observable fact. plusMinusPoints is the
     // factual score differential while that unit has been on the court.
+    // 2026-12-08: the game is the ESPN event id this function was given; the CDN id map it was looked up in is gone.
     let tier0Data = null;
-    const hNickR = teamNick(homeLabel||'').toLowerCase();
-    const aNickR = teamNick(awayLabel||'').toLowerCase();
-    const nbaIdR = espnGameId
-      ? null  // if we have ESPN ID, derive NBA ID via map
-      : (_nbaGameIdMap[`${hNickR}_${aNickR}`] || _nbaGameIdMap[`${aNickR}_${hNickR}`]);
-    const nbaIdForBS = nbaIdR || Object.values(_nbaGameIdMap).find((v, _, arr) => {
-      const k = Object.keys(_nbaGameIdMap).find(kk => _nbaGameIdMap[kk] === v && (kk.includes(hNickR) || kk.includes(aNickR)));
-      return !!k;
-    });
-    if (nbaIdForBS) {
-      const liveBS = await fetchNBALiveBoxscore(nbaIdForBS);
+    const eidR = espnEventIdOf(espnGameId);
+    if (eidR) {
+      const liveBS = await fetchNBALiveBoxscore(eidR);
       if (liveBS?.homeOncourt?.length && liveBS?.awayOncourt?.length) {
         tier0Data = {
           homeLineup: liveBS.homeOncourt.map(p => p.name.toLowerCase()),
@@ -37178,20 +37103,8 @@ async function fetchRosterAdvantage(espnGameId, homeLabel, awayLabel) {
       }
     }
 
-    // ── Tier 1: NBA CDN play-by-play (exact lineup + stint stats) ────────────
+    // ── Tier 1 removed 2026-12-08: it read the NBA CDN play-by-play through the id map ──
     let pbpData = tier0Data; // Tier 0 takes precedence if available
-    if (!pbpData && homeLabel && awayLabel) {
-      const cdnActions = await fetchNBAPBP(homeLabel, awayLabel);
-      if (cdnActions) {
-        // Tricodes from _nbaGameIdMap scoreboard data — derive from team labels
-        const hTri = teamNick(homeLabel||'').toUpperCase(); // "Spurs"→"SPURS" (CDN uses tricode)
-        const aTri = teamNick(awayLabel||'').toUpperCase();
-        // Try exact tricode match from NBA scoreboard data if available
-        const hTriExact = Object.keys(_nbaGameIdMap).find(k => k.length === 3 && _nbaGameIdMap[k] === _nbaGameIdMap[`${teamNick(homeLabel||'').toLowerCase()}_${teamNick(awayLabel||'').toLowerCase()}`]);
-        pbpData = parseNBACDNActions(cdnActions, hTri, aTri);
-        if (FIELD_DEBUG && pbpData) console.debug('[RAI] NBA CDN T1:', pbpData.homeLineup?.length, pbpData.awayLineup?.length, 'source:', pbpData.source);
-      }
-    }
 
     // ── Single ESPN summary fetch: captures plays[] (Tier 2) + boxscore (Tier 3) ─
     // Avoids the prior double-fetch pattern. Relay edge-caches 25s — one call.
@@ -37324,7 +37237,7 @@ function buildRaiSheetSection(rai, homeLabel, awayLabel) {
   const leader = rai.edge > 0 ? hL : aL;
   const ctx = abs >= 8 ? ' · significant' : abs >= 4 ? ' · clear edge' : abs >= 2 ? ' · slight edge' : '';
 
-  // Stint net score display — only when NBA CDN PBP is active (Tier 1)
+  // Stint net score display — only when a source gives a stint figure (Tier 0, STAGED 2026-12-08: none today)
   function stintLabel(stintNet) {
     if (stintNet == null) return '';
     const sign = stintNet > 0 ? '+' : '';
@@ -37334,8 +37247,7 @@ function buildRaiSheetSection(rai, homeLabel, awayLabel) {
   const aStint = stintLabel(rai.awayStintNet);
 
   // Source indicator — helps debug and shows data quality
-  const srcLabel = rai.pbpSource === 'cdn' ? ' · Live PBP'
-    : rai.pbpSource === 'espn' ? ' · ESPN plays'
+  const srcLabel = rai.pbpSource === 'espn' ? ' · ESPN plays'
     : '';
 
   return `<div class="bs-section">
@@ -38676,10 +38588,8 @@ function buildNBAPlayerContext(game, eData) {
   try {
     const sp = (_gameSport(game) || _gameSport(eData)).toLowerCase();
     if (!(sp.includes('nba') || sp.includes('basketball'))) return '';
-    // Look up by all possible ID forms
-    const hNick = teamNick(game?.home||'').toLowerCase();
-    const aNick = teamNick(game?.away||'').toLowerCase();
-    const nbaId = _nbaGameIdMap[`${hNick}_${aNick}`] || _nbaGameIdMap[`${aNick}_${hNick}`];
+    // The ESPN event id fetchNBAFinalBox keyed the cache with (2026-12-08: the CDN id map is gone)
+    const nbaId = espnEventIdOf(game?._gameId || game?._id);
     const cached = nbaId ? _nbaBoxscoreCache[nbaId] : null;
     if (!cached) return '';
     const fmt = (p) => {
@@ -40244,10 +40154,7 @@ async function saveEspnFinal(game, eData){
       const _sp = (game._sport||game.league||'').toLowerCase();
       // NBA player box (PM-28h/j)
       if (_sp.includes('nba') || _sp.includes('basketball')) {
-        const hNickS = teamNick(game.home||'').toLowerCase();
-        const aNickS = teamNick(game.away||'').toLowerCase();
-        const nbaIdS = (typeof _nbaGameIdMap!=='undefined')
-          ? (_nbaGameIdMap[`${hNickS}_${aNickS}`] || _nbaGameIdMap[`${aNickS}_${hNickS}`]) : null;
+        const nbaIdS = espnEventIdOf(game._gameId || game._id); // the ESPN event id (2026-12-08: the CDN id map is gone)
         if (nbaIdS && typeof buildNBAScoreLeadersContext==='function') {
           const lCtx = buildNBAScoreLeadersContext(nbaIdS);
           if (lCtx) statCtx += (statCtx?'\n':'') + '  ' + lCtx;
@@ -40658,9 +40565,7 @@ async function fetchNightOwlFromClaude(topGame){
     // PM-30: NBA live/postgame enrichment — leaders, foul trouble, officials
     try {
       if (_sp.includes('nba') || _sp.includes('basketball')) {
-        const _hNick30 = teamNick(topGame.home||'').toLowerCase();
-        const _aNick30 = teamNick(topGame.away||'').toLowerCase();
-        const _nbaId30 = _nbaGameIdMap[`${_hNick30}_${_aNick30}`] || _nbaGameIdMap[`${_aNick30}_${_hNick30}`];
+        const _nbaId30 = espnEventIdOf(topGame._gameId || topGame._id); // the ESPN event id (2026-12-08: the CDN id map is gone)
         if (_nbaId30) {
           const _lead30 = buildNBAScoreLeadersContext(_nbaId30);
           if (_lead30) _owlStatCtx += (_owlStatCtx?'\n':'')+'  '+_lead30;
@@ -43094,52 +42999,9 @@ function checkForNewFinals(){
       if(_seenFinals.has(game._id)) return;
       _seenFinals.add(game._id);
       _finalizedAt[game._id] = Date.now();
-      // PM-28d: NBA CDN boxscore → quarter scores + player stats
-      // fetchNBAScoreboard() populates _nbaGameIdMap (tricode + teamName keys).
-      // Look up the 10-digit NBA game ID, fetch boxscore, write to _nbaBoxscoreCache.
+      // PM-28d: the final's box score from ESPN's summary → the top scorers per team (2026-12-08: the CDN id map and box score are gone)
       const _sp28 = (sec.sport||sec._sport||'').toLowerCase();
-      if (_sp28.includes('nba') || _sp28.includes('basketball')) {
-        (async () => {
-          try {
-            await fetchNBAScoreboard();
-            const hNick = teamNick(game.home||'').toLowerCase();
-            const aNick = teamNick(game.away||'').toLowerCase();
-            const nbaId = _nbaGameIdMap[`${hNick}_${aNick}`] || _nbaGameIdMap[`${aNick}_${hNick}`];
-            if (!nbaId) return;
-            if (_nbaBoxscoreCache[nbaId]?.ts) return; // already fetched this game
-            const d = await fetchNBABoxScoreViaRelay(nbaId);
-            const ht = d?.game?.homeTeam;
-            const at = d?.game?.awayTeam;
-            // Quarter scores: periods[{period,score}] — CDN schema confirmed
-            const toLS = (periods) => (periods||[]).map(p => p.score ?? 0);
-            const homeLinescores = toLS(ht?.periods);
-            const awayLinescores = toLS(at?.periods);
-            // Top 2 scorers per team: players[{name,statistics:{points,rebounds,assists}}]
-            const topPlayers = (players, teamLabel) => (players||[])
-              .filter(p => (p.statistics?.points ?? 0) > 0)
-              .sort((a,b) => (b.statistics?.points??0) - (a.statistics?.points??0))
-              .slice(0,2)
-              .map(p => ({
-                name: p.name || '',
-                pts:  p.statistics?.points  ?? 0,
-                reb:  p.statistics?.rebounds ?? 0,
-                ast:  p.statistics?.assists  ?? 0,
-                team: teamLabel,
-              }));
-            _nbaBoxscoreCache[nbaId] = {
-              homeLinescores, awayLinescores,
-              homePlayers: topPlayers(ht?.players, game.home||''),
-              awayPlayers: topPlayers(at?.players, game.away||''),
-              homeLabel: game.home||'', awayLabel: game.away||'',
-              ts: Date.now(),
-            };
-            if (FIELD_DEBUG) console.debug('[PM-28d] NBA boxscore cached:', nbaId,
-              'Q:', homeLinescores.join('-'), 'vs', awayLinescores.join('-'));
-          } catch(e) {
-            if (FIELD_DEBUG) console.warn('[PM-28d] NBA boxscore fetch failed:', e.message);
-          }
-        })();
-      }
+      if (_sp28.includes('nba') || _sp28.includes('basketball')) fetchNBAFinalBox(game);
       saveEspnFinal(game, eData);
       renderNightOwlRecap().catch(e=>captureFieldError('night-owl',e,false));
     });

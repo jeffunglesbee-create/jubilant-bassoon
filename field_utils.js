@@ -999,32 +999,84 @@ function computeBest3rdRanking({groupInputs, samples = 10000, seed = null, bestN
 // Node.js compatibility — used by field_unit.js for direct imports
 // Browser: all functions are global (loaded via <script src> in <head>)
 
-// ── parseNBAScoreboardGames — extracted from fetchNBAScoreboard (Scoreboard P0) ──
-// Pure function: takes NBA CDN scoreboard.games array, populates gameIdMap.
-// Extracted to field_utils.js so it can be unit-tested synthetically without
-// needing a live NBA CDN response. Matches the CDN JSON shape observed in the
-// scoreboard P0 probe (outbox/scoreboard-probe-20260605T140635Z.*):
-//   g.gameId           → 10-digit game ID
-//   g.homeTeam.teamTricode → 'SAS'    g.awayTeam.teamTricode → 'NYK'
-//   g.homeTeam.teamName   → 'Spurs'   g.awayTeam.teamName   → 'Knicks'
-// Writes 4 keys per game: tricode h_a, tricode a_h, teamName h_a, teamName a_h.
-// teamName keys match teamNick() output → consumed by fetchNBAPBP lookup.
-function parseNBAScoreboardGames(games, gameIdMap) {
-  for (const g of (games || [])) {
-    const id    = g.gameId;
-    const hTri  = (g.homeTeam?.teamTricode || '').toLowerCase();
-    const aTri  = (g.awayTeam?.teamTricode || '').toLowerCase();
-    const hName = (g.homeTeam?.teamName    || '').toLowerCase();
-    const aName = (g.awayTeam?.teamName    || '').toLowerCase();
-    if (!id) continue;
-    for (const [h, a] of [[hTri, aTri], [hName, aName]]) {
-      if (h && a) {
-        gameIdMap[`${h}_${a}`] = id;
-        gameIdMap[`${a}_${h}`] = id;
-      }
-    }
+// ── NBA box score from ESPN's summary ─────────────────────────────────────────
+// docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, owner choice (b), 2026-12-08: the client takes the game id
+// from /v2/games and reads the box score from the relay's /espn-summary route. It no longer asks the NBA CDN.
+// Both functions are pure. field_utils.js and src/legacy/field.js carry this text byte for byte (smoke A191 needs the
+// definition in the page; A762 compares the two). The summary's shape is read from a real one,
+// docs/adapter-fixtures-espn-nba-summary-ok.json (how it was captured: field-laboratory
+// outbox/nba-espn-summary-fixture-provenance-2026-12-08.md), and from the probe of 34 finals the same day.
+
+// The ESPN event id inside a V2 game id ("espn:401937103") or a bare one ("401937103"); null for anything else.
+// The rule _pollNFLEpa already applies, in one place.
+function espnEventIdOf(raw) {
+  if (typeof raw !== 'string' && typeof raw !== 'number') return null;
+  const s = String(raw);
+  const bare = s.startsWith('espn:') ? s.slice(5) : s;
+  return /^\d+$/.test(bare) ? bare : null;
+}
+
+// What the NBA context lines read from one summary document, or null when the document is not a box score this
+// function can read: no two teams, teams that do not match the header's home and away, or a stat table without
+// the columns PTS, REB, AST and PF.
+//   state    'pre' | 'in' | 'post' (header.competitions[0].status.type.state), else null
+//   period   header.competitions[0].status.period when it is a positive whole number, else null. Finals carry none
+//            (34 of 34, 2026-12-08). An unknown period gives a null foulTrouble below, never a guessed threshold.
+//   home, away   { abbr, scorers, leader, foulTrouble }
+//     scorers      the two highest scorers with points on the board, [{ name, pts, reb, ast }]; reb or ast is null
+//                  when the cell is not a whole number
+//     leader       scorers[0] with the team's abbreviation as tricode, or null when nobody has scored
+//     foulTrouble  starters with 3 or more fouls in period 1 or 2, 4 or more after, [{ name, tricode, fouls,
+//                  isStarter, period }]; null when period is null
+//   officials  [{ name, assignment }] from gameInfo.officials, or null when the document has none
+// A row is read only when its stats array is as long as the stat names (a did-not-play row has none).
+// Teams are matched to the header's home and away by team id, not by their position in boxscore.players.
+function shapeNBAEspnBox(summary) {
+  const whole = (s) => (typeof s === 'string' && /^-?\d+$/.test(s)) ? parseInt(s, 10) : null;
+  const comp = summary?.header?.competitions?.[0];
+  const players = summary?.boxscore?.players;
+  if (!comp || !Array.isArray(comp.competitors) || !Array.isArray(players) || players.length !== 2) return null;
+  const sideOf = {};
+  for (const c of comp.competitors) {
+    const tid = c?.team?.id;
+    if ((c?.homeAway === 'home' || c?.homeAway === 'away') && typeof tid === 'string' && tid) sideOf[tid] = c.homeAway;
   }
-  return gameIdMap;
+  const st = comp.status?.type?.state;
+  const state = (st === 'pre' || st === 'in' || st === 'post') ? st : null;
+  const rawPeriod = comp.status?.period;
+  const period = (Number.isInteger(rawPeriod) && rawPeriod > 0) ? rawPeriod
+    : (typeof rawPeriod === 'string' && /^[1-9]\d*$/.test(rawPeriod)) ? parseInt(rawPeriod, 10) : null;
+  const sides = {};
+  for (const p of players) {
+    const side = sideOf[p?.team?.id];
+    const abbr = p?.team?.abbreviation;
+    const group = p?.statistics?.[0];
+    if (!side || sides[side] || typeof abbr !== 'string' || !abbr) return null;
+    if (!Array.isArray(group?.names) || !Array.isArray(group.athletes)) return null;
+    const iPts = group.names.indexOf('PTS'), iReb = group.names.indexOf('REB');
+    const iAst = group.names.indexOf('AST'), iPf = group.names.indexOf('PF');
+    if (iPts < 0 || iReb < 0 || iAst < 0 || iPf < 0) return null;
+    const rows = [];
+    for (const a of group.athletes) {
+      const name = a?.athlete?.displayName;
+      if (typeof name !== 'string' || !name || !Array.isArray(a.stats) || a.stats.length !== group.names.length) continue;
+      rows.push({ name, pts: whole(a.stats[iPts]), reb: whole(a.stats[iReb]), ast: whole(a.stats[iAst]), pf: whole(a.stats[iPf]), starter: a.starter === true });
+    }
+    const scorers = rows.filter(r => r.pts != null && r.pts > 0)
+      .sort((x, y) => y.pts - x.pts).slice(0, 2)
+      .map(r => ({ name: r.name, pts: r.pts, reb: r.reb, ast: r.ast }));
+    const foulTrouble = period == null ? null
+      : rows.filter(r => r.starter && r.pf != null && r.pf >= (period <= 2 ? 3 : 4))
+          .map(r => ({ name: r.name, tricode: abbr, fouls: r.pf, isStarter: true, period }));
+    sides[side] = { abbr, scorers, leader: scorers.length ? { ...scorers[0], tricode: abbr } : null, foulTrouble };
+  }
+  if (!sides.home || !sides.away) return null;
+  const offs = summary?.gameInfo?.officials;
+  const officials = Array.isArray(offs)
+    ? offs.filter(o => typeof o?.displayName === 'string' && o.displayName)
+        .map(o => ({ name: o.displayName, assignment: typeof o.position?.name === 'string' ? o.position.name : null }))
+    : null;
+  return { state, period, home: sides.home, away: sides.away, officials };
 }
 
 // ── ADR-002 amnesty predicate ─────────────────────────────────────────────────
@@ -1089,6 +1141,6 @@ if (typeof module !== 'undefined' && module.exports) {
     wcSampleScenario,
     wcSortThirdPlaceAcrossGroups,
     wcMakePRNG,
-    parseNBAScoreboardGames,
+    espnEventIdOf, shapeNBAEspnBox,
   };
 }
