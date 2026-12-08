@@ -5,6 +5,8 @@ name: Engine Probes
 #      the OpenF1 request in run 47303446515, none in Chromium).
 #   2. scripts/engine-hour-string-probe.mjs: the Eastern hour string `fieldTodayIso` reads, in WebKit, Chromium and Firefox
 #      (docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md, Section 6, Task 5a).
+#   3. scripts/engine-view-transition-probe.mjs: which promise of a skipped view transition rejects, with what name and message, and whether `unhandledrejection` fires with and without a
+#      handler on it, in WebKit, Chromium and Firefox (the same CC-CMD, Section 8, Task 6a; WebKit's `#1` failure in viewport-tests run 47309072258).
 # Each script prints its own `coverage:` line and exits 2 when one of its controls did not fire (Rule 90, Rule 91); the artifacts are committed to outbox/ either way and checked to
 # have landed byte for byte (the check of viewport-all-probe.yml). The workflow changes nothing about the page or the suites.
 # Trigger: push to outbox/.trigger-engine-probes OR workflow_dispatch.
@@ -64,13 +66,24 @@ jobs:
           echo "engine-hour-string-probe exit code: $code (0 = every engine asked ran and every control read its hour, 2 = otherwise)"
           exit "$code"
 
+      - name: Skipped view transitions, per engine (which promise rejects, and what one handler on it does)
+        # A step of its own with `if: always()` so a failed earlier probe does not hide this one.
+        if: always()
+        run: |
+          set +e
+          ENGINES=webkit,chromium,firefox node scripts/engine-view-transition-probe.mjs \
+            --json-out "$GITHUB_WORKSPACE/outbox/engine-view-transition-probe-${STAMP}.json" 2>&1 | tee "$GITHUB_WORKSPACE/outbox/engine-view-transition-probe-${STAMP}.txt"
+          code=${PIPESTATUS[0]}
+          echo "engine-view-transition-probe exit code: $code (0 = every control fired in every engine and every engine launched, 2 = otherwise and no row is read)"
+          exit "$code"
+
       - name: Commit results
         if: always()
         run: |
           git config user.email "probe@field"
           git config user.name "Engine Probes"
           # Only what exists: a probe that stopped before writing its JSON still leaves its printed output, and one missing path would fail the whole `git add`.
-          for f in "outbox/engine-pageerror-probe-${STAMP}.json" "outbox/engine-pageerror-probe-${STAMP}.txt" "outbox/engine-hour-string-probe-${STAMP}.json" "outbox/engine-hour-string-probe-${STAMP}.txt"; do
+          for f in "outbox/engine-pageerror-probe-${STAMP}.json" "outbox/engine-pageerror-probe-${STAMP}.txt" "outbox/engine-hour-string-probe-${STAMP}.json" "outbox/engine-hour-string-probe-${STAMP}.txt" "outbox/engine-view-transition-probe-${STAMP}.json" "outbox/engine-view-transition-probe-${STAMP}.txt"; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           git status --short

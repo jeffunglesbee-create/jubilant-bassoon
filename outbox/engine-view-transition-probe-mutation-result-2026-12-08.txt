@@ -1,0 +1,78 @@
+scenario A AS-DECLARED  as declared
+         declared: exit 0, VALID, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared
+         observed: exit 0, VALID, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared
+scenario B AS-DECLARED  WebKit rejects finished, not ready
+         declared: exit 0, VALID, E3 DIFFERS, E4 DIFFERS, E5 as declared, E6 as declared, E7 DIFFERS
+         observed: exit 0, VALID, E3 DIFFERS, E4 DIFFERS, E5 as declared, E6 as declared, E7 DIFFERS
+scenario C AS-DECLARED  Chromium also rejects at gap0
+         declared: exit 0, VALID, E3 as declared, E4 as declared, E5 DIFFERS, E6 as declared, E7 as declared
+         observed: exit 0, VALID, E3 as declared, E4 as declared, E5 DIFFERS, E6 as declared, E7 as declared
+scenario D AS-DECLARED  WebKit rejects ready and finished
+         declared: exit 0, VALID, E3 as declared, E4 as declared, E5 as declared, E6 DIFFERS, E7 DIFFERS
+         observed: exit 0, VALID, E3 as declared, E4 as declared, E5 as declared, E6 DIFFERS, E7 DIFFERS
+scenario E AS-DECLARED  WebKit rejection is named TypeError
+         declared: exit 0, VALID, E3 DIFFERS, E4 as declared, E5 as declared, E6 as declared, E7 as declared
+         observed: exit 0, VALID, E3 DIFFERS, E4 as declared, E5 as declared, E6 as declared, E7 as declared
+scenario F AS-DECLARED  a WebKit row never reached its done marker
+         declared: exit 2, INVALID, E3 DIFFERS, E4 not tested, E5 as declared, E6 not tested, E7 as declared; controls webkit:C0 not fired, chromium:C0 fired
+         observed: exit 2, INVALID, E3 DIFFERS, E4 not tested, E5 as declared, E6 not tested, E7 as declared; controls webkit:C0 not fired, chromium:C0 fired
+scenario H AS-DECLARED  the events carry no promise name, a handler on ready still silences them
+         declared: exit 0, VALID, E3 as declared, E4 DIFFERS, E5 as declared, E6 DIFFERS, E7 DIFFERS
+         observed: exit 0, VALID, E3 as declared, E4 DIFFERS, E5 as declared, E6 DIFFERS, E7 DIFFERS
+scenario G AS-DECLARED  T1 finishes after the second call in the 1500 ms case (Chromium)
+         declared: exit 2, INVALID, E3 as declared, E4 as declared, E5 not tested, E6 as declared, E7 as declared; controls webkit:C6 fired, chromium:C6 not fired
+         observed: exit 2, INVALID, E3 as declared, E4 as declared, E5 not tested, E6 as declared, E7 as declared; controls webkit:C6 fired, chromium:C6 not fired
+V1       AS-DECLARED  E4 stops checking which promise the event names
+         declared: over scenario B the mutant reads E4 as declared, and the probe as committed does not
+         observed: mutant: exit 0, E3 DIFFERS, E4 as declared, E5 as declared, E6 as declared, E7 DIFFERS; committed: exit 0, E3 DIFFERS, E4 DIFFERS, E5 as declared, E6 as declared, E7 DIFFERS
+V2       AS-DECLARED  E5 stops requiring zero events
+         declared: over scenario C the mutant reads E5 as declared, and the probe as committed does not
+         observed: mutant: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared; committed: exit 0, E3 as declared, E4 as declared, E5 DIFFERS, E6 as declared, E7 as declared
+V3       AS-DECLARED  E6 stops checking that one handler suffices
+         declared: over scenario D the mutant reads E6 as declared, and the probe as committed does not
+         observed: mutant: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 DIFFERS; committed: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 DIFFERS, E7 DIFFERS
+V4       AS-DECLARED  E3 stops checking the name AbortError
+         declared: over scenario E the mutant reads E3 as declared, and the probe as committed does not
+         observed: mutant: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared; committed: exit 0, E3 DIFFERS, E4 as declared, E5 as declared, E6 as declared, E7 as declared
+V5       AS-DECLARED  E7 stops checking which promise the events name
+         declared: over scenario H the mutant reads E7 as declared, and the probe as committed does not
+         observed: mutant: exit 0, E3 as declared, E4 DIFFERS, E5 as declared, E6 DIFFERS, E7 as declared; committed: exit 0, E3 as declared, E4 DIFFERS, E5 as declared, E6 DIFFERS, E7 DIFFERS
+V6       AS-DECLARED  C0 always fires
+         declared: over scenario F the mutant reads exit 0, VALID, and the probe as committed does not
+         observed: mutant: exit 0, E3 DIFFERS, E4 not tested, E5 as declared, E6 not tested, E7 as declared; committed: exit 2, E3 DIFFERS, E4 not tested, E5 as declared, E6 not tested, E7 as declared
+V7       AS-DECLARED  C6 stops checking that T1 finished before the second call
+         declared: over scenario G the mutant reads exit 0, VALID, and the probe as committed does not
+         observed: mutant: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared; committed: exit 2, E3 as declared, E4 as declared, E5 not tested, E6 as declared, E7 as declared
+control  AS-DECLARED  the probe as committed, sandbox Chromium
+         declared: exit 0, VALID, controls fired 11 of 11, E6 as declared
+         observed: exit 0, VALID; coverage: 23 loopback runs (23 cases x 1 engines: chromium); engines read 1 of 1 (chromium); startViewTransition present in 1 of those (chromium); engines that did not launch 0; controls fired 11 of 11; E3 DIFFERS, E4 not tested, E5 DIFFERS, E6 as declared, E7 DIFFERS
+M1       AS-DECLARED  the page's unhandledrejection listener is not registered
+         declared: exit 2; not fired: [C3, C4]
+         observed: exit 2; not fired: [C3, C4]
+M2       AS-DECLARED  no handler is ever attached to a transition promise
+         declared: exit 2; not fired: [C5, C6, C8 gap0]
+         observed: exit 2; not fired: [C5, C6, C8 gap0]
+M3       AS-DECLARED  the second startViewTransition call is never made
+         declared: exit 2; not fired: [C6, C7]
+         observed: exit 2; not fired: [C6, C7]
+M4       AS-DECLARED  the 1500 ms case waits 0 ms
+         declared: exit 2; not fired: [C6]
+         observed: exit 2; not fired: [C6]
+M5       AS-DECLARED  finished is never handled in the all row
+         declared: exit 2; not fired: [C5, C6]
+         observed: exit 2; not fired: [C5, C6]
+M6       AS-DECLARED  an event is never matched to a promise
+         declared: exit 2; not fired: [C4]; E6 not tested
+         observed: exit 2; not fired: [C4]; E6 not tested
+M7       AS-DECLARED  the page's error listener is not registered
+         declared: exit 2; not fired: [C2]
+         observed: exit 2; not fired: [C2]
+M8       AS-DECLARED  the quiet page throws
+         declared: exit 2; not fired: [C1]
+         observed: exit 2; not fired: [C1]
+M9       AS-DECLARED  the update callback is not counted
+         declared: exit 2; not fired: [C5, C6, C7]
+         observed: exit 2; not fired: [C5, C6, C7]
+
+coverage: 25 runs (8 scenarios on the probe as committed, 7 verdict mutants, 1 control, 9 control mutants); anchors unique and applied: 16 of 16; 25 of 25 behaved exactly as declared
+harness exit 0

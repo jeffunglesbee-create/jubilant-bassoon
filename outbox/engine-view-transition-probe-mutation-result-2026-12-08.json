@@ -1,0 +1,182 @@
+{
+ "verified": "2026-12-08",
+ "method": "the probe, mutated in scratch copies; part 1 in sandbox Chromium, part 2 over modelled rows with no browser",
+ "coverage": "coverage: 25 runs (8 scenarios on the probe as committed, 7 verdict mutants, 1 control, 9 control mutants); anchors unique and applied: 16 of 16; 25 of 25 behaved exactly as declared",
+ "results": [
+  {
+   "id": "scenario A",
+   "what": "as declared",
+   "ok": true,
+   "declared": "exit 0, VALID, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared",
+   "observed": "exit 0, VALID, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared"
+  },
+  {
+   "id": "scenario B",
+   "what": "WebKit rejects finished, not ready",
+   "ok": true,
+   "declared": "exit 0, VALID, E3 DIFFERS, E4 DIFFERS, E5 as declared, E6 as declared, E7 DIFFERS",
+   "observed": "exit 0, VALID, E3 DIFFERS, E4 DIFFERS, E5 as declared, E6 as declared, E7 DIFFERS"
+  },
+  {
+   "id": "scenario C",
+   "what": "Chromium also rejects at gap0",
+   "ok": true,
+   "declared": "exit 0, VALID, E3 as declared, E4 as declared, E5 DIFFERS, E6 as declared, E7 as declared",
+   "observed": "exit 0, VALID, E3 as declared, E4 as declared, E5 DIFFERS, E6 as declared, E7 as declared"
+  },
+  {
+   "id": "scenario D",
+   "what": "WebKit rejects ready and finished",
+   "ok": true,
+   "declared": "exit 0, VALID, E3 as declared, E4 as declared, E5 as declared, E6 DIFFERS, E7 DIFFERS",
+   "observed": "exit 0, VALID, E3 as declared, E4 as declared, E5 as declared, E6 DIFFERS, E7 DIFFERS"
+  },
+  {
+   "id": "scenario E",
+   "what": "WebKit rejection is named TypeError",
+   "ok": true,
+   "declared": "exit 0, VALID, E3 DIFFERS, E4 as declared, E5 as declared, E6 as declared, E7 as declared",
+   "observed": "exit 0, VALID, E3 DIFFERS, E4 as declared, E5 as declared, E6 as declared, E7 as declared"
+  },
+  {
+   "id": "scenario F",
+   "what": "a WebKit row never reached its done marker",
+   "ok": true,
+   "declared": "exit 2, INVALID, E3 DIFFERS, E4 not tested, E5 as declared, E6 not tested, E7 as declared; controls webkit:C0 not fired, chromium:C0 fired",
+   "observed": "exit 2, INVALID, E3 DIFFERS, E4 not tested, E5 as declared, E6 not tested, E7 as declared; controls webkit:C0 not fired, chromium:C0 fired"
+  },
+  {
+   "id": "scenario H",
+   "what": "the events carry no promise name, a handler on ready still silences them",
+   "ok": true,
+   "declared": "exit 0, VALID, E3 as declared, E4 DIFFERS, E5 as declared, E6 DIFFERS, E7 DIFFERS",
+   "observed": "exit 0, VALID, E3 as declared, E4 DIFFERS, E5 as declared, E6 DIFFERS, E7 DIFFERS"
+  },
+  {
+   "id": "scenario G",
+   "what": "T1 finishes after the second call in the 1500 ms case (Chromium)",
+   "ok": true,
+   "declared": "exit 2, INVALID, E3 as declared, E4 as declared, E5 not tested, E6 as declared, E7 as declared; controls webkit:C6 fired, chromium:C6 not fired",
+   "observed": "exit 2, INVALID, E3 as declared, E4 as declared, E5 not tested, E6 as declared, E7 as declared; controls webkit:C6 fired, chromium:C6 not fired"
+  },
+  {
+   "id": "V1",
+   "what": "E4 stops checking which promise the event names",
+   "ok": true,
+   "declared": "over scenario B the mutant reads E4 as declared, and the probe as committed does not",
+   "observed": "mutant: exit 0, E3 DIFFERS, E4 as declared, E5 as declared, E6 as declared, E7 DIFFERS; committed: exit 0, E3 DIFFERS, E4 DIFFERS, E5 as declared, E6 as declared, E7 DIFFERS"
+  },
+  {
+   "id": "V2",
+   "what": "E5 stops requiring zero events",
+   "ok": true,
+   "declared": "over scenario C the mutant reads E5 as declared, and the probe as committed does not",
+   "observed": "mutant: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared; committed: exit 0, E3 as declared, E4 as declared, E5 DIFFERS, E6 as declared, E7 as declared"
+  },
+  {
+   "id": "V3",
+   "what": "E6 stops checking that one handler suffices",
+   "ok": true,
+   "declared": "over scenario D the mutant reads E6 as declared, and the probe as committed does not",
+   "observed": "mutant: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 DIFFERS; committed: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 DIFFERS, E7 DIFFERS"
+  },
+  {
+   "id": "V4",
+   "what": "E3 stops checking the name AbortError",
+   "ok": true,
+   "declared": "over scenario E the mutant reads E3 as declared, and the probe as committed does not",
+   "observed": "mutant: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared; committed: exit 0, E3 DIFFERS, E4 as declared, E5 as declared, E6 as declared, E7 as declared"
+  },
+  {
+   "id": "V5",
+   "what": "E7 stops checking which promise the events name",
+   "ok": true,
+   "declared": "over scenario H the mutant reads E7 as declared, and the probe as committed does not",
+   "observed": "mutant: exit 0, E3 as declared, E4 DIFFERS, E5 as declared, E6 DIFFERS, E7 as declared; committed: exit 0, E3 as declared, E4 DIFFERS, E5 as declared, E6 DIFFERS, E7 DIFFERS"
+  },
+  {
+   "id": "V6",
+   "what": "C0 always fires",
+   "ok": true,
+   "declared": "over scenario F the mutant reads exit 0, VALID, and the probe as committed does not",
+   "observed": "mutant: exit 0, E3 DIFFERS, E4 not tested, E5 as declared, E6 not tested, E7 as declared; committed: exit 2, E3 DIFFERS, E4 not tested, E5 as declared, E6 not tested, E7 as declared"
+  },
+  {
+   "id": "V7",
+   "what": "C6 stops checking that T1 finished before the second call",
+   "ok": true,
+   "declared": "over scenario G the mutant reads exit 0, VALID, and the probe as committed does not",
+   "observed": "mutant: exit 0, E3 as declared, E4 as declared, E5 as declared, E6 as declared, E7 as declared; committed: exit 2, E3 as declared, E4 as declared, E5 not tested, E6 as declared, E7 as declared"
+  },
+  {
+   "id": "control",
+   "what": "the probe as committed, sandbox Chromium",
+   "ok": true,
+   "declared": "exit 0, VALID, controls fired 11 of 11, E6 as declared",
+   "observed": "exit 0, VALID; coverage: 23 loopback runs (23 cases x 1 engines: chromium); engines read 1 of 1 (chromium); startViewTransition present in 1 of those (chromium); engines that did not launch 0; controls fired 11 of 11; E3 DIFFERS, E4 not tested, E5 DIFFERS, E6 as declared, E7 DIFFERS"
+  },
+  {
+   "id": "M1",
+   "what": "the page's unhandledrejection listener is not registered",
+   "ok": true,
+   "declared": "exit 2; not fired: [C3, C4]",
+   "observed": "exit 2; not fired: [C3, C4]"
+  },
+  {
+   "id": "M2",
+   "what": "no handler is ever attached to a transition promise",
+   "ok": true,
+   "declared": "exit 2; not fired: [C5, C6, C8 gap0]",
+   "observed": "exit 2; not fired: [C5, C6, C8 gap0]"
+  },
+  {
+   "id": "M3",
+   "what": "the second startViewTransition call is never made",
+   "ok": true,
+   "declared": "exit 2; not fired: [C6, C7]",
+   "observed": "exit 2; not fired: [C6, C7]"
+  },
+  {
+   "id": "M4",
+   "what": "the 1500 ms case waits 0 ms",
+   "ok": true,
+   "declared": "exit 2; not fired: [C6]",
+   "observed": "exit 2; not fired: [C6]"
+  },
+  {
+   "id": "M5",
+   "what": "finished is never handled in the all row",
+   "ok": true,
+   "declared": "exit 2; not fired: [C5, C6]",
+   "observed": "exit 2; not fired: [C5, C6]"
+  },
+  {
+   "id": "M6",
+   "what": "an event is never matched to a promise",
+   "ok": true,
+   "declared": "exit 2; not fired: [C4]; E6 not tested",
+   "observed": "exit 2; not fired: [C4]; E6 not tested"
+  },
+  {
+   "id": "M7",
+   "what": "the page's error listener is not registered",
+   "ok": true,
+   "declared": "exit 2; not fired: [C2]",
+   "observed": "exit 2; not fired: [C2]"
+  },
+  {
+   "id": "M8",
+   "what": "the quiet page throws",
+   "ok": true,
+   "declared": "exit 2; not fired: [C1]",
+   "observed": "exit 2; not fired: [C1]"
+  },
+  {
+   "id": "M9",
+   "what": "the update callback is not counted",
+   "ok": true,
+   "declared": "exit 2; not fired: [C5, C6, C7]",
+   "observed": "exit 2; not fired: [C5, C6, C7]"
+  }
+ ]
+}
