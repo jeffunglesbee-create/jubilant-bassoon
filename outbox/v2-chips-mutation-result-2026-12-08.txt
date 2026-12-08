@@ -1,0 +1,42 @@
+spec A761 (V2 cards draw the relay's resolvable broadcast labels)
+Z0  AS-DECLARED failed= 0  control: the source as committed
+      declared: []
+      observed: []
+V1  AS-DECLARED failed= 1  dedupe dropped: a label twice is two chips
+      declared: [B4]
+      observed: [B4]
+V2  AS-DECLARED failed= 0  EQUIVALENT: the typeof guard removed
+      declared: []
+      observed: []
+V3  AS-DECLARED failed= 1  lookup ignores case
+      declared: [B8]
+      observed: [B8]
+V4  AS-DECLARED failed= 3  the array guard dropped
+      declared: [A761, B6, M2]
+      observed: [A761, B6, M2]
+V5  AS-DECLARED failed= 7  expandStreams not applied: the SR keys are returned as strings
+      declared: [B1, B10, B3, B4, B5, B9, M1]
+      observed: [B1, B10, B3, B4, B5, B9, M1]
+V6  AS-DECLARED failed= 4  mapV2ToESPN does not thread `streams`
+      declared: [A761, M1, M2, M3]
+      observed: [A761, M1, M2, M3]
+V7  AS-DECLARED failed= 3  the injector does not pass `streams` to the card builder
+      declared: [I1, I3, I5]
+      observed: [I1, I3, I5]
+V8  AS-DECLARED failed= 1  the merge does not keep an existing bundle
+      declared: [I2]
+      observed: [I2]
+V9  AS-DECLARED failed= 2  _v2SectionGame sets `streams` even when empty
+      declared: [G2, I1]
+      observed: [G2, I1]
+V10  AS-DECLARED failed= 1  the merge keeps an existing EMPTY bundle (no .length test)
+      declared: [I5]
+      observed: [I5]
+V11  AS-DECLARED failed=11  `streams` dropped from _v2SectionGame's parameters
+      declared: [A761, G1, G2, G3, G4, G5, I1, I2, I3, I4, I5]
+      observed: [A761, G1, G2, G3, G4, G5, I1, I2, I3, I4, I5]
+V12  AS-DECLARED failed=25  the helper cannot be cut out of the page (its name changed)
+      declared: [A761, B1, B10, B11, B2, B3, B4, B5, B6, B7, B8, B9, G1, G2, G3, G4, G5, I1, I2, I3, I4, I5, M1, M2, M3]
+      observed: [A761, B1, B10, B11, B2, B3, B4, B5, B6, B7, B8, B9, G1, G2, G3, G4, G5, I1, I2, I3, I4, I5, M1, M2, M3]
+
+coverage: 13 of 13 runs (11 mutants that must turn rows red, 1 equivalent survivor declared, 1 control); anchors unique and applied: 12 of 12 (the control has none); 13 of 13 behaved exactly as declared

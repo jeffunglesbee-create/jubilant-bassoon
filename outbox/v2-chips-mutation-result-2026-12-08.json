@@ -1,0 +1,264 @@
+{
+  "spec": "A761",
+  "rows": [
+    {
+      "id": "Z0",
+      "what": "control: the source as committed",
+      "expected": [],
+      "got": [],
+      "passed": 1252,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V1",
+      "what": "dedupe dropped: a label twice is two chips",
+      "expected": [
+        "A761/B4"
+      ],
+      "got": [
+        "A761/B4"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V2",
+      "what": "EQUIVALENT: the typeof guard removed",
+      "expected": [],
+      "got": [],
+      "passed": 1252,
+      "failed": 0,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V3",
+      "what": "lookup ignores case",
+      "expected": [
+        "A761/B8"
+      ],
+      "got": [
+        "A761/B8"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V4",
+      "what": "the array guard dropped",
+      "expected": [
+        "A761",
+        "A761/B6",
+        "A761/M2"
+      ],
+      "got": [
+        "A761",
+        "A761/B6",
+        "A761/M2"
+      ],
+      "passed": 1249,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V5",
+      "what": "expandStreams not applied: the SR keys are returned as strings",
+      "expected": [
+        "A761/B1",
+        "A761/B10",
+        "A761/B3",
+        "A761/B4",
+        "A761/B5",
+        "A761/B9",
+        "A761/M1"
+      ],
+      "got": [
+        "A761/B1",
+        "A761/B10",
+        "A761/B3",
+        "A761/B4",
+        "A761/B5",
+        "A761/B9",
+        "A761/M1"
+      ],
+      "passed": 1245,
+      "failed": 7,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V6",
+      "what": "mapV2ToESPN does not thread `streams`",
+      "expected": [
+        "A761",
+        "A761/M1",
+        "A761/M2",
+        "A761/M3"
+      ],
+      "got": [
+        "A761",
+        "A761/M1",
+        "A761/M2",
+        "A761/M3"
+      ],
+      "passed": 1248,
+      "failed": 4,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V7",
+      "what": "the injector does not pass `streams` to the card builder",
+      "expected": [
+        "A761/I1",
+        "A761/I3",
+        "A761/I5"
+      ],
+      "got": [
+        "A761/I1",
+        "A761/I3",
+        "A761/I5"
+      ],
+      "passed": 1249,
+      "failed": 3,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V8",
+      "what": "the merge does not keep an existing bundle",
+      "expected": [
+        "A761/I2"
+      ],
+      "got": [
+        "A761/I2"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V9",
+      "what": "_v2SectionGame sets `streams` even when empty",
+      "expected": [
+        "A761/G2",
+        "A761/I1"
+      ],
+      "got": [
+        "A761/G2",
+        "A761/I1"
+      ],
+      "passed": 1250,
+      "failed": 2,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V10",
+      "what": "the merge keeps an existing EMPTY bundle (no .length test)",
+      "expected": [
+        "A761/I5"
+      ],
+      "got": [
+        "A761/I5"
+      ],
+      "passed": 1251,
+      "failed": 1,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V11",
+      "what": "`streams` dropped from _v2SectionGame's parameters",
+      "expected": [
+        "A761",
+        "A761/G1",
+        "A761/G2",
+        "A761/G3",
+        "A761/G4",
+        "A761/G5",
+        "A761/I1",
+        "A761/I2",
+        "A761/I3",
+        "A761/I4",
+        "A761/I5"
+      ],
+      "got": [
+        "A761",
+        "A761/G1",
+        "A761/G2",
+        "A761/G3",
+        "A761/G4",
+        "A761/G5",
+        "A761/I1",
+        "A761/I2",
+        "A761/I3",
+        "A761/I4",
+        "A761/I5"
+      ],
+      "passed": 1241,
+      "failed": 11,
+      "verdict": "AS-DECLARED"
+    },
+    {
+      "id": "V12",
+      "what": "the helper cannot be cut out of the page (its name changed)",
+      "expected": [
+        "A761",
+        "A761/B1",
+        "A761/B10",
+        "A761/B11",
+        "A761/B2",
+        "A761/B3",
+        "A761/B4",
+        "A761/B5",
+        "A761/B6",
+        "A761/B7",
+        "A761/B8",
+        "A761/B9",
+        "A761/G1",
+        "A761/G2",
+        "A761/G3",
+        "A761/G4",
+        "A761/G5",
+        "A761/I1",
+        "A761/I2",
+        "A761/I3",
+        "A761/I4",
+        "A761/I5",
+        "A761/M1",
+        "A761/M2",
+        "A761/M3"
+      ],
+      "got": [
+        "A761",
+        "A761/B1",
+        "A761/B10",
+        "A761/B11",
+        "A761/B2",
+        "A761/B3",
+        "A761/B4",
+        "A761/B5",
+        "A761/B6",
+        "A761/B7",
+        "A761/B8",
+        "A761/B9",
+        "A761/G1",
+        "A761/G2",
+        "A761/G3",
+        "A761/G4",
+        "A761/G5",
+        "A761/I1",
+        "A761/I2",
+        "A761/I3",
+        "A761/I4",
+        "A761/I5",
+        "A761/M1",
+        "A761/M2",
+        "A761/M3"
+      ],
+      "passed": 1227,
+      "failed": 25,
+      "verdict": "AS-DECLARED"
+    }
+  ],
+  "anchorsOk": 12,
+  "anchorsNeeded": 12
+}

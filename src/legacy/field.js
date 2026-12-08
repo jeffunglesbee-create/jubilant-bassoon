@@ -6107,7 +6107,7 @@ function buildMobileSmartChip(streams) {
 }
 
 // The size of the broadcast bundle a card was GIVEN, written on the card root as data-streams (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md Task 10; smoke A759).
-// Layer 3 F05 and F13 read it: a card that carries a bundle and draws no chip is a defect; a card that carries none (every V2 card: _v2SectionGame sets no `streams`) is not.
+// Layer 3 F05 and F13 read it: a card that carries a bundle and draws no chip is a defect; a card that carries none (a V2 card whose relay labels equal no SR name, NHL, a past-date card) is not.
 function streamBundleSize(g){ return Array.isArray(g && g.streams) ? g.streams.length : 0; }
 
 function streamsHTMLCapped(streams, cap){
@@ -16076,6 +16076,21 @@ function _threadSend(gameId) {
   }
 }
 
+// The relay's /v2/games row carries `streams: [{label, market, type}]` (a game with none has no such key: NHL, source `nhle`). A card draws a chip from the objects expandStreams makes from SR keys,
+// the shape every schedule row already carries, so the relay's labels are turned into SR keys by EXACT display name, the lookup streamsHTML makes (`SR[k][0] === name`), and nothing else:
+// a label that equals no SR name is dropped, not drawn as a name-only chip (resolveStreams would fill a colour and an auth class the page made up), and SR is not extended from here.
+// docs/CC-CMD-2026-12-07-v2-cards-broadcast-chips.md Q1 (a). Dedupes by key, keeps the relay's order.
+function v2StreamsToBundle(relayStreams) {
+  if (!Array.isArray(relayStreams)) return [];
+  const keys = [];
+  for (const s of relayStreams) {
+    const label = s && s.label;
+    const key = typeof label === 'string' ? Object.keys(SR).find(k => SR[k][0] === label) : undefined;
+    if (key && !keys.includes(key)) keys.push(key);
+  }
+  return expandStreams(keys);
+}
+
 function mapV2ToESPN(fg) {
   if (!fg?.id) return null;
   // api-sports.io sometimes returns state:"pre" even when a game is live
@@ -16139,6 +16154,8 @@ function mapV2ToESPN(fg) {
     start_time: fg.start || '',
     round: fg.round || '',
     series: fg.series || null,
+    // The broadcast bundle the card is GIVEN: the relay's labels that equal an SR name (v2StreamsToBundle), [] when it has none or none resolves.
+    streams: v2StreamsToBundle(fg.streams),
   };
 }
 
@@ -16285,11 +16302,12 @@ const V2_PAST_DATE_ONLY = { facup: 'FA Cup', eflcup: 'EFL Cup', efltrophy: 'EFL 
 // (espnScores) or from a dated /v2/games fetch. Extracted so the two callers
 // cannot drift: a field added for one is added for both.
 //
-// No `streams`: injected sections have never carried them, for CFB, NFL, WNBA,
-// MLS and eleven more. Keeping it that way means no resolveBundle mapping has
-// to be invented here, which is what made /context/date the wrong source.
+// `streams`, when given and non-empty, is the bundle the card draws chips from: the objects v2StreamsToBundle makes from the relay's `streams`
+// (docs/CC-CMD-2026-12-07-v2-cards-broadcast-chips.md Q1 (a), the owner's order of 2026-12-08). Until then injected sections never carried one, for CFB, NFL, WNBA,
+// MLS and eleven more, which was the shipped design of 2026-09-12: no resolveBundle mapping had to be invented, which is what made /context/date the wrong source.
+// A row with none has no `streams` key at all, as before, and the past-date caller (fetchRelayDateSections) passes none: its cards still draw no chip.
 function _v2SectionGame({ home, away, id, sectionLabel, start_time, state, round,
-                          homeCuratedRank, awayCuratedRank }) {
+                          homeCuratedRank, awayCuratedRank, streams }) {
   return {
     home, away, _id: id,
     league: sectionLabel, _sport: sectionLabel, _section: sectionLabel,
@@ -16299,6 +16317,7 @@ function _v2SectionGame({ home, away, id, sectionLabel, start_time, state, round
     round: round || '',
     homeCuratedRank: homeCuratedRank ?? null,
     awayCuratedRank: awayCuratedRank ?? null,
+    ...(Array.isArray(streams) && streams.length ? { streams } : {}),
   };
 }
 
@@ -16331,6 +16350,7 @@ function injectV2SportSection(sportKey, sectionLabel) {
         home, away, id: e._gameId || e.espnEventId || k, sectionLabel,
         start_time: e.start_time, state: e.state, round: e.round,
         homeCuratedRank: e.homeCuratedRank, awayCuratedRank: e.awayCuratedRank,
+        streams: e.streams,
       });
     });
     const existing = allData?.sports?.find(s => s.section === sectionLabel || s.sport === sectionLabel);
@@ -16342,7 +16362,11 @@ function injectV2SportSection(sportKey, sectionLabel) {
       (existing.games || []).forEach(g => byKey.set(`${(g.home||'').toLowerCase()}|${(g.away||'').toLowerCase()}`, g));
       games.forEach(v => {
         const k = `${(v.home||'').toLowerCase()}|${(v.away||'').toLowerCase()}`;
-        byKey.set(k, { ...byKey.get(k), ...v });
+        const prev = byKey.get(k);
+        const merged = { ...prev, ...v };
+        // A row that already carries a bundle keeps it, the rule the FIFA merge below uses for `streams`: the relay's labels fill a card that has none, they do not replace a curated bundle.
+        if (prev && Array.isArray(prev.streams) && prev.streams.length) merged.streams = prev.streams;
+        byKey.set(k, merged);
       });
       existing.games = Array.from(byKey.values());
       _v2SectionInjected[sportKey] = true;
@@ -23637,7 +23661,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-08b';
+  const SW_VERSION = '2026-12-08c';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)

@@ -9726,5 +9726,83 @@ assert('A760/O — `.rn-featured` is written in no other rule (the CSS holds it 
 assert(`A760 — coverage: ${fcSheets.length} <style> block(s) read, ${fcRnWindows.length} Right Now window(s) read from the page, ${fcWrapWindows.length} window(s) in the featured block, ${fcMentions} mention(s) of .rn-featured in the CSS`,
   fcSheets.length === 1 && fcRnWindows.length === 2 && !!fcWrap && fcMentions === 2);
 
+// ── A761 — V2 cards draw the broadcast chips the relay's labels resolve to (EXECUTED: the helper, the mapper, the card builder and the injector, over the real function text) ───────────
+// docs/CC-CMD-2026-12-07-v2-cards-broadcast-chips.md, Q1 (a), the owner's order of 2026-12-08. Until then a V2 card was built with no `streams` and drew no chip (the shipped design of 2026-09-12, which the
+// CC-CMD asked the owner to revisit). The relay's /v2/games row carries `streams: [{label, market, type}]`; a card draws chips from the objects expandStreams makes from SR keys, so v2StreamsToBundle turns
+// the relay's labels into SR keys by EXACT display name (the lookup streamsHTML makes) and drops what does not equal one: a name-only object would draw a colour and an auth class nobody supplied.
+//
+// Four things are RUN, none read: (B) v2StreamsToBundle against the real SR registry, on the labels the relay served on 2026-12-07 (the CC-CMD's Task 1: 6 of 12 resolve) and on designed bad input; (G) _v2SectionGame
+// with and without a bundle (a row with none has no `streams` key, as before); (M) mapV2ToESPN, the V2 row to the page's shape; (I) injectV2SportSection, fresh section and merge into an existing one, where a row that
+// already carries a bundle keeps it (the rule the FIFA merge uses) and the relay's labels fill a row that has none. The past-date caller (fetchRelayDateSections) is not changed and passes none: its cards still draw no chip.
+// Mutation first (Rule 90): outbox/v2-chips-mutation-2026-12-08.mjs. Coverage is in the last label.
+const v2cCut = (from, end) => {
+  const i = html.indexOf(from);
+  if (i < 0) return { error: 'anchor missing: ' + from };
+  if (html.indexOf(from, i + 1) >= 0) return { error: 'anchor not unique: ' + from };
+  const j = html.indexOf(end, i + from.length);
+  if (j < 0) return { error: 'end not found after: ' + from };
+  return { code: html.slice(i, j + end.length) };
+};
+const v2cPieces = [
+  ['SR', v2cCut('const SR = {', '\n};')],
+  ['expandStreams', v2cCut('function expandStreams(keys){', '\n}\n')],
+  ['v2StreamsToBundle', v2cCut('function v2StreamsToBundle(relayStreams) {', '\n}\n')],
+  ['mapV2ToESPN', v2cCut('function mapV2ToESPN(fg) {', '\n}\n')],
+  ['_v2SectionGame', v2cCut('function _v2SectionGame({', '\n}\n')],
+  ['injectV2SportSection', v2cCut('function injectV2SportSection(sportKey, sectionLabel) {', '\n}\n')],
+];
+const v2cError = (v2cPieces.find(([, r]) => r.error) || [null, {}])[1].error || null;
+const v2cCode = v2cError ? null : v2cPieces.map(([, r]) => r.code).join('\n');
+const v2cGame = "home:'a',away:'b',id:1,sectionLabel:'X'";
+const v2cInject = (existingRow, v2Streams) => `(()=>{ __errs=0; espnScores={'Heat|Pacers':{_sport:'nba',_gameId:'g1',start_time:'t',state:'pre',round:'',homeCuratedRank:null,awayCuratedRank:null,streams:${v2Streams}}}; allData={sports:[${existingRow ? `{sport:'NBA',section:'NBA',games:[${existingRow}]}` : ''}]}; injectV2SportSection('nba','NBA'); return [allData.sports[0].games[0].streams, __errs]; })()`;
+const v2cCases = [
+  { id: 'B1', want: ['nbcsn', 'peacock'], expr: "v2StreamsToBundle([{label:'NBCSN'},{label:'Peacock'},{label:'DAZN IND'}]).map(s=>s.key)", label: 'Pacers v Heat of 2026-12-07 (NBCSN, Peacock, DAZN IND): the two that equal an SR name resolve, DAZN IND does not' },
+  { id: 'B2', want: 0, expr: "v2StreamsToBundle([{label:'NBA League Pass'},{label:'DAZN (YES)'},{label:'GCSEN'},{label:'Pelicans.com'}]).length", label: 'the other three NBA games of 2026-12-07 resolve nothing: none is drawn, none is made up' },
+  { id: 'B3', want: ['espn', 'abc'], expr: "v2StreamsToBundle([{label:'ESPN'},{label:'ABC'}]).map(s=>s.key)", label: 'Seahawks v Cowboys (ESPN, ABC): both resolve, in the relay\'s order' },
+  { id: 'B4', want: ['espn'], expr: "v2StreamsToBundle([{label:'ESPN'},{label:'ESPN'}]).map(s=>s.key)", label: 'a label twice is one chip' },
+  { id: 'B5', want: ['abc', 'espn'], expr: "v2StreamsToBundle([{label:'ABC'},{label:'ESPN'}]).map(s=>s.key)", label: 'the relay\'s order is kept (ABC first)' },
+  { id: 'B6', want: [0, 0, 0, 0], expr: "[v2StreamsToBundle(undefined),v2StreamsToBundle(null),v2StreamsToBundle('ESPN'),v2StreamsToBundle({label:'ESPN'})].map(a=>a.length)", label: 'undefined, null, a string and an object are not a bundle: []' },
+  { id: 'B7', want: 0, expr: "v2StreamsToBundle([null,undefined,{},{label:5},{label:null},{label:''}]).length", label: 'entries with no usable label are skipped, without a throw' },
+  { id: 'B8', want: 0, expr: "v2StreamsToBundle([{label:'espn'},{label:' ESPN'},{label:'ESPN '},{label:'Espn'}]).length", label: 'EXACT name only: other case or padding is not ESPN' },
+  { id: 'B9', want: true, expr: "JSON.stringify(v2StreamsToBundle([{label:'ESPN'}])[0]) === JSON.stringify(expandStreams(['espn'])[0]) && !!v2StreamsToBundle([{label:'ESPN'}])[0].url && !!v2StreamsToBundle([{label:'ESPN'}])[0].col", label: 'the object is the one expandStreams makes from the SR key (url, colour, auth class from SR), not a made-up one' },
+  { id: 'B10', want: ['Paramount+', 'ESPN+'], expr: "v2StreamsToBundle([{label:'Paramount+'},{label:'ESPN+'}]).map(s=>s.name)", label: 'Paramount+ and ESPN+ resolve to SR entries of the same display name' },
+  { id: 'B11', want: 0, expr: "v2StreamsToBundle([{label:'DAZN IND'},{label:'ESPN Deportes'}]).length", label: 'near names (DAZN IND against DAZN, ESPN Deportes against ESPN) do not resolve: judgement is not a lookup' },
+  { id: 'G1', want: 1, expr: `_v2SectionGame({${v2cGame},streams:[{key:'espn'}]}).streams.length`, label: '_v2SectionGame with a one-entry bundle carries it' },
+  { id: 'G2', want: false, expr: `'streams' in _v2SectionGame({${v2cGame},streams:[]})`, label: 'an empty bundle leaves no `streams` key' },
+  { id: 'G3', want: false, expr: `'streams' in _v2SectionGame({${v2cGame}})`, label: 'no bundle given leaves no `streams` key (the past-date caller)' },
+  { id: 'G4', want: false, expr: `'streams' in _v2SectionGame({${v2cGame},streams:'espn'})`, label: 'a string is not a bundle: no `streams` key' },
+  { id: 'G5', want: 'home,away,_id,league,_sport,_section,start_time,state,confirmed,round,homeCuratedRank,awayCuratedRank', expr: `Object.keys(_v2SectionGame({${v2cGame}})).join()`, label: 'without a bundle the row has exactly the keys it had before' },
+  { id: 'M1', want: ['nbcsn', 'peacock'], expr: "mapV2ToESPN({id:'g',home:{name:'H'},away:{name:'A'},sport:'nba',streams:[{label:'NBCSN'},{label:'Peacock'},{label:'DAZN IND'}]}).streams.map(s=>s.key)", label: 'mapV2ToESPN threads the relay\'s labels as SR-resolved objects' },
+  { id: 'M2', want: [], expr: "mapV2ToESPN({id:'g',home:{name:'H'},away:{name:'A'},sport:'nhl'}).streams", label: 'a relay row with no `streams` (NHL) maps to []' },
+  { id: 'M3', want: [], expr: "mapV2ToESPN({id:'g',home:{name:'H'},away:{name:'A'},sport:'nba',streams:[]}).streams", label: 'an empty relay `streams` maps to []' },
+  { id: 'I1', want: [[{ key: 'nbcsn' }], false, 0], expr: "(()=>{ __errs=0; espnScores={'Heat|Pacers':{_sport:'nba',_gameId:'g1',streams:[{key:'nbcsn'}]},'Cowboys|Seahawks':{_sport:'nba',_gameId:'g2',streams:[]}}; allData={sports:[]}; injectV2SportSection('nba','NBA'); const g=allData.sports[0].games; return [g[0].streams,'streams' in g[1],__errs]; })()", label: 'a fresh section: the row given a bundle carries it, the row given none has no `streams` key' },
+  { id: 'I2', want: [[{ key: 'abc' }], 0], expr: v2cInject("{home:'Heat',away:'Pacers',streams:[{key:'abc'}]}", "[{key:'nbcsn'}]"), label: 'merge: a row that already carries a bundle keeps it; the relay\'s does not replace it (and the injector swallowed no error: a crash also leaves the old row)' },
+  { id: 'I3', want: [[{ key: 'nbcsn' }], 0], expr: v2cInject("{home:'Heat',away:'Pacers'}", "[{key:'nbcsn'}]"), label: 'merge: a row with no bundle is given the relay\'s' },
+  { id: 'I4', want: [[{ key: 'abc' }], 0], expr: v2cInject("{home:'Heat',away:'Pacers',streams:[{key:'abc'}]}", '[]'), label: 'merge: the relay has none, the row keeps its own' },
+  { id: 'I5', want: [[{ key: 'nbcsn' }], 0], expr: v2cInject("{home:'Heat',away:'Pacers',streams:[]}", "[{key:'nbcsn'}]"), label: 'merge: a row whose own bundle is empty is given the relay\'s' },
+];
+const v2cRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const ctx = vm.createContext({ viewingISO: '2026-12-08', TODAY_ISO: '2026-12-08', espnScores: {}, allData: null, _v2SectionInjected: {}, V2_PERIOD_PREFIX: {}, buildFilters() {}, _renderLedger: { pushesSinceLastRender: 0 }, __errs: 0, captureFieldError() { ctx.__errs += 1; } });
+vm.runInContext(input.code, ctx);
+console.log(JSON.stringify(input.cases.map((c) => { try { return { id: c.id, got: vm.runInContext(c.expr, ctx) }; } catch (e) { return { id: c.id, error: String(e.message).slice(0, 120) }; } })));
+`;
+const v2cRun = (() => {
+  if (v2cError) return { error: v2cError, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', v2cRunner], {
+      input: JSON.stringify({ code: v2cCode, cases: v2cCases.map((c) => ({ id: c.id, expr: c.expr })) }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of v2cCases) {
+  const r = v2cRun.results.find((x) => x.id === c.id) || null;
+  const same = !!r && !r.error && JSON.stringify(r.got) === JSON.stringify(c.want);
+  assert(`A761/${c.id} — ${c.label}`, same, v2cRun.error ? 'sandbox: ' + v2cRun.error : (r ? (r.error ? 'threw: ' + r.error : 'got ' + JSON.stringify(r.got) + ', want ' + JSON.stringify(c.want)) : 'case did not run'));
+}
+assert(`A761 — coverage: executed ${v2cRun.results.filter((x) => !x.error).length} of ${v2cCases.length} designed cases over the real text of ${v2cPieces.length} pieces (the SR registry, expandStreams, v2StreamsToBundle, mapV2ToESPN, _v2SectionGame, injectV2SportSection; the page's other globals stubbed); the past-date caller fetchRelayDateSections and the card's chip drawing are not run here`,
+  !v2cRun.error && v2cRun.results.length === v2cCases.length && v2cRun.results.every((x) => !x.error), v2cRun.error ? v2cRun.error : '');
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);
