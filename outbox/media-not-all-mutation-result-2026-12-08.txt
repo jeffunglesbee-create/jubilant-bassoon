@@ -1,0 +1,27 @@
+control   AS-DECLARED  1 test ran (S11 passed); printed: S11: 112 media rule(s) read from 1 <style> block(s) in the page's own stylesheet, 0 read as `not all`: none dropped
+N1        AS-DECLARED  PAGE: the first query without spaces again
+          declared: [M02] n=1
+          observed: [M02] n=1  (1 test ran, S11 was red)
+N2        AS-DECLARED  PAGE: the second query without spaces again
+          declared: [M02] n=1
+          observed: [M02] n=1  (1 test ran, S11 was red)
+N3        AS-DECLARED  PAGE: both queries without spaces (the page as it stood until 2026-12-08)
+          declared: [M02] n=2
+          observed: [M02] n=2  (1 test ran, S11 was red)
+N4        AS-DECLARED  PAGE: a new unspaced query added elsewhere
+          declared: [M02] n=1
+          observed: [M02] n=1  (1 test ran, S11 was red)
+N5        AS-DECLARED  PAGE: a second <style> block added
+          declared: [M00]
+          observed: [M00]  (1 test ran, S11 was red)
+T1        AS-DECLARED  TEST: the sheet handed to the browser is empty
+          declared: [M01]
+          observed: [M01]  (1 test ran, S11 was red)
+T2        AS-DECLARED  TEST: the walk is handed no style sheets
+          declared: [M01]
+          observed: [M01]  (1 test ran, S11 was red)
+E1        AS-DECLARED  PAGE: EQUIVALENT: a new query with spaces and other spacing  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (1 test ran, S11 passed)
+
+coverage: 9 of 9 runs (8 mutants, 1 control); anchors unique and applied: 8 of 8; 9 of 9 behaved exactly as declared; 7 of 7 non-equivalent mutants turned exactly their declared rows red; 1 equivalent survivor declared

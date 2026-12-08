@@ -1,0 +1,119 @@
+{
+ "verified": "2026-12-08",
+ "method": "playwright over mutated scratch copies of index.html and field_browser.test.js",
+ "coverage": "coverage: 9 of 9 runs (8 mutants, 1 control); anchors unique and applied: 8 of 8; 9 of 9 behaved exactly as declared; 7 of 7 non-equivalent mutants turned exactly their declared rows red; 1 equivalent survivor declared",
+ "results": [
+  {
+   "id": "control",
+   "ok": true
+  },
+  {
+   "id": "N1",
+   "what": "PAGE: the first query without spaces again",
+   "declared": [
+    "M02"
+   ],
+   "n": 1,
+   "observed": [
+    "M02"
+   ],
+   "observedN": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "N2",
+   "what": "PAGE: the second query without spaces again",
+   "declared": [
+    "M02"
+   ],
+   "n": 1,
+   "observed": [
+    "M02"
+   ],
+   "observedN": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "N3",
+   "what": "PAGE: both queries without spaces (the page as it stood until 2026-12-08)",
+   "declared": [
+    "M02"
+   ],
+   "n": 2,
+   "observed": [
+    "M02"
+   ],
+   "observedN": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "N4",
+   "what": "PAGE: a new unspaced query added elsewhere",
+   "declared": [
+    "M02"
+   ],
+   "n": 1,
+   "observed": [
+    "M02"
+   ],
+   "observedN": 1,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "N5",
+   "what": "PAGE: a second <style> block added",
+   "declared": [
+    "M00"
+   ],
+   "n": null,
+   "observed": [
+    "M00"
+   ],
+   "observedN": null,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T1",
+   "what": "TEST: the sheet handed to the browser is empty",
+   "declared": [
+    "M01"
+   ],
+   "n": null,
+   "observed": [
+    "M01"
+   ],
+   "observedN": null,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T2",
+   "what": "TEST: the walk is handed no style sheets",
+   "declared": [
+    "M01"
+   ],
+   "n": null,
+   "observed": [
+    "M01"
+   ],
+   "observedN": null,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "E1",
+   "what": "PAGE: EQUIVALENT: a new query with spaces and other spacing",
+   "declared": [],
+   "n": null,
+   "observed": [],
+   "observedN": null,
+   "ok": true,
+   "equivalent": true
+  }
+ ]
+}

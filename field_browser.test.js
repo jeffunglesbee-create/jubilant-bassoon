@@ -1350,3 +1350,42 @@ test.describe('Venue line wait (no network)', () => {
     expect(wrong, 'wiring that was not as designed:').toEqual([]);
   });
 });
+
+// =====================================================================================================================================
+// SELF-CHECK OF THE PAGE'S MEDIA QUERIES (no network)
+// docs/CC-CMD-2026-12-07-featured-card-drama-line.md, Q2. A media query written with no whitespace around `and` (`@media(orientation:landscape)and(max-height:430px)`) is read by Chromium as `not all`, and the
+// rules inside it never apply: index.html carried two such queries on `.card-drama-line` from 2026-05-24 (daadc804a) to 2026-12-08, 2 of 111 media rules. S11 parses index.html's OWN stylesheet in the browser and
+// lists every @media rule whose `media.mediaText` is `not all`. The rows: M00 the page has one <style> block (the sheet that is read); M01 the walk read at least one media rule (a walk that reads nothing finds nothing,
+// and says so); M02 no media rule reads `not all`. Coverage is printed (Rule 91): how many media rules were read. NOT covered: a media rule that is wrong in some other way (a wrong breakpoint parses fine); Firefox and Safari,
+// which this suite does not run (the claim is about the Chromium this suite runs). Each rule is broken on purpose in outbox/media-not-all-mutation-2026-12-08.mjs (Rule 90).
+// =====================================================================================================================================
+test.describe('Media queries parse (no network)', () => {
+  test('S11 — no @media rule of index.html\'s stylesheet reads `not all`: a query written without spaces around `and` is dropped by the browser and its rules never apply', async ({ page }) => {
+    const sheets = [...fs.readFileSync(nodePath.join(__dirname, 'index.html'), 'utf8').matchAll(/<style>([\s\S]*?)<\/style>/g)];
+    const wrong = [];
+    let read = { mediaRules: 0, notAll: [] };
+    if (sheets.length !== 1) {
+      wrong.push(`M00 index.html has ${sheets.length} <style> blocks, not one: the sheet to read is not known`);
+    } else {
+      await page.setContent(`<style>${sheets[0][1]}</style>`);
+      read = await page.evaluate(() => {
+        const o = { mediaRules: 0, notAll: [] };
+        const walk = (rules) => {
+          for (const r of Array.from(rules)) {
+            if (r.media) {
+              o.mediaRules += 1;
+              if (r.media.mediaText === 'not all') o.notAll.push(Array.from(r.cssRules).map((x) => x.selectorText || x.cssText.slice(0, 40)).join(', '));
+            }
+            if (r.cssRules) walk(r.cssRules);
+          }
+        };
+        Array.from(document.styleSheets).forEach((s) => walk(s.cssRules));
+        return o;
+      });
+      if (read.mediaRules === 0) wrong.push('M01 no media rule was read from the stylesheet: a walk that reads nothing cannot say that none is dropped');
+      if (read.notAll.length > 0) wrong.push(`M02 ${read.notAll.length} @media rule(s) read as \`not all\` (their rules never apply; write a space on each side of \`and\`): ${read.notAll.map((x) => JSON.stringify(x)).join(' ')}`);
+    }
+    console.log(`S11: ${read.mediaRules} media rule(s) read from ${sheets.length} <style> block(s) in the page's own stylesheet, ${read.notAll.length} read as \`not all\`: ${wrong.length === 0 ? 'none dropped' : `${wrong.length} not as designed`}`);
+    expect(wrong, 'media queries that did not parse as written:').toEqual([]);
+  });
+});
