@@ -32,6 +32,12 @@ on:
     paths:
       - 'docs/chrome-inventory.txt'
       - 'scripts/check-chrome-inventory.mjs'
+      # The scanner lives here since 2026-12-08 (Task 6 of
+      # docs/CC-CMD-2026-12-08-chrome-inventory-comment-scanner.md). It is an
+      # INPUT of the ratchet exactly as the script is: a change to what counts
+      # as a comment moves every count, and this file's header is about what
+      # happens when a ratchet's trigger does not cover its inputs.
+      - 'scripts/lib/js-comments.mjs'
       - 'scripts/unreferenced-css-check.mjs'
       # index.html and src/** are INPUTS to the unreferenced-css check, not just
       # to the deploy. index.html is in deploy-gate's paths but the CSS check is

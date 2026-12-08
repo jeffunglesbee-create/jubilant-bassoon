@@ -45,7 +45,9 @@
 # captioned emoji: 🔍 ⚡ ❌ ✅ 🔇, each used once, which is why `glyph-singleton`
 # moves with them.
 #
-# THE FIX is in scripts/check-chrome-inventory.mjs, with no dependency, because
+# THE FIX is in scripts/lib/js-comments.mjs (it was written inside
+# scripts/check-chrome-inventory.mjs and moved out of it on 2026-12-08, so the
+# other gates that read JavaScript can use it), with no dependency, because
 # the deploy gate runs it before any install. Comments are found by LEXING — a
 # string, a template, a regex and a comment each consume exactly what is theirs
 # — and the scanner throws rather than guess when it loses its place. A comment
