@@ -20,6 +20,7 @@ legs with no runner and 0 steps: 12 of 154; runs with at least one: 11 of 77; ru
 - Nine of the 12 ended at 15 min 01 s to 15 min 02 s. The other three ended at 15 min 20 s (47242061882, D3), 17 min 11 s (47200873494, D1) and 32 min 43 s (47195479889, D1).
 - The 142 legs that did get a runner started: under 1 min, 111; about 5 min, 20; about 10 min, 7; 1 to 4.5 min, 1; 5.5 to 9.5 min, 1; 15 min or more, 2 (15 min 51 s in 47199382462 D1 and 23 min 55 s in 47195479889 D3; both ran and passed their job). Their conclusions: 100 success, 42 failure.
 - By UTC day (legs / no-runner legs): 12-03 58/8, 12-04 72/1, 12-06 2/0, 12-07 20/3, 12-08 2/0.
+- **After the census pin, in no count above:** run 48081916791 (head `779a2fd4a`, created 2026-12-08T14:28:59Z) lost both legs with the same annotation, D3 at 15 min 01 s (job 147531981150, `completed_at` 14:44:00Z) and D1 at 29 min 37 s (job 147531980522, `completed_at` 14:58:36Z). The second ending is not at 15 minutes.
 
 **GitHub states the reason, on every one of the 12.** The check-run annotation of each reads `The job was not acquired by Runner of type hosted even after multiple attempts`. The census reads the annotations of all 154 legs: that text is on 12 of the 12 legs the predicate flags and on 0 of the 142 legs that ran, so the two sets are equal and the predicate has a signal independent of the two job fields it is built from. Every one of the 154 legs also carries `Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.`, which is therefore a standing notice on this runner type and does not separate the 12 from the rest.
 
@@ -73,7 +74,7 @@ STAGED, with its unblock criteria (Rule 74): the NOT RUN line produced by the au
 ## 5. Not covered (Rule 91) and not to do
 
 - **Window.** 77 runs, 2026-12-03 to 2026-12-08T14:20Z. Before 2026-12-03 the audit threw before its first assertion for two months, and the earlier session's 20 sampled runs since 2026-06-17 "whose jobs failed before the assertion step were never classified" (`outbox/cc-session-2026-12-03-safari-audit.md`); neither is read here, and `--until` makes the 77 reproducible, not extendable (the census stops at 100 runs a page).
-- **Mechanism.** Which timer ended the nine legs at 15 min 01 s, and why three ended later, is not established. The annotation is GitHub's, not a measurement of capacity.
+- **Mechanism.** Which timer ended the nine legs at 15 min 01 s, and why three ended later (and, after the pin, one at 29 min 37 s), is not established. The annotation is GitHub's, not a measurement of capacity.
 - **Re-run attempts.** A re-run of failed jobs keeps the run id; whether the jobs list then shows an earlier attempt's leg as it was is not examined, and the summary reads the latest attempt the API returns.
 - **What the stubs hide.** Task 1's harness stubs `curl` and `sleep`: the live API, the runner's `bash` and `python3`, and the token's permission are first exercised by Task 2.
 - **The probe's controls are three old runs.** If one of them is deleted its jobs list answers 404 and the probe fails with `LEG STATUS UNAVAILABLE`, which means new controls and not a retry. Run retention for this repository was not read.
