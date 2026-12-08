@@ -1,5 +1,14 @@
 # FIELD HANDOFF
 
+## 2026-12-08 (ET, part 8) — a skipped view transition rejects `ready` in WebKit, Chromium and Firefox alike, and one handler on `ready` is enough; whether the page's 150 ms scheduler reaches that window on a real load is not shown
+
+`SW_VERSION` not touched by this work. Session doc: outbox/cc-session-2026-12-08-view-transition-probe.md. CC-CMD: `docs/CC-CMD-2026-12-04-layer3-adjacent-client-defects.md` (Section 8, "Read 2026-12-08"; Task 6(a) DONE).
+
+- **Result:** `engine-probes.yml` run 48137799579 (head `56768684d`, 6 min 32 s of job time) read 3 of 3 engines with 33 of 33 controls fired (WebKit 26.5, Chromium 149.0.7827.55, Firefox 151.0). With the second `startViewTransition` in the same task as the first, `T1.ready` rejects with an `AbortError` in all three, `finished` and `updateCallbackDone` fulfil, and the page's listener names `T1.ready`; WebKit's message is the page's own, `Old view transition aborted by new view transition.`. A handler on `ready` alone leaves 0 unhandled rejections; on either of the others, 1. Both renders still happen. With the second call 200 ms later, or after a blocked callback, `ready` had already settled and nothing rejects (declared E3, E4, E5, E7 DIFFER; E6 as declared).
+- **Changed:** `scripts/engine-view-transition-probe.mjs`, its mutation harness (25 of 25 as declared) and evidence, one step in `.github/workflows/engine-probes.yml`, the CC-CMD addendum, the session doc, this file. No page, `sw.js`, test or relay file.
+- **Integration status:** VERIFIED for the measurement (three engines, one runner run each). UNTESTED: that the page reaches the window (its scheduler's second call is 150 ms or more after the first, read from source; the one observation is 1 WebKit `#1` in 22). Not shown: real Safari; variance; any user-visible effect. `Smoke Test + Live Verify` 48137787969 on the probe commit was still running when this was written.
+- **Next:** Task 6(b) is unblocked (handle `AbortError` on `ready` by name at the one call site, smoke assertion and Rule 90 mutants, its own commit and session doc); 6(c) is STAGED behind 6(b) and the owner's view of three more runner jobs (unblock criteria in the session doc). Whether to pause this repo's three scheduled tasks is still unanswered.
+
 ## 2026-12-08 (ET, part 7) — the failing legs of both desktop audits are classified from their own job logs: Safari 42 (29 stale-toolchain crashes, 1 npm timeout, 8 journalism empty-answer entries, 4 NBA 403s), Chrome 51 (30 crashes, 5 and 5 entries of 2026-12-03, 6 journalism, 5 NBA 403s)
 
 `SW_VERSION` not touched by this work. Session doc: outbox/cc-session-2026-12-08-safari-failing-legs.md. CC-CMDs: `docs/CC-CMD-2026-12-08-safari-audit-leg-never-runs.md` (the addendum of 2026-12-08, 16:34Z), `docs/CC-CMD-2026-12-03-chrome-audit-espn-denial.md` (the addendum of 2026-12-08, 17:10Z) and `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` ("Status addendum 2026-12-08, part 9").
