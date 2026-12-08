@@ -57,6 +57,319 @@ export function styleBlockOf(html) {
   return html.slice(i + 7, j).replace(/\/\*[\s\S]*?\*\//g, '')
 }
 
+// ── comments, found by lexing ────────────────────────────────────────────────
+
+/// A COMMENT IS A LEXICAL FACT, so it is found by LEXING, not by pairing
+/// delimiters.
+///
+/// The stripper this replaces was three regexes and a line filter, and its block
+/// rule — `/\/\*[\s\S]*?\*\//g` — pairs the first `/*` it meets with the next
+/// `*/` ANYWHERE after it. It cannot tell a `/*` that opens a comment from one
+/// inside a `//` comment, a string or a regular expression, and this page is
+/// full of the first of those: `// BDL /bdl/* relay`, `// Relay live — /atp/*
+/// route`, `// Source: api-web.nhle.com via /nhl/* relay route`. Each opened a
+/// "block comment" that closed 53,401 to 258,734 characters later, in an
+/// unrelated `/* … */` further down, and everything between — real code, with
+/// real glyphs in it — was deleted before anything was counted.
+///
+/// That stays invisible while the swallowed regions stay the same. It stopped
+/// on 2026-12-08: the commit that moved the NBA box score to ESPN deleted two
+/// comments (`// NBA CDN live data relay — /nba/* route …` and `// NBA CDN
+/// activation: add /nba-live/* route …`) that had each opened one of those
+/// spans, five became four, a different set of regions was swallowed, and the
+/// ratchet went red on glyphs no commit had added: decorative emoji 8 over 4,
+/// status glyphs 49 over 39. Counted by the scanner below, the parent and that
+/// commit hold the same glyphs on every line. On that day the page held 91 status
+/// glyphs where this file had been declaring 39 — it was blind to 52 of them, and
+/// WHICH 52 depended on where the comments happened to pair.
+///
+/// So: walk the source once, and let a string, a template literal, a regular
+/// expression and a comment each consume exactly what is theirs. `//` inside a
+/// string is text. `/*` inside a regex class is text. `/*` inside a `//`
+/// comment is part of that comment.
+///
+/// WHAT THE CHARACTERS ALONE CANNOT DECIDE is whether a `/` divides or opens a
+/// regular expression. This uses the previous-token rule with the two
+/// refinements that matter (`if (x) /re/`, and a block `}` against an object
+/// `}`), and the claim that it is right rests on a measurement, not on the rule:
+/// field-laboratory's outbox/chrome-inventory-lexer-oracle-2026-12-08.mjs compares
+/// every comment this finds in every JavaScript, TypeScript and JSX source of the
+/// three repositories, and in every <script> block of their pages, with the ones
+/// espree and @babel/parser find — start and end offsets, not counts — and prints
+/// how many texts and comments it compared and how many differ. Its output is
+/// committed beside it as chrome-inventory-lexer-oracle-result-2026-12-08.txt; the
+/// figures are not repeated here, because this file is one of the texts compared
+/// and a count written into it is stale the moment it is written. The Rule 90
+/// harness, chrome-inventory-lexer-mutation-2026-12-08.mjs, breaks this file in
+/// copies, one defect per copy, and asks the self-test, the oracle and three
+/// live-run fixtures to notice. Its first run missed four of the defects, which is
+/// why four of the checks below hold the cases they do. Known limits: a
+/// TypeScript non-null assertion in front of a division (`x! / y`) reads as the
+/// start of a regex, and `<!--` as a one-line comment in a classic script is not
+/// recognised.
+///
+/// WHEN IT CANNOT LEX, IT THROWS. An unterminated string, regex or comment, an
+/// unbalanced bracket, input that ends inside a `${ }` — each means it lost sync,
+/// and a measuring tool that guesses past that is the defect this exists to
+/// remove. `jsx` turns on element parsing for `.jsx`/`.tsx` sources, where an
+/// apostrophe in element text is not a string.
+export class CommentScanError extends Error {
+  constructor(what, src, at, where = '') {
+    const line = src.slice(0, at).split('\n').length
+    const near = src.slice(Math.max(0, at - 30), at + 50).replace(/\s+/g, ' ')
+    super(`${where ? where + ': ' : ''}${what} at offset ${at} (line ${line}), near «${near}»`)
+    this.name = 'CommentScanError'
+  }
+}
+
+const REGEX_AFTER_WORD = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await'])
+const BLOCK_AFTER_WORD = new Set(['else', 'try', 'finally', 'do'])
+const CONTROL_WORD = new Set(['if', 'while', 'for', 'with'])
+const isSpace = c => c === 32 || (c >= 9 && c <= 13) || c === 0xA0 || c === 0xFEFF || c === 0x1680 ||
+  (c >= 0x2000 && c <= 0x200A) || c === 0x2028 || c === 0x2029 || c === 0x202F || c === 0x205F || c === 0x3000
+const isLineEnd = c => c === 10 || c === 13 || c === 0x2028 || c === 0x2029
+const isDigit = c => c >= 48 && c <= 57
+const isWordStart = c => (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 36 || c === 95 || c === 35 || (c > 127 && !isSpace(c))
+const isWordPart = c => isWordStart(c) || isDigit(c)
+
+/// Every comment in `src` as `[start, end)`, in source order.
+export function jsCommentRanges(src, { jsx = false, where = '', stats = null } = {}) {
+  const n = src.length
+  const ranges = []
+  let i = 0
+  const code = k => src.charCodeAt(k)
+  const fail = (what, at = i) => { throw new CommentScanError(what, src, Math.min(at, n), where) }
+
+  const lineComment = () => { const s = i; i += 2; while (i < n && !isLineEnd(code(i))) i++; ranges.push([s, i]) }
+  const blockComment = () => {
+    const e = src.indexOf('*/', i + 2)
+    if (e < 0) fail('unterminated block comment')
+    ranges.push([i, e + 2]); i = e + 2
+  }
+  const scanString = q => {
+    const s = i++
+    for (;;) {
+      if (i >= n) fail('unterminated string', s)
+      const c = code(i)
+      if (c === q) { i++; return }
+      if (c === 92) { i += code(i + 1) === 13 && code(i + 2) === 10 ? 3 : 2; continue }
+      if (c === 10 || c === 13) fail('unterminated string', s)
+      i++
+    }
+  }
+  const scanRegex = () => {
+    const s = i++
+    let inClass = false
+    for (;;) {
+      if (i >= n || isLineEnd(code(i))) fail('unterminated regular expression', s)
+      const c = code(i)
+      if (c === 92) { i += 2; continue }
+      if (c === 91) inClass = true
+      else if (c === 93) inClass = false
+      else if (c === 47 && !inClass) { i++; break }
+      i++
+    }
+    while (i < n && isWordPart(code(i))) i++                 // the flags
+  }
+  const scanNumber = () => {
+    let dot = false
+    if (code(i) === 46) { dot = true; i++ }
+    while (i < n) {
+      const c = code(i)
+      if (isWordPart(c)) i++
+      else if (c === 46 && !dot) { dot = true; i++ }
+      else break
+    }
+  }
+  const scanTemplate = () => {                               // i is just past the opening backtick
+    const s = i - 1
+    for (;;) {
+      if (i >= n) fail('unterminated template literal', s)
+      const c = code(i)
+      if (c === 96) { i++; return }
+      if (c === 92) { i += 2; continue }
+      if (c === 36 && code(i + 1) === 123) { i += 2; scanCode(true); continue }
+      i++
+    }
+  }
+  const skipTagTrivia = () => {                              // whitespace and comments between the parts of a JSX tag
+    for (;;) {
+      const c = code(i)
+      if (isSpace(c)) i++
+      else if (c === 47 && code(i + 1) === 47) lineComment()
+      else if (c === 47 && code(i + 1) === 42) blockComment()
+      else return
+    }
+  }
+  const scanJsx = () => {                                    // i is at the `<` that opens an element or a fragment
+    const s = i++
+    skipTagTrivia()
+    if (code(i) !== 62) {                                    // an element: a name, then attributes
+      while (i < n && (isWordPart(code(i)) || code(i) === 46 || code(i) === 58 || code(i) === 45)) i++
+      for (;;) {
+        skipTagTrivia()
+        if (i >= n) fail('unterminated JSX tag', s)
+        const c = code(i)
+        if (c === 47 && code(i + 1) === 62) { i += 2; return }                    // />
+        if (c === 62) break                                                        // >
+        if (c === 123) { i++; scanCode(true); continue }                           // {...spread}
+        if (!(isWordStart(c) || c === 45)) fail('unexpected character in a JSX tag')
+        while (i < n && (isWordPart(code(i)) || code(i) === 45 || code(i) === 58)) i++
+        skipTagTrivia()
+        if (code(i) !== 61) continue                                               // a bare attribute
+        i++
+        skipTagTrivia()
+        const v = code(i)
+        if (v === 34 || v === 39) {                                                // a JSX string takes no escapes
+          const e = src.indexOf(src[i], i + 1)
+          if (e < 0) fail('unterminated JSX attribute string')
+          i = e + 1
+        } else if (v === 123) { i++; scanCode(true) }
+        else if (v === 60) scanJsx()
+        else fail('unexpected JSX attribute value')
+      }
+    }
+    i++                                                      // the `>` that ends the opening tag
+    for (;;) {                                               // children: text, {expressions}, elements, then </…>
+      while (i < n && code(i) !== 60 && code(i) !== 123) i++
+      if (i >= n) fail('unterminated JSX element', s)
+      if (code(i) === 123) { i++; scanCode(true); continue }
+      if (code(i + 1) === 47) {
+        const e = src.indexOf('>', i)
+        if (e < 0) fail('unterminated JSX closing tag')
+        i = e + 1
+        return
+      }
+      scanJsx()
+    }
+  }
+
+  /// One nesting level: the top, a `${ … }` substitution, or a JSX `{ … }`.
+  /// Returns just past the `}` that closes a nested level.
+  const scanCode = nested => {
+    const open = []                                          // `(` `[` `{`, with what the next `/` needs once it closes
+    let pk = 'S', pt = '', pf = false                        // previous token: kind, text, flag
+    //   S start   P punctuator   W word   N a value (number, string, template, regex, `]`, JSX, ++/--)
+    //   )  pf: closes the `(` of if/while/for/with    }  pf: closes a block rather than an object
+    //   W  pf: a property name (after `.`), so never a keyword
+    const regexOk = () => pk === 'S' || pk === 'P' || (pk === 'W' && !pf && REGEX_AFTER_WORD.has(pt)) || ((pk === ')' || pk === '}') && pf)
+    for (;;) {
+      if (i >= n) {
+        if (nested) fail('input ends inside a ${ } substitution or a JSX { } container')
+        if (open.length) fail(`input ends with ${open.length} unclosed bracket(s)`)
+        return
+      }
+      const c = code(i)
+      if (isSpace(c)) { i++; continue }
+      if (c === 47) {
+        const d = code(i + 1)
+        if (d === 47) { lineComment(); continue }
+        if (d === 42) { blockComment(); continue }
+        if (regexOk()) { scanRegex(); pk = 'N'; continue }
+        i += d === 61 ? 2 : 1; pk = 'P'; pt = '/'; pf = false; continue
+      }
+      if (c === 34 || c === 39) { scanString(c); pk = 'N'; continue }
+      if (c === 96) { i++; scanTemplate(); pk = 'N'; continue }
+      if (isDigit(c) || (c === 46 && isDigit(code(i + 1)))) { scanNumber(); pk = 'N'; continue }
+      if (isWordStart(c)) {
+        const s = i++
+        while (i < n && isWordPart(code(i))) i++
+        pf = pk === 'P' && (pt === '.' || pt === '?.')
+        pk = 'W'; pt = src.slice(s, i)
+        continue
+      }
+      switch (c) {
+        case 40: open.push({ ch: 40, f: pk === 'W' && !pf && CONTROL_WORD.has(pt) }); i++; pk = 'P'; pt = '('; pf = false; break
+        case 41: { const o = open.pop(); if (!o || o.ch !== 40) fail('unbalanced ")"'); i++; pk = ')'; pf = o.f; break }
+        case 91: open.push({ ch: 91, f: false }); i++; pk = 'P'; pt = '['; pf = false; break
+        case 93: { const o = open.pop(); if (!o || o.ch !== 91) fail('unbalanced "]"'); i++; pk = 'N'; break }
+        case 123: {
+          const block = pk === 'S' || pk === ')' || pk === '}' ||
+            (pk === 'P' && (pt === '=>' || pt === ';' || pt === '{')) ||
+            (pk === 'W' && !pf && (BLOCK_AFTER_WORD.has(pt) || !REGEX_AFTER_WORD.has(pt)))
+          open.push({ ch: 123, f: block }); i++; pk = 'P'; pt = '{'; pf = false; break
+        }
+        case 125: {
+          const o = open.pop()
+          if (!o && nested) { i++; return }
+          if (!o || o.ch !== 123) fail('unbalanced "}"')
+          i++; pk = '}'; pf = o.f; break
+        }
+        case 60:
+          if (jsx && regexOk() && (isWordStart(code(i + 1)) || code(i + 1) === 62)) { scanJsx(); pk = 'N'; break }
+          i++; pk = 'P'; pt = '<'; pf = false; break
+        case 61: if (code(i + 1) === 62) { i += 2; pt = '=>' } else { i++; pt = '=' } pk = 'P'; pf = false; break
+        case 43: case 45:
+          if (code(i + 1) === c) { i += 2; pk = 'N' } else { i++; pk = 'P'; pt = String.fromCharCode(c); pf = false }
+          break
+        case 63: if (code(i + 1) === 46 && !isDigit(code(i + 2))) { i += 2; pt = '?.' } else { i++; pt = '?' } pk = 'P'; pf = false; break
+        case 46: if (code(i + 1) === 46 && code(i + 2) === 46) { i += 3; pt = '...' } else { i++; pt = '.' } pk = 'P'; pf = false; break
+        default: i++; pk = 'P'; pt = String.fromCharCode(c); pf = false
+      }
+    }
+  }
+
+  if (code(0) === 35 && code(1) === 33) while (i < n && !isLineEnd(code(i))) i++      // a hashbang line
+  scanCode(false)
+  if (stats) for (const [a, b] of ranges) {
+    stats.comments++; stats.chars += b - a
+    if (b - a > stats.longest) stats.longest = b - a
+  }
+  return ranges
+}
+
+/// `src` with each comment replaced by one space — a space and not nothing, so
+/// `a/* c */b` does not become the single word `ab`.
+export function stripJsComments(src, opts) {
+  let out = '', p = 0
+  for (const [a, b] of jsCommentRanges(src, opts)) { out += src.slice(p, a) + ' '; p = b }
+  return out + src.slice(p)
+}
+
+/// The longest comment ever found on this page is 863 characters. A "comment"
+/// ten times that is the scanner having lost its place, not a comment, and this
+/// is the line that turns the 2026-12-08 failure — 258,734 characters deleted
+/// without a word — into a red run that says so.
+export const MAX_COMMENT_CHARS = 10000
+export function commentSanity(stats, max = MAX_COMMENT_CHARS) {
+  return stats.longest > max
+    ? `the longest comment removed is ${stats.longest} characters, over the ${max} limit. A real comment that long can raise MAX_COMMENT_CHARS in scripts/check-chrome-inventory.mjs; anything else means the scanner lost sync and swallowed code.`
+    : null
+}
+
+/// MARKUP KEEPS THE RULE IT ALWAYS HAD: text between elements is not JavaScript,
+/// so only `/* … */` blocks and a line whose TRIMMED START is `//` or `*` go. A
+/// naive `//` strip would eat every `https://` in the file, which is the kind of
+/// over-reach this whole audit has been undoing. An HTML comment goes wherever it
+/// opens outside a script — including one that wraps a whole `<script>`.
+const stripMarkup = t => t
+  .replace(/\/\*[\s\S]*?\*\//g, ' ')
+  .split('\n').filter(l => !/^\s*(\/\/|\*(?!\/))/.test(l)).join('\n')
+
+const JS_TYPE = /^(?:|module|(?:text|application)\/(?:x-)?(?:java|ecma)script|text\/(?:jscript|livescript))$/i
+const isJsScript = open => {
+  const m = open.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i)
+  return JS_TYPE.test(m ? (m[1] ?? m[2] ?? m[3]).trim() : '')
+}
+const PAGE_TOKEN = /<!--[\s\S]*?-->|(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>)/gi
+
+/// A page's comments: HTML comments and markup by the markup rule, the body of
+/// every JavaScript `<script>` by the scanner. One pass, left to right, so a
+/// `<!--` inside a script string is not an HTML comment and a `<script>` inside
+/// an HTML comment is not a script — the two things the old order got wrong.
+export function stripPageComments(text, stats = null) {
+  let out = '', pos = 0
+  for (const m of text.matchAll(PAGE_TOKEN)) {
+    out += stripMarkup(text.slice(pos, m.index))
+    out += m[1] === undefined ? ' '
+      : m[1] + (isJsScript(m[1])
+        ? stripJsComments(m[2], { stats, where: `the <script> element at body offset ${m.index}` })
+        : stripMarkup(m[2])) + m[3]
+    pos = m.index + m[0].length
+  }
+  return out + stripMarkup(text.slice(pos))
+}
+
 /// The body, for anything about rendered content rather than rules.
 ///
 /// UNICODE ESCAPES ARE DECODED FIRST, and that is not cosmetic. `SPORT_META`
@@ -75,19 +388,18 @@ export function styleBlockOf(html) {
 /// comment naming a pictograph it is explaining the removal of counted as a
 /// pictograph on the page.
 ///
-/// Conservative on purpose. Only a line whose TRIMMED START is `//`, `*` or
-/// `<!--` is dropped, plus whole `/* ... */` blocks. A naive `//` strip would
-/// eat every `https://` in the file, which is the kind of over-reach this whole
-/// audit has been undoing.
-const stripComments = t => t
-  .replace(/\/\*[\s\S]*?\*\//g, ' ')
-  .replace(/<!--[\s\S]*?-->/g, ' ')
-  .split('\n').filter(l => !/^\s*(\/\/|\*(?!\/))/.test(l)).join('\n')
-
-export function bodyOf(html) {
+/// Until 2026-12-08 this was conservative on purpose — only a line whose trimmed
+/// start was `//` or `*`, plus `/* ... */` blocks — because a naive `//` strip
+/// eats every `https://`. That is still the rule for MARKUP (`stripMarkup`). It
+/// was never a rule that could be applied to JavaScript, and applying it there
+/// is what swallowed up to 258,734 characters at a time: every `<script>` body
+/// now goes to the scanner above, which knows a URL in a string from a comment,
+/// so a trailing `code(); // ✓ done` stops counting too, which the line rule
+/// could not do without eating every `https://`.
+export function bodyOf(html, stats = null) {
   const i = html.indexOf('<body')
   if (i < 0) return ''
-  return stripComments(html.slice(i)).replace(/\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})/g,
+  return stripPageComments(html.slice(i), stats).replace(/\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})/g,
     (m, a, b) => { const cp = parseInt(a || b, 16)
                    return cp > 0x10FFFF ? m : String.fromCodePoint(cp) })
 }
@@ -353,12 +665,19 @@ export function bundledSources(root = 'src') {
   return out
 }
 
-export function countsFor(html, extraBodies = []) {
+/// An extra body is a string (JavaScript or TypeScript source) or
+/// `{ text, jsx, name }`. It is read by the same scanner as a page script, so a
+/// source it cannot lex throws and says which one, rather than being counted on
+/// a guess.
+export function countsFor(html, extraBodies = [], stats = null) {
   const css = styleBlockOf(html)
   // `src/legacy/field.js` is deliberately NOT in the extra list: sync-source
   // writes it into index.html's script block verbatim, so counting it again
   // would double every glyph in the largest file in the repo.
-  const body = bodyOf(html) + extraBodies.map(t => '\n' + stripComments(t)).join('')
+  const strip = e => typeof e === 'string'
+    ? stripJsComments(e, { stats })
+    : stripJsComments(e.text, { jsx: !!e.jsx, where: e.name, stats })
+  const body = bodyOf(html, stats) + extraBodies.map(e => '\n' + strip(e)).join('')
   const e = emojiCensus(body)
   const n = (re, s) => (s.match(re) || []).length
   return {
@@ -396,7 +715,13 @@ export function parseInventory(text) {
 
 if (SELF_TEST) {
   let failed = 0
-  const check = (label, ok, detail = '') => {
+  // `okOrFn` is a value or a function returning one. A function is run here, so
+  // a check whose subject THROWS reads as a failing check with the reason, not as
+  // a self-test that dies without saying which assertion it was in.
+  const check = (label, okOrFn, detail = '') => {
+    let ok
+    try { ok = typeof okOrFn === 'function' ? okOrFn() : okOrFn }
+    catch (e) { ok = false; detail = `threw ${e.name}: ${e.message}${detail ? ' — ' + detail : ''}` }
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}${ok || !detail ? '' : `\n      → ${detail}`}`)
     if (!ok) failed++
   }
@@ -556,8 +881,12 @@ if (SELF_TEST) {
 
   const inv = parseInventory('# note\n\n  12  gradient   # why\n3 keyframes\n')
   // ── the corpus reaches past index.html ────────────────────────────────────
+  // The input is JavaScript holding markup in a string, because that is what an
+  // extra body IS — a .ts/.jsx module. It used to be bare markup, which only
+  // worked while the extra bodies were read by regex; the scanner reads them as
+  // the source files they are and refuses what is not.
   check('an extra body contributes its glyphs',
-    countsFor('<body></body>', ['<span>📰</span>'])['decorative-emoji'] === 1)
+    countsFor('<body></body>', ['const h = "<span>📰</span>"'])['decorative-emoji'] === 1)
   check('with no extra bodies the count is the page alone',
     countsFor('<body><span>📰</span></body>')['decorative-emoji'] === 1)
   check('an extra body is comment-stripped like the page is',
@@ -569,6 +898,128 @@ if (SELF_TEST) {
   check('bundledSources skips legacy/, which sync-source already copies in',
     bundledSources('src').every(f => !f.includes('legacy')),
     'field.js would be counted twice — once in the script block, once here')
+
+  // ── comments are found by lexing, not by pairing (2026-12-08) ───────────────
+  // `legacy` is the stripper this file shipped with. It lives HERE, in the test,
+  // so that the incident below can show the old answer being wrong: a check
+  // that has only ever passed has proven nothing.
+  //
+  // THE FIXTURES ARE CHOSEN SO THAT THE WRONG READING THROWS OR DIFFERS. A regex
+  // holding `/*` makes a division reading open a comment that never closes; a
+  // division followed by a string makes a regex reading eat the comment after it.
+  // A case that both readings answer alike cannot tell them apart, and that was
+  // true of the first draft of several of these.
+  const legacy = t => t.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
+    .split('\n').filter(l => !/^\s*(\/\/|\*(?!\/))/.test(l)).join('\n')
+  const cm = (src, o) => jsCommentRanges(src, o).map(([a, b]) => src.slice(a, b))
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+  const refuses = f => { try { f() } catch (e) { return e instanceof CommentScanError } return false }
+  const glyphs = h => emojiCensus(bodyOf(h)).status
+
+  const incident = '<body><script>\n// glob src/*\nconst mark = "✓"\n/* real */\n</script></body>'
+  check('THE INCIDENT: a /* inside a // comment does not open a block that swallows the code after it',
+    () => glyphs(incident) === 1,
+    'the glyph between the two comments was deleted before it was counted — 258,734 characters of that, on the real page')
+  check('...and the stripper this replaced does lose it, so the case can fail',
+    () => emojiCensus(legacy(incident)).status === 0,
+    'if the old answer is no longer wrong here, this case no longer tests the incident')
+  check('a trailing // comment naming a glyph is not a glyph on the page',
+    () => glyphs('<body><script>const a = 1 // ✓ done\n</script></body>') === 0,
+    'the line rule only dropped lines that START with //')
+  check('a glyph in a string beside a comment is still counted',
+    () => glyphs('<body><script>/* c */ const a = "✓" // ✓ ok\n</script></body>') === 1)
+  check('a <!-- inside a script string is not an HTML comment',
+    () => glyphs('<body><script>const o = "<!--"; const g = "✓"; const c = "-->"</script></body>') === 1,
+    'an HTML-comment pairing across script text swallowed the code between the two strings')
+  check('a <script> inside an HTML comment is not a script',
+    () => glyphs('<body><!-- <script>const g = "✓"</script> --></body>') === 0)
+  check('a module script is read like a classic one',
+    () => glyphs('<body><script type="module">// src/*\nconst g = "✓"\n/* d */</script></body>') === 1)
+  check('a script that is not JavaScript is read as markup, not lexed',
+    () => bodyOf('<body><script type="text/template"><p>it\'s</p></script></body>').includes("it's"),
+    'lexing a template as JavaScript would throw on the apostrophe')
+
+  check('a /* inside a // comment is part of that comment',
+    () => eq(cm('// glob src/*.js\nconst a = 1\n/* b */'), ['// glob src/*.js', '/* b */']))
+  check('comment openers inside strings are text',
+    () => eq(cm('const u = "http://x/*y*/"; // c'), ['// c']) && eq(cm("const s = 'it\\'s // not'; // c"), ['// c']))
+  check('a regex class holding /* is a regex, not a comment',
+    () => eq(cm('const r = /[/*]/g; // c'), ['// c']))
+  check('an escaped slash in a regex is not a comment opener',
+    () => eq(cm('s.replace(/\\/\\//g, "/") // c'), ['// c']))
+  check('after a value a slash divides',
+    () => eq(cm("x = a / 2 + 'x' // c"), ['// c']) && eq(cm("y = (a + b) / 2 + 'x' /* c */"), ['/* c */']) &&
+          eq(cm("z = a[0] / 2 + 'x' // c"), ['// c']) && eq(cm("i++ / 2 + 'x' // c"), ['// c']) &&
+          eq(cm("n = 1.5 / 2 + .5 / 2 + 'x' // c"), ['// c']) && eq(cm("n = f(x) / 2 + 'x' // c"), ['// c']) &&
+          eq(cm('n = 1.5 / 2 + "http://x" // c'), ['// c']),
+    'the last case is the one a number-is-not-a-value mutation cannot pass: read as a regex, the slash runs on into the // inside the string')
+  check('after an operator, a keyword or an opening bracket a slash starts a regex',
+    () => eq(cm('return /[/*]/.test(s) // c'), ['// c']) && eq(cm('f(/[/*]/, 1) // c'), ['// c']) &&
+          eq(cm('x = /[/*]/ // c'), ['// c']) && eq(cm('typeof /[/*]/ // c'), ['// c']) &&
+          eq(cm('!/[/*]/.test(s) // c'), ['// c']) && eq(cm('x => /[/*]/.test(x) // c'), ['// c']))
+  check('after the parenthesis of if, while, for or with a slash starts a regex; after any other it divides',
+    () => eq(cm('if (x) /[/*]/.test(y) // c'), ['// c']) && eq(cm('while (x) /[/*]/.test(y) // c'), ['// c']) &&
+          eq(cm('for (;;) /[/*]/.test(y) // c'), ['// c']) && eq(cm('with (o) /[/*]/.test(y) // c'), ['// c']))
+  check('a keyword after a dot is a property name, so a slash divides',
+    () => eq(cm("n = o.return / 2 + 'x' // c"), ['// c']) && eq(cm("m = o?.in / 2 + 'x' /* c */"), ['/* c */']))
+  check('a block } is followed by a regex',
+    () => eq(cm('if (a) {}\n/[/*]/.test(s) // c'), ['// c']))
+  check('an else block is a block too',
+    () => eq(cm('if (a) {} else {}\n/[/*]/.test(s) // c'), ['// c']))
+  check('a { after =>, ; or { is a block, so what follows may be a regex',
+    () => eq(cm('f = () => {}\n/[/*]/.test(s) // c'), ['// c']) && eq(cm('a;\n{}\n/[/*]/.test(s) // c'), ['// c']) &&
+          eq(cm('if (a) { {}\n/[/*]/.test(s) // c\n}'), ['// c']),
+    'each of the three is its own arm of the block rule, and each was untested until the mutation run said so')
+  check('an object } is followed by a division',
+    () => eq(cm("x = {} / 2 + 'x' // c"), ['// c']))
+  check('a regex flag run belongs to the regex',
+    () => eq(cm('r = /a\\/*/gi // c'), ['// c']))
+  check('template literals: the text is text and a substitution is code',
+    () => eq(cm('`a // b ${ x /* c1 */ } /* not */` // c2'), ['/* c1 */', '// c2']))
+  check('templates nest, and a comment inside a substitution ends at its line',
+    () => eq(cm('`${ `${ y // c1\n}` } ` /* c2 */'), ['// c1', '/* c2 */']) &&
+          eq(cm('`${ `x` /* c1 */ } ` // c2'), ['/* c1 */', '// c2']),
+    'the second case is the one that fails if a substitution is read as text: the comment after the inner template is then inside a template')
+  check('a line comment ends at CR, LF or U+2028',
+    () => eq(cm('a // x\r\nb /* y */'), ['// x', '/* y */']) && eq(cm('a // x b // z'), ['// x', '// z']))
+  check('a string continues across an escaped newline',
+    () => eq(cm("s = 'a\\\nb // not'; // c"), ['// c']))
+  check('a hashbang line is not code',
+    () => eq(cm("#!/usr/bin/env node 'x\n// c"), ['// c']),
+    'a quote on that line is an unterminated string if the scanner reads the line as code')
+  check('a block comment between two tokens leaves a space, not a join',
+    () => stripJsComments('a/* c */b') === 'a b')
+  check('JSX element text is text: an apostrophe, // and /* are not comments',
+    () => eq(cm("<p>Don't // not /* not */ {/* c1 */}</p> // c2", { jsx: true }), ['/* c1 */', '// c2']))
+  check('a JSX attribute string and a spread are read as JSX',
+    () => eq(cm('<a href="http://x/*y*/" title=\'/* n */\' {...p} /* c1 */ />', { jsx: true }), ['/* c1 */']))
+  check('a JSX fragment',
+    () => eq(cm("x = <>it's // n {/* c */}</> // c2", { jsx: true }), ['/* c */', '// c2']))
+  check('a < b is a comparison, not an element, even with JSX on',
+    () => eq(cm('if (a < b) { /* c */ }', { jsx: true }), ['/* c */']))
+  check('with JSX off, < is an operator (a .ts file)',
+    () => eq(cm('const t = a < b; // c'), ['// c']))
+  check('it refuses what it cannot lex: an unterminated comment, string, regex or template',
+    () => refuses(() => jsCommentRanges('a /* b')) && refuses(() => jsCommentRanges('a = "b')) &&
+          refuses(() => jsCommentRanges('a = /b')) && refuses(() => jsCommentRanges('a = `b')))
+  check('...and unbalanced or mismatched brackets',
+    () => refuses(() => jsCommentRanges('a)')) && refuses(() => jsCommentRanges('a}')) &&
+          refuses(() => jsCommentRanges('(a')) && refuses(() => jsCommentRanges('(a]')) &&
+          refuses(() => jsCommentRanges('`${ a`')))
+  check('a refusal names the source it came from',
+    () => { try { bodyOf('<body><script>a = "b</script></body>') } catch (e) { return /<script> element at body offset 6\b/.test(e.message) } return false })
+  check('it counts what it removes',
+    () => { const s = { comments: 0, chars: 0, longest: 0 }
+            jsCommentRanges('a /* xy */ // z', { stats: s })
+            return s.comments === 2 && s.chars === 12 && s.longest === 8 })
+  check('an extra body is lexed exactly, JSX included',
+    () => countsFor('<body></body>', [{ text: '// glob /*\nconst x = <b>✓</b>\n/* y */', jsx: true }])['status-glyph'] === 1,
+    'the old pairing would have deleted the line between the two comments')
+  check('an extra body the scanner cannot lex is refused, naming the file',
+    () => { try { countsFor('<body></body>', [{ name: 'src/x.ts', text: 'const s = "unterminated' }]) } catch (e) { return e instanceof CommentScanError && e.message.startsWith('src/x.ts: ') } return false })
+  check('a comment far longer than any real one is reported, a normal one is not',
+    () => commentSanity({ longest: 20000 }) !== null && commentSanity({ longest: 863 }) === null,
+    'this is the line that would have caught the 258,734-character swallow')
 
   check('the inventory parser ignores comments and blanks',
     inv.get('gradient') === 12 && inv.get('keyframes') === 3 && inv.size === 2)
@@ -586,12 +1037,23 @@ if (SELF_TEST) {
 
 if (IS_MAIN) {
   const bundled = bundledSources()
-  const counts = countsFor(readFileSync('index.html', 'utf8'),
-                           bundled.map(f => readFileSync(f, 'utf8')))
+  const stats = { comments: 0, chars: 0, longest: 0 }
+  let counts
+  try {
+    counts = countsFor(readFileSync('index.html', 'utf8'),
+                       bundled.map(f => ({ name: f, jsx: /\.[jt]sx$/.test(f), text: readFileSync(f, 'utf8') })), stats)
+  } catch (e) {
+    if (!(e instanceof CommentScanError)) throw e
+    console.log(`\n  FAIL  the comment scanner lost sync, so no count below can be trusted:\n        ${e.message}`)
+    process.exit(1)
+  }
   const declared = parseInventory(readFileSync(INVENTORY, 'utf8'))
 
   let failed = 0
-  console.log(`\n  unslop-ui checklist, counted in index.html + ${bundled.length} bundled source file(s)\n`)
+  console.log(`\n  unslop-ui checklist, counted in index.html + ${bundled.length} bundled source file(s)`)
+  console.log(`  comments removed by the scanner: ${stats.comments} (${stats.chars} characters, longest ${stats.longest})\n`)
+  const insane = commentSanity(stats)
+  if (insane) { console.log(`  FAIL  ${insane}`); failed++ }
   for (const [name, n] of Object.entries(counts)) {
     const max = declared.get(name)
     if (max === undefined) {
