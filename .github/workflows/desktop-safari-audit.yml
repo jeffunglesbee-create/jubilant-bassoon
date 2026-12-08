@@ -121,6 +121,10 @@ jobs:
     needs: desktop-safari
     runs-on: ubuntu-latest
     if: always()
+    # actions:read lists this run's jobs and nothing else. Until 2026-12-08 this job's token was read/write on every
+    # scope (the "GITHUB_TOKEN Permissions" block in the log of run 47889076377's summary job), and nothing here used it.
+    permissions:
+      actions: read
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -128,15 +132,115 @@ jobs:
           path: results
 
       - name: Summarize results
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          # WHY THE JOBS API AND NOT THE RESULTS FILES (2026-12-08). This step used to loop over the results files that
+          # exist, so a leg that wrote none was not mentioned at all, and a leg whose assertion script crashed printed
+          # "D1 — ?: 0/0 passed". Read from the job logs: run 47175020553 (both legs never got a macOS runner) printed
+          # the header and nothing else; run 47889076377 (D3 never got one) printed D1's line and nothing about D3;
+          # both summary jobs concluded success. The jobs API lists every matrix leg whether or not it ever got a
+          # runner (12 of 154 legs since 2026-12-03 did not), so the legs reported come from there and not from a
+          # literal list that could drift from the matrix. It reports; it does not change the run's conclusion (a
+          # cancelled leg already turns the run red, and failing assertions stay masked by the job's continue-on-error).
+          # docs/CC-CMD-2026-12-08-safari-audit-leg-never-runs.md
           echo "# Desktop Safari Viewport Audit Results"
           echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           echo ""
-          for f in results/desktop-safari-*/desktop-safari-*-results.json; do
-            [ -f "$f" ] || continue
-            echo "---"
-            DEVICE=$(python3 -c "import json,sys; d=json.load(open('$f')); print(f\"{d.get('deviceId','?')} — {d.get('label','?')}\")" 2>/dev/null || echo "parse error")
-            PASSED=$(python3 -c "import json,sys; d=json.load(open('$f')); print(d.get('passed',0))" 2>/dev/null || echo "?")
-            TOTAL=$(python3 -c "import json,sys; d=json.load(open('$f')); print(d.get('total',0))" 2>/dev/null || echo "?")
-            echo "$DEVICE: $PASSED/$TOTAL passed"
+          jobs_json="${RUNNER_TEMP}/safari-audit-jobs.json"
+          jobs_url="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs?per_page=100"
+          got=0
+          for attempt in 1 2 3; do
+            if curl -sS -f --max-time 30 -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" -o "${jobs_json}" "${jobs_url}"; then
+              got=1
+              break
+            fi
+            echo "jobs API read failed, attempt ${attempt} of 3" >&2
+            [ "${attempt}" = 3 ] || sleep 5
           done
+          if [ "${got}" != 1 ]; then
+            echo "LEG STATUS UNAVAILABLE: the jobs API could not be read in 3 attempts, so no leg is reported" >&2
+            exit 1
+          fi
+          python3 - "${jobs_json}" results <<'PY'
+          import json
+          import os
+          import re
+          import sys
+
+          jobs_path, results_dir = sys.argv[1], sys.argv[2]
+          with open(jobs_path, encoding="utf-8") as fh:
+              listed = json.load(fh)
+          if listed["total_count"] != len(listed["jobs"]):
+              print("JOBS LIST TRUNCATED: total_count " + str(listed["total_count"]) + ", read " + str(len(listed["jobs"])), file=sys.stderr)
+              sys.exit(1)
+
+          legs = []
+          for job in listed["jobs"]:
+              if not job["name"].startswith("desktop-safari ("):
+                  continue
+              named = re.fullmatch(r"desktop-safari \((D[0-9]+), (.+)\)", job["name"])
+              if named is None:
+                  print("LEG NAME NOT UNDERSTOOD: " + job["name"], file=sys.stderr)
+                  sys.exit(1)
+              # A queued or running leg also has no runner and no steps yet; this job needs the matrix job, so none should be.
+              if job["status"] != "completed":
+                  print("LEG NOT FINISHED: " + job["name"] + " is " + job["status"], file=sys.stderr)
+                  sys.exit(1)
+              legs.append((named.group(1), named.group(2), job))
+          if not legs:
+              print("NO LEGS LISTED: the jobs API returned no job named 'desktop-safari (...)'", file=sys.stderr)
+              sys.exit(1)
+
+
+          def classify(dev, label, job, results_path):
+              where = dev + " — " + label
+              if (not job["runner_name"]) and len(job["steps"]) == 0:
+                  return "not_run", where + ": NOT RUN — the job was " + str(job["conclusion"]) + " with no runner and 0 steps, so no assertion was made at this viewport"
+              if not os.path.isfile(results_path):
+                  return "no_results", where + ": RAN, NO RESULTS FILE — the job concluded " + str(job["conclusion"]) + " and " + results_path + " does not exist"
+              try:
+                  with open(results_path, encoding="utf-8") as fh:
+                      d = json.load(fh)
+                  if "error" in d:
+                      return "asserted_nothing", where + ": ASSERTED NOTHING — the assertion script reported a fatal error: " + str(d["error"])
+                  if d["total"] == 0:
+                      return "asserted_nothing", where + ": ASSERTED NOTHING — the results file lists 0 assertions"
+                  return "asserted", d["deviceId"] + " — " + d["label"] + ": " + str(d["passed"]) + "/" + str(d["total"]) + " passed"
+              except (ValueError, KeyError, TypeError) as err:
+                  return "unreadable", where + ": RESULTS UNREADABLE — " + type(err).__name__ + ": " + str(err)
+
+
+          def annotate(message):
+              return message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+          counts = {"asserted": 0, "not_run": 0, "no_results": 0, "asserted_nothing": 0, "unreadable": 0}
+          shown = []
+          for dev, label, job in sorted(legs, key=lambda leg: leg[0]):
+              results_path = os.path.join(results_dir, "desktop-safari-" + dev, "desktop-safari-" + dev + "-results.json")
+              kind, text = classify(dev, label, job, results_path)
+              counts[kind] += 1
+              shown.append(text)
+              print("---")
+              print(text)
+              if kind != "asserted":
+                  print("::warning title=Safari audit leg " + dev + " has no result::" + annotate(text))
+
+          coverage = (
+              "legs listed by the jobs API: " + str(len(legs))
+              + "; asserted: " + str(counts["asserted"])
+              + "; not run: " + str(counts["not_run"])
+              + "; ran without results: " + str(counts["no_results"])
+              + "; asserted nothing: " + str(counts["asserted_nothing"])
+              + "; results unreadable: " + str(counts["unreadable"])
+          )
+          print("---")
+          print(coverage)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write("## Desktop Safari Viewport Audit\n\n")
+              for text in shown:
+                  fh.write("- " + text + "\n")
+              fh.write("\n" + coverage + "\n")
+          PY

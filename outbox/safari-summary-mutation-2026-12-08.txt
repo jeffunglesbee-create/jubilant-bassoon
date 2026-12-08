@@ -1,0 +1,52 @@
+read at: 2026-12-08T14:46:08.539Z
+workflow: .github/workflows/desktop-safari-audit.yml, step "Summarize results", 109 lines extracted
+shipped step, per scenario (assertions, failed):
+  S1: 15, 0
+  S2: 6, 0
+  S3: 6, 0
+  S4: 5, 0
+  S4b: 3, 0
+  S5a: 5, 0
+  S5b: 4, 0
+  S5c: 4, 0
+  S5d: 3, 0
+  S6: 7, 0
+  S7: 3, 0
+  S8: 2, 0
+  S9: 2, 0
+  S10: 3, 0
+  T: 5, 0
+shipped: 73 assertions in 15 groups (14 scenarios + T), 0 failed
+mutants (id, verdict, red in, declared, what):
+  M01: CAUGHT, red in [S2 S3 S4b], declared CAUGHT by [S2 S3]  (never-ran predicate: runner term inverted)
+  M02: EQUIVALENT, red in [], declared EQUIVALENT  (never-ran predicate: runner only (steps ignored))
+  M03: CAUGHT, red in [S4b], declared CAUGHT by [S4b]  (never-ran predicate: steps only (runner ignored))
+  M04: CAUGHT, red in [S4b], declared CAUGHT by [S4b]  (never-ran predicate: and -> or)
+  M05: CAUGHT, red in [S2 S3], declared CAUGHT by [S2 S3]  (the NOT RUN label says WAS RUN)
+  M06: CAUGHT, red in [S2 S3 S4 S5a S5c], declared CAUGHT by [S2]  (no warning annotation for a leg without a result)
+  M07: CAUGHT, red in [S2 S3 S4 S4b S5a S5b S5c S5d], declared CAUGHT by [S2]  (coverage line prints the asserted count as the listed count)
+  M08: CAUGHT, red in [S1 S2 S4 S4b S5a S5b S5c S5d], declared CAUGHT by [S1]  (results path typo (-result.json))
+  M09: CAUGHT, red in [S1], declared CAUGHT by [S1]  (passed and total swapped in the printed line)
+  M10: CAUGHT, red in [S7], declared CAUGHT by [S7]  (zero-legs guard no longer exits)
+  M11: CAUGHT, red in [S8], declared CAUGHT by [S8]  (an unrecognised leg name is skipped silently)
+  M12: CAUGHT, red in [S9], declared CAUGHT by [S9]  (truncation guard removed)
+  M13: CAUGHT, red in [S6], declared CAUGHT by [S6]  (API failure no longer exits)
+  M14: CAUGHT, red in [S6], declared CAUGHT by [S6]  (two attempts instead of three)
+  M15: CAUGHT, red in [S6], declared CAUGHT by [S6]  (no pause between attempts)
+  M16: EQUIVALENT, red in [], declared EQUIVALENT  (pause of 6 s instead of 5 s)
+  M17: CAUGHT, red in [S1], declared CAUGHT by [S1]  (curl no longer fails on HTTP errors)
+  M18: CAUGHT, red in [S1], declared CAUGHT by [S1]  (the Authorization header is dropped)
+  M19: CAUGHT, red in [S1], declared CAUGHT by [S1]  (the jobs URL loses ?per_page=100)
+  M20: CAUGHT, red in [S5a], declared CAUGHT by [S5a]  (the FATAL (error key) branch removed)
+  M21: CAUGHT, red in [S5b], declared CAUGHT by [S5b]  (the total-0 branch removed)
+  M22: CAUGHT, red in [S5d], declared CAUGHT by [S5d]  (the unreadable handler no longer catches KeyError)
+  M23: CAUGHT, red in [T], declared CAUGHT by [T]  (GH_TOKEN env removed from the step)
+  M24: CAUGHT, red in [T], declared CAUGHT by [T]  (if: always() removed from the summary job)
+  M25: CAUGHT, red in [T], declared CAUGHT by [T]  (permissions block removed from the summary job)
+  M26: CAUGHT, red in [T], declared CAUGHT by [T]  (needs: desktop-safari removed from the summary job)
+  M29: CAUGHT, red in [S10], declared CAUGHT by [S10]  (the unfinished-leg guard removed)
+  M27: CAUGHT, red in [S1], declared CAUGHT by [S1]  (the step summary is not written)
+  M28: CAUGHT, red in [S1], declared CAUGHT by [S1]  (legs are printed in API order, not sorted)
+mutants: 29; 29 as declared; 27 caught, 2 equivalent
+coverage: 14 scenarios + T; jobs lists from real captures: 47969794793, 47889076377, 47175020553; derived by editing one field: S4b S7 S8 S9 S10; results files built from tests/desktop-safari-viewport.js:309-327; curl and sleep are stubs, so the live jobs API, the runner's bash and python3 versions, and the token's real permissions are NOT exercised here
+RESULT: PASS
