@@ -1364,8 +1364,8 @@ body.wf-mode .np-inner{max-width:100%}
 .ii-gtd{background:rgba(245,158,11,.08);color:#d97706;border:1px solid rgba(245,158,11,.2);}
 .ii-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 @media(min-width:820px){.ii-text{white-space:normal;}}
-@media(orientation:landscape)and(max-height:430px){.card-drama-line{font-size:.63rem;}}
-@media(min-width:820px)and(orientation:landscape){.card-drama-line{font-size:.64rem;white-space:normal;max-height:2.8em;}}
+@media(orientation:landscape) and (max-height:430px){.card-drama-line{font-size:.63rem;}}
+@media(min-width:820px) and (orientation:landscape){.card-drama-line{font-size:.64rem;white-space:normal;max-height:2.8em;}}
 /* Working Class: tablet+ text wrapping */
 @media(min-width:820px){.cs-text{white-space:normal;}.cheap-seats{overflow:visible;}}
 .narrative-line{font-size:.68rem;color:var(--muted);font-style:italic;padding:.05rem .85rem .15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
@@ -28707,7 +28707,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-08a';
+  const SW_VERSION = '2026-12-08b';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
