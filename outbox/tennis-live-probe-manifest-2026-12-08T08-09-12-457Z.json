@@ -1,0 +1,113 @@
+{
+  "ts": "2026-12-08T08:09:12.457Z",
+  "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "sw": "2026-12-07c",
+  "triggered_by": "schedule",
+  "relayReachable": true,
+  "relayLiveMatches": 0,
+  "relayLiveMatchesAllTiers": 193,
+  "tiersSeen": [
+    "challenger",
+    "utr"
+  ],
+  "startedCards": 0,
+  "dayFeedCount": 193,
+  "dayFeedTruncated": false,
+  "expectedTournaments": [],
+  "pageLoaded": true,
+  "tennisSectionPresent": false,
+  "tennisCardCount": 0,
+  "cardsWithSetScore": 0,
+  "cardsWithOpponent": 0,
+  "cardsMissingScore": [],
+  "cardsMissingOpponent": [],
+  "chips": [],
+  "consoleErrors": [
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 403 ()",
+    "error: Failed to load resource: the server responded with a status of 403 ()",
+    "error: Failed to load resource: the server responded with a status of 403 ()",
+    "error: Failed to load resource: the server responded with a status of 403 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 429 ()"
+  ],
+  "failedRequests": [
+    "GET https://field-relay-nba.jeffunglesbee.workers.dev/nba-stats/leaguedashplayerclutch?LeagueID=00&Season=2025-26&SeasonType=Playoffs&PerMode=PerGame&MeasureType=Ba — net::ERR_ABORTED"
+  ],
+  "relayCallsFromPage": [
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-08"
+  ],
+  "renderedTournaments": [],
+  "missingTournaments": null,
+  "diagRan": true,
+  "feedLiveOutcome": "ok:11",
+  "feedByDateOutcome": "ok:193",
+  "rowsBeforeTier": 193,
+  "rowsAfterTier": 0,
+  "sectionReturned": null,
+  "sectionInAllData": false,
+  "producerThrew": null,
+  "renderPipeline": {
+    "absent": false,
+    "scheduled": 2,
+    "structuralRenders": 2,
+    "skippedStructuralRenders": 0
+  },
+  "tennisSectionCount": 0,
+  "tennisSectionParent": null,
+  "tennisSectionHtmlLength": null,
+  "sectionsInModel": [
+    "Golf",
+    "La Liga",
+    "NBA",
+    "NFL",
+    "NHL",
+    "Serie A"
+  ],
+  "sectionsInDom": [
+    "Golf",
+    "La Liga",
+    "NBA",
+    "NFL",
+    "NHL",
+    "Serie A"
+  ],
+  "tennisGamesInModel": 0,
+  "tennisSectionAnatomy": null,
+  "domSectionCardCounts": [
+    {
+      "sport": "NFL",
+      "cards": 1
+    },
+    {
+      "sport": "NHL",
+      "cards": 4
+    },
+    {
+      "sport": "NBA",
+      "cards": 4
+    },
+    {
+      "sport": "La Liga",
+      "cards": 1
+    },
+    {
+      "sport": "Serie A",
+      "cards": 2
+    },
+    {
+      "sport": "Golf",
+      "cards": 1
+    }
+  ],
+  "sampleCardText": null,
+  "verdict": "NO PLAY",
+  "reason": "relay reports 193 live match(es) but 0 in a tier FIELD shows (challenger, utr) — nothing to render, nothing proven"
+}
