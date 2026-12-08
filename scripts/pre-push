@@ -1,0 +1,44 @@
+#!/bin/sh
+# scripts/pre-push: the Rule 99 absence-collapse ratchet, run BEFORE the push instead of after it.
+# docs/CC-CMD-2026-12-07-ratchet-before-push.md (Q1 answered (a): refuse and name the missing path). Read by git because `core.hooksPath` is `scripts` (package.json `prepare`, scripts/setup.sh).
+#
+# Runs once per `git push`, with the CI step's own invocation ("Absence-collapse ratchet (Rule 99)" in smoke-and-verify.yml). The relay root is the sibling checkout ../field-relay-nba. The exit status of
+# the ratchet is the hook's exit status. Bypass on purpose with `git push --no-verify`, as `git commit --no-verify` bypasses the pre-commit hook.
+#
+# WHAT IS CHECKED: the WORKING TREE of this repo and of the sibling relay checkout, not the commit being pushed. Where those differ (a dirty tree, or a pushed ref that is not the checked-out HEAD) the hook
+# says so before it runs, because a check whose subject is not what leaves the machine must not read as a clean pass. A relay checkout at another commit than its origin/main is compared against its OWN
+# baseline file, as the CI step compares its clone against its own.
+#
+# A check that could not run is not a pass: with no relay checkout beside this one the hook REFUSES the push and names the path. No clone at push time, no skip with a warning.
+REPO=$(cd "$(dirname "$0")/.." && pwd) || exit 1
+cd "$REPO" || exit 1
+RELAY="$REPO/../field-relay-nba"
+
+if ! git -C "$RELAY" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "pre-push: REFUSED. The Rule 99 ratchet reads the relay checkout, and $RELAY is not one." >&2
+  echo "pre-push: a check that could not run is not a pass. Put a field-relay-nba checkout there, or bypass on purpose: git push --no-verify" >&2
+  exit 1
+fi
+
+head=$(git rev-parse HEAD 2>/dev/null)
+changed=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+differs=
+if [ ! -t 0 ]; then
+  while read -r lref lsha rref rsha; do
+    [ -n "$lsha" ] && [ "$lsha" != "$head" ] && [ "$lsha" != "0000000000000000000000000000000000000000" ] && differs="$differs $lref"
+  done
+fi
+if [ "$changed" != "0" ] || [ -n "$differs" ]; then
+  echo "pre-push: NOTE the ratchet reads the working tree at $(git rev-parse --short HEAD) with $changed changed file(s); refs pushed that are not that HEAD:${differs:- none}. What it checks is not exactly what is sent." >&2
+fi
+
+echo "pre-push: Rule 99 ratchet, client $REPO, relay $RELAY at $(git -C "$RELAY" rev-parse --short HEAD)"
+node scripts/check-absence-collapse.mjs . ../field-relay-nba \
+  --require=src/legacy/field.js --require=field-relay-nba/src/index.js \
+  --baseline=docs/absence-collapse-baseline.json \
+  --baseline=../field-relay-nba/docs/absence-collapse-baseline.json
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo "pre-push: BLOCKED, the ratchet exited $status (see the lines above). Bypass on purpose: git push --no-verify" >&2
+fi
+exit "$status"
