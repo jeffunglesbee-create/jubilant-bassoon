@@ -19,6 +19,7 @@
 // what Rule 91 is about — so all three counts print, not just a verdict.
 
 import fs from 'node:fs';
+import { CommentScanError, stripJsComments } from './lib/js-comments.mjs';
 // FIELD_SRC points the check at a mutated COPY (scripts/mutate-past-date-cups.mjs); the default is the real file.
 const src = fs.readFileSync(process.env.FIELD_SRC || 'src/legacy/field.js', 'utf8');
 
@@ -40,8 +41,18 @@ if (!sites.length) { console.error('FAIL — no injectV2SportSection call sites 
 //     `coverage` — one false UNLABELLED on the run after that. Strip comments
 //     before parsing; the guard below only catches parsing too FEW keys, and
 //     this trap produces too MANY.
-const v2Block = (src.match(/const FIELD_V2_SOURCES = \{[\s\S]*?\n\};/) || [''])[0]
-  .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+//   - a third, found when the chrome inventory's reader had the same defect (2026-12-08, CC-CMD-2026-12-08-chrome-inventory-comment-scanner
+//     Task 6): this block was stripped by two regexes, and the first pairs a `/*` inside a `// ... /v2/*` comment with the next `*/`
+//     in the block, deleting every key between them. Comments are now found by LEXING (scripts/lib/js-comments.mjs). If the block
+//     cannot be lexed the check stops and says so; it does not read keys out of text it could not read.
+const v2Raw = (src.match(/const FIELD_V2_SOURCES = \{[\s\S]*?\n\};/) || [''])[0];
+let v2Block;
+try { v2Block = stripJsComments(v2Raw, { where: 'FIELD_V2_SOURCES block' }); }
+catch (e) {
+  if (!(e instanceof CommentScanError)) throw e;
+  console.error(`FAIL — the FIELD_V2_SOURCES block cannot be read as JavaScript, so no key was read from it. ${e.message}`);
+  process.exit(1);
+}
 const v2Keys = new Set([...v2Block.matchAll(/(?:^|[{,\s])([a-z0-9]+)\s*:/g)].map(m => m[1]));
 if (v2Keys.size < 10) { console.error(`FAIL — parsed only ${v2Keys.size} FIELD_V2_SOURCES keys; the parse is wrong, nothing was checked.`); process.exit(1); }
 
