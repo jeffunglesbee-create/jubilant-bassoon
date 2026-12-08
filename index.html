@@ -28728,7 +28728,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-08f';
+  const SW_VERSION = '2026-12-08g';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -32422,7 +32422,7 @@ function buildCompoundPrompt(sections) {
         // Gap 5: officials (factual identity)
         const _bs30=_nbaLiveBoxscoreCache[_nbaId30];
         if(_bs30?.officials?.length) {
-          const _refs=_bs30.officials.map(o=>o.name.split(' ').slice(-1)[0]).join('/');
+          const _refs=_bs30.officials.map(o=>lastNameOf(o.name)).join('/');
           parts30.push(`[OFFICIALS] ${_refs}`);
         }
         return parts30.join('\n  ');
@@ -42054,7 +42054,7 @@ function buildFoulTroubleContext(nbaId) {
     const items = bs.foulTrouble
       .sort((a, b) => b.fouls - a.fouls)
       .slice(0, 3)
-      .map(p => `${p.name.split(' ').slice(-1)[0]} ${p.fouls} fouls (${p.tricode})`);
+      .map(p => `${lastNameOf(p.name)} ${p.fouls} fouls (${p.tricode})`);
     return `[FOUL TROUBLE] ${items.join(' · ')}`;
   } catch(_) { return ''; }
 }
@@ -42067,8 +42067,8 @@ function buildNBAOncourtContext(nbaId, homeLabel, awayLabel) {
     const bs = _nbaLiveBoxscoreCache[nbaId];
     if (!bs?.oncourt?.length) return '';
     const sp = (homeLabel + awayLabel).toLowerCase();
-    const hFmt = bs.homeOncourt.map(p => p.name.split(' ').slice(-1)[0]).join('/');
-    const aFmt = bs.awayOncourt.map(p => p.name.split(' ').slice(-1)[0]).join('/');
+    const hFmt = bs.homeOncourt.map(p => lastNameOf(p.name)).join('/');
+    const aFmt = bs.awayOncourt.map(p => lastNameOf(p.name)).join('/');
     const hPM  = bs.homeStintPM != null ? ` (${bs.homeStintPM > 0 ? '+' : ''}${bs.homeStintPM.toFixed(0)})` : '';
     const aPM  = bs.awayStintPM != null ? ` (${bs.awayStintPM > 0 ? '+' : ''}${bs.awayStintPM.toFixed(0)})` : '';
     return `[ON COURT] ${teamNick(homeLabel||'')}${hPM}: ${hFmt} · ${teamNick(awayLabel||'')}${aPM}: ${aFmt}`;
@@ -42087,7 +42087,7 @@ function buildNBAScoreLeadersContext(nbaId) {
       const stats = [`${l.pts}pts`];
       if (l.reb != null) stats.push(`${l.reb}reb`);
       if (l.ast != null) stats.push(`${l.ast}ast`);
-      return `${l.name.split(' ').slice(-1)[0]} ${stats.join('/')} (${l.tricode})`;
+      return `${lastNameOf(l.name)} ${stats.join('/')} (${l.tricode})`;
     };
     const parts = [fmt(leaders.away), fmt(leaders.home)].filter(Boolean);
     return parts.length ? `[LEADERS] ${parts.join(' · ')}` : '';
@@ -43669,7 +43669,7 @@ function buildNBAPlayerContext(game, eData) {
     if (!cached) return '';
     const fmt = (p) => {
       if (!p?.name) return null;
-      const last = p.name.split(' ').slice(-1)[0];
+      const last = lastNameOf(p.name);
       const teamShort = teamNick(p.team||'');
       const stats = [`${p.pts}pts`];
       if (p.ast >= 5) stats.push(`${p.ast}ast`);

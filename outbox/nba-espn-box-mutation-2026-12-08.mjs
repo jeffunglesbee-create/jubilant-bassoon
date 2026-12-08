@@ -13,7 +13,7 @@
 // DESIGNED to catch the mutant must all be red (a mutant of one line turns many tests red by design, so the full set is printed as `also red` and not compared; a designated test that stays green
 // is a MISMATCH, and so is any red in a mutant declared equivalent). The cost of exactness there was judged higher than its value: what matters is that the intended killer fires.
 //
-// The mechanism, smoke group. A762 cuts the real text of six pieces out of the page and runs them in a vm sandbox (fetch, the clock, AbortSignal and captureFieldError stubbed) over the real final
+// The mechanism, smoke group. A762 cuts the real text of eight pieces out of the page (six at first; the suffix token set and lastNameOf were added 2026-12-08, see AMENDED below) and runs them in a vm sandbox (fetch, the clock, AbortSignal and captureFieldError stubbed) over the real final
 // 401937103 and in-play copies of it: R1-R10 the live reader and its builders, F1-F7 the final-box reader and buildNBAPlayerContext. H1 compares the two copies of the pure helpers (field_utils.js and
 // the page). S1-S5 are text pins. The coverage label `A762` turns red when a piece cannot be cut out or a case throws (it does not for a case that merely disagrees).
 //   Every mutant of the shared helpers (espnEventIdOf, shapeNBAEspnBox) in the PAGE also turns H1 red, because the page copy no longer equals field_utils.js: H1 is in those declared sets.
@@ -27,6 +27,14 @@
 //     added as U01b, and as P09b in the smoke group, where it is declared to turn H1 red alone: A762 executes the real order and the real header, on which the variant is correct, so only the
 //     unit tests (and H1, which ties the page's copy to the tested one) stand between the page and that mistake. The first run's other 83 rows are unchanged.
 //     Also seen, not a defect: a failing shapeNBAEspnBox case leaves the "every designed case ran" test red as well, because the case counter is incremented after its assertion; that is the `also red: 1` on most rows.
+//   AMENDED 2026-12-08 for docs/CC-CMD-2026-12-08-nba-suffix-names-last-token.md. Declared BEFORE the re-run, from the mechanism, not from the first output:
+//     (a) FOUL3 now names the fixed text, `lastNameOf(p.name)`: the old expression is gone from the page, so the anchor would no longer occur. P37 (a cap of four, not three) still turns A762/R2 red and nothing else:
+//         smoke A764's designed foul lists hold at most three entries, so a cap of four prints the same line there. No row mutates the name expression itself; that is the lab harness's work
+//         (field-laboratory outbox/nba-suffix-names-mutation-2026-12-08.mjs, 21 rows).
+//     (b) A762's sandbox gained the suffix token set and lastNameOf, because the builders it runs call lastNameOf. A764 reuses A762's sandbox text (nbxCode), so a piece that cannot be cut out turns A764's labels red
+//         too: P50 now declares A764/N1 to A764/N5 and A764 beside the A762 labels.
+//     (c) Every other row is declared unchanged. A764 runs the builders over designed cache entries and fetches nothing, so a mutant of a reader, of the id helpers (P33 to P35 resolve `espn:910` the same way) or of
+//         the fixture's stats (C2, C3) cannot move its lines. P26 and P27 read `_id` and `_gameId` in the other order: A764's `game` carries both, equal, so that is A762's to pin (F4, S3) and not A764's.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -40,6 +48,7 @@ const FIXTURE_REL = 'docs/adapter-fixtures-espn-nba-summary-ok.json';
 
 const L = (...xs) => xs.map((x) => `A762/${x}`);
 const RF = L('R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7');
+const NSN = ['A764/N1', 'A764/N2', 'A764/N3', 'A764/N4', 'A764/N5', 'A764']; // smoke A764 (the suffix-name block) shares A762's sandbox text; its five case labels and its coverage label
 
 // ── anchors (each must occur exactly once in the file it is applied to) ─────────────────────────────────────────────────────────────────────
 const A = {
@@ -80,7 +89,7 @@ const A = {
   DIGITS: 'return /^\\d+$/.test(bare) ? bare : null;',
   NUMS: "if (typeof raw !== 'string' && typeof raw !== 'number') return null;",
   LEADERS: 'const parts = [fmt(leaders.away), fmt(leaders.home)].filter(Boolean);',
-  FOUL3: "      .slice(0, 3)\n      .map(p => `${p.name.split(' ').slice(-1)[0]} ${p.fouls} fouls",
+  FOUL3: "      .slice(0, 3)\n      .map(p => `${lastNameOf(p.name)} ${p.fouls} fouls",
   BOX3: '      .slice(0,3)\n      .map(fmt).filter(Boolean);',
   AST: 'if (p.ast >= 5) stats.push(`${p.ast}ast`);',
   CDN: 'async function fetchNBAFinalBox(game) {',
@@ -151,7 +160,7 @@ const SMOKE = [
   { id: 'P47', what: 'Night Owl reads `_id` raw', edits: [e(A.SITE_OWL, 'const _nbaId30 = topGame._id;')], expect: L('S3') },
   { id: 'P48', what: 'the STAGED pointer in fetchNBALiveBoxscore is broken', edits: [e(A.PTR_A, A.PTR_A.replace('"6. STAGED"', '"6. X"'))], expect: L('S5') },
   { id: 'P49', what: 'the STAGED pointer in RAI Tier 0 is broken', edits: [e(A.PTR_B, A.PTR_B.replace('"6. STAGED"', '"6. X"'))], expect: L('S5') },
-  { id: 'P50', what: 'a piece cannot be cut out of the page (buildNBAPlayerContext renamed)', edits: [e(A.CUT, 'function buildNBAPlayerContextX(game, eData) {')], expect: [...RF, 'A762'] },
+  { id: 'P50', what: 'a piece cannot be cut out of the page (buildNBAPlayerContext renamed)', edits: [e(A.CUT, 'function buildNBAPlayerContextX(game, eData) {')], expect: [...RF, 'A762', ...NSN] },
   { id: 'P51', what: 'EQUIVALENT: the live read times out at 5001 ms, not 5000 (R1 pins "a timeout, at most 10 s", not its value)', edits: [e(A.TIMEOUT, 'await fetchNBAEspnSummary(eid, 5001)')], expect: [] },
   { id: 'C1', what: 'field_utils.js copy of the foul rule drifts from the page copy (> for >=)', edits: [e(A.GE, A.GE.replace('>=', '>'), 'utils')], expect: L('H1') },
   { id: 'C2', what: 'the fixture: Haliburton scored 34, not 33', edits: [{ file: 'fixture', fn: (o) => { const r = o.boxscore.players.find((t) => t.team.abbreviation === 'IND').statistics[0].athletes.find((a) => a.athlete.displayName === 'Tyrese Haliburton'); const i = o.boxscore.players[0].statistics[0].names.indexOf('PTS'); const before = r.stats[i]; r.stats[i] = '34'; return { before, after: r.stats[i] }; } }], expect: L('R2', 'F1') },
@@ -322,6 +331,6 @@ const badSmoke = rows.filter((r) => r.verdict !== 'AS-DECLARED'), badUnit = unit
 const equiv = rows.filter((r) => r.expected.length === 0 && r.id !== 'Z0').length;
 console.log(`\ncoverage: smoke ${rows.length} runs (${rows.length - 1 - equiv} mutants that must turn labels red, ${equiv} equivalent survivor declared, 1 control) + unit ${unitRows.length} runs (${unitRows.length - 1} mutants, 1 control); anchors unique and applied: ${anchorsOk} of ${anchorsNeeded} edits (the controls have none); `
   + `${rows.length - badSmoke.length} of ${rows.length} smoke rows and ${unitRows.length - badUnit.length} of ${unitRows.length} unit rows behaved as declared.`);
-console.log('not mutated: teamNick, _gameSport and _multiWordNicks (unchanged code the cases run), the sandbox stubs in A762, checkForNewFinals and the five id sites outside the two box-score readers (text pins S3/S4 only).');
+console.log('not mutated: teamNick, _gameSport and _multiWordNicks (unchanged code the cases run), lastNameOf and its token set (mutated in field-laboratory outbox/nba-suffix-names-mutation-2026-12-08.mjs), the sandbox stubs in A762, checkForNewFinals and the five id sites outside the two box-score readers (text pins S3/S4 only).');
 if (OUT) fs.writeFileSync(OUT, JSON.stringify({ spec: 'A762', smoke: rows, unit: unitRows, anchorsOk, anchorsNeeded }, null, 2));
 process.exit(badSmoke.length || badUnit.length ? 1 : 0);

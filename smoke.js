@@ -9831,6 +9831,9 @@ const nbxPieces = [
   ['_multiWordNicks', nbxCut('const _multiWordNicks={', "'New Zealand':'New Zealand'};")],
   ['_gameSport', nbxCut('function _gameSport(g){', "|| ''; }")],
   ['teamNick', nbxCut('function teamNick(name){', '\n}\n')],
+  // 2026-12-08: the three builders in the region below take a player's last name from lastNameOf (CC-CMD-2026-12-08-nba-suffix-names-last-token.md), so the sandbox needs it and its token set.
+  ['_MLB_SUFFIX_TOKENS', nbxCut('const _MLB_SUFFIX_TOKENS = new Set(', ']);')],
+  ['lastNameOf', nbxCut('function lastNameOf(fullNameOrObj) {', '\n}\n')],
   ['the NBA box-score region (caches, espnEventIdOf, shapeNBAEspnBox, the three readers, the three builders)', nbxCutBefore('const _nbaBoxscoreCache = {};', '// Parse ESPN plays[]')],
   ['buildNBAPlayerContext', nbxCut('function buildNBAPlayerContext(game, eData) {', '\n}\n')],
 ];
@@ -10084,7 +10087,7 @@ const nbxCalls = [
 const nbxCallMiss = nbxCalls.filter((s) => nbxCount(s) !== 1);
 assert('A762/S4 — the three callers of the box-score readers pass an ESPN event id or the game itself: checkForNewFinals calls fetchNBAFinalBox(game), the live trigger and RAI Tier 0 call fetchNBALiveBoxscore with the id the rule returned', nbxCallMiss.length === 0, 'not found exactly once: ' + nbxCallMiss.join(' | '));
 assert('A762/S5 — the two places that carry the STAGED empties (fetchNBALiveBoxscore and RAI Tier 0) each name the CC-CMD section that holds their unblock thresholds (Rule 74)', nbxCount('docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "6. STAGED"') === 2, 'found ' + nbxCount('docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "6. STAGED"') + ' pointer(s), want 2');
-assert(`A762 — coverage: executed ${nbxRun.results.filter((x) => !x.error).length} of ${nbxCases.length} designed cases over the real text of ${nbxPieces.length} pieces (the relay URL constant, _multiWordNicks, _gameSport, teamNick, the NBA box-score region from the caches through buildNBAScoreLeadersContext, buildNBAPlayerContext; fetch, the clock, AbortSignal and captureFieldError stubbed); H1 compares the two helper copies; S1 to S5 are text pins over the page (S3 covers 5 id sites and S4 3 callers that are not run here); ESPN's live period and clock and the meaning of \`active\` are not exercised (UNVERIFIED until the live probe)`,
+assert(`A762 — coverage: executed ${nbxRun.results.filter((x) => !x.error).length} of ${nbxCases.length} designed cases over the real text of ${nbxPieces.length} pieces (the relay URL constant, _multiWordNicks, _gameSport, teamNick, the suffix token set and lastNameOf, the NBA box-score region from the caches through buildNBAScoreLeadersContext, buildNBAPlayerContext; fetch, the clock, AbortSignal and captureFieldError stubbed); H1 compares the two helper copies; S1 to S5 are text pins over the page (S3 covers 5 id sites and S4 3 callers that are not run here); ESPN's live period and clock and the meaning of \`active\` are not exercised (UNVERIFIED until the live probe)`,
   !nbxRun.error && nbxRun.results.length === nbxCases.length && nbxRun.results.every((x) => !x.error), nbxRun.error ? nbxRun.error : '');
 
 // ── A763 — scheduleRenderAll handles the one rejection a skipped view transition raises, EXECUTED ─────────────────────────────────────────
@@ -10193,6 +10196,121 @@ for (const c of vtCases) {
 }
 assert(`A763 — coverage: executed ${vtRun.results.length} of ${vtCases.length} designed cases; ${vtSandbox.error ? 'EXTRACTION FAILED' : 'the real scheduleRenderAll cut from the page (document.startViewTransition, setTimeout, matchMedia and the render functions stubbed; the stub transition\'s ready settles on a later tick)'}; the three AbortError texts are the ones read on a runner 2026-12-08 (run 48137799579); a real engine is NOT exercised here (the runner probe is that)`,
   !vtRun.error && vtRun.results.length === vtCases.length, vtRun.error);
+
+// ── A764 — the NBA display builders print a player's surname beside a suffix, not the suffix alone (EXECUTED: four builders and the compound prompt's officials expression, over the real function text) ───────────
+// docs/CC-CMD-2026-12-08-nba-suffix-names-last-token.md. buildFoulTroubleContext, buildNBAOncourtContext, buildNBAScoreLeadersContext and buildNBAPlayerContext took a player's last name as `name.split(' ').slice(-1)[0]`,
+// which for "Tim Hardaway Jr." is "Jr."; the officials line of the compound prompt took the same expression. They call lastNameOf (MLBKEY-002), which keeps the surname beside a trailing Jr., Sr., II, III or IV.
+// A762 pins what the readers write into the caches; A764 pins what the builders print from them, over DESIGNED cache entries (no fetch), so a mutant of a reader and a mutant of a name expression do not move each other's red
+// sets. For the same reason the entries are small: at most three foul entries, two scorers, one leader a line and two players a side, so the caps and the leader order that A762 mutates cannot change these lines.
+//   N1 [FOUL TROUBLE] with two suffixed names and a plain one, and a plain-only control;
+//   N2 [NBA BOX] and [LEADERS] with suffixed names, and plain controls;
+//   N3 [ON COURT] with a suffixed name on each side (STAGED: the builder ships empty, so its cache entry is injected) and a plain control;
+//   N4 lastNameOf against the old rule and an independent oracle on the 31 names of the real summary (28 athletes, 3 officials) and on 16 designed edge names (one for each of the seven suffix tokens, so no token can be dropped unseen);
+//   N5 the officials expression, cut out of buildCompoundPrompt and run on the real three officials and a designed fourth with a suffix.
+// Names marked "designed" are not claims about a real roster or crew. Not run here: the same expression in the NHL goals, the soccer goal timeline and the team nicknames (a different sport, or a team), the two qMap matchers and the
+// clutch lookup (inert today, CC-CMD sections 4 and 5), and a live game with a suffixed player (STAGED, CC-CMD 7.5). Mutation first (Rule 90): field-laboratory outbox/nba-suffix-names-mutation-2026-12-08.mjs. Coverage is in the last label.
+// The sandbox text is A762's (nbxCode: the relay URL constant, _multiWordNicks, _gameSport, teamNick, the token set and lastNameOf, the box-score region, buildNBAPlayerContext), cut once; the officials statement is cut here.
+const nsnOfficials = nbxCut('const _refs=_bs30.officials.map(', ".join('/');");
+const nsnError = nbxError || nsnOfficials.error || null;
+const nsnCode = nsnError ? null : nbxCode;
+const nsnCases = [
+  { id: 'N1', label: '[FOUL TROUBLE] over designed foul lists: Nance Jr. (5), Adebayo (4) and Payton II (3) print the surname beside the suffix, in foul order; a plain-only list prints as before',
+    want: { line: '[FOUL TROUBLE] Nance Jr. 5 fouls (IND) · Adebayo 4 fouls (MIA) · Payton II 3 fouls (MIA)', plain: '[FOUL TROUBLE] Zubac 4 fouls (IND) · Adebayo 3 fouls (MIA)' } },
+  { id: 'N2', label: '[NBA BOX] with Hardaway Jr. (home) and Oubre Jr. (away) as the two scorers, [LEADERS] with Nance Jr. as the only (home) leader and with Oubre Jr. as the only (away) leader: each prints `Surname Suffix`; plain controls print the surname alone',
+    want: { box: '[NBA BOX] Hardaway Jr. 21pts (Pacers) · Oubre Jr. 20pts (Heat)', plainBox: '[NBA BOX] Siakam 22pts (Pacers) · Adebayo 20pts (Heat)', leadersHome: '[LEADERS] Nance Jr. 18pts/9reb (IND)', leadersAway: '[LEADERS] Oubre Jr. 12pts/6ast (MIA)', plainLeaders: '[LEADERS] Haliburton 33pts/3reb/4ast (IND)' } },
+  { id: 'N3', label: '[ON COURT] with Hardaway Jr. beside Siakam at home and Payton II beside Adebayo away (an injected cache entry: the builder is STAGED, `oncourt` ships empty): each side prints `Surname Suffix`; a plain-only entry prints as before',
+    want: { line: '[ON COURT] Pacers: Hardaway Jr./Siakam · Heat: Payton II/Adebayo', plain: '[ON COURT] Pacers: Siakam/Nembhard · Heat: Adebayo/Larsson' } },
+  { id: 'N4', label: 'lastNameOf against the old rule `split(\' \').slice(-1)[0]`: on the 31 names of the real summary it is identical for 28 and differs for the three suffixed athletes (Hardaway Jr., Nance Jr., Oubre Jr.), every one of the 31 equals an independent oracle; on 16 designed edge names (hyphen, apostrophe, accents, one token, a double space, each of the seven suffix tokens Jr./Jr/Sr./Sr/II/III/IV, lower case, a lone suffix, empty) 8 agree with the old rule and the 8 suffixed ones keep the surname',
+    want: { real: { athletes: 28, officials: 3, agree: 28, changed: ['Tim Hardaway Jr. | Jr. > Hardaway Jr.', 'Larry Nance Jr. | Jr. > Nance Jr.', 'Kelly Oubre Jr. | Jr. > Oubre Jr.'], oracle: 31 },
+      edges: { n: 16, agree: 8, now: ['Gilgeous-Alexander', 'Towns', 'Fox', 'Jokić', 'Nene', 'James', 'Jackson Jr.', 'Porter Jr', 'Nance Sr.', 'Nance Sr', 'Payton II', 'Bagley III', 'Walker IV', 'jackson jr.', 'Jr.', ''], oracle: 16 } } },
+  { id: 'N5', label: 'the officials expression of the compound prompt, run on the real three officials (Goble, Lane, Twardoski) and on those three plus a designed fourth with a suffix: the fourth prints `Example Jr.`, not `Jr.`',
+    want: { real: 'Goble/Lane/Twardoski', withSuffix: 'Goble/Lane/Twardoski/Example Jr.' } },
+];
+const nsnRunner = '(' + async function () {
+  const vm = require('vm');
+  const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+  const fx = JSON.parse(input.fixture);
+  const ctx = vm.createContext({ FIELD_DEBUG: false, console, captureFieldError() {}, __v: null });
+  vm.runInContext(input.code, ctx);
+  const run = (src) => vm.runInContext(src, ctx);
+  const put = (cache, id, value) => { ctx.__v = value; run(cache + '[' + JSON.stringify(id) + '] = __v'); };
+  // Both id fields are set and equal: which one buildNBAPlayerContext reads is A762's to pin (F4, S3), not a thing for these lines to depend on.
+  const game = (id) => ({ _gameId: 'espn:' + id, _id: 'espn:' + id, home: 'Indiana Pacers', away: 'Miami Heat', _sport: 'nba' });
+  const S = {};
+  S.N1 = async () => {
+    put('_nbaLiveBoxscoreCache', '900', { foulTrouble: [
+      { name: 'Larry Nance Jr.', fouls: 5, tricode: 'IND', isStarter: true, period: 3 },
+      { name: 'Bam Adebayo', fouls: 4, tricode: 'MIA', isStarter: true, period: 3 },
+      { name: 'Gary Payton II', fouls: 3, tricode: 'MIA', isStarter: true, period: 3 } ] });
+    put('_nbaLiveBoxscoreCache', '901', { foulTrouble: [
+      { name: 'Ivica Zubac', fouls: 4, tricode: 'IND', isStarter: true, period: 3 },
+      { name: 'Bam Adebayo', fouls: 3, tricode: 'MIA', isStarter: true, period: 3 } ] });
+    return { line: run("buildFoulTroubleContext('900')"), plain: run("buildFoulTroubleContext('901')") };
+  };
+  S.N2 = async () => {
+    put('_nbaBoxscoreCache', '910', { homeLabel: 'Indiana Pacers', awayLabel: 'Miami Heat', ts: 1,
+      homePlayers: [{ name: 'Tim Hardaway Jr.', pts: 21, reb: 3, ast: 2, team: 'Indiana Pacers' }],
+      awayPlayers: [{ name: 'Kelly Oubre Jr.', pts: 20, reb: 2, ast: 1, team: 'Miami Heat' }] });
+    put('_nbaBoxscoreCache', '911', { homeLabel: 'Indiana Pacers', awayLabel: 'Miami Heat', ts: 1,
+      homePlayers: [{ name: 'Pascal Siakam', pts: 22, reb: 3, ast: 3, team: 'Indiana Pacers' }],
+      awayPlayers: [{ name: 'Bam Adebayo', pts: 20, reb: 2, ast: 1, team: 'Miami Heat' }] });
+    put('_nbaScoreLeaders', '912', { home: { name: 'Larry Nance Jr.', pts: 18, reb: 9, ast: null, tricode: 'IND' }, away: null, ts: 1 });
+    put('_nbaScoreLeaders', '913', { home: null, away: { name: 'Kelly Oubre Jr.', pts: 12, reb: null, ast: 6, tricode: 'MIA' }, ts: 1 });
+    put('_nbaScoreLeaders', '914', { home: { name: 'Tyrese Haliburton', pts: 33, reb: 3, ast: 4, tricode: 'IND' }, away: null, ts: 1 });
+    ctx.__g1 = game('910'); ctx.__g2 = game('911');
+    return { box: run('buildNBAPlayerContext(__g1, {})'), plainBox: run('buildNBAPlayerContext(__g2, {})'),
+      leadersHome: run("buildNBAScoreLeadersContext('912')"), leadersAway: run("buildNBAScoreLeadersContext('913')"), plainLeaders: run("buildNBAScoreLeadersContext('914')") };
+  };
+  S.N3 = async () => {
+    put('_nbaLiveBoxscoreCache', '920', { oncourt: [1], homeStintPM: null, awayStintPM: null,
+      homeOncourt: [{ name: 'Tim Hardaway Jr.' }, { name: 'Pascal Siakam' }], awayOncourt: [{ name: 'Gary Payton II' }, { name: 'Bam Adebayo' }] });
+    put('_nbaLiveBoxscoreCache', '921', { oncourt: [1], homeStintPM: null, awayStintPM: null,
+      homeOncourt: [{ name: 'Pascal Siakam' }, { name: 'Andrew Nembhard' }], awayOncourt: [{ name: 'Bam Adebayo' }, { name: 'Pelle Larsson' }] });
+    return { line: run("buildNBAOncourtContext('920', 'Indiana Pacers', 'Miami Heat')"), plain: run("buildNBAOncourtContext('921', 'Indiana Pacers', 'Miami Heat')") };
+  };
+  S.N4 = async () => {
+    const SUFFIX = /^(jr\.?|sr\.?|ii|iii|iv)$/i;
+    const oracle = (n) => { const t = n.split(/\s+/).filter(Boolean); return t.length > 1 && SUFFIX.test(t[t.length - 1]) ? t.slice(-2).join(' ') : (t[t.length - 1] || ''); };
+    const old = (n) => n.split(' ').slice(-1)[0];
+    const now = (n) => { ctx.__n = n; return run('lastNameOf(__n)'); };
+    const athletes = fx.boxscore.players.flatMap((t) => t.statistics[0].athletes.map((a) => a.athlete.displayName));
+    const officials = ((fx.gameInfo && fx.gameInfo.officials) || []).map((o) => o.displayName);
+    const real = [...athletes, ...officials];
+    const edges = ['Shai Gilgeous-Alexander', 'Karl-Anthony Towns', "De'Aaron Fox", 'Nikola Jokić', 'Nene', 'LeBron  James', 'Jaren Jackson Jr.', 'Michael Porter Jr', 'Larry Nance Sr.', 'Larry Nance Sr',
+      'Gary Payton II', 'Marvin Bagley III', 'Lonnie Walker IV', 'jaren jackson jr.', 'Jr.', ''];
+    return {
+      real: { athletes: athletes.length, officials: officials.length, agree: real.filter((n) => now(n) === old(n)).length,
+        changed: real.filter((n) => now(n) !== old(n)).map((n) => n + ' | ' + old(n) + ' > ' + now(n)), oracle: real.filter((n) => now(n) === oracle(n)).length },
+      edges: { n: edges.length, agree: edges.filter((n) => now(n) === old(n)).length, now: edges.map(now), oracle: edges.filter((n) => now(n) === oracle(n)).length },
+    };
+  };
+  S.N5 = async () => {
+    const refs = (officials) => { ctx.__off = officials; return run('(function (_bs30) { ' + input.officialsCode + ' return _refs; })({ officials: __off })'); };
+    const real = ((fx.gameInfo && fx.gameInfo.officials) || []).map((o) => ({ name: o.displayName }));
+    return { real: refs(real), withSuffix: refs([...real, { name: 'Pat Example Jr.' }]) };
+  };
+  const out = [];
+  for (const id of Object.keys(S)) {
+    try { out.push({ id, got: await S[id]() }); } catch (e) { out.push({ id, error: String((e && e.message) || e).slice(0, 160) }); }
+  }
+  console.log(JSON.stringify(out));
+} + ')().catch((e) => { console.error(e); process.exit(1); })';
+const nsnRun = (() => {
+  if (nsnError) return { error: nsnError, results: [] };
+  if (nbxFixture === null) return { error: 'fixture missing: docs/adapter-fixtures-espn-nba-summary-ok.json', results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', nsnRunner], {
+      input: JSON.stringify({ code: nsnCode, fixture: nbxFixture, officialsCode: nsnOfficials.code }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of nsnCases) {
+  const r = nsnRun.results.find((x) => x.id === c.id) || null;
+  const same = !!r && !r.error && JSON.stringify(r.got) === JSON.stringify(c.want);
+  assert(`A764/${c.id} — ${c.label}`, same, nsnRun.error ? 'sandbox: ' + nsnRun.error : (r ? (r.error ? 'threw: ' + r.error : 'got ' + JSON.stringify(r.got) + ', want ' + JSON.stringify(c.want)) : 'case did not run'));
+}
+assert(`A764 — coverage: executed ${nsnRun.results.filter((x) => !x.error).length} of ${nsnCases.length} designed cases over the real text of ${nbxPieces.length} pieces (A762's) and the officials statement (the NBA box-score region, buildNBAPlayerContext, lastNameOf with its token set, teamNick with its table, _gameSport; the caches hold designed entries and nothing is fetched); N4 and N5 read the 28 athletes and 3 officials of docs/adapter-fixtures-espn-nba-summary-ok.json; NOT covered: the same expression in the NHL goals, the soccer goal timeline and the team nicknames (a different sport or a team, not measured), the two qMap matchers and the clutch lookup (CC-CMD sections 4 and 5), and a live game with a suffixed player (STAGED, CC-CMD 7.5)`,
+  !nsnRun.error && nsnRun.results.length === nsnCases.length && nsnRun.results.every((x) => !x.error), nsnRun.error ? nsnRun.error : '');
 
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

@@ -1,0 +1,250 @@
+A762 mutation harness re-run for the suffix-name fix (CC-CMD-2026-12-08-nba-suffix-names-last-token.md)
+started: 2026-12-08T20:31:02Z
+client HEAD: 1fc2104; working tree:  M index.html  M outbox/nba-espn-box-mutation-2026-12-08.mjs  M smoke.js  M src/legacy/field.js  M sw.js ?? outbox/nba-espn-box-mutation-result-suffix-2026-12-08.txt 
+sha256[0:16] 48431605cf5b9287  index.html
+sha256[0:16] 0eae296b4a17aad0  smoke.js
+sha256[0:16] 7c2884b1a78ade81  src/legacy/field.js
+sha256[0:16] abedca5446cbb82f  sw.js
+sha256[0:16] 7f53467d3fcd78c4  field_utils.js
+sha256[0:16] 0b02b7b59664f7e8  field_unit.js
+sha256[0:16] 47bcfcb8539ae5ce  outbox/nba-espn-box-mutation-2026-12-08.mjs
+sha256[0:16] da73c9b055b6937e  docs/adapter-fixtures-espn-nba-summary-ok.json
+
+spec A762 (the NBA box score from ESPN's summary) and the espnEventIdOf / shapeNBAEspnBox unit tests
+
+── smoke group (A762 labels compared exactly) ──
+Z0   AS-DECLARED failed= 0  control: the source as committed
+      declared: []
+      observed: []
+P01  AS-DECLARED failed= 4  the request goes to the wnba route
+      declared: [F1, F4, F5, R1]
+      observed: [F1, F4, F5, R1]
+P02  AS-DECLARED failed= 1  no timeout signal is passed
+      declared: [R1]
+      observed: [R1]
+P03  AS-DECLARED failed= 3  a non-2xx answer is no longer an error
+      declared: [F6, R6, R9]
+      observed: [F6, R6, R9]
+P04  AS-DECLARED failed= 3  the error message drops the status
+      declared: [F6, R6, R9]
+      observed: [F6, R6, R9]
+P05  AS-DECLARED failed= 2  the 90 s gate removed
+      declared: [R5, R6]
+      observed: [R5, R6]
+P06  AS-DECLARED failed= 1  the gate compares with <= (exactly 90 s is still gated)
+      declared: [R5]
+      observed: [R5]
+P07  AS-DECLARED failed= 1  the gate is 30 s
+      declared: [R5]
+      observed: [R5]
+P08  AS-DECLARED failed= 1  the gate is stamped after a success, not before the request
+      declared: [R6]
+      observed: [R6]
+P09  AS-DECLARED failed= 3  teams are mapped home/away by position in boxscore.players, not by team id (page copy)
+      declared: [F1, H1, R2]
+      observed: [F1, H1, R2]
+P09b AS-DECLARED failed= 1  teams are mapped by position the way probe P10 reports it (players[0] is away), not by team id (page copy): correct on the real document, so A762 cannot see it
+      declared: [H1]
+      observed: [H1]
+P10  AS-DECLARED failed= 3  foul threshold is passed (>), not reached (>=) (page copy)
+      declared: [H1, R2, R4]
+      observed: [H1, R2, R4]
+P11  AS-DECLARED failed= 2  the early threshold runs through period 3 (page copy)
+      declared: [H1, R3]
+      observed: [H1, R3]
+P12  AS-DECLARED failed= 4  reserves count toward foul trouble (starter filter dropped, page copy)
+      declared: [H1, R2, R3, R4]
+      observed: [H1, R2, R3, R4]
+P13  AS-DECLARED failed= 3  scorers sorted ascending (page copy)
+      declared: [F1, H1, R2]
+      observed: [F1, H1, R2]
+P14  AS-DECLARED failed= 2  one scorer a side instead of two (page copy)
+      declared: [F1, H1]
+      observed: [F1, H1]
+P15  AS-DECLARED failed= 1  no period gives an empty foul list, not null
+      declared: [R1]
+      observed: [R1]
+P16  AS-DECLARED failed= 2  the on-court list is no longer empty (STAGED breached)
+      declared: [R1, R2]
+      observed: [R1, R2]
+P17  AS-DECLARED failed= 2  the stint figure is 0, not null (an absence collapsed to a number)
+      declared: [R1, R2]
+      observed: [R1, R2]
+P18  AS-DECLARED failed= 1  the live read does not fill the leaders
+      declared: [R2]
+      observed: [R2]
+P19  AS-DECLARED failed= 1  a failed read returns null instead of the earlier reading
+      declared: [R9]
+      observed: [R9]
+P20  AS-DECLARED failed= 1  inside the gate the reader returns null instead of the cached reading
+      declared: [R5]
+      observed: [R5]
+P21  AS-DECLARED failed= 3  the live reader records no error
+      declared: [R6, R8, R9]
+      observed: [R6, R8, R9]
+P22  AS-DECLARED failed= 3  the live error is not silent
+      declared: [R6, R8, R9]
+      observed: [R6, R8, R9]
+P23  AS-DECLARED failed= 3  the live error is recorded under another name
+      declared: [R6, R8, R9]
+      observed: [R6, R8, R9]
+P24  AS-DECLARED failed= 1  the live reader no longer refuses an empty id
+      declared: [R10]
+      observed: [R10]
+P25  AS-DECLARED failed= 1  an unreadable document is not caught by `if (!box)`: it throws into the catch and is recorded
+      declared: [R7]
+      observed: [R7]
+P26  AS-DECLARED failed= 2  fetchNBAFinalBox reads `_id` before `_gameId`
+      declared: [F4, S3]
+      observed: [F4, S3]
+P27  AS-DECLARED failed= 2  buildNBAPlayerContext looks the cache up by `_id` only
+      declared: [F4, S3]
+      observed: [F4, S3]
+P28  AS-DECLARED failed= 1  the final box is read again for a game already cached
+      declared: [F2]
+      observed: [F2]
+P29  AS-DECLARED failed= 1  the cache drops the home team label
+      declared: [F1]
+      observed: [F1]
+P30  AS-DECLARED failed= 1  the final read does not fill the leaders
+      declared: [F1]
+      observed: [F1]
+P31  AS-DECLARED failed= 2  the final reader records no error
+      declared: [F6, F7]
+      observed: [F6, F7]
+P32  AS-DECLARED failed= 1  the final reader no longer refuses an id that names no event
+      declared: [F3]
+      observed: [F3]
+P33  AS-DECLARED failed= 2  espnEventIdOf strips any prefix (an "nba:" id resolves; page copy)
+      declared: [F3, H1]
+      observed: [F3, H1]
+P34  AS-DECLARED failed= 2  espnEventIdOf does not require digits (page copy)
+      declared: [F3, H1]
+      observed: [F3, H1]
+P35  AS-DECLARED failed= 2  espnEventIdOf rejects a bare number (page copy)
+      declared: [F5, H1]
+      observed: [F5, H1]
+P36  AS-DECLARED failed= 2  [LEADERS] names the home scorer first
+      declared: [F1, R2]
+      observed: [F1, R2]
+P37  AS-DECLARED failed= 1  [FOUL TROUBLE] prints four players, not three
+      declared: [R2]
+      observed: [R2]
+P38  AS-DECLARED failed= 1  [NBA BOX] prints two players, not three
+      declared: [F1]
+      observed: [F1]
+P39  AS-DECLARED failed= 1  [NBA BOX] shows assists from 4, not 5
+      declared: [F1]
+      observed: [F1]
+P40  AS-DECLARED failed= 1  a CDN reader name comes back into the page
+      declared: [S1]
+      observed: [S1]
+P41  AS-DECLARED failed= 1  the scoreboard route is named in a second place
+      declared: [S2]
+      observed: [S2]
+P42  AS-DECLARED failed= 1  checkForNewFinals no longer calls fetchNBAFinalBox
+      declared: [S4]
+      observed: [S4]
+P43  AS-DECLARED failed= 1  the live trigger reads `_id` only
+      declared: [S3]
+      observed: [S3]
+P44  AS-DECLARED failed= 1  compound PM-30 reads `_id` only
+      declared: [S3]
+      observed: [S3]
+P45  AS-DECLARED failed= 1  RAI Tier 0 hands the raw game id to the reader
+      declared: [S3]
+      observed: [S3]
+P46  AS-DECLARED failed= 1  the final snapshot reads `_id` raw
+      declared: [S3]
+      observed: [S3]
+P47  AS-DECLARED failed= 1  Night Owl reads `_id` raw
+      declared: [S3]
+      observed: [S3]
+P48  AS-DECLARED failed= 1  the STAGED pointer in fetchNBALiveBoxscore is broken
+      declared: [S5]
+      observed: [S5]
+P49  AS-DECLARED failed= 1  the STAGED pointer in RAI Tier 0 is broken
+      declared: [S5]
+      observed: [S5]
+P50  AS-DECLARED failed=24  a piece cannot be cut out of the page (buildNBAPlayerContext renamed)
+      declared: [A762, F1, F2, F3, F4, F5, F6, F7, R1, R10, R2, R3, R4, R5, R6, R7, R8, R9, A764, A764/N1, A764/N2, A764/N3, A764/N4, A764/N5]
+      observed: [A762, F1, F2, F3, F4, F5, F6, F7, R1, R10, R2, R3, R4, R5, R6, R7, R8, R9, A764, A764/N1, A764/N2, A764/N3, A764/N4, A764/N5]
+P51  AS-DECLARED failed= 0  EQUIVALENT: the live read times out at 5001 ms, not 5000 (R1 pins "a timeout, at most 10 s", not its value)
+      declared: []
+      observed: []
+C1   AS-DECLARED failed= 1  field_utils.js copy of the foul rule drifts from the page copy (> for >=)
+      declared: [H1]
+      observed: [H1]
+C2   AS-DECLARED failed= 2  the fixture: Haliburton scored 34, not 33
+      declared: [F1, R2]
+      observed: [F1, R2]
+C3   AS-DECLARED failed= 2  the fixture: the header names Miami home and Indiana away
+      declared: [F1, R2]
+      observed: [F1, R2]
+
+── unit group (designated tests must be red; the rest is printed, not compared) ──
+Zu   AS-DECLARED red= 0  control: field_unit.js on the source as committed
+U01  AS-DECLARED red=28  teams mapped by position in boxscore.players (position 0 = home), not by team id
+      designated: [shapeNBAEspnBox, real: the final 401937103, team ids match neither box team, calls both teams home]  missing: []  also red: 25
+U01b AS-DECLARED red= 5  teams mapped by position the way probe P10 reports it (position 0 = away), not by team id: right on the real document
+      designated: [boxscore.players in the other order, names Indiana away and Miami home, team ids match neither box team, calls both teams home]  missing: []  also red: 1
+U02  AS-DECLARED red= 4  foul threshold passed (>), not reached (>=)
+      designated: [in play, period 2 (threshold 3), period 3 and a starter (Haliburton) on exactly 4 fouls]  missing: []  also red: 2
+U03  AS-DECLARED red= 3  the early threshold runs through period 3
+      designated: [in play, period 3 (threshold 4)]  missing: []  also red: 2
+U04  AS-DECLARED red= 6  reserves count toward foul trouble
+      designated: [in play, period 2 (threshold 3), in play, period 3 (threshold 4)]  missing: []  also red: 4
+U05  AS-DECLARED red=23  an unknown period is guessed (foul trouble computed with no period)
+      designated: [shapeNBAEspnBox, real: the final 401937103, period 0 is not a period, period -1 is not a period, period 2.5 is not a period, period "x" is not a period, period "0" is not a period, period null is not a period]  missing: []  also red: 16
+U06  AS-DECLARED red= 2  a digit-string period is not read
+      designated: [the period arrives as the digit string]  missing: []  also red: 1
+U07  AS-DECLARED red= 3  a period of 0 or a negative one is accepted
+      designated: [period 0 is not a period, period -1 is not a period]  missing: []  also red: 1
+U08  AS-DECLARED red= 2  the digit-string period "0" is accepted
+      designated: [period "0" is not a period]  missing: []  also red: 1
+U09  AS-DECLARED red= 2  a scorer with 0 points is a scorer
+      designated: [Miami has nobody with a point]  missing: []  also red: 1
+U10  AS-DECLARED red= 2  a blank rebounds or assists cell reads as 0 (an absence collapsed)
+      designated: [rebounds cell is blank and his assists cell is "--"]  missing: []  also red: 1
+U11  AS-DECLARED red= 2  a row shorter than the stat names is read
+      designated: [stats array is one cell short]  missing: []  also red: 1
+U12  AS-DECLARED red=28  scorers sorted ascending
+      designated: [shapeNBAEspnBox, real: the final 401937103]  missing: []  also red: 27
+U13  AS-DECLARED red= 2  officials read from fullName
+      designated: [without a displayName]  missing: []  also red: 1
+U14  AS-DECLARED red= 2  absent officials read as an empty list
+      designated: [no gameInfo]  missing: []  also red: 1
+U15  AS-DECLARED red= 2  an official's assignment read from position.displayName
+      designated: [without a displayName]  missing: []  also red: 1
+U16  AS-DECLARED red= 2  an unknown state value is carried
+      designated: [unknown state value]  missing: []  also red: 1
+U17  AS-DECLARED red= 2  athletes that is not an array is not refused
+      designated: [athletes is not an array]  missing: []  also red: 1
+U18  AS-DECLARED red= 2  a missing PF column is not refused
+      designated: [the stat names carry no PF]  missing: []  also red: 1
+U19  AS-DECLARED red= 2  a team with no abbreviation is read
+      designated: [one team has no abbreviation]  missing: []  also red: 1
+U20  AS-DECLARED red=28  the leader carries no tricode
+      designated: [shapeNBAEspnBox, real: the final 401937103]  missing: []  also red: 27
+U21  AS-DECLARED red= 4  foul-trouble entries drop isStarter
+      designated: [in play, period 2 (threshold 3)]  missing: []  also red: 3
+E01  AS-DECLARED red= 1  espnEventIdOf strips any prefix (an "nba:" id resolves)
+      designated: [espnEventIdOf: enumerated input]  missing: []  also red: 0
+E02  AS-DECLARED red= 1  espnEventIdOf does not require digits
+      designated: [espnEventIdOf: enumerated input]  missing: []  also red: 0
+E03  AS-DECLARED red= 1  espnEventIdOf rejects a bare number
+      designated: [espnEventIdOf: enumerated input]  missing: []  also red: 0
+E04  AS-DECLARED red= 1  espnEventIdOf strips a repeated prefix
+      designated: [espnEventIdOf: enumerated input]  missing: []  also red: 0
+E05  AS-DECLARED red= 1  espnEventIdOf trims its input
+      designated: [espnEventIdOf: enumerated input]  missing: []  also red: 0
+E06  AS-DECLARED red= 1  espnEventIdOf accepts a negative number
+      designated: [espnEventIdOf: enumerated input]  missing: []  also red: 0
+X1   AS-DECLARED red=28  the fixture: Haliburton scored 34, not 33
+      designated: [NBA ESPN summary fixture: the file is the one, shapeNBAEspnBox, real: the final 401937103]  missing: []  also red: 26
+
+coverage: smoke 56 runs (54 mutants that must turn labels red, 1 equivalent survivor declared, 1 control) + unit 30 runs (29 mutants, 1 control); anchors unique and applied: 86 of 86 edits (the controls have none); 56 of 56 smoke rows and 30 of 30 unit rows behaved as declared.
+not mutated: teamNick, _gameSport and _multiWordNicks (unchanged code the cases run), lastNameOf and its token set (mutated in field-laboratory outbox/nba-suffix-names-mutation-2026-12-08.mjs), the sandbox stubs in A762, checkForNewFinals and the five id sites outside the two box-score readers (text pins S3/S4 only).
+
+finished: 2026-12-08T20:34:51Z
+harness exit code: 0
