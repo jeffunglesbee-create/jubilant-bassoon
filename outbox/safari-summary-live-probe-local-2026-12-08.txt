@@ -1,0 +1,37 @@
+probe block: 18 lines read from .github/workflows/safari-summary-live-probe.yml
+matrix: 47889076377 expects 1 NOT RUN; 47175020553 expects 2 NOT RUN; 47969794793 expects 0 NOT RUN
+
+shipped      47889076377  green  declared green  as declared
+shipped      47175020553  green  declared green  as declared
+shipped      47969794793  green  declared green  as declared
+M-ALWAYS     47889076377  RED    declared RED    as declared  [PROBE FAILED: the step named 2 leg(s) NOT RUN, expected 1]
+M-ALWAYS     47175020553  green  declared green  as declared
+M-ALWAYS     47969794793  RED    declared RED    as declared  [PROBE FAILED: the step named 2 leg(s) NOT RUN, expected 0]
+M-NEVER      47889076377  RED    declared RED    as declared  [PROBE FAILED: the step named 0 leg(s) NOT RUN, expected 1]
+M-NEVER      47175020553  RED    declared RED    as declared  [PROBE FAILED: the step named 0 leg(s) NOT RUN, expected 2]
+M-NEVER      47969794793  green  declared green  as declared
+M-NOWARN     47889076377  RED    declared RED    as declared  [PROBE FAILED: the step raised 0 warning(s), expected 2]
+M-NOWARN     47175020553  RED    declared RED    as declared  [PROBE FAILED: the step raised 0 warning(s), expected 2]
+M-NOWARN     47969794793  RED    declared RED    as declared  [PROBE FAILED: the step raised 0 warning(s), expected 2]
+M-DENOM      47889076377  RED    declared RED    as declared  [PROBE FAILED: the coverage line does not read 2 listed, 0 asserted, 1 not run]
+M-DENOM      47175020553  RED    declared RED    as declared  [PROBE FAILED: the coverage line does not read 2 listed, 0 asserted, 2 not run]
+M-DENOM      47969794793  green  declared green  as declared
+M-OLD-COUNT  47889076377  RED    declared RED    as declared  [PROBE FAILED: the step named 2 leg(s) NOT RUN, expected 1]
+M-OLD-COUNT  47175020553  RED    declared RED    as declared  [PROBE FAILED: the step named 4 leg(s) NOT RUN, expected 2]
+M-OLD-COUNT  47969794793  green  declared green  as declared
+
+the denominator line the shipped step printed per run:
+  47889076377: legs listed by the jobs API: 2; asserted: 0; not run: 1; ran without results: 1; asserted nothing: 0; results unreadable: 0
+  47175020553: legs listed by the jobs API: 2; asserted: 0; not run: 2; ran without results: 0; asserted nothing: 0; results unreadable: 0
+  47969794793: legs listed by the jobs API: 2; asserted: 0; not run: 0; ran without results: 2; asserted nothing: 0; results unreadable: 0
+
+variants:
+  shipped     the step and the block as committed (declared red on none)
+  M-ALWAYS    the step calls every leg NOT RUN (declared red on 47889076377, 47969794793)
+  M-NEVER     the step never says NOT RUN (declared red on 47889076377, 47175020553)
+  M-NOWARN    the step raises no warning annotation (declared red on 47889076377, 47175020553, 47969794793)
+  M-DENOM     the denominator line always says not run: 0 (declared red on 47889076377, 47175020553)
+  M-OLD-COUNT the first version of the block: the text counted on every line (declared red on 47889076377, 47175020553)
+
+coverage: 6 variants x 3 runs = 18 executions against the live jobs API (api.github.com); 18 of 18 as declared; token: this session's `gh auth token`, not the probe job's `actions: read` token (only a runner shows that); the three runs are 3 of the 77 read by the census; the step is the one `--extract` prints from desktop-safari-audit.yml
+RESULT: PASS

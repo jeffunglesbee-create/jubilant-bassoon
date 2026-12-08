@@ -59,10 +59,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p results
+          legs=2
           # A command-prefix assignment: the step reads the run id from GITHUB_RUN_ID, and this one run reads another's.
           GITHUB_RUN_ID="${PROBE_RUN_ID}" bash -e "${RUNNER_TEMP}/summary-step.sh" | tee "${RUNNER_TEMP}/probe-out.txt"
-          lines=$(grep -c ': NOT RUN — ' "${RUNNER_TEMP}/probe-out.txt" || true)
-          echo "probe: run ${PROBE_RUN_ID}: ${lines} NOT RUN line(s), expected ${EXPECTED_NOT_RUN}"
+          # A leg's own line starts with its id. Its ::warning line carries the same text after "::", so counting the
+          # text anywhere counts every leg twice: the first version of this block did, found by running it against the
+          # real API before the first dispatch (run 48086048551, cancelled while queued), and would have failed a
+          # correct step on run 47889076377 (2 lines read, 1 expected).
+          lines=$(grep -c -E '^D[0-9]+ — .+: NOT RUN — ' "${RUNNER_TEMP}/probe-out.txt" || true)
+          # The results directory is empty on purpose, so every leg lacks a result and must raise one warning.
+          warnings=$(grep -c '^::warning title=Safari audit leg ' "${RUNNER_TEMP}/probe-out.txt" || true)
+          echo "probe: run ${PROBE_RUN_ID}: ${lines} NOT RUN line(s), expected ${EXPECTED_NOT_RUN}; ${warnings} warning(s), expected ${legs}"
           [ "${lines}" = "${EXPECTED_NOT_RUN}" ] || { echo "PROBE FAILED: the step named ${lines} leg(s) NOT RUN, expected ${EXPECTED_NOT_RUN}" >&2; exit 1; }
-          grep -q "legs listed by the jobs API: 2; asserted: 0; not run: ${EXPECTED_NOT_RUN}; " "${RUNNER_TEMP}/probe-out.txt" || { echo "PROBE FAILED: the coverage line does not read 2 listed, 0 asserted, ${EXPECTED_NOT_RUN} not run" >&2; exit 1; }
-          echo "probe: PASS for run ${PROBE_RUN_ID}"
+          [ "${warnings}" = "${legs}" ] || { echo "PROBE FAILED: the step raised ${warnings} warning(s), expected ${legs}" >&2; exit 1; }
+          grep -q "legs listed by the jobs API: ${legs}; asserted: 0; not run: ${EXPECTED_NOT_RUN}; " "${RUNNER_TEMP}/probe-out.txt" || { echo "PROBE FAILED: the coverage line does not read ${legs} listed, 0 asserted, ${EXPECTED_NOT_RUN} not run" >&2; exit 1; }
+          echo "probe: PASS for run ${PROBE_RUN_ID} (${legs} legs listed)"
