@@ -1,0 +1,107 @@
+read at: 2026-12-08T16:45:35.631Z; input: workflow desktop-safari-audit.yml, runs created 2026-12-03T00:00:00Z to 2026-12-08T16:00:00Z
+coverage: 84 runs listed, 84 read (0 unreadable); 168 desktop-safari legs listed, 150 started (steps > 0), 18 never started; 150 logs read (0 missing, 0 fetch failures); 1 logs with no attempt block; 191 attempt blocks, 191 parsed, 0 not
+legs that started, by job conclusion: failure 42, success 108
+
+FAILING LEGS (job conclusion failure), cause in the final attempt: 4 distinct
+- 29 legs (D1 15, D3 14); 2026-12-03T00:23:35Z to 2026-12-03T16:12:45Z; days 2026-12-03 x29; heads eed8bf8e6,821eab470,2adc6afa6,a703cf9a8,2e8d8ce84,5c1e83bd6,b072af971,a790b368c,d72d4483a,6f0e8541f,f2a12fa19,e6f8b174e,5ca7464b7,cc501bbc8,ccb91ce23; SW_VERSION not read
+    harness threw before its first assertion: Cannot read properties of undefined (reading 'bind')
+- 8 legs (D1 4, D3 4); 2026-12-04T09:06:49Z to 2026-12-04T09:42:47Z; days 2026-12-04 x8; heads a72e8e972,060e033ab,54ea66113; SW_VERSION 2026-12-03h; jobs 144940399238 (run 47303434784 D3), 144940398724 (run 47303434784 D1), 144955835638 (run 47308003934 D3), 144955835316 (run 47308003934 D1), 144959422541 (run 47309059935 D3), 144959439535 (run 47309065293 D3), 144959422097 (run 47309059935 D1), 144959439982 (run 47309065293 D1)
+    #1 no uncaught JS errors :: journalism:prerendered-fetch: relay 200 but no usable data.brief
+- 4 legs (D1 2, D3 2); 2026-12-07T07:12:47Z to 2026-12-07T09:07:10Z; days 2026-12-07 x4; heads 0c3de338a,8273927fb; SW_VERSION 2026-12-06a,2026-12-07a; jobs 146463827591 (run 47769965289 D1), 146463827059 (run 47769965289 D3), 146515967794 (run 47785914639 D1), 146515967005 (run 47785914639 D3)
+    #1 no uncaught JS errors :: scores:fetch-nba-relay: RELAY scoreboard 403
+- 1 legs (D1 0, D3 1); 2026-12-03T20:56:20Z to 2026-12-03T20:56:20Z; days 2026-12-03 x1; heads 6c096d541; SW_VERSION not read; jobs 144591825831 (run 47200873494 D3)
+    step failed before any assertion: "Install WebDriverIO (the version package-lock.json pins, never @latest)"; code EIDLETIMEOUT; Idle timeout reached for host `registry.npmjs.org:443`
+
+RETRY-MASKED (an attempt that is not the leg's last, in a leg that concluded success): 1 distinct
+- 1 legs (D1 0, D3 1); 2026-12-03T19:51:55Z to 2026-12-03T19:51:55Z; days 2026-12-03 x1; heads a3628c3ee; SW_VERSION 2026-12-03d; jobs 144551305488 (run 47189661123 D3)
+    #1 no uncaught JS errors :: scores:fetch-v2-games: bundesliga 2026-12-03: HTTP 502 [attempt 1]
+
+after each failing-leg cause was last seen: legs that started later, by conclusion
+- last seen 2026-12-03T16:12:45Z: 121 legs started later (failure 13, success 108) for: harness threw before its first assertion: Cannot read properties of undefined (reading 'bind')
+- last seen 2026-12-03T20:56:20Z: 109 legs started later (failure 12, success 97) for: step failed before any assertion: "Install WebDriverIO (the version package-lock.json pins, never @latest)"; c
+- last seen 2026-12-04T09:42:47Z: 41 legs started later (failure 4, success 37) for: #1 no uncaught JS errors :: journalism:prerendered-fetch: relay 200 but no usable data.brief
+- last seen 2026-12-07T09:07:10Z: 19 legs started later (success 19) for: #1 no uncaught JS errors :: scores:fetch-nba-relay: RELAY scoreboard 403
+
+the passing leg on each side of every cause (job conclusion success; a leg that started in between is not skipped, it is simply not a pass)
+- first seen 2026-12-03T00:23:35Z, last seen 2026-12-03T16:12:45Z
+    last pass before: none in the window
+    first pass after: 2026-12-03T19:18:05Z job 144528720367 (run 47183442649 D3)
+    harness threw before its first assertion: Cannot read properties of undefined (reading 'bind')
+- first seen 2026-12-03T20:56:20Z, last seen 2026-12-03T20:56:20Z
+    last pass before: 2026-12-03T20:54:30Z job 144586421461 (run 47199382462 D3)
+    first pass after: 2026-12-03T21:01:33Z job 144586421966 (run 47199382462 D1)
+    step failed before any assertion: "Install WebDriverIO (the version package-lock.json pins, never @latest)"; c
+- first seen 2026-12-04T09:06:49Z, last seen 2026-12-04T09:42:47Z
+    last pass before: 2026-12-04T08:46:31Z job 144930408304 (run 47300459398 D3)
+    first pass after: 2026-12-04T10:16:33Z job 144974767857 (run 47313566841 D1)
+    #1 no uncaught JS errors :: journalism:prerendered-fetch: relay 200 but no usable data.brief
+- first seen 2026-12-07T07:12:47Z, last seen 2026-12-07T09:07:10Z
+    last pass before: 2026-12-07T00:49:41Z job 146320976349 (run 47724964155 D3)
+    first pass after: 2026-12-07T14:14:45Z job 146695876166 (run 47838564909 D1)
+    #1 no uncaught JS errors :: scores:fetch-nba-relay: RELAY scoreboard 403
+
+the journalism fix read on the legs, by the SW_VERSION each leg's final attempt printed (#5): 120 of 150 started legs printed one, 30 printed none
+- 2026-12-03b: 1 legs; failed 0 (none); passed 1 (2026-12-03T19:18:05Z to 2026-12-03T19:18:05Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-03d: 9 legs; failed 0 (none); passed 9 (2026-12-03T19:21:05Z to 2026-12-03T20:47:43Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-03e: 1 legs; failed 0 (none); passed 1 (2026-12-03T20:54:30Z to 2026-12-03T20:54:30Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-03f: 6 legs; failed 0 (none); passed 6 (2026-12-03T21:01:33Z to 2026-12-03T22:35:49Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-03g: 30 legs; failed 0 (none); passed 30 (2026-12-03T22:40:48Z to 2026-12-04T03:33:13Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-03h: 32 legs; failed 8 (2026-12-04T09:06:49Z to 2026-12-04T09:42:47Z); passed 24 (2026-12-04T03:39:25Z to 2026-12-04T08:46:31Z); carrying journalism:prerendered-fetch in any try: 8
+- 2026-12-04a: 3 legs; failed 0 (none); passed 3 (2026-12-04T10:16:33Z to 2026-12-04T10:25:06Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-04b: 9 legs; failed 0 (none); passed 9 (2026-12-04T10:25:05Z to 2026-12-04T12:38:14Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-04c: 2 legs; failed 0 (none); passed 2 (2026-12-06T20:40:55Z to 2026-12-06T20:40:56Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-06a: 6 legs; failed 2 (2026-12-07T07:12:47Z to 2026-12-07T07:12:48Z); passed 4 (2026-12-07T00:45:12Z to 2026-12-07T00:49:41Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-07a: 2 legs; failed 2 (2026-12-07T09:02:11Z to 2026-12-07T09:07:10Z); passed 0 (none); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-07b: 3 legs; failed 0 (none); passed 3 (2026-12-07T14:14:45Z to 2026-12-07T14:21:39Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-07c: 8 legs; failed 0 (none); passed 8 (2026-12-07T14:41:57Z to 2026-12-08T02:19:02Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-08b: 6 legs; failed 0 (none); passed 6 (2026-12-08T14:33:21Z to 2026-12-08T15:36:25Z); carrying journalism:prerendered-fetch in any try: 0
+- 2026-12-08c: 2 legs; failed 0 (none); passed 2 (2026-12-08T15:36:06Z to 2026-12-08T15:38:10Z); carrying journalism:prerendered-fetch in any try: 0
+from 2026-12-04a on (b3ae3286f's own version; its parent printed 2026-12-03h): 41 legs; failed 4; carrying journalism:prerendered-fetch in any try: 0
+journalism cross-check: 8 legs carry journalism:prerendered-fetch in a #1 entry of any try; the cause tables above name it for 8 legs; mutant (read the entry from #2): 0: CAUGHT
+
+cross-check: 133 of 133 attempts that printed a total have passed + failed = total = results.length and a failed counter equal to the number of results with pass === false
+mutant (count results with pass !== false): agree 133 -> 0 of 133; expected 0 (attempts with passed === failed); attempts that carry a failure: 25: CAUGHT
+
+every failing leg: job run head leg started attempts | final attempt: total/passed/failed | failing ids
+143900025606 47002882834 eed8bf8e6 D3 2026-12-03T00:23:35Z a2 | harness threw
+143900025109 47002882834 eed8bf8e6 D1 2026-12-03T00:23:36Z a2 | harness threw
+143906148448 47004590205 821eab470 D3 2026-12-03T00:35:59Z a2 | harness threw
+143906148177 47004590205 821eab470 D1 2026-12-03T00:36:03Z a2 | harness threw
+143926962625 47010547195 2adc6afa6 D3 2026-12-03T01:19:12Z a2 | harness threw
+143926963046 47010547195 2adc6afa6 D1 2026-12-03T01:19:12Z a2 | harness threw
+143931101153 47011747244 a703cf9a8 D1 2026-12-03T01:27:54Z a2 | harness threw
+143931101567 47011747244 a703cf9a8 D3 2026-12-03T01:27:55Z a2 | harness threw
+143936053055 47013206050 2e8d8ce84 D3 2026-12-03T01:38:18Z a2 | harness threw
+143936052690 47013206050 2e8d8ce84 D1 2026-12-03T01:38:19Z a2 | harness threw
+143934901524 47012866800 5c1e83bd6 D1 2026-12-03T01:40:51Z a2 | harness threw
+143934901173 47012866800 5c1e83bd6 D3 2026-12-03T01:41:15Z a2 | harness threw
+143942800236 47015192562 b072af971 D3 2026-12-03T01:53:01Z a2 | harness threw
+143942800006 47015192562 b072af971 D1 2026-12-03T01:53:03Z a2 | harness threw
+143963927343 47021459476 a790b368c D3 2026-12-03T02:39:29Z a2 | harness threw
+143963927061 47021459476 a790b368c D1 2026-12-03T02:39:32Z a2 | harness threw
+143991171451 47029684843 d72d4483a D3 2026-12-03T03:42:24Z a2 | harness threw
+143991171024 47029684843 d72d4483a D1 2026-12-03T03:42:26Z a2 | harness threw
+143995471995 47030979319 6f0e8541f D3 2026-12-03T03:52:38Z a2 | harness threw
+143995472415 47030979319 6f0e8541f D1 2026-12-03T03:52:39Z a2 | harness threw
+143998297364 47031828787 f2a12fa19 D3 2026-12-03T03:59:27Z a2 | harness threw
+143998297575 47031828787 f2a12fa19 D1 2026-12-03T03:59:27Z a2 | harness threw
+144263000934 47109181000 e6f8b174e D1 2026-12-03T12:48:09Z a2 | harness threw
+144263000145 47109181000 e6f8b174e D3 2026-12-03T12:53:07Z a2 | harness threw
+144271795413 47111682549 5ca7464b7 D1 2026-12-03T13:03:02Z a2 | harness threw
+144271795685 47111682549 5ca7464b7 D3 2026-12-03T13:08:03Z a2 | harness threw
+144291663049 47117319113 cc501bbc8 D3 2026-12-03T13:35:36Z a2 | harness threw
+144291663640 47117319113 cc501bbc8 D1 2026-12-03T13:35:41Z a2 | harness threw
+144397148615 47146863746 ccb91ce23 D1 2026-12-03T16:12:45Z a2 | harness threw
+144591825831 47200873494 6c096d541 D3 2026-12-03T20:56:20Z a0 | no attempt block
+144940399238 47303434784 a72e8e972 D3 2026-12-04T09:06:49Z a2 | 13/12/1 | #1
+144940398724 47303434784 a72e8e972 D1 2026-12-04T09:16:38Z a2 | 13/12/1 | #1
+144955835638 47308003934 060e033ab D3 2026-12-04T09:35:53Z a2 | 13/12/1 | #1
+144955835316 47308003934 060e033ab D1 2026-12-04T09:35:54Z a2 | 13/12/1 | #1
+144959422541 47309059935 54ea66113 D3 2026-12-04T09:42:45Z a2 | 13/12/1 | #1
+144959439535 47309065293 54ea66113 D3 2026-12-04T09:42:46Z a2 | 13/12/1 | #1
+144959422097 47309059935 54ea66113 D1 2026-12-04T09:42:46Z a2 | 13/12/1 | #1
+144959439982 47309065293 54ea66113 D1 2026-12-04T09:42:47Z a2 | 13/12/1 | #1
+146463827591 47769965289 0c3de338a D1 2026-12-07T07:12:47Z a2 | 13/12/1 | #1
+146463827059 47769965289 0c3de338a D3 2026-12-07T07:12:48Z a2 | 13/12/1 | #1
+146515967794 47785914639 8273927fb D1 2026-12-07T09:02:11Z a2 | 13/12/1 | #1
+146515967005 47785914639 8273927fb D3 2026-12-07T09:07:10Z a2 | 13/12/1 | #1

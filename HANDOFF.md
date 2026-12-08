@@ -1,5 +1,16 @@
 # FIELD HANDOFF
 
+## 2026-12-08 (ET, part 7) — the 42 Desktop Safari legs that ran and failed are classified from their own job logs: 29 stale-toolchain crashes, 1 npm timeout, 8 journalism empty-answer entries, 4 NBA 403s; only `#1` ever failed
+
+`SW_VERSION` unchanged (2026-12-08d). Session doc: outbox/cc-session-2026-12-08-safari-failing-legs.md. CC-CMDs: `docs/CC-CMD-2026-12-08-safari-audit-leg-never-runs.md` (the addendum of 2026-12-08, 16:34Z) and `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` ("Status addendum 2026-12-08, part 9").
+
+- **Result:** 84 runs of the audit since 2026-12-03 hold 168 legs: 108 success, 42 failure, 18 never started. The 42 are read from their own job logs (150 logs, 191 attempt blocks, 0 unparsed): 29 harness crashes before any assertion (`Cannot read properties of undefined (reading 'bind')`, ended by `0d38b3694`; none of the 15 heads they ran on contains it, the first pass after does), 1 npm `EIDLETIMEOUT` at install, 8 `journalism:prerendered-fetch` entries (app defect, ended by `b3ae3286f`) and 4 `RELAY scoreboard 403` entries (the NBA route, the relay CC-CMD's). Only `#1` ever failed. One 502 that a retry masked has no class: its cause was not read.
+- **Changed:** `outbox/safari-legs-classify-2026-12-08.mjs` and its `.txt`, an addendum in each CC-CMD above, the session doc, this file. No workflow, test, page or relay file. This task dispatched and re-ran nothing.
+- **Integration status:** VERIFIED for the classification (cross-check 133 of 133, its mutant caught, three breaks of the journalism cross-check each turn it red). STAGED: the fixed page read inside a live null window (task #88's residual), armed as `trig_01MmBZziJWDieiSzFrupcUtY` for 2026-12-09T09:35Z, one ubuntu job, commands and done condition in the session doc's section "Open: the null-window read".
+- **Not shown:** the relay's answer in any journalism leg (in no log); the cause of the 502 and of the npm timeout; the 18 legs that never started (no log); why the NBA route answered 403 and then 200. Two post-fix legs of 2026-12-07 (09:02Z and 09:07Z) started inside the window by the clock and recorded no journalism entry: an observation, not proof.
+- **Observed, not mine:** the relay's `Repo guards` is red on `main` since `0aa16d58c` (the other session's docs commit; runs 48101668857 and 48104711895): lines 314 and 315 of its `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` carry `**STAGED**` with no verifier tag. The session was messaged; I did not edit its document.
+- **Next:** the owner's Task 3 of the Safari CC-CMD (options a to e; my recommendation stays (a), built); whether to pause this repo's three scheduled tasks is still unanswered.
+
 ## 2026-12-08 (ET, part 6) — the owner's three rulings: the dead featured-card dimming rule is deleted, the NBA route is (b) and stays with the relay CC-CMD's session, DAZN regional names are not the DAZN entry
 
 `SW_VERSION` 2026-12-08d (was 2026-12-08c). Session doc: outbox/cc-session-2026-12-08-jubilant-resume.md (Part 2). CC-CMDs: `docs/CC-CMD-2026-12-07-featured-card-drama-line.md` (Q3 BUILT), `docs/CC-CMD-2026-12-07-v2-cards-broadcast-chips.md` (near names RULED), `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` (part 8). Relay: field-relay-nba `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` (DECISION and PLAN entries).
