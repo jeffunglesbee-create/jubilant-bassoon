@@ -1,0 +1,42 @@
+engines asked: webkit, chromium, firefox; ran: webkit, chromium, firefox
+
+[webkit 26.5]   instant (UTC)          | hour12:false | hourCycle h23 | both options | expected (control)
+  2026-10-20T03:30:00Z | "23"         | "23"          | "23"         | "23"
+  2026-10-20T07:59:00Z | "03"         | "03"          | "03"         | "03"
+  2026-10-20T08:00:00Z | "04"         | "04"          | "04"         | "04"
+  2026-11-01T06:30:00Z | "01"         | "01"          | "01"         | "01"
+  2026-11-01T09:00:00Z | "04"         | "04"          | "04"         | "04"
+  2027-01-01T05:30:00Z | "00"         | "00"          | "00"         | midnight: the finding
+  2027-03-14T07:30:00Z | "03"         | "03"          | "03"         | "03"
+  2027-03-15T04:30:00Z | "00"         | "00"          | "00"         | midnight: the finding
+  2028-03-01T05:30:00Z | "00"         | "00"          | "00"         | midnight: the finding
+
+[chromium 149.0.7827.55]   instant (UTC)          | hour12:false | hourCycle h23 | both options | expected (control)
+  2026-10-20T03:30:00Z | "23"         | "23"          | "23"         | "23"
+  2026-10-20T07:59:00Z | "03"         | "03"          | "03"         | "03"
+  2026-10-20T08:00:00Z | "04"         | "04"          | "04"         | "04"
+  2026-11-01T06:30:00Z | "01"         | "01"          | "01"         | "01"
+  2026-11-01T09:00:00Z | "04"         | "04"          | "04"         | "04"
+  2027-01-01T05:30:00Z | "00"         | "00"          | "00"         | midnight: the finding
+  2027-03-14T07:30:00Z | "03"         | "03"          | "03"         | "03"
+  2027-03-15T04:30:00Z | "00"         | "00"          | "00"         | midnight: the finding
+  2028-03-01T05:30:00Z | "00"         | "00"          | "00"         | midnight: the finding
+
+[firefox 151.0]   instant (UTC)          | hour12:false | hourCycle h23 | both options | expected (control)
+  2026-10-20T03:30:00Z | "23"         | "23"          | "23"         | "23"
+  2026-10-20T07:59:00Z | "03"         | "03"          | "03"         | "03"
+  2026-10-20T08:00:00Z | "04"         | "04"          | "04"         | "04"
+  2026-11-01T06:30:00Z | "01"         | "01"          | "01"         | "01"
+  2026-11-01T09:00:00Z | "04"         | "04"          | "04"         | "04"
+  2027-01-01T05:30:00Z | "00"         | "00"          | "00"         | midnight: the finding
+  2027-03-14T07:30:00Z | "03"         | "03"          | "03"         | "03"
+  2027-03-15T04:30:00Z | "00"         | "00"          | "00"         | midnight: the finding
+  2028-03-01T05:30:00Z | "00"         | "00"          | "00"         | midnight: the finding
+
+FINDING (the three 00:30 ET inputs per engine):
+  webkit: hour12:false reads "24" in 0 of 3; hourCycle h23 reads "00" in 3 of 3; both options read "00" in 3 of 3
+  chromium: hour12:false reads "24" in 0 of 3; hourCycle h23 reads "00" in 3 of 3; both options read "00" in 3 of 3
+  firefox: hour12:false reads "24" in 0 of 3; hourCycle h23 reads "00" in 3 of 3; both options read "00" in 3 of 3
+
+coverage: 3 of 3 engines ran (webkit, chromium, firefox); 9 instants each (6 control, 3 midnight); control failures 0
+VALID: every control read its expected hour in every engine that ran

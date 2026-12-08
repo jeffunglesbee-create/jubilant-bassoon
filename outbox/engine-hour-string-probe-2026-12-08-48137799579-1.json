@@ -1,0 +1,262 @@
+{
+ "verified": "2026-12-08",
+ "method": "Intl through toLocaleString inside each engine, driven by Playwright",
+ "coverage": "coverage: 3 of 3 engines ran (webkit, chromium, firefox); 9 instants each (6 control, 3 midnight); control failures 0",
+ "valid": true,
+ "asked": [
+  "webkit",
+  "chromium",
+  "firefox"
+ ],
+ "ran": [
+  "webkit",
+  "chromium",
+  "firefox"
+ ],
+ "failedToRun": [],
+ "rows": [
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "iso": "2026-10-20T03:30:00Z",
+   "hour12False": "23",
+   "hourCycleH23": "23",
+   "both": "23",
+   "expected": "23"
+  },
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "iso": "2026-10-20T07:59:00Z",
+   "hour12False": "03",
+   "hourCycleH23": "03",
+   "both": "03",
+   "expected": "03"
+  },
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "iso": "2026-10-20T08:00:00Z",
+   "hour12False": "04",
+   "hourCycleH23": "04",
+   "both": "04",
+   "expected": "04"
+  },
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "iso": "2026-11-01T06:30:00Z",
+   "hour12False": "01",
+   "hourCycleH23": "01",
+   "both": "01",
+   "expected": "01"
+  },
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "iso": "2026-11-01T09:00:00Z",
+   "hour12False": "04",
+   "hourCycleH23": "04",
+   "both": "04",
+   "expected": "04"
+  },
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "iso": "2027-01-01T05:30:00Z",
+   "hour12False": "00",
+   "hourCycleH23": "00",
+   "both": "00",
+   "expected": null
+  },
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "iso": "2027-03-14T07:30:00Z",
+   "hour12False": "03",
+   "hourCycleH23": "03",
+   "both": "03",
+   "expected": "03"
+  },
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "iso": "2027-03-15T04:30:00Z",
+   "hour12False": "00",
+   "hourCycleH23": "00",
+   "both": "00",
+   "expected": null
+  },
+  {
+   "engine": "webkit",
+   "version": "26.5",
+   "iso": "2028-03-01T05:30:00Z",
+   "hour12False": "00",
+   "hourCycleH23": "00",
+   "both": "00",
+   "expected": null
+  },
+  {
+   "engine": "chromium",
+   "version": "149.0.7827.55",
+   "iso": "2026-10-20T03:30:00Z",
+   "hour12False": "23",
+   "hourCycleH23": "23",
+   "both": "23",
+   "expected": "23"
+  },
+  {
+   "engine": "chromium",
+   "version": "149.0.7827.55",
+   "iso": "2026-10-20T07:59:00Z",
+   "hour12False": "03",
+   "hourCycleH23": "03",
+   "both": "03",
+   "expected": "03"
+  },
+  {
+   "engine": "chromium",
+   "version": "149.0.7827.55",
+   "iso": "2026-10-20T08:00:00Z",
+   "hour12False": "04",
+   "hourCycleH23": "04",
+   "both": "04",
+   "expected": "04"
+  },
+  {
+   "engine": "chromium",
+   "version": "149.0.7827.55",
+   "iso": "2026-11-01T06:30:00Z",
+   "hour12False": "01",
+   "hourCycleH23": "01",
+   "both": "01",
+   "expected": "01"
+  },
+  {
+   "engine": "chromium",
+   "version": "149.0.7827.55",
+   "iso": "2026-11-01T09:00:00Z",
+   "hour12False": "04",
+   "hourCycleH23": "04",
+   "both": "04",
+   "expected": "04"
+  },
+  {
+   "engine": "chromium",
+   "version": "149.0.7827.55",
+   "iso": "2027-01-01T05:30:00Z",
+   "hour12False": "00",
+   "hourCycleH23": "00",
+   "both": "00",
+   "expected": null
+  },
+  {
+   "engine": "chromium",
+   "version": "149.0.7827.55",
+   "iso": "2027-03-14T07:30:00Z",
+   "hour12False": "03",
+   "hourCycleH23": "03",
+   "both": "03",
+   "expected": "03"
+  },
+  {
+   "engine": "chromium",
+   "version": "149.0.7827.55",
+   "iso": "2027-03-15T04:30:00Z",
+   "hour12False": "00",
+   "hourCycleH23": "00",
+   "both": "00",
+   "expected": null
+  },
+  {
+   "engine": "chromium",
+   "version": "149.0.7827.55",
+   "iso": "2028-03-01T05:30:00Z",
+   "hour12False": "00",
+   "hourCycleH23": "00",
+   "both": "00",
+   "expected": null
+  },
+  {
+   "engine": "firefox",
+   "version": "151.0",
+   "iso": "2026-10-20T03:30:00Z",
+   "hour12False": "23",
+   "hourCycleH23": "23",
+   "both": "23",
+   "expected": "23"
+  },
+  {
+   "engine": "firefox",
+   "version": "151.0",
+   "iso": "2026-10-20T07:59:00Z",
+   "hour12False": "03",
+   "hourCycleH23": "03",
+   "both": "03",
+   "expected": "03"
+  },
+  {
+   "engine": "firefox",
+   "version": "151.0",
+   "iso": "2026-10-20T08:00:00Z",
+   "hour12False": "04",
+   "hourCycleH23": "04",
+   "both": "04",
+   "expected": "04"
+  },
+  {
+   "engine": "firefox",
+   "version": "151.0",
+   "iso": "2026-11-01T06:30:00Z",
+   "hour12False": "01",
+   "hourCycleH23": "01",
+   "both": "01",
+   "expected": "01"
+  },
+  {
+   "engine": "firefox",
+   "version": "151.0",
+   "iso": "2026-11-01T09:00:00Z",
+   "hour12False": "04",
+   "hourCycleH23": "04",
+   "both": "04",
+   "expected": "04"
+  },
+  {
+   "engine": "firefox",
+   "version": "151.0",
+   "iso": "2027-01-01T05:30:00Z",
+   "hour12False": "00",
+   "hourCycleH23": "00",
+   "both": "00",
+   "expected": null
+  },
+  {
+   "engine": "firefox",
+   "version": "151.0",
+   "iso": "2027-03-14T07:30:00Z",
+   "hour12False": "03",
+   "hourCycleH23": "03",
+   "both": "03",
+   "expected": "03"
+  },
+  {
+   "engine": "firefox",
+   "version": "151.0",
+   "iso": "2027-03-15T04:30:00Z",
+   "hour12False": "00",
+   "hourCycleH23": "00",
+   "both": "00",
+   "expected": null
+  },
+  {
+   "engine": "firefox",
+   "version": "151.0",
+   "iso": "2028-03-01T05:30:00Z",
+   "hour12False": "00",
+   "hourCycleH23": "00",
+   "both": "00",
+   "expected": null
+  }
+ ]
+}

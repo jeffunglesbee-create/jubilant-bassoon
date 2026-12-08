@@ -1,0 +1,2223 @@
+{
+ "verified": "2026-12-08",
+ "method": "loopback pages, driven by Playwright",
+ "coverage": "coverage: 69 loopback runs (23 cases x 3 engines: webkit, chromium, firefox); engines read 3 of 3 (webkit, chromium, firefox); startViewTransition present in 3 of those (webkit, chromium, firefox); engines that did not launch 0; controls fired 33 of 33",
+ "valid": true,
+ "versions": {
+  "webkit": "26.5",
+  "chromium": "149.0.7827.55",
+  "firefox": "151.0"
+ },
+ "controls": [
+  {
+   "engine": "webkit",
+   "id": "C0 every case reached its done marker (23 cases)",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C0 every case reached its done marker (23 cases)",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C0 every case reached its done marker (23 cases)",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C1 quiet page: the page and Playwright see nothing",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C2 uncaught throw: the page sees an `error` event",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C3 unhandled rejection: the page sees an `unhandledrejection` event",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C4 attribution: a stand-in T1 whose `ready` rejects is named T1.ready",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C5 one transition: three promises fulfil, nothing uncaught, one callback ran",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C6 two transitions 1500 ms apart: T1 finished before the second call, six promises fulfil, nothing uncaught, two callbacks ran",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C7 both update callbacks ran in every two-call case (17 cases)",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C8 gap0, a handler on every promise: no `unhandledrejection`",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C8 gap200, a handler on every promise: no `unhandledrejection`",
+   "ok": true
+  },
+  {
+   "engine": "webkit",
+   "id": "C8 busy, a handler on every promise: no `unhandledrejection`",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C1 quiet page: the page and Playwright see nothing",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C2 uncaught throw: the page sees an `error` event",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C3 unhandled rejection: the page sees an `unhandledrejection` event",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C4 attribution: a stand-in T1 whose `ready` rejects is named T1.ready",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C5 one transition: three promises fulfil, nothing uncaught, one callback ran",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C6 two transitions 1500 ms apart: T1 finished before the second call, six promises fulfil, nothing uncaught, two callbacks ran",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C7 both update callbacks ran in every two-call case (17 cases)",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C8 gap0, a handler on every promise: no `unhandledrejection`",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C8 gap200, a handler on every promise: no `unhandledrejection`",
+   "ok": true
+  },
+  {
+   "engine": "chromium",
+   "id": "C8 busy, a handler on every promise: no `unhandledrejection`",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C1 quiet page: the page and Playwright see nothing",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C2 uncaught throw: the page sees an `error` event",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C3 unhandled rejection: the page sees an `unhandledrejection` event",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C4 attribution: a stand-in T1 whose `ready` rejects is named T1.ready",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C5 one transition: three promises fulfil, nothing uncaught, one callback ran",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C6 two transitions 1500 ms apart: T1 finished before the second call, six promises fulfil, nothing uncaught, two callbacks ran",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C7 both update callbacks ran in every two-call case (17 cases)",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C8 gap0, a handler on every promise: no `unhandledrejection`",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C8 gap200, a handler on every promise: no `unhandledrejection`",
+   "ok": true
+  },
+  {
+   "engine": "firefox",
+   "id": "C8 busy, a handler on every promise: no `unhandledrejection`",
+   "ok": true
+  }
+ ],
+ "expectations": [
+  {
+   "id": "E3",
+   "text": "in at least one engine T1.ready rejects with AbortError at gap0 and gap200 and T2 fulfils",
+   "ok": false,
+   "detail": "engines that do: none"
+  },
+  {
+   "id": "E4",
+   "text": "WebKit, dropped: the event reads \"Old view transition aborted by new view transition.\" and names T1.ready, at gap0 and gap200",
+   "ok": false,
+   "detail": "events at gap0 and gap200: 1 and 0"
+  },
+  {
+   "id": "E5",
+   "text": "Chromium, dropped: `unhandledrejection` never fires at gap0 or gap200",
+   "ok": false,
+   "detail": "events at gap0 and gap200: 1 and 0"
+  },
+  {
+   "id": "E6",
+   "text": "where a dropped row fires, a handler on ONLY the promise the events name leaves none",
+   "ok": true,
+   "detail": "webkit: names T1.ready, one handler suffices; chromium: names T1.ready, one handler suffices; firefox: names T1.ready, one handler suffices"
+  },
+  {
+   "id": "E7",
+   "text": "busy, dropped: every engine fires and every event names T1.ready; a handler on only `ready` leaves none",
+   "ok": false,
+   "detail": "webkit: 0 event(s), all name T1.ready, 0 left with a handler on only ready; chromium: 0 event(s), all name T1.ready, 0 left with a handler on only ready; firefox: 0 event(s), all name T1.ready, 0 left with a handler on only ready"
+  }
+ ],
+ "failedToRun": [],
+ "rows": {
+  "webkit": {
+   "quiet": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": []
+    }
+   },
+   "control-uncaught-throw": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Error",
+      "message": "control-uncaught-throw"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": [
+      {
+       "kind": "error",
+       "message": "Error: control-uncaught-throw"
+      }
+     ]
+    }
+   },
+   "control-unhandled-rejection": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Unhandled Promise Rejection",
+      "message": "Error: control-unhandled-rejection"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "Error",
+       "message": "control-unhandled-rejection",
+       "promise": null
+      }
+     ]
+    }
+   },
+   "control-attribution": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Unhandled Promise Rejection",
+      "message": "Error: control-attribution"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "Error",
+       "message": "control-attribution",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "single:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0
+     },
+     "callbacks": 1,
+     "uncaught": []
+    }
+   },
+   "single:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 27
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 27
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 288
+      }
+     },
+     "callAt": {
+      "T1": 0
+     },
+     "callbacks": 1,
+     "uncaught": []
+    }
+   },
+   "gap0:dropped": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Unhandled Promise Rejection",
+      "message": "AbortError: Old view transition aborted by new view transition."
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "AbortError",
+       "message": "Old view transition aborted by new view transition.",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "gap0:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "rejected",
+       "name": "AbortError",
+       "message": "Old view transition aborted by new view transition.",
+       "atMs": 2
+      },
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 5
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 5
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 9
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 9
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 269
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 2
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap0:ready": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "rejected",
+       "name": "AbortError",
+       "message": "Old view transition aborted by new view transition.",
+       "atMs": 0
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 10
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap0:finished": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Unhandled Promise Rejection",
+      "message": "AbortError: Old view transition aborted by new view transition."
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 8
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 261
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "AbortError",
+       "message": "Old view transition aborted by new view transition.",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "gap0:updateCallbackDone": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Unhandled Promise Rejection",
+      "message": "AbortError: Old view transition aborted by new view transition."
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 7
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 14
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "AbortError",
+       "message": "Old view transition aborted by new view transition.",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "gap200:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0,
+      "T2": 201
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 9
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 9
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 202
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 219
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 219
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 497
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 202
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:ready": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 15
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 216
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 201
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:finished": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 201
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 467
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 201
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:updateCallbackDone": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 6
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 210
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 200
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0,
+      "T2": 372
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 308
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 308
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 365
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 380
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 380
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 659
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 365
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:ready": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 324
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 389
+      }
+     },
+     "callAt": {
+      "T1": 1,
+      "T2": 381
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:finished": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 380
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 664
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 379
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:updateCallbackDone": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 307
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 382
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 364
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap1500:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0,
+      "T2": 1500
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap1500:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 6
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 6
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 275
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 1513
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 1513
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 1790
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 1500
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   }
+  },
+  "chromium": {
+   "quiet": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": []
+    }
+   },
+   "control-uncaught-throw": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Error",
+      "message": "control-uncaught-throw"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": [
+      {
+       "kind": "error",
+       "message": "Uncaught Error: control-uncaught-throw"
+      }
+     ]
+    }
+   },
+   "control-unhandled-rejection": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Error",
+      "message": "control-unhandled-rejection"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "Error",
+       "message": "control-unhandled-rejection",
+       "promise": null
+      }
+     ]
+    }
+   },
+   "control-attribution": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Error",
+      "message": "control-attribution"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "Error",
+       "message": "control-attribution",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "single:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0
+     },
+     "callbacks": 1,
+     "uncaught": []
+    }
+   },
+   "single:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 7
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 7
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 284
+      }
+     },
+     "callAt": {
+      "T1": 0
+     },
+     "callbacks": 1,
+     "uncaught": []
+    }
+   },
+   "gap0:dropped": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "AbortError",
+      "message": "Transition was skipped"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "AbortError",
+       "message": "Transition was skipped",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "gap0:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "rejected",
+       "name": "AbortError",
+       "message": "Transition was skipped",
+       "atMs": 0
+      },
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 2
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 2
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 30
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 30
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 303
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap0:ready": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "rejected",
+       "name": "AbortError",
+       "message": "Transition was skipped",
+       "atMs": 0
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 19
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap0:finished": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "AbortError",
+      "message": "Transition was skipped"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 4
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 294
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "AbortError",
+       "message": "Transition was skipped",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "gap0:updateCallbackDone": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "AbortError",
+      "message": "Transition was skipped"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 1
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 19
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "AbortError",
+       "message": "Transition was skipped",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "gap200:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0,
+      "T2": 200
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 20
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 20
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 200
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 211
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 211
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 493
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 200
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:ready": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 20
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 212
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 200
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:finished": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 201
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 479
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 200
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:updateCallbackDone": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 17
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 208
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 200
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0,
+      "T2": 319
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 320
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 320
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 321
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 330
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 330
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 612
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 321
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:ready": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 319
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 332
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 319
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:finished": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 321
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 612
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 321
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:updateCallbackDone": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 319
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 330
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 319
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap1500:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0,
+      "T2": 1500
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap1500:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 18
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 18
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 279
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 1514
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 1514
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 1796
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 1500
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   }
+  },
+  "firefox": {
+   "quiet": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": []
+    }
+   },
+   "control-uncaught-throw": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Error",
+      "message": "control-uncaught-throw"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": [
+      {
+       "kind": "error",
+       "message": "Error: control-uncaught-throw"
+      }
+     ]
+    }
+   },
+   "control-unhandled-rejection": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Error",
+      "message": "control-unhandled-rejection"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "Error",
+       "message": "control-unhandled-rejection",
+       "promise": null
+      }
+     ]
+    }
+   },
+   "control-attribution": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "Error",
+      "message": "control-attribution"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {},
+     "callbacks": 0,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "Error",
+       "message": "control-attribution",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "single:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 1
+     },
+     "callbacks": 1,
+     "uncaught": []
+    }
+   },
+   "single:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 11
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 11
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 289
+      }
+     },
+     "callAt": {
+      "T1": 1
+     },
+     "callbacks": 1,
+     "uncaught": []
+    }
+   },
+   "gap0:dropped": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "AbortError",
+      "message": "Skipped ViewTransition due to another transition starting"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 4,
+      "T2": 4
+     },
+     "callbacks": 2,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "AbortError",
+       "message": "Skipped ViewTransition due to another transition starting",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "gap0:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "rejected",
+       "name": "AbortError",
+       "message": "Skipped ViewTransition due to another transition starting",
+       "atMs": 1
+      },
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 4
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 4
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 9
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 9
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 284
+      }
+     },
+     "callAt": {
+      "T1": 1,
+      "T2": 1
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap0:ready": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "rejected",
+       "name": "AbortError",
+       "message": "Skipped ViewTransition due to another transition starting",
+       "atMs": 1
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 12
+      }
+     },
+     "callAt": {
+      "T1": 1,
+      "T2": 1
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap0:finished": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "AbortError",
+      "message": "Skipped ViewTransition due to another transition starting"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 6
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 288
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "AbortError",
+       "message": "Skipped ViewTransition due to another transition starting",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "gap0:updateCallbackDone": {
+    "reached": true,
+    "pageerrors": [
+     {
+      "name": "AbortError",
+      "message": "Skipped ViewTransition due to another transition starting"
+     }
+    ],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 7
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 13
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 0
+     },
+     "callbacks": 2,
+     "uncaught": [
+      {
+       "kind": "unhandledrejection",
+       "name": "AbortError",
+       "message": "Skipped ViewTransition due to another transition starting",
+       "promise": "T1.ready"
+      }
+     ]
+    }
+   },
+   "gap200:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 1,
+      "T2": 202
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 10
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 10
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 202
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 206
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 206
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 490
+      }
+     },
+     "callAt": {
+      "T1": 1,
+      "T2": 202
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:ready": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 10
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 205
+      }
+     },
+     "callAt": {
+      "T1": 1,
+      "T2": 201
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:finished": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 201
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 493
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 201
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap200:updateCallbackDone": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 10
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 204
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 200
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 0,
+      "T2": 325
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 309
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 309
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 326
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 327
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 327
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 598
+      }
+     },
+     "callAt": {
+      "T1": 1,
+      "T2": 326
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:ready": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 315
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 332
+      }
+     },
+     "callAt": {
+      "T1": 1,
+      "T2": 330
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:finished": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 331
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 615
+      }
+     },
+     "callAt": {
+      "T1": 2,
+      "T2": 330
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "busy:updateCallbackDone": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 308
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 324
+      }
+     },
+     "callAt": {
+      "T1": 0,
+      "T2": 323
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap1500:dropped": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {},
+     "callAt": {
+      "T1": 3,
+      "T2": 1638
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   },
+   "gap1500:all": {
+    "reached": true,
+    "pageerrors": [],
+    "consoles": [],
+    "inPage": {
+     "features": {
+      "startViewTransition": "function",
+      "visibility": "visible"
+     },
+     "states": {
+      "T1.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 15
+      },
+      "T1.ready": {
+       "state": "fulfilled",
+       "atMs": 15
+      },
+      "T1.finished": {
+       "state": "fulfilled",
+       "atMs": 296
+      },
+      "T2.updateCallbackDone": {
+       "state": "fulfilled",
+       "atMs": 1663
+      },
+      "T2.ready": {
+       "state": "fulfilled",
+       "atMs": 1663
+      },
+      "T2.finished": {
+       "state": "fulfilled",
+       "atMs": 1946
+      }
+     },
+     "callAt": {
+      "T1": 2,
+      "T2": 1646
+     },
+     "callbacks": 2,
+     "uncaught": []
+    }
+   }
+  }
+ }
+}

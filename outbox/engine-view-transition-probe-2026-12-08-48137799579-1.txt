@@ -1,0 +1,95 @@
+engines: webkit 26.5, chromium 149.0.7827.55, firefox 151.0  (playwright 1.61.1)
+
+CONTROLS (each must fire, or the run is INVALID):
+  fired         [webkit] C0 every case reached its done marker (23 cases)
+  fired         [chromium] C0 every case reached its done marker (23 cases)
+  fired         [firefox] C0 every case reached its done marker (23 cases)
+  fired         [webkit] C1 quiet page: the page and Playwright see nothing
+  fired         [webkit] C2 uncaught throw: the page sees an `error` event
+  fired         [webkit] C3 unhandled rejection: the page sees an `unhandledrejection` event
+  fired         [webkit] C4 attribution: a stand-in T1 whose `ready` rejects is named T1.ready
+  fired         [webkit] C5 one transition: three promises fulfil, nothing uncaught, one callback ran
+  fired         [webkit] C6 two transitions 1500 ms apart: T1 finished before the second call, six promises fulfil, nothing uncaught, two callbacks ran
+  fired         [webkit] C7 both update callbacks ran in every two-call case (17 cases)
+  fired         [webkit] C8 gap0, a handler on every promise: no `unhandledrejection`
+  fired         [webkit] C8 gap200, a handler on every promise: no `unhandledrejection`
+  fired         [webkit] C8 busy, a handler on every promise: no `unhandledrejection`
+  fired         [chromium] C1 quiet page: the page and Playwright see nothing
+  fired         [chromium] C2 uncaught throw: the page sees an `error` event
+  fired         [chromium] C3 unhandled rejection: the page sees an `unhandledrejection` event
+  fired         [chromium] C4 attribution: a stand-in T1 whose `ready` rejects is named T1.ready
+  fired         [chromium] C5 one transition: three promises fulfil, nothing uncaught, one callback ran
+  fired         [chromium] C6 two transitions 1500 ms apart: T1 finished before the second call, six promises fulfil, nothing uncaught, two callbacks ran
+  fired         [chromium] C7 both update callbacks ran in every two-call case (17 cases)
+  fired         [chromium] C8 gap0, a handler on every promise: no `unhandledrejection`
+  fired         [chromium] C8 gap200, a handler on every promise: no `unhandledrejection`
+  fired         [chromium] C8 busy, a handler on every promise: no `unhandledrejection`
+  fired         [firefox] C1 quiet page: the page and Playwright see nothing
+  fired         [firefox] C2 uncaught throw: the page sees an `error` event
+  fired         [firefox] C3 unhandled rejection: the page sees an `unhandledrejection` event
+  fired         [firefox] C4 attribution: a stand-in T1 whose `ready` rejects is named T1.ready
+  fired         [firefox] C5 one transition: three promises fulfil, nothing uncaught, one callback ran
+  fired         [firefox] C6 two transitions 1500 ms apart: T1 finished before the second call, six promises fulfil, nothing uncaught, two callbacks ran
+  fired         [firefox] C7 both update callbacks ran in every two-call case (17 cases)
+  fired         [firefox] C8 gap0, a handler on every promise: no `unhandledrejection`
+  fired         [firefox] C8 gap200, a handler on every promise: no `unhandledrejection`
+  fired         [firefox] C8 busy, a handler on every promise: no `unhandledrejection`
+
+ROWS (what each page saw; `names` is the transition promise the event came from, by identity; only engines whose every control fired are printed):
+  [webkit] (visibility visible)
+    single:dropped   unhandledrejection x0; pageerror x0
+    single:all       calls at {"T1":0}; T1.ready fulfilled @27ms; T1.finished fulfilled @288ms; T1.updateCallbackDone fulfilled @27ms
+    gap0:dropped   unhandledrejection x1 [AbortError | Old view transition aborted by new view transition. | names T1.ready]; pageerror x1
+    gap0:all       calls at {"T1":0,"T2":2}; T1.ready rejected AbortError "Old view transition aborted by new view transition." @2ms; T1.finished fulfilled @5ms; T1.updateCallbackDone fulfilled @5ms; T2.ready fulfilled @9ms; T2.finished fulfilled @269ms; T2.updateCallbackDone fulfilled @9ms
+    gap0:only-X   unhandledrejection with a handler on only ready 0, finished 1, updateCallbackDone 1
+    gap200:dropped   unhandledrejection x0; pageerror x0
+    gap200:all       calls at {"T1":0,"T2":202}; T1.ready fulfilled @9ms; T1.finished fulfilled @202ms; T1.updateCallbackDone fulfilled @9ms; T2.ready fulfilled @219ms; T2.finished fulfilled @497ms; T2.updateCallbackDone fulfilled @219ms
+    gap200:only-X   unhandledrejection with a handler on only ready 0, finished 0, updateCallbackDone 0
+    busy:dropped   unhandledrejection x0; pageerror x0
+    busy:all       calls at {"T1":0,"T2":365}; T1.ready fulfilled @308ms; T1.finished fulfilled @365ms; T1.updateCallbackDone fulfilled @308ms; T2.ready fulfilled @380ms; T2.finished fulfilled @659ms; T2.updateCallbackDone fulfilled @380ms
+    busy:only-X   unhandledrejection with a handler on only ready 0, finished 0, updateCallbackDone 0
+    gap1500:dropped   unhandledrejection x0; pageerror x0
+    gap1500:all       calls at {"T1":0,"T2":1500}; T1.ready fulfilled @6ms; T1.finished fulfilled @275ms; T1.updateCallbackDone fulfilled @6ms; T2.ready fulfilled @1513ms; T2.finished fulfilled @1790ms; T2.updateCallbackDone fulfilled @1513ms
+  [chromium] (visibility visible)
+    single:dropped   unhandledrejection x0; pageerror x0
+    single:all       calls at {"T1":0}; T1.ready fulfilled @7ms; T1.finished fulfilled @284ms; T1.updateCallbackDone fulfilled @7ms
+    gap0:dropped   unhandledrejection x1 [AbortError | Transition was skipped | names T1.ready]; pageerror x1
+    gap0:all       calls at {"T1":0,"T2":0}; T1.ready rejected AbortError "Transition was skipped" @0ms; T1.finished fulfilled @2ms; T1.updateCallbackDone fulfilled @2ms; T2.ready fulfilled @30ms; T2.finished fulfilled @303ms; T2.updateCallbackDone fulfilled @30ms
+    gap0:only-X   unhandledrejection with a handler on only ready 0, finished 1, updateCallbackDone 1
+    gap200:dropped   unhandledrejection x0; pageerror x0
+    gap200:all       calls at {"T1":0,"T2":200}; T1.ready fulfilled @20ms; T1.finished fulfilled @200ms; T1.updateCallbackDone fulfilled @20ms; T2.ready fulfilled @211ms; T2.finished fulfilled @493ms; T2.updateCallbackDone fulfilled @211ms
+    gap200:only-X   unhandledrejection with a handler on only ready 0, finished 0, updateCallbackDone 0
+    busy:dropped   unhandledrejection x0; pageerror x0
+    busy:all       calls at {"T1":0,"T2":321}; T1.ready fulfilled @320ms; T1.finished fulfilled @321ms; T1.updateCallbackDone fulfilled @320ms; T2.ready fulfilled @330ms; T2.finished fulfilled @612ms; T2.updateCallbackDone fulfilled @330ms
+    busy:only-X   unhandledrejection with a handler on only ready 0, finished 0, updateCallbackDone 0
+    gap1500:dropped   unhandledrejection x0; pageerror x0
+    gap1500:all       calls at {"T1":0,"T2":1500}; T1.ready fulfilled @18ms; T1.finished fulfilled @279ms; T1.updateCallbackDone fulfilled @18ms; T2.ready fulfilled @1514ms; T2.finished fulfilled @1796ms; T2.updateCallbackDone fulfilled @1514ms
+  [firefox] (visibility visible)
+    single:dropped   unhandledrejection x0; pageerror x0
+    single:all       calls at {"T1":1}; T1.ready fulfilled @11ms; T1.finished fulfilled @289ms; T1.updateCallbackDone fulfilled @11ms
+    gap0:dropped   unhandledrejection x1 [AbortError | Skipped ViewTransition due to another transition starting | names T1.ready]; pageerror x1
+    gap0:all       calls at {"T1":1,"T2":1}; T1.ready rejected AbortError "Skipped ViewTransition due to another transition starting" @1ms; T1.finished fulfilled @4ms; T1.updateCallbackDone fulfilled @4ms; T2.ready fulfilled @9ms; T2.finished fulfilled @284ms; T2.updateCallbackDone fulfilled @9ms
+    gap0:only-X   unhandledrejection with a handler on only ready 0, finished 1, updateCallbackDone 1
+    gap200:dropped   unhandledrejection x0; pageerror x0
+    gap200:all       calls at {"T1":1,"T2":202}; T1.ready fulfilled @10ms; T1.finished fulfilled @202ms; T1.updateCallbackDone fulfilled @10ms; T2.ready fulfilled @206ms; T2.finished fulfilled @490ms; T2.updateCallbackDone fulfilled @206ms
+    gap200:only-X   unhandledrejection with a handler on only ready 0, finished 0, updateCallbackDone 0
+    busy:dropped   unhandledrejection x0; pageerror x0
+    busy:all       calls at {"T1":1,"T2":326}; T1.ready fulfilled @309ms; T1.finished fulfilled @326ms; T1.updateCallbackDone fulfilled @309ms; T2.ready fulfilled @327ms; T2.finished fulfilled @598ms; T2.updateCallbackDone fulfilled @327ms
+    busy:only-X   unhandledrejection with a handler on only ready 0, finished 0, updateCallbackDone 0
+    gap1500:dropped   unhandledrejection x0; pageerror x0
+    gap1500:all       calls at {"T1":2,"T2":1646}; T1.ready fulfilled @15ms; T1.finished fulfilled @296ms; T1.updateCallbackDone fulfilled @15ms; T2.ready fulfilled @1663ms; T2.finished fulfilled @1946ms; T2.updateCallbackDone fulfilled @1663ms
+
+EXPECTATIONS (declared 2026-12-08 before the first run; a difference is a finding, not a failure):
+  DIFFERS       E3 in at least one engine T1.ready rejects with AbortError at gap0 and gap200 and T2 fulfils
+                  engines that do: none
+  DIFFERS       E4 WebKit, dropped: the event reads "Old view transition aborted by new view transition." and names T1.ready, at gap0 and gap200
+                  events at gap0 and gap200: 1 and 0
+  DIFFERS       E5 Chromium, dropped: `unhandledrejection` never fires at gap0 or gap200
+                  events at gap0 and gap200: 1 and 0
+  as declared   E6 where a dropped row fires, a handler on ONLY the promise the events name leaves none
+                  webkit: names T1.ready, one handler suffices; chromium: names T1.ready, one handler suffices; firefox: names T1.ready, one handler suffices
+  DIFFERS       E7 busy, dropped: every engine fires and every event names T1.ready; a handler on only `ready` leaves none
+                  webkit: 0 event(s), all name T1.ready, 0 left with a handler on only ready; chromium: 0 event(s), all name T1.ready, 0 left with a handler on only ready; firefox: 0 event(s), all name T1.ready, 0 left with a handler on only ready
+
+coverage: 69 loopback runs (23 cases x 3 engines: webkit, chromium, firefox); engines read 3 of 3 (webkit, chromium, firefox); startViewTransition present in 3 of those (webkit, chromium, firefox); engines that did not launch 0; controls fired 33 of 33
+VALID: every control fired in every engine
