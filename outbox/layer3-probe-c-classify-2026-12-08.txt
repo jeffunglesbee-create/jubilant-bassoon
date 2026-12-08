@@ -1,0 +1,10 @@
+# command: node outbox/layer3-probe-c-classify-2026-12-08.mjs field_browser.test.js outbox/layer3-attribution-probe-2026-12-06-47712706148-1.json
+# field_browser.test.js last changed at: 779a2fd4a 2026-12-08
+# artifact: Layer Suites Probe run 47712706148 (workflow_dispatch, head cc1aab8b7, created 2026-12-06T22:52:13Z, success)
+input: field_browser.test.js judged against outbox/layer3-attribution-probe-2026-12-06-47712706148-1.json
+coverage: 9 loads judged (9 of 9 in the artifact); 297 responses with status >= 400; 294 accounted for by 6 of the table's 7 entries; 3 not accounted for
+entries that accounted for at least one response: user-state-not-initialized x12; fifa-rankings-team-not-found x180; archive-upsets-no-route x6; drama-backfill-non-soccer-404 x81; drama-backfill-non-numeric-id-400 x9; mls-stats-v1-matches-not-found x6
+entries that accounted for none: github-allowance-spent
+not accounted for, by variant, status and route: [["f02 429 live-golf-data.p.rapidapi.com/schedule",3]]
+mutant (fifa-rankings-team-not-found status 404 -> 403): accounted 294 -> 114; not accounted 3 -> 183; expected rise 180, measured rise 180: CAUGHT
+# exit code: 0
