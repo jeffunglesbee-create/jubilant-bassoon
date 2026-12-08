@@ -284,6 +284,28 @@ async function awaitStreamCarrier(page, id, maxMs = STREAM_CARRIER_WAIT_MS) {
   console.log(`${id}: waited ${Date.now() - t0} ms (cap ${maxMs} ms) for a card given a broadcast bundle: ${found ? 'one is on the page' : 'none appeared'}`);
 }
 
+// P3-02 and L2-03 read the venue lines at the first card + 3000 ms, and the one card the page draws a venue line on is drawn after that: the Golf card, the same card awaitStreamCarrier waits for (fetchSchedule sets the
+// data-ready sentinel and THEN arms the 4000 ms timer whose callback calls loadPGASlate). Measured 2026-12-08, the evening the page drew 12 cards at its first render and 13 after the Golf card: the timing probe
+// (outbox/card-data-timing-2026-12-08T0142Z-47964631214-1.json) read 12 cards, 7 drama lines and no venue line at the first card + 3000 ms in 5 of 5 loads, and the Golf card (data-streams 3, the only card with a
+// venue line) arrived 270 to 1527 ms after that moment; in the mutation engine's run 47964627537 the unmutated control passed both tests and the 28 mutant runs, the no-op N0 among them, skipped both ("no
+// .venue-line on any card today: that is data, not layout"), so five venue mutants (V4, V5, V6, V12, V13) could not be judged. A read before the card concludes "none" on a page that draws one a moment later. So both tests
+// first wait, at most VENUE_LINE_WAIT_MS, for a .venue-line to EXIST, not to be shown: whether a line is shown at this viewport is what the test judges, and a line that exists and is hidden must fail, not skip. They print
+// how long they waited and whether one appeared (Rule 91). A page that never draws one still skips, after the cap, and a wait that ran out is not proof of absence (the page offers no signal that the Golf slate has
+// finished loading). Only a wait that ran out means "none appeared": any other error (a closed page, a function that does not run) is a failure of the test. The four drama-line tests do not wait: that engine run judged them (V7 to V11 as declared) and the
+// probe read 7 drama lines at that moment. S09 runs this against real pages and stubbed errors; S10 reads the wiring.
+const VENUE_LINE_WAIT_MS = 15000;
+async function awaitVenueLine(page, id, capMs = VENUE_LINE_WAIT_MS) {
+  const began = Date.now();
+  let appeared = true;
+  try {
+    await page.waitForFunction(() => document.querySelector('.venue-line') !== null, undefined, { timeout: capMs });
+  } catch (err) {
+    if (err && err.name !== 'TimeoutError') throw err;
+    appeared = false;
+  }
+  console.log(`${id}: waited ${Date.now() - began} ms (cap ${capMs} ms) for a .venue-line: ${appeared ? 'one is on the page' : 'none appeared'}`);
+}
+
 // window._fieldErrors is created by the first captureFieldError() call, so undefined means none was captured: [] is the answer there, not a stand-in for a missing one.
 async function fieldErrorsOf(page) {
   const list = await page.evaluate(() => window._fieldErrors);
@@ -799,6 +821,7 @@ test.describe('Viewport contracts on live data', () => {
     await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
     if (!(await cardsRendered(page))) { test.skip(true, 'No game cards — off-season or load failure'); return; }
     await awaitReady(page, 3000); // sentinel + 3s: ESPN state patches the drama line in
+    if (selector === '.venue-line') await awaitVenueLine(page, test.info().title.split(' ')[0]); // the Golf card's venue line is drawn after this read (awaitVenueLine)
     const reading = await linesAt(page, selector);
     const j = judgeLines(selector, reading);
     // Said only when the featured card's line was left out of the count (Rule 91: a reading that leaves something out says so where it is read). A skip's reason is otherwise not printed (Task 12).
@@ -1213,5 +1236,91 @@ test.describe('Viewport line reading (no network)', () => {
     }
     console.log(`S08: ${PAGES.length} designed pages read through linesAt and judged, ${READINGS.length} designed readings judged and printed, the page's own rule checked first: ${wrong.length === 0 ? 'all as designed' : `${wrong.length} not as designed`}`);
     expect(wrong, 'readings and verdicts that were not as designed:').toEqual([]);
+  });
+});
+
+// =====================================================================================================================================
+// SELF-CHECK OF THE VENUE LINE WAIT (no network)
+// P3-02 and L2-03 wait for a .venue-line to exist before they conclude there is none (awaitVenueLine, called from expectLineShown). S09 runs the wait against real pages (setContent, no network) with a short cap and
+// against stubbed errors for the two branches no real page can be made to take; S10 reads this file's own source for the wiring, because the lines that call it need the live page. Each rule is broken on purpose in
+// outbox/venue-line-wait-mutation-2026-12-08.mjs (Rule 90). Rows Q01 to Q07 are S09's, X01 to X06 are S10's: a failing test names the rows that were not as designed.
+// =====================================================================================================================================
+test.describe('Venue line wait (no network)', () => {
+  test('S09 — awaitVenueLine ends at a .venue-line that exists, shown or not, waits for one that arrives late, gives up at its cap without failing, prints what it did, and lets any other error through', async ({ page }) => {
+    const printed = [];
+    const realLog = console.log;
+    console.log = (...args) => { printed.push(args.join(' ')); };
+    const rows = [];
+    let hiddenReading;
+    let afterTimeout;
+    let afterOther;
+    try {
+      const venue = (style) => `<div class="venue-line"${style ? ` style="${style}"` : ''}>Rogers Arena</div>`;
+      const drama = '<div class="card-drama-line">Q3 tight game</div>';
+      const arrives = (html, ms) => `<script>setTimeout(() => { document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(html)}); }, ${ms});</script>`;
+      const run = async (label, html, maxMs) => {
+        await page.setContent(html);
+        const before = printed.length;
+        let threw = null;
+        try { await awaitVenueLine(page, 'S09', maxMs); } catch (e) { threw = e && e.message; } // a wait that throws is a row not as designed, not a crashed test that names no row
+        const line = printed.slice(before).join('\n');
+        const m = line.match(/^S09: waited (\d+) ms \(cap (\d+) ms\) for a \.venue-line: (one is on the page|none appeared)$/);
+        rows.push({ label, line, threw, waited: m ? Number(m[1]) : null, cap: m ? Number(m[2]) : null, said: m ? m[3] : null });
+      };
+      await run('Q01 a venue line is already there', `<div class="game-card">${venue()}</div>`, 3000);
+      await run('Q02 a venue line arrives after 400 ms', `<div class="game-card"></div>${arrives(venue(), 400)}`, 3000);
+      await run('Q03 no venue line at all', '<div class="game-card"></div>', 600);
+      await run('Q04 a drama line arrives and no venue line', `<div class="game-card"></div>${arrives(drama, 200)}`, 600);
+      await run('Q05 a venue line that is there and hidden', `<div class="game-card">${venue('display:none')}</div>`, 3000);
+      hiddenReading = await linesAt(page, '.venue-line'); // the page of Q05 is still set: the wait must not have turned a hidden line into an absent one
+      const stubbed = async (err) => { try { await awaitVenueLine({ waitForFunction: async () => { throw err; } }, 'S09', 50); return 'returned'; } catch (e) { return e; } };
+      afterTimeout = await stubbed(Object.assign(new Error('Timeout 50ms exceeded.'), { name: 'TimeoutError' }));
+      afterOther = await stubbed(new Error('Target page, context or browser has been closed'));
+    } finally { console.log = realLog; }
+    const [there, late, nothing, dramaOnly, hidden] = rows;
+    const wrong = [];
+    for (const r of rows) if (r.said === null) wrong.push(`${r.label}: the printed line is not the designed one: ${JSON.stringify(r.line)}${r.threw ? ` (the wait threw: ${r.threw})` : ''}`);
+    if (wrong.length === 0) {
+      if (there.said !== 'one is on the page' || there.cap !== 3000 || there.waited >= 1500) wrong.push(`${there.label}: ${JSON.stringify(there.line)} (wanted: one is on the page, cap 3000, no wait to speak of)`);
+      if (late.said !== 'one is on the page' || late.cap !== 3000 || late.waited < 150 || late.waited >= 2500) wrong.push(`${late.label}: ${JSON.stringify(late.line)} (wanted: one is on the page, cap 3000, waited from 150 ms to under 2500 ms for an arrival at 400 ms)`);
+      for (const r of [nothing, dramaOnly]) {
+        if (r.said !== 'none appeared' || r.cap !== 600 || r.waited < 500 || r.waited >= 2500) wrong.push(`${r.label}: ${JSON.stringify(r.line)} (wanted: none appeared, cap 600, waited the cap: from 500 ms to under 2500 ms)`);
+      }
+      if (hidden.said !== 'one is on the page' || hidden.cap !== 3000 || hidden.waited >= 1500) wrong.push(`${hidden.label}: ${JSON.stringify(hidden.line)} (wanted: one is on the page at once, because the wait is for a line to exist and showing it is the judge's business)`);
+    }
+    const judged = hiddenReading ? judgeLines('.venue-line', hiddenReading) : null;
+    if (!judged || judged.verdict !== 'fail' || hiddenReading.total !== 1 || hiddenReading.shown !== 0) wrong.push(`Q05 the hidden line must still be judged a fail, not a skip: read ${JSON.stringify(hiddenReading)}, judged ${judged && judged.verdict}`);
+    if (afterTimeout !== 'returned') wrong.push(`Q06 a wait that ran out did not return: ${afterTimeout && afterTimeout.message}`);
+    if (!(afterOther instanceof Error) || !afterOther.message.includes('closed')) wrong.push(`Q07 any other error must reach the caller, and ${afterOther instanceof Error ? afterOther.message : afterOther} did`);
+    console.log(`S09: ${rows.length} pages and 2 stubbed errors waited on (already there ${there.waited} ms, arriving at 400 ms ${late.waited} ms, none of 2 pages ${nothing.waited} and ${dramaOnly.waited} ms of a 600 ms cap, a hidden line ${hidden.waited} ms; a timeout returned, another error thrown), ${wrong.length === 0 ? 'each as designed' : wrong.length + ' not as designed'}`);
+    expect(wrong, 'waits that did not behave as designed:').toEqual([]);
+  });
+
+  test('S10 — expectLineShown waits for a venue line after data-ready and before it reads, for .venue-line only, under the test\'s own id and the default cap; P3-02 and L2-03 are the tests that ask for one, and nothing else calls the wait', () => {
+    const src = fs.readFileSync(__filename, 'utf8');
+    const from = src.indexOf('async function expectLineShown(page, selector) {');
+    const to = src.indexOf('\n  async function expectTier(', from);
+    expect(from, 'expectLineShown is in this file').toBeGreaterThanOrEqual(0);
+    expect(to, 'and expectTier follows it').toBeGreaterThan(from);
+    const body = src.slice(from, to);
+    const ready = body.indexOf('await awaitReady(page, 3000);');
+    const call = body.search(/await awaitVenueLine\(/);
+    const read = body.indexOf('await linesAt(page, selector);');
+    const calls = [...body.matchAll(/awaitVenueLine\(/g)];
+    const beforeThisGroup = src.slice(0, src.indexOf("test.describe('Venue line wait (no network)'"));
+    const allCalls = [...beforeThisGroup.matchAll(/awaitVenueLine\(/g)].length - 1; // minus the function's own declaration
+    const callerLine = (id) => (src.split('\n').find((l) => l.startsWith(`    test('${id} — `)) || '');
+    const callers = [['P3-02', '.venue-line'], ['L2-03', '.venue-line'], ['P3-04', '.card-drama-line'], ['L1-02', '.card-drama-line'], ['L2-04', '.card-drama-line'], ['T2-03', '.card-drama-line']];
+    const wrong = [];
+    if (!(ready >= 0 && call > ready && read > call)) wrong.push(`X01 the wait is not between the data-ready buffer and the read (buffer at ${ready}, wait at ${call}, read at ${read})`);
+    if (!/if \(selector === '\.venue-line'\) await awaitVenueLine\(/.test(body)) wrong.push('X02 the wait is not guarded by selector === \'.venue-line\': the drama-line tests would wait, or the venue tests would not');
+    if (!/await awaitVenueLine\(page, test\.info\(\)\.title\.split\(' '\)\[0\]\);/.test(body)) wrong.push('X03 the wait is not given the test\'s own id and the default cap (a line that names another test, or a cap of its own)');
+    if (calls.length !== 1 || allCalls !== 1) wrong.push(`X04 awaitVenueLine is called ${calls.length} time(s) in expectLineShown and ${allCalls} time(s) before this group; the design is one, in expectLineShown`);
+    for (const [id, selector] of callers) {
+      if (!callerLine(id).includes(`await expectLineShown(page, '${selector}');`)) wrong.push(`X05 ${id} does not ask expectLineShown for ${selector}: ${JSON.stringify(callerLine(id))}`);
+    }
+    if (VENUE_LINE_WAIT_MS !== 15000 || !/async function awaitVenueLine\(page, id, capMs = VENUE_LINE_WAIT_MS\) \{/.test(src)) wrong.push(`X06 the default cap is not the constant, or the constant (${VENUE_LINE_WAIT_MS} ms) is not the stated 15000: the Task 12 evidence and the 60 s test timeout were checked against it`);
+    console.log(`S10: the venue line wait is ${wrong.length === 0 ? 'wired as designed' : 'not wired as designed'}: after data-ready, before the read, for .venue-line only, one call, ${callers.length} callers read, cap ${VENUE_LINE_WAIT_MS} ms`);
+    expect(wrong, 'wiring that was not as designed:').toEqual([]);
   });
 });

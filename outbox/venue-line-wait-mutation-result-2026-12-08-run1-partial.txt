@@ -1,0 +1,16 @@
+control   AS-DECLARED  2 tests ran (S09, S10); red: []
+H1        MISMATCH     the wait asks for a SHOWN line, not an existing one
+          declared: [Q05]
+          observed: [Q05, Q07]  (2 tests ran, red: [S09])
+H2        MISMATCH     any line ends the wait (venue or drama)
+          declared: [Q04]
+          observed: [Q04, Q07]  (2 tests ran, red: [S09])
+H3        MISMATCH     the selector typed wrong (.venue-linex)
+          declared: [Q01, Q02, Q05]
+          observed: [Q01, Q02, Q05, Q07]  (2 tests ran, red: [S09])
+H4        AS-DECLARED  any error is read as "none appeared" (the rethrow removed)
+          declared: [Q07]
+          observed: [Q07]  (2 tests ran, red: [S09])
+H5        MISMATCH     a wait that ran out still says one is on the page
+          declared: [Q03, Q04]
+          observed: [Q03, Q04, Q07]  (2 tests ran, red: [S09])

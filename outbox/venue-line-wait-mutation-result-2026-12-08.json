@@ -1,0 +1,512 @@
+{
+ "verified": "2026-12-08",
+ "method": "playwright over a mutated scratch copy of field_browser.test.js",
+ "coverage": "coverage: 29 of 29 runs (28 mutants, 1 control); anchors unique and applied: 28 of 28; 29 of 29 behaved exactly as declared; 25 of 25 non-equivalent mutants turned exactly their declared rows red; 3 equivalent survivors declared; each row shown red by at least one as-declared mutant: Q01 true, Q02 true, Q03 true, Q04 true, Q05 true, Q06 true, Q07 true, X01 true, X02 true, X03 true, X04 true, X05 true, X06 true",
+ "results": [
+  {
+   "id": "control",
+   "ok": true,
+   "ran": 2
+  },
+  {
+   "id": "H1",
+   "what": "the wait asks for a SHOWN line, not an existing one",
+   "applied": true,
+   "declared": [
+    "Q05"
+   ],
+   "observed": [
+    "Q05"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H2",
+   "what": "any line ends the wait (venue or drama)",
+   "applied": true,
+   "declared": [
+    "Q04"
+   ],
+   "observed": [
+    "Q04"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H3",
+   "what": "the selector typed wrong (.venue-linex)",
+   "applied": true,
+   "declared": [
+    "Q01",
+    "Q02",
+    "Q05"
+   ],
+   "observed": [
+    "Q01",
+    "Q02",
+    "Q05"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H4",
+   "what": "any error is read as \"none appeared\" (the rethrow removed)",
+   "applied": true,
+   "declared": [
+    "Q07"
+   ],
+   "observed": [
+    "Q07"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H5",
+   "what": "a wait that ran out still says one is on the page",
+   "applied": true,
+   "declared": [
+    "Q03",
+    "Q04"
+   ],
+   "observed": [
+    "Q03",
+    "Q04"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H6",
+   "what": "the printed time is the cap, not the time waited",
+   "applied": true,
+   "declared": [
+    "Q01",
+    "Q02",
+    "Q05"
+   ],
+   "observed": [
+    "Q01",
+    "Q02",
+    "Q05"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H7",
+   "what": "the clock starts after the wait",
+   "applied": true,
+   "declared": [
+    "Q02",
+    "Q03",
+    "Q04"
+   ],
+   "observed": [
+    "Q02",
+    "Q03",
+    "Q04"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H8",
+   "what": "the cap passed in is ignored (the constant is the timeout)",
+   "applied": true,
+   "declared": [
+    "Q03",
+    "Q04"
+   ],
+   "observed": [
+    "Q03",
+    "Q04"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H9",
+   "what": "the printed cap is the constant, not the one passed in",
+   "applied": true,
+   "declared": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05"
+   ],
+   "observed": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H10",
+   "what": "the printed verdict is inverted",
+   "applied": true,
+   "declared": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05"
+   ],
+   "observed": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q04",
+    "Q05"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "H11",
+   "what": "a timeout is thrown too (the rethrow made unconditional)",
+   "applied": true,
+   "declared": [
+    "Q03",
+    "Q04",
+    "Q06"
+   ],
+   "observed": [
+    "Q03",
+    "Q04",
+    "Q06"
+   ],
+   "red": [
+    "S09"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T1",
+   "what": "the call removed from expectLineShown",
+   "applied": true,
+   "declared": [
+    "X01",
+    "X02",
+    "X03",
+    "X04"
+   ],
+   "observed": [
+    "X01",
+    "X02",
+    "X03",
+    "X04"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T2",
+   "what": "the call moved before the data-ready buffer",
+   "applied": true,
+   "declared": [
+    "X01"
+   ],
+   "observed": [
+    "X01"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T3",
+   "what": "the call moved after the read",
+   "applied": true,
+   "declared": [
+    "X01"
+   ],
+   "observed": [
+    "X01"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T4",
+   "what": "the guard removed (every viewport test waits)",
+   "applied": true,
+   "declared": [
+    "X02"
+   ],
+   "observed": [
+    "X02"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T5",
+   "what": "the guard inverted (only the drama tests wait)",
+   "applied": true,
+   "declared": [
+    "X02"
+   ],
+   "observed": [
+    "X02"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T6",
+   "what": "the guard typed for the drama selector",
+   "applied": true,
+   "declared": [
+    "X02"
+   ],
+   "observed": [
+    "X02"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T7",
+   "what": "a cap of its own (0) passed in the call",
+   "applied": true,
+   "declared": [
+    "X03"
+   ],
+   "observed": [
+    "X03"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T8",
+   "what": "a fixed label in the call",
+   "applied": true,
+   "declared": [
+    "X03"
+   ],
+   "observed": [
+    "X03"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T9",
+   "what": "a second caller of the wait, in F14",
+   "applied": true,
+   "declared": [
+    "X04"
+   ],
+   "observed": [
+    "X04"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T10",
+   "what": "a second call inside expectLineShown",
+   "applied": true,
+   "declared": [
+    "X04"
+   ],
+   "observed": [
+    "X04"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T11",
+   "what": "L2-03 asks for the drama selector",
+   "applied": true,
+   "declared": [
+    "X05"
+   ],
+   "observed": [
+    "X05"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T12",
+   "what": "P3-04 asks for the venue selector",
+   "applied": true,
+   "declared": [
+    "X05"
+   ],
+   "observed": [
+    "X05"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T13",
+   "what": "the constant is 1500",
+   "applied": true,
+   "declared": [
+    "X06"
+   ],
+   "observed": [
+    "X06"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "T14",
+   "what": "the default cap is 1000, not the constant",
+   "applied": true,
+   "declared": [
+    "X06"
+   ],
+   "observed": [
+    "X06"
+   ],
+   "red": [
+    "S10"
+   ],
+   "ran": 2,
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "E1",
+   "what": "`err && err.name !== 'TimeoutError'` -> `err.name !== 'TimeoutError'`",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "red": [],
+   "ran": 2,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "E2",
+   "what": "the unused argument undefined -> null",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "red": [],
+   "ran": 2,
+   "ok": true,
+   "equivalent": true
+  },
+  {
+   "id": "N0",
+   "what": "let appeared = true -> let appeared = (true) (the no-op)",
+   "applied": true,
+   "declared": [],
+   "observed": [],
+   "red": [],
+   "ran": 2,
+   "ok": true,
+   "equivalent": true
+  }
+ ]
+}

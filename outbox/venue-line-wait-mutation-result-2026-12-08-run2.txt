@@ -1,0 +1,84 @@
+control   AS-DECLARED  2 tests ran (S09, S10); red: []
+H1        AS-DECLARED  the wait asks for a SHOWN line, not an existing one
+          declared: [Q05]
+          observed: [Q05]  (2 tests ran, red: [S09])
+H2        AS-DECLARED  any line ends the wait (venue or drama)
+          declared: [Q04]
+          observed: [Q04]  (2 tests ran, red: [S09])
+H3        AS-DECLARED  the selector typed wrong (.venue-linex)
+          declared: [Q01, Q02, Q05]
+          observed: [Q01, Q02, Q05]  (2 tests ran, red: [S09])
+H4        AS-DECLARED  any error is read as "none appeared" (the rethrow removed)
+          declared: [Q07]
+          observed: [Q07]  (2 tests ran, red: [S09])
+H5        AS-DECLARED  a wait that ran out still says one is on the page
+          declared: [Q03, Q04]
+          observed: [Q03, Q04]  (2 tests ran, red: [S09])
+H6        AS-DECLARED  the printed time is the cap, not the time waited
+          declared: [Q01, Q02, Q05]
+          observed: [Q01, Q02, Q05]  (2 tests ran, red: [S09])
+H7        AS-DECLARED  the clock starts after the wait
+          declared: [Q02, Q03, Q04]
+          observed: [Q02, Q03, Q04]  (2 tests ran, red: [S09])
+H8        AS-DECLARED  the cap passed in is ignored (the constant is the timeout)
+          declared: [Q03, Q04]
+          observed: [Q03, Q04]  (2 tests ran, red: [S09])
+H9        AS-DECLARED  the printed cap is the constant, not the one passed in
+          declared: [Q01, Q02, Q03, Q04, Q05]
+          observed: [Q01, Q02, Q03, Q04, Q05]  (2 tests ran, red: [S09])
+H10       AS-DECLARED  the printed verdict is inverted
+          declared: [Q01, Q02, Q03, Q04, Q05]
+          observed: [Q01, Q02, Q03, Q04, Q05]  (2 tests ran, red: [S09])
+T1        AS-DECLARED  the call removed from expectLineShown
+          declared: [X01, X02, X03, X04]
+          observed: [X01, X02, X03, X04]  (2 tests ran, red: [S10])
+T2        AS-DECLARED  the call moved before the data-ready buffer
+          declared: [X01]
+          observed: [X01]  (2 tests ran, red: [S10])
+T3        AS-DECLARED  the call moved after the read
+          declared: [X01]
+          observed: [X01]  (2 tests ran, red: [S10])
+T4        AS-DECLARED  the guard removed (every viewport test waits)
+          declared: [X02]
+          observed: [X02]  (2 tests ran, red: [S10])
+T5        AS-DECLARED  the guard inverted (only the drama tests wait)
+          declared: [X02]
+          observed: [X02]  (2 tests ran, red: [S10])
+T6        AS-DECLARED  the guard typed for the drama selector
+          declared: [X02]
+          observed: [X02]  (2 tests ran, red: [S10])
+T7        AS-DECLARED  a cap of its own (0) passed in the call
+          declared: [X03]
+          observed: [X03]  (2 tests ran, red: [S10])
+T8        AS-DECLARED  a fixed label in the call
+          declared: [X03]
+          observed: [X03]  (2 tests ran, red: [S10])
+T9        AS-DECLARED  a second caller of the wait, in F14
+          declared: [X04]
+          observed: [X04]  (2 tests ran, red: [S10])
+T10       AS-DECLARED  a second call inside expectLineShown
+          declared: [X04]
+          observed: [X04]  (2 tests ran, red: [S10])
+T11       AS-DECLARED  L2-03 asks for the drama selector
+          declared: [X05]
+          observed: [X05]  (2 tests ran, red: [S10])
+T12       AS-DECLARED  P3-04 asks for the venue selector
+          declared: [X05]
+          observed: [X05]  (2 tests ran, red: [S10])
+T13       AS-DECLARED  the constant is 1500
+          declared: [X06]
+          observed: [X06]  (2 tests ran, red: [S10])
+T14       MISMATCH     the default cap is 1000, not the constant
+          declared: [X06]
+          observed: []  (2 tests ran, red: [])
+E1        AS-DECLARED  `e && e.name !== 'TimeoutError'` -> `e.name !== 'TimeoutError'`  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (2 tests ran, red: [])
+E2        AS-DECLARED  the unused argument undefined -> null  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (2 tests ran, red: [])
+N0        AS-DECLARED  let found = true -> let found = (true) (the no-op)  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (2 tests ran, red: [])
+
+coverage: 28 of 28 runs (27 mutants, 1 control); anchors unique and applied: 27 of 27; 27 of 28 behaved exactly as declared; 23 of 24 non-equivalent mutants turned exactly their declared rows red; 3 equivalent survivors declared; each row shown red by at least one as-declared mutant: Q01 true, Q02 true, Q03 true, Q04 true, Q05 true, Q06 false, Q07 true, X01 true, X02 true, X03 true, X04 true, X05 true, X06 true
