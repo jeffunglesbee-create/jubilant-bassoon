@@ -1,0 +1,59 @@
+name: V2 Streams Census
+# Task 0 and Task 1 of docs/CC-CMD-2026-12-07-v2-cards-broadcast-chips.md: what /v2/games serves as broadcast data for each sport the page injects a section for, and which labels the page's SR
+# registry knows by exact name. The sandbox cannot reach the relay (the agent proxy refuses the host), so a runner reads it and commits outbox/v2-streams-census-<date>.json.
+# Trigger: push to outbox/.trigger-v2-streams-census, or workflow_dispatch. The commit carries the skip directive: it adds one data file and changes no source.
+
+on:
+  push:
+    paths: ['outbox/.trigger-v2-streams-census']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: The judge, on designed bodies, and broken on purpose
+        run: |
+          node scripts/v2-streams-census.mjs --self-test
+          node outbox/v2-streams-census-mutation-2026-12-08.mjs
+
+      - name: Read the relay, one request per sport
+        id: census
+        continue-on-error: true
+        run: node scripts/v2-streams-census.mjs --out outbox
+
+      - name: Commit results
+        run: |
+          git config user.email "probe@field"
+          git config user.name "V2 Streams Census"
+          git add outbox/v2-streams-census-20*.json
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "v2 streams census result [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # the loop exits 0 when every attempt fails (its last command is `sleep`): is-ancestor, not HEAD equality, says whether the push landed
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
+
+      - name: Fail when a sport did not answer
+        if: steps.census.outcome != 'success'
+        run: |
+          echo "census outcome: ${{ steps.census.outcome }} (exit 1: a sport did not answer with status 200 and a games array; 3: the source did not read as designed)"
+          exit 1

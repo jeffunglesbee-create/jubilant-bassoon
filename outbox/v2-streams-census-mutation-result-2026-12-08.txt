@@ -1,0 +1,7 @@
+M1 AS-DECLARED a non-200 status still answers: declared red [3], observed red [3], exit 1
+M2 AS-DECLARED a body without a games array still answers: declared red [4], observed red [4], exit 1
+M3 AS-DECLARED a null body still answers: declared red [4,5], observed red [4,5], exit 1
+M4 AS-DECLARED a label resolves when it merely starts with an SR name: declared red [1,2], observed red [1,2], exit 1
+M5 AS-DECLARED an empty streams array counts as a bundle: declared red [0,7], observed red [0,7], exit 1
+M6 AS-DECLARED a stream with no label becomes a label: declared red [8], observed red [8], exit 1
+coverage: 6 of 6 mutants as declared (0 not applied); the control self-test is run first by the caller
