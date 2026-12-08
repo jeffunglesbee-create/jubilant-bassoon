@@ -1,0 +1,26 @@
+# Dry run of scripts/featured-line-probe.mjs against scripts/featured-line-probe-standin.mjs (2026-12-08, Chromium from the session sandbox). NOT the deployed page: the sandbox's proxy refuses it (net::ERR_TUNNEL_CONNECTION_FAILED, measured 14:31Z).
+# What it shows: the probe's read path and judge against the page's own stylesheet; what it does not: the deployed page, real cards, the page's renderer or relay.
+
+## index.html now (after Q1 (a) and Q2 (a))
+P3 414x896  as-designed      notAll=0  rightNowShown=true  featured: 1 card(s), 1 with a line, 0 shown  cards=2
+L1 667x375  as-designed      notAll=0  rightNowShown=false  featured: 1 card(s), 1 with a line, 1 shown  cards=2
+L2 932x430  as-designed      notAll=0  rightNowShown=false  featured: 1 card(s), 1 with a line, 1 shown  cards=2
+T2 1180x820  as-designed      notAll=0  rightNowShown=false  featured: 1 card(s), 1 with a line, 1 shown  cards=2
+coverage: 4 viewports loaded and read of 4, one browser (153.0.8010.12), one slate at 2026-12-08T14:33:38.528Z (2 cards at P3, up to 1 featured card(s) with a line); deployed sw 2026-12-08b against expected 2026-12-08b; not judged: none; manifest (scratch)
+doneConditionMet=true ok=true
+
+## index.html of 188cee9c (before Q1 (a) and Q2 (a)): the probe must read the defect
+P3 414x896  as-designed      notAll=2  rightNowShown=true  featured: 1 card(s), 1 with a line, 0 shown  cards=2
+L1 667x375  not-as-designed  notAll=2  rightNowShown=false  featured: 1 card(s), 1 with a line, 0 shown  cards=2
+L2 932x430  not-as-designed  notAll=2  rightNowShown=false  featured: 1 card(s), 1 with a line, 0 shown  cards=2
+T2 1180x820  not-as-designed  notAll=2  rightNowShown=false  featured: 1 card(s), 1 with a line, 0 shown  cards=2
+coverage: 4 viewports loaded and read of 4, one browser (153.0.8010.12), one slate at 2026-12-08T14:33:51.874Z (2 cards at P3, up to 1 featured card(s) with a line); deployed sw 2026-12-08b against expected 2026-12-08b; not judged: none; manifest (scratch)
+doneConditionMet=false ok=false
+
+## index.html now, but the featured card carries no drama line (a slate that cannot say)
+P3 414x896  no-featured-line notAll=0  rightNowShown=true  featured: 1 card(s), 0 with a line, 0 shown  cards=2
+L1 667x375  no-featured-line notAll=0  rightNowShown=false  featured: 1 card(s), 0 with a line, 0 shown  cards=2
+L2 932x430  no-featured-line notAll=0  rightNowShown=false  featured: 1 card(s), 0 with a line, 0 shown  cards=2
+T2 1180x820  no-featured-line notAll=0  rightNowShown=false  featured: 1 card(s), 0 with a line, 0 shown  cards=2
+coverage: 4 viewports loaded and read of 4, one browser (153.0.8010.12), one slate at 2026-12-08T14:34:05.292Z (2 cards at P3, up to 0 featured card(s) with a line); deployed sw 2026-12-08b against expected 2026-12-08b; not judged: P3, L1, L2, T2; manifest (scratch)
+doneConditionMet=false ok=true

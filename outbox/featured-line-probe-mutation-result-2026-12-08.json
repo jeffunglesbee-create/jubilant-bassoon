@@ -1,0 +1,157 @@
+{
+ "verified": "2026-12-08",
+ "method": "node over mutated scratch copies of scripts/featured-line-probe.mjs, --self-test",
+ "coverage": "coverage: 11 of 11 runs (10 mutants, 1 control); anchors unique and applied: 10 of 10; 11 of 11 behaved exactly as declared; 9 of 9 non-equivalent mutants turned exactly their declared rows red; 1 equivalent survivor declared",
+ "results": [
+  {
+   "id": "control",
+   "ok": true
+  },
+  {
+   "id": "K1",
+   "what": "the state check dropped",
+   "declared": [
+    "J02",
+    "J03",
+    "J08",
+    "S04"
+   ],
+   "observed": [
+    "J02",
+    "J03",
+    "J08",
+    "S04"
+   ],
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "K2",
+   "what": "Right Now's display no longer compared",
+   "declared": [
+    "J05"
+   ],
+   "observed": [
+    "J05"
+   ],
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "K3",
+   "what": "the no-featured-line verdict removed",
+   "declared": [
+    "J06",
+    "S02"
+   ],
+   "observed": [
+    "J06",
+    "S02"
+   ],
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "K4",
+   "what": "the no-cards verdict removed",
+   "declared": [
+    "J07"
+   ],
+   "observed": [
+    "J07"
+   ],
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "K5",
+   "what": "the not-all count is never a failure",
+   "declared": [
+    "J09",
+    "S03"
+   ],
+   "observed": [
+    "J09",
+    "S03"
+   ],
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "K6",
+   "what": "done when at least one viewport is as designed",
+   "declared": [
+    "S02",
+    "S04"
+   ],
+   "observed": [
+    "S02",
+    "S04"
+   ],
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "K7",
+   "what": "ok ignores a viewport not as designed",
+   "declared": [
+    "S04"
+   ],
+   "observed": [
+    "S04"
+   ],
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "K8",
+   "what": "the verdict inverted",
+   "declared": [
+    "J01",
+    "J02",
+    "J03",
+    "J04",
+    "J05",
+    "J08",
+    "J09",
+    "J10",
+    "S01",
+    "S02"
+   ],
+   "observed": [
+    "J01",
+    "J02",
+    "J03",
+    "J04",
+    "J05",
+    "J08",
+    "J09",
+    "J10",
+    "S01",
+    "S02"
+   ],
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "K9",
+   "what": "half-shown counts as all shown",
+   "declared": [
+    "J08"
+   ],
+   "observed": [
+    "J08"
+   ],
+   "ok": true,
+   "equivalent": false
+  },
+  {
+   "id": "E1",
+   "what": "`as === judged.length` -> `as >= judged.length`",
+   "declared": [],
+   "observed": [],
+   "ok": true,
+   "equivalent": true
+  }
+ ]
+}

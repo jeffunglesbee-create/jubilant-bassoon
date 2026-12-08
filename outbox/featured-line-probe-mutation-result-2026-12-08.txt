@@ -1,0 +1,33 @@
+control   AS-DECLARED  14 of 14 rows as designed
+K1        AS-DECLARED  the state check dropped
+          declared: [J02, J03, J08, S04]
+          observed: [J02, J03, J08, S04]
+K2        AS-DECLARED  Right Now's display no longer compared
+          declared: [J05]
+          observed: [J05]
+K3        AS-DECLARED  the no-featured-line verdict removed
+          declared: [J06, S02]
+          observed: [J06, S02]
+K4        AS-DECLARED  the no-cards verdict removed
+          declared: [J07]
+          observed: [J07]
+K5        AS-DECLARED  the not-all count is never a failure
+          declared: [J09, S03]
+          observed: [J09, S03]
+K6        AS-DECLARED  done when at least one viewport is as designed
+          declared: [S02, S04]
+          observed: [S02, S04]
+K7        AS-DECLARED  ok ignores a viewport not as designed
+          declared: [S04]
+          observed: [S04]
+K8        AS-DECLARED  the verdict inverted
+          declared: [J01, J02, J03, J04, J05, J08, J09, J10, S01, S02]
+          observed: [J01, J02, J03, J04, J05, J08, J09, J10, S01, S02]
+K9        AS-DECLARED  half-shown counts as all shown
+          declared: [J08]
+          observed: [J08]
+E1        AS-DECLARED  `as === judged.length` -> `as >= judged.length`  [equivalent mutant: survives by design]
+          declared: []
+          observed: []
+
+coverage: 11 of 11 runs (10 mutants, 1 control); anchors unique and applied: 10 of 10; 11 of 11 behaved exactly as declared; 9 of 9 non-equivalent mutants turned exactly their declared rows red; 1 equivalent survivor declared

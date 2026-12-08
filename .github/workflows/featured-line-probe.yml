@@ -1,0 +1,75 @@
+name: Featured Line Probe
+# Reads the DEPLOYED page at P3 414x896, L1 667x375, L2 932x430 and T2 1180x820 and commits a manifest of booleans to outbox/: is the featured card's drama line shown, is Right Now displayed,
+# how many @media rules read `not all`. docs/CC-CMD-2026-12-07-featured-card-drama-line.md Task 4 (Rule 90, rendering: CI-as-proxy; pattern of ambient-skeleton-probe.yml).
+# Trigger: push to outbox/.trigger-featured-line-probe, workflow_dispatch, or the evening schedule (a backstop: scheduled delivery on this account has been measured hours late).
+# A slate with no featured card that carries a line is NOT a pass: the manifest says featuredLineShown null at that viewport and the probe is run again on a slate that has one.
+
+on:
+  push:
+    paths: ['outbox/.trigger-featured-line-probe']
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install @playwright/test
+          npx playwright install chromium --with-deps
+
+      - name: The judge, on designed readings, and broken on purpose
+        run: |
+          node scripts/featured-line-probe.mjs --self-test
+          node scripts/mutate-featured-line-probe.mjs
+
+      - name: Read the deployed page at four viewports
+        id: probe
+        continue-on-error: true
+        run: node scripts/featured-line-probe.mjs --out outbox --wait-min 12
+        env:
+          FIELD_URL: https://jubilant-bassoon.jeffunglesbee.workers.dev
+
+      - name: Commit results
+        run: |
+          git config user.email "probe@field"
+          git config user.name "Featured Line Probe"
+          git add outbox/featured-line-probe-manifest-*.json
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git commit -m "featured line probe result [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # the loop exits 0 when every attempt fails (its last command is `sleep`): is-ancestor, not HEAD equality, says whether the push landed
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
+
+      - name: Fail when the probe did not read a page as designed
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "probe outcome: ${{ steps.probe.outcome }} (exit 1: something read was not as designed; 3: deployed page older than this commit; 4: a viewport did not load)"
+          exit 1
