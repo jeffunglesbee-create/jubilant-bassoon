@@ -67,3 +67,20 @@ The exit status passes through. The hook prints the relay path it used. `git pus
 - No change to `scripts/pre-commit`. A per-commit run of a two-repo check is the wrong cadence.
 - No clone at push time unless Q1 is answered (b), and no skip-with-warning unless it is answered (c).
 - A push from a runner (the bots that commit `outbox/` files) has no hook and needs none: they change no source.
+
+## Finding 2026-12-08 (evening): the hook's walk reads gitignored scratch trees; reproduced, not changed
+
+Pure append, under BUILD-ON-A: found by content (the hook, the walk, the symptom) in this CC-CMD, so it is added here and not filed again. Status above is unchanged.
+
+**What happened.** The push of `1fc2104` (the suffix-name CC-CMD, 2026-12-08, evening) was refused by `scripts/pre-push` while mutation scratch trees existed under `/home/user/field-relay-nba/src/`, and went through, with no bypass, once they were removed. **The refusal text of that push was not kept.** What follows is therefore the mechanism, measured separately on clones; it is not a reading of the original output (Rule 100).
+
+**The mechanism, read, then measured.**
+- `scripts/check-absence-collapse.mjs`: `walk()` (lines 107 to 118) lists directories with `readdirSync` and skips only the names in `SKIP_DIRS` (line 97: `node_modules`, `.git`, `build`, `public`, `dist`, `obj`, `bin`, `.wrangler`; applied at line 111). `grep -c -i gitignore scripts/check-absence-collapse.mjs` prints 0, so what git ignores is still read.
+- The relay's `.gitignore` line 13 is `.mutant-*`. A scratch tree named that way inside the relay is invisible to `git status` and visible to the ratchet. A runner never sees one (a fresh clone has none), so CI cannot reproduce a refusal that comes from one.
+- Reproduction, laboratory `f6956ecd`, `outbox/ratchet-scratch-tree-demo-2026-12-08.{sh,txt}`, on throwaway clones of client `41fe774` and relay `4956a94`, with the invocation copied from `scripts/pre-push` lines 36 to 39 (the hook itself was not run): (1) clean clones: exit 0; (2) a copy of the relay's `src/index.js` placed at `src/.mutant-tree-demo/index.js`, the relay's `git status` empty before and after creating it: `RATCHET FAILED: field-relay-nba suppressed [?? 0] 2 > baseline 1`, exit 1; (3) the copy removed, nothing else changed: exit 0.
+- The check was made to fail on purpose: `outbox/ratchet-scratch-tree-demo-selftest-2026-12-08.txt` runs the same script with `SCRATCH_NAME=node_modules`, a name the walk skips; scenario 2 then exits 0, the script prints "NO (exit codes 0 0 0)" and exits 1.
+- Coverage (Rule 91): 3 scenarios, one invocation each, on clones. One scratch-tree shape and one baseline site were tried; whether other shapes (a tree in the client, a tree named other than `.mutant-*`) behave the same follows from the walk's code and was not run.
+
+**Operational rule, in force now (no code changed).** A script that builds a scratch tree runs in a clone under `/tmp`, never inside `/home/user/jubilant-bassoon` or `/home/user/field-relay-nba` while a push may happen.
+
+**Not built, with the unblock criterion (Rule 74).** No change to the scanner, the baselines or the hook: the 2026-10-16 constraints above stand (no matcher change while baselining), and `walk()` is the CI step's code as well. **Owner decision:** should the hook (or the walk) ignore what git ignores? My recommendation is yes. This CC-CMD's own premise is that the ratchet is a statement about what is about to leave the machine, and a gitignored file never leaves it. It needs its own mutation table (Rule 90: a gitignored tree is skipped, a tracked file in the same directory is still read, a tracked file whose directory name matches an ignore pattern is still read) and a re-measure of both baselines before anything lands. Unblocked when the owner says so. Until then the operational rule above is the whole mitigation, and its cost is one refused push for a session that forgets it.
