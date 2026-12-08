@@ -174,3 +174,61 @@ The numbers are the scripts' own printed lines, not mine.
 Run 48079618983 (the push of the commit that carries this part) concluded `success`. Its Layer 3 job 147533106142 (14:30:38Z to 14:36:18Z): `35 passed (53.4s)`, 0 failed, `6 skipped`; `gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/147533106142/logs | grep -a -c todaysScoreboard_00.json` prints 0; F03 (5.6 s) and F10 (2.1 s) passed. So result 5 above is VERIFIED: a push made with no NBA game final or live is green, with the route answering 403 when read about two minutes after the job. Coverage: one job of one push. Part 6 of `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` holds the full reading.
 
 The same job also shows, for the first time on a deployed page, the path that "Not verified and not determined" in Part 1 listed: P3-02 `waited 15003 ms (cap 15000 ms) for a .venue-line: none appeared` and L2-03 `waited 15004 ms (cap 15000 ms) for a .venue-line: none appeared`, both skipped, on a page with 30 cards and no venue line. The estimate in Corrections item 5 of Part 1 (each of the two tests waits the cap, about 15 s, in parallel) now has a measured case: 15 s each. Not shown: why no card carried a venue line that morning.
+
+## Part 3 (2026-12-08, 16:51Z to about 21:05Z): the NBA box score moved to ESPN's summary (`4d56897`), the chrome inventory's comment scanner replaced (`d39eb4a`), the NBA suffix names fixed (`41fe774`), and what each proof does not show
+
+**Scope:** jubilant-bassoon `src/legacy/field.js` and its synced `index.html`, `field_utils.js`, `sw.js`, `smoke.js`, `field_unit.js`, `scripts/check-chrome-inventory.mjs`, `docs/chrome-inventory.txt`, outbox harnesses and results, docs. field-laboratory: outbox proofs only. No relay code in this part; the relay's own work of the same evening (the executor for the two STAGED rows) has its own session doc in field-relay-nba.
+**Instruction:** the owner's "B" (option (b) of field-relay-nba `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md`), then "go with best recommendations for nba route choice" (about 16:10Z). The suffix names and the chrome inventory were found by this build and are in scope under BUILD-ON-A and "filing is not the work".
+
+### Result
+
+1. **(b) is built.** `4d56897` (16:59Z, SW `2026-12-08e`). The client takes the NBA event id from the game (`_gameId`, then `_id`, `espn:<digits>`) and reads the box score from the relay's existing `/espn-summary/sports/basketball/nba/summary?event=<id>` through one reader (`fetchNBAEspnSummary`) and one shaper (`shapeNBAEspnBox`, the same text in `field_utils.js` and the page; A762/H1 compares them). No relay change and no fallback. Eleven names are retired and none is left on the page (A762/S1); `todaysScoreboard_00.json` is read in one place (A762/S2). Smoke went from 1252 passed (measured on an export of the parent `2af8772`, 21:0xZ) to 1275 passed, 0 failed (A491 retired, A762 added with 24 assertions); units 140 passed; the Rule 90 harness `outbox/nba-espn-box-mutation-2026-12-08.mjs` 86 of 86 rows as declared. What ESPN cannot supply stays STAGED: on-court players and the stint figure (thresholds U0 to U3, relay CC-CMD section 6).
+2. **The deploy gate went red on `4d56897`**, run 48112791769, step 27 (the chrome inventory), on glyphs the commit did not add. `bodyOf` removed block comments with a regex that paired the first `/*` it met with the next `*/` anywhere after it, so a `/*` inside a `//` comment (`// BDL /bdl/* relay`) opened a span that closed up to 258,734 characters later. Measured 2026-12-08: 41 matches in the page body, four over 10,000 characters, longest real comment 863. The commit deleted two comments that had each opened one, so a different set of regions was swallowed. Fix `d39eb4a` (19:12Z): the script finds comments by lexing, throws instead of guessing, and fails any comment over 10,000 characters. Proof is in field-laboratory (`2474be32`: agreement with espree and `@babel/parser` on 1,365 of 1,365 texts, 52 mutations of the script each caught as declared). Deploy gate run 48139395818 `success` on `d39eb4a`, live SW `2026-12-08e` read in `1dc353c`. **`docs/chrome-inventory.txt` was RAISED on four lines** (decorative-emoji 4 to 9, decorative-emoji-labelled 0 to 5, status-glyph 39 to 91, glyph-singleton 0 to 5): 57 glyphs that were on the page and invisible to the ratchet. The file says so at its top. Whether to reduce them is the owner's.
+3. **Suffix names.** The NBA display consumers took the last space-separated token (behaviour `4d56897` did not change, as the relay CC-CMD's section 7 had said), so "Tim Hardaway Jr." reached the model as "Jr." (3 of the 28 athletes in the real summary). CC-CMD `docs/CC-CMD-2026-12-08-nba-suffix-names-last-token.md` (`1fc2104`); fix `41fe774` (20:35Z, SW `2026-12-08g`): six expressions call `lastNameOf` (MLBKEY-002), which was not edited. Smoke 1291 passed, 0 failed (A764 N1 to N5; on the unfixed text 1287 passed, 4 failed, as declared); A762 harness 86 of 86; laboratory harness 21 of 21 (`6a6a9237`). Deploy gate run 48155581705 `success`; the other five workflows on that commit concluded `success` too (conclusions only).
+4. **The pre-push ratchet reads gitignored scratch trees.** Reproduced on clones (laboratory `f6956ecd`, exit codes 0, 1, 0; its self-test reads NO and exits 1) and recorded in `docs/CC-CMD-2026-12-07-ratchet-before-push.md`. The refusal text of the push that met it was not kept. Nothing was changed; the question is the owner's.
+
+### HEAD progression and smoke (client main, UTC)
+
+| commit | time | what | smoke |
+|---|---|---|---|
+| `2af8772` | 16:51 | start (a state commit) | 1252 passed, 0 failed (measured) |
+| `4d56897` | 16:59 | NBA box score through ESPN's summary, SW `2026-12-08e` | 1275 passed, 0 failed |
+| `d39eb4a` | 19:12 | the chrome inventory finds comments by lexing; four ceilings raised | not restated; the gate that runs the inventory passed (run 48139395818) |
+| `1dc353c` | 19:16 | docs: the inventory CC-CMD Results | docs |
+| `1fc2104` | 20:05 | docs: CC-CMD for the suffix names | docs |
+| `41fe774` | 20:35 | the suffix fix, SW `2026-12-08g` | 1291 passed, 0 failed |
+| `7ecd4e1`, `029dc76` | about 21:00 | docs: suffix CC-CMD results; the ratchet finding | docs |
+
+`2026-12-08f` (`3bfc0b4`) is another session's. The SW went `e`, `f`, `g` in that order on main.
+
+### Verified, and what stays STAGED (Rule 74: each with its unblock and its verify command)
+
+- **VERIFIED:** the page's own function text over the real final 401937103 (IND 138, MIA 110) and over designed cases (A762, A764); 86 of 86 and 21 of 21 mutation rows; the deploy gate and the served `sw.js`; the relay route answering 200 with `boxscore.teams` only before a game (probed 16:53Z), the case A762/R7 runs.
+- **STAGED, proof (i):** a Layer 3 job with NBA finals on the board that names `todaysScoreboard_00.json` 0 times with F03 and F10 passing. Blocked by: no NBA game final on the board yet. Unblocked when ATL-BOS (event 401937079, tip 2026-12-09T00:00Z) is final and before 05:00Z, when the ET date rolls. Verify: `gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/<job id>/logs | grep -a -c todaysScoreboard_00.json` prints 0 on a run created in that window. Armed: `trig_01EVqxzs1HmyBobdj9K9mox9` (02:40Z).
+- **STAGED, proof (ii):** a live game's per-player lines read through the client's own path, committed as a probe log. Blocked by: no live game, and by the design question whether the deployed page exposes what the client stored to a browser script (the first probe, in field-laboratory). Verify: the committed log shows per-player lines from the page, not from the relay.
+- **STAGED, live semantics:** ESPN's `status.period`, `displayClock` and `athletes[].active` in a live game. Armed: `trig_01McmDrmpWgk6gR8TJtiJWSt` (00:20Z) and the 02:40Z trigger dispatch `nba-espn-box-probe.yml` in live mode; each run commits `outbox/nba-espn-box-probe-live-<UTC>.txt`.
+- **STAGED, suffixed names live:** section 7.5 of the suffix CC-CMD. Blocked by: occurrence of a game with a suffixed top-three scorer or foul-trouble starter. Verify: the stored brief's `[NBA BOX]` line contains `<Surname> Jr.` and no standalone `Jr.`.
+
+### Corrections to my own earlier statements (Rule 100)
+
+1. The relay CC-CMD's section 7 said a shared last-name helper was separate work. It exists (`lastNameOf`, pinned by `MLBKEY-002` and `SCOUT-ARSENAL-1`); one grep refutes it. Corrected by append in that file.
+2. The suffix CC-CMD said the probe's name table showed the unsuffixed names agreeing. The table lists the three suffixed names only; A764/N4 carries the 28-of-31 claim. Corrected in its section 8.
+3. After the first edit for the suffix fix, four A762 rows went red (`R2`, `R4`, `F1`, `F4`): A762's sandbox lacked `lastNameOf` and its token set, so the builders threw into their own `try`/`catch`. That was the existing check working, not a defect of the fix; the two pieces are now in A762's `nbxPieces`.
+
+### Not verified and not determined (each with the command that would answer)
+
+- Whether `4d56897` removed the NBA 403 from Layer 3: proof (i) above.
+- Lineup Edge: the BDL season-averages route is tier-gated (`x-relay-tier-gated: 1`, `tier_required: GOAT`, measured 2026-12-08T19:58:11Z), so the line cannot draw whatever the id path is; a V2 NBA card may also never reach `injectLineupEdge`. Command: count `.rai-line` on a live NBA card tonight.
+- Other uses of the last-token expression: at `41fe774`, 10 of `split(' ').slice(-1)[0]` and 30 of `split(' ').pop()` in `field.js`; which take a person's name was not examined.
+- Quarter scores: `homeLinescores` and `awayLinescores` are written to `_nbaBoxscoreCache` and have no reader (relay CC-CMD section 4 table); not carried.
+
+### Integration state (Rule 65)
+
+1. **Relay contract:** `GET /espn-summary/sports/basketball/nba/summary?event=<digits>`, an existing route, unchanged; response fields per the relay CC-CMD's section 4 table.
+2. **Client consumer:** `fetchNBAEspnSummary` and `shapeNBAEspnBox`; the builders that feed the prompt call `lastNameOf` for every name.
+3. **Status:** code and mutation VERIFIED, deployed VERIFIED, a live game's lines STAGED (above).
+4. **Known mismatches:** ESPN supplies no on-court list and no stint figure; `active` and the clock fields are unverified in play.
+
+### Residuals and owner decisions
+
+Stint figure display (recommendation: do not show it). Lineup Edge revival (needs the provider's GOAT tier and a V2 id path). The chrome inventory's raised ceilings (5 captioned emoji, 91 status glyphs). Whether the pre-push hook should ignore what git ignores. V2 broadcast chips Q1 and the two featured-card questions stay held.
