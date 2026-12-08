@@ -1,0 +1,68 @@
+# .github/workflows/safari-summary-live-probe.yml
+# Runs the Desktop Safari audit's REAL summary step on an ubuntu runner, against three REAL runs of that workflow,
+# through the real jobs API with this job's real token. Costs about a minute of ubuntu and no macOS minute.
+#
+# WHY (2026-12-08). outbox/safari-summary-mutation-2026-12-08.mjs proves the step's logic with `curl` and `sleep`
+# stubbed. It cannot show that the token this job holds may list another job's run, that the runner's bash and python3
+# take the step, or what the live API really answers. And a leg that never gets a macOS runner cannot be produced on
+# demand, so the push's own audit run cannot show the NOT RUN line. These three runs already hold the answer:
+#
+#   run 47889076377  D3 never got a runner, D1 ran            -> 1 NOT RUN line
+#   run 47175020553  neither leg got a runner                 -> 2 NOT RUN lines
+#   run 47969794793  both legs ran (the negative control)     -> 0 NOT RUN lines
+#
+# The step is not copied here: `--extract` prints it from desktop-safari-audit.yml, the file the audit itself runs.
+# The results directory is empty on purpose (these are not this run's artifacts), so a leg that ran prints
+# "RAN, NO RESULTS FILE" and the run carries warning annotations. That is the expected output, not a failure.
+# A step that printed NOT RUN for every leg, or for none, cannot satisfy 1, 2 and 0 at once.
+#
+# docs/CC-CMD-2026-12-08-safari-audit-leg-never-runs.md, Task 2.
+
+name: Safari Summary Live Probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - run_id: "47889076377"
+            not_run: 1
+          - run_id: "47175020553"
+            not_run: 2
+          - run_id: "47969794793"
+            not_run: 0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract the audit's summary step
+        run: node outbox/safari-summary-mutation-2026-12-08.mjs --extract > "${RUNNER_TEMP}/summary-step.sh"
+
+      - name: Run it against run ${{ matrix.run_id }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROBE_RUN_ID: ${{ matrix.run_id }}
+          EXPECTED_NOT_RUN: ${{ matrix.not_run }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          # A command-prefix assignment: the step reads the run id from GITHUB_RUN_ID, and this one run reads another's.
+          GITHUB_RUN_ID="${PROBE_RUN_ID}" bash -e "${RUNNER_TEMP}/summary-step.sh" | tee "${RUNNER_TEMP}/probe-out.txt"
+          lines=$(grep -c ': NOT RUN — ' "${RUNNER_TEMP}/probe-out.txt" || true)
+          echo "probe: run ${PROBE_RUN_ID}: ${lines} NOT RUN line(s), expected ${EXPECTED_NOT_RUN}"
+          [ "${lines}" = "${EXPECTED_NOT_RUN}" ] || { echo "PROBE FAILED: the step named ${lines} leg(s) NOT RUN, expected ${EXPECTED_NOT_RUN}" >&2; exit 1; }
+          grep -q "legs listed by the jobs API: 2; asserted: 0; not run: ${EXPECTED_NOT_RUN}; " "${RUNNER_TEMP}/probe-out.txt" || { echo "PROBE FAILED: the coverage line does not read 2 listed, 0 asserted, ${EXPECTED_NOT_RUN} not run" >&2; exit 1; }
+          echo "probe: PASS for run ${PROBE_RUN_ID}"
