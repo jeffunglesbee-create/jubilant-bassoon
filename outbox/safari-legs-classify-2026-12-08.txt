@@ -1,4 +1,4 @@
-read at: 2026-12-08T16:45:35.631Z; input: workflow desktop-safari-audit.yml, runs created 2026-12-03T00:00:00Z to 2026-12-08T16:00:00Z
+read at: 2026-12-08T17:00:33.498Z; input: workflow desktop-safari-audit.yml, runs created 2026-12-03T00:00:00Z to 2026-12-08T16:00:00Z
 coverage: 84 runs listed, 84 read (0 unreadable); 168 desktop-safari legs listed, 150 started (steps > 0), 18 never started; 150 logs read (0 missing, 0 fetch failures); 1 logs with no attempt block; 191 attempt blocks, 191 parsed, 0 not
 legs that started, by job conclusion: failure 42, success 108
 
@@ -21,6 +21,9 @@ after each failing-leg cause was last seen: legs that started later, by conclusi
 - last seen 2026-12-03T20:56:20Z: 109 legs started later (failure 12, success 97) for: step failed before any assertion: "Install WebDriverIO (the version package-lock.json pins, never @latest)"; c
 - last seen 2026-12-04T09:42:47Z: 41 legs started later (failure 4, success 37) for: #1 no uncaught JS errors :: journalism:prerendered-fetch: relay 200 but no usable data.brief
 - last seen 2026-12-07T09:07:10Z: 19 legs started later (success 19) for: #1 no uncaught JS errors :: scores:fetch-nba-relay: RELAY scoreboard 403
+
+after each retry-masked cause was last seen (any try of a leg): legs that started later, by conclusion
+- last seen in a leg that started 2026-12-03T19:51:55Z: 113 legs started later (failure 13, success 100) for: #1 no uncaught JS errors :: scores:fetch-v2-games: bundesliga 2026-12-03: HTTP 502 [attempt 1]
 
 the passing leg on each side of every cause (job conclusion success; a leg that started in between is not skipped, it is simply not a pass)
 - first seen 2026-12-03T00:23:35Z, last seen 2026-12-03T16:12:45Z
@@ -57,7 +60,7 @@ the journalism fix read on the legs, by the SW_VERSION each leg's final attempt 
 - 2026-12-08b: 6 legs; failed 0 (none); passed 6 (2026-12-08T14:33:21Z to 2026-12-08T15:36:25Z); carrying journalism:prerendered-fetch in any try: 0
 - 2026-12-08c: 2 legs; failed 0 (none); passed 2 (2026-12-08T15:36:06Z to 2026-12-08T15:38:10Z); carrying journalism:prerendered-fetch in any try: 0
 from 2026-12-04a on (b3ae3286f's own version; its parent printed 2026-12-03h): 41 legs; failed 4; carrying journalism:prerendered-fetch in any try: 0
-journalism cross-check: 8 legs carry journalism:prerendered-fetch in a #1 entry of any try; the cause tables above name it for 8 legs; mutant (read the entry from #2): 0: CAUGHT
+journalism cross-check: a plain-text scan of every log finds journalism:prerendered-fetch in 8 legs; 8 legs carry it in a #1 entry of any try; the cause tables above name it for 8 legs; mutant (read the entry from #2): 0: CAUGHT
 
 cross-check: 133 of 133 attempts that printed a total have passed + failed = total = results.length and a failed counter equal to the number of results with pass === false
 mutant (count results with pass !== false): agree 133 -> 0 of 133; expected 0 (attempts with passed === failed); attempts that carry a failure: 25: CAUGHT

@@ -2,6 +2,8 @@
 // (2026-12-08; session task #47, "classify each assertion that fails once it runs").
 //
 // usage: node outbox/safari-legs-classify-2026-12-08.mjs --since=2026-12-03T00:00:00Z --until=2026-12-08T16:00:00Z --cache=<dir>
+//   --workflow=<file> --leg=<job name prefix> select another audit with the same harness shape; the defaults are desktop-safari-audit.yml and desktop-safari
+//   (the Desktop Chrome audit is --workflow=desktop-chrome-audit.yml --leg=desktop-chrome).
 //   needs `gh` with read access to jeffunglesbee-create/jubilant-bassoon. --cache holds <job id>.log files; a log already there is not fetched again.
 //   --until pins the window so the same runs come back on any later day (the census, outbox/safari-audit-runner-census-2026-12-08.mjs, does the same).
 //
@@ -24,17 +26,19 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 const REPO = 'jeffunglesbee-create/jubilant-bassoon';
-const WORKFLOW = 'desktop-safari-audit.yml';
 const argv = process.argv.slice(2);
 function flag(name) {
   const hit = argv.find((a) => a.startsWith(`--${name}=`));
   return hit === undefined ? undefined : hit.slice(name.length + 3);
 }
+const WORKFLOW = flag('workflow') === undefined ? 'desktop-safari-audit.yml' : flag('workflow');
+const LEG = flag('leg') === undefined ? 'desktop-safari' : flag('leg');
+const JRN = 'journalism:prerendered-fetch';
 const since = flag('since');
 const until = flag('until');
 const cache = flag('cache');
 if (since === undefined || until === undefined || cache === undefined) {
-  console.error('usage: node safari-legs-classify.mjs --since=<ISO> --until=<ISO> --cache=<dir>');
+  console.error('usage: node safari-legs-classify-2026-12-08.mjs --since=<ISO> --until=<ISO> --cache=<dir> [--workflow=<file> --leg=<job name prefix>]');
   process.exit(2);
 }
 fs.mkdirSync(cache, { recursive: true });
@@ -83,7 +87,7 @@ await pool(runs, 6, async (r) => {
   let jobs;
   try { jobs = JSON.parse(await gh(`repos/${REPO}/actions/runs/${r.id}/jobs?per_page=100`, 3)).jobs; } catch (e) { unreadableRuns.push(r.id); return; }
   for (const j of jobs) {
-    if (!j.name.startsWith('desktop-safari')) continue;
+    if (!j.name.startsWith(LEG)) continue;
     legs.push({
       run: r.id, runCreated: r.created, runConclusion: r.conclusion, head: r.head, job: j.id, dev: /D\d/.exec(j.name)[0], conclusion: j.conclusion,
       steps: j.steps.length, started: j.started_at, completed: j.completed_at,
@@ -141,17 +145,17 @@ for (const l of ran) {
   if (blocks.length === 0) {
     stat.noBlocks.push(l.job);
     const npm = lines.filter((x) => /^npm error /.test(x) && !/A complete log/.test(x)).slice(0, 2).map((x) => x.slice('npm error '.length));
-    parsedLegs.push({ ...l, attempts: [], noBlocks: true, npm });
+    parsedLegs.push({ ...l, attempts: [], noBlocks: true, npm, rawJrn: text.includes(JRN) });
     continue;
   }
   stat.blocks += blocks.length;
   const attempts = blocks.map(parseBlock);
   for (const a of attempts) { if (a.ok) stat.parsed += 1; else stat.unparsed.push(`${l.job}#${a.n}: ${a.why}`); }
-  parsedLegs.push({ ...l, attempts: attempts.filter((a) => a.ok).map((a) => ({ n: a.n, o: a.obj })), noBlocks: false, npm: [] });
+  parsedLegs.push({ ...l, attempts: attempts.filter((a) => a.ok).map((a) => ({ n: a.n, o: a.obj })), noBlocks: false, npm: [], rawJrn: text.includes(JRN) });
 }
 
 console.log(`read at: ${new Date().toISOString()}; input: workflow ${WORKFLOW}, runs created ${since} to ${until}`);
-console.log(`coverage: ${runs.length} runs listed, ${runs.length - unreadableRuns.length} read (${unreadableRuns.length} unreadable); ${legs.length} desktop-safari legs listed, ${stat.legsRan} started (steps > 0), ${legs.length - stat.legsRan} never started; ${stat.logsRead} logs read (${stat.logsMissing.length} missing, ${logFailures.length} fetch failures); ${stat.noBlocks.length} logs with no attempt block; ${stat.blocks} attempt blocks, ${stat.parsed} parsed, ${stat.unparsed.length} not`);
+console.log(`coverage: ${runs.length} runs listed, ${runs.length - unreadableRuns.length} read (${unreadableRuns.length} unreadable); ${legs.length} ${LEG} legs listed, ${stat.legsRan} started (steps > 0), ${legs.length - stat.legsRan} never started; ${stat.logsRead} logs read (${stat.logsMissing.length} missing, ${logFailures.length} fetch failures); ${stat.noBlocks.length} logs with no attempt block; ${stat.blocks} attempt blocks, ${stat.parsed} parsed, ${stat.unparsed.length} not`);
 for (const u of stat.unparsed) console.log(`  UNPARSED ${u}`);
 const concl = new Map();
 for (const l of ran) concl.set(l.conclusion, (concl.has(l.conclusion) ? concl.get(l.conclusion) : 0) + 1);
@@ -176,7 +180,7 @@ for (const l of parsedLegs) {
     else keys = o.results.filter((r) => r.pass === false).map((r) => `${r.id} ${r.name} :: ${causeOf(r)}`);
     if (keys.length > 0) attemptsWithFailure += 1;
     if (isFinal && l.conclusion === 'failure') for (const k of keys) tally(finalCauses, k, l);
-    if (!isFinal && l.conclusion === 'success') for (const k of keys) tally(maskedCauses, `${k} [attempt ${a.n}]`, l);
+    if (!isFinal && l.conclusion === 'success') for (const k of keys) tally(maskedCauses, `${k} [attempt ${a.n}]`, { ...l, ownAttempt: a });
   }
 }
 function report(title, map) {
@@ -188,7 +192,7 @@ function report(title, map) {
     for (const l of ls) days.set(l.started.slice(0, 10), (days.has(l.started.slice(0, 10)) ? days.get(l.started.slice(0, 10)) : 0) + 1);
     const times = ls.map((l) => l.started).sort();
     const sw = new Set();
-    for (const l of ls) { const last = l.attempts.length > 0 ? l.attempts[l.attempts.length - 1].o : undefined; const r = last === undefined ? undefined : last.results.find((x) => x.id === '#5'); if (r !== undefined) sw.add(r.actual); }
+    for (const l of ls) { const o = l.ownAttempt !== undefined ? l.ownAttempt.o : (l.attempts.length > 0 ? l.attempts[l.attempts.length - 1].o : undefined); const r = o === undefined ? undefined : o.results.find((x) => x.id === '#5'); if (r !== undefined) sw.add(r.actual); }
     const ids = ls.length <= 8 ? `; jobs ${ls.map((l) => `${l.job} (run ${l.run} ${l.dev})`).join(', ')}` : '';
     console.log(`- ${ls.length} legs (D1 ${ls.filter((l) => l.dev === 'D1').length}, D3 ${ls.filter((l) => l.dev === 'D3').length}); ${times[0]} to ${times[times.length - 1]}; days ${[...days.entries()].map(([d, n]) => `${d} x${n}`).join(', ')}; heads ${[...new Set(ls.map((l) => l.head))].join(',')}; SW_VERSION ${sw.size === 0 ? 'not read' : [...sw].sort().join(',')}${ids}\n    ${k}`);
   }
@@ -204,6 +208,14 @@ for (const [k, ls] of finalCauses) {
   const c = new Map();
   for (const l of later) c.set(l.conclusion, (c.has(l.conclusion) ? c.get(l.conclusion) : 0) + 1);
   console.log(`- last seen ${lastSeen}: ${later.length} legs started later (${[...c.entries()].sort().map(([x, v]) => `${x} ${v}`).join(', ')}) for: ${k.slice(0, 110)}`);
+}
+console.log('\nafter each retry-masked cause was last seen (any try of a leg): legs that started later, by conclusion');
+for (const [k, ls] of maskedCauses) {
+  const lastSeen = ls.map((l) => l.started).sort().pop();
+  const later = parsedLegs.filter((l) => l.started > lastSeen);
+  const c = new Map();
+  for (const l of later) c.set(l.conclusion, (c.has(l.conclusion) ? c.get(l.conclusion) : 0) + 1);
+  console.log(`- last seen in a leg that started ${lastSeen}: ${later.length} legs started later (${[...c.entries()].sort().map(([x, v]) => `${x} ${v}`).join(', ')}) for: ${k.slice(0, 110)}`);
 }
 
 // ---- 6b. the passing legs on each side of every cause ----------------------------------------------------------------
@@ -221,7 +233,6 @@ for (const [k, ls] of finalCauses) {
 
 // ---- 6c. the journalism fix, read on the legs by the SW_VERSION each leg printed (#5) ---------------------------------
 // A leg's version is the `#5` actual of its final attempt. A leg whose log has no attempt block, or whose final attempt printed no `#5`, is counted apart.
-const JRN = 'journalism:prerendered-fetch';
 function legVersion(l) {
   if (l.attempts.length === 0) return undefined;
   const r = l.attempts[l.attempts.length - 1].o.results.find((x) => x.id === '#5');
@@ -253,8 +264,9 @@ const jrnNamed = namedIn(finalCauses) + namedIn(maskedCauses);
 const jrnCount = (id) => parsedLegs.filter((l) => legCarries(l, JRN, id)).length;
 const jrnControl = jrnCount('#1');
 const jrnMutant = jrnCount('#2');
-const jrnCaught = jrnNamed > 0 && jrnControl === jrnNamed && jrnMutant === 0;
-console.log(`journalism cross-check: ${jrnControl} legs carry ${JRN} in a #1 entry of any try; the cause tables above name it for ${jrnNamed} legs; mutant (read the entry from #2): ${jrnMutant}: ${jrnCaught ? 'CAUGHT' : 'NOT CAUGHT'}`);
+const jrnRaw = parsedLegs.filter((l) => l.rawJrn).length;
+const jrnCaught = jrnRaw === jrnControl && jrnControl === jrnNamed && jrnMutant === 0;
+console.log(`journalism cross-check: a plain-text scan of every log finds ${JRN} in ${jrnRaw} legs; ${jrnControl} legs carry it in a #1 entry of any try; the cause tables above name it for ${jrnNamed} legs; mutant (read the entry from #2): ${jrnMutant}: ${jrnCaught ? (jrnRaw === 0 ? 'NOT APPLICABLE (no log of this workflow mentions it)' : 'CAUGHT') : 'NOT CAUGHT'}`);
 
 // ---- 7. cross-check, then the mutant ----------------------------------------------------------------------------------
 function crossCheck(countFails) {
