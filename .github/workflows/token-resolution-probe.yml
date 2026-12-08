@@ -35,6 +35,14 @@ jobs:
         run: |
           npm install @playwright/test
           npx playwright install chromium --with-deps
+      # Rule 90: a gate that has only ever passed has proven nothing. This breaks a
+      # copy of src/legacy/field.js seven ways and asks the gate below to notice
+      # (scripts/mutate-js-var-tokens.mjs). It reads the gate's output against the
+      # unmutated copy's, so it passes whatever the real file holds, and it runs
+      # first so a gate that cannot fail is reported before the gate's own verdict.
+      - name: Prove the JS var() gate can fail
+        run: node scripts/mutate-js-var-tokens.mjs
+
       # Static scan of the JS-embedded var() references -- the blind spot the
       # browser probe can only SIZE, not look inside (a var() in a JS string
       # is not a style until that code path renders). Runs first: it needs no

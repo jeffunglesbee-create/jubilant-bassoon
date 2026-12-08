@@ -15,6 +15,7 @@
 //   with fallback -> renders the fallback forever. Silent, reported, not fatal.
 
 import { readFileSync } from 'node:fs';
+import { CommentScanError, jsCommentRanges, commentSanity } from './lib/js-comments.mjs';
 
 const raw = readFileSync('src/legacy/field.js', 'utf8');
 
@@ -25,33 +26,33 @@ const raw = readFileSync('src/legacy/field.js', 'utf8');
 // very bug. A checker that flags its own documentation is noise, and noise is
 // what gets a check switched off.
 //
-// A state machine, not a regex: `//` appears inside URLs and inside template
-// literals throughout this file, and a naive strip would delete live code.
-function stripComments(src) {
+// Comments are found by LEXING (scripts/lib/js-comments.mjs, the scanner the chrome
+// inventory uses), not by a hand-written state machine. The machine this
+// replaced could not tell a regular expression from a string: a regex literal
+// holding an apostrophe (`.replace(/'/g, ...)`) opened a "string" in it, and on
+// 2026-12-08 it read 1,829 of this file's 43,430 lines out of phase, blanking
+// real code after the `//` in a URL and leaving comment text in place
+// (field-laboratory outbox/chrome-inventory-task6-phase-2026-12-08.txt). Where
+// the file cannot be lexed, or the scanner removes a "comment" longer than any
+// real one, the gate stops and says so; it does not guess past that.
+function blankComments(src, stats) {
   const out = src.split('');
-  let i = 0, state = 'code', quote = '';
-  while (i < src.length) {
-    const c = src[i], d = src[i + 1];
-    if (state === 'code') {
-      if (c === '/' && d === '*') { state = 'block'; out[i] = out[i + 1] = ' '; i += 2; continue; }
-      if (c === '/' && d === '/') { state = 'line'; out[i] = out[i + 1] = ' '; i += 2; continue; }
-      if (c === '"' || c === "'" || c === '`') { state = 'str'; quote = c; }
-    } else if (state === 'str') {
-      if (c === '\\') { i += 2; continue; }
-      if (c === quote) state = 'code';
-    } else if (state === 'line') {
-      if (c === '\n') { state = 'code'; i++; continue; }
-      out[i] = ' ';
-    } else if (state === 'block') {
-      if (c === '*' && d === '/') { out[i] = out[i + 1] = ' '; state = 'code'; i += 2; continue; }
-      if (c !== '\n') out[i] = ' ';
-    }
-    i++;
+  for (const [a, b] of jsCommentRanges(src, { where: 'src/legacy/field.js', stats })) {
+    for (let k = a; k < b; k++) if (out[k] !== '\n') out[k] = ' ';
   }
   return out.join('');
 }
 
-const js = stripComments(raw);
+const stats = { comments: 0, chars: 0, longest: 0 };
+let js;
+try { js = blankComments(raw, stats); }
+catch (e) {
+  if (!(e instanceof CommentScanError)) throw e;
+  console.error(`FAIL — src/legacy/field.js cannot be read as JavaScript, so no var() reference was checked. ${e.message}`);
+  process.exit(1);
+}
+const insane = commentSanity(stats);
+if (insane) { console.error(`FAIL — ${insane}`); process.exit(1); }
 const html = readFileSync('index.html', 'utf8');
 
 const defined = new Set([...html.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
@@ -62,17 +63,14 @@ const runtimeSet = new Set([
   ...[...js.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
 ]);
 
-// The state machine above cannot fully tokenise JS: telling a regex literal
-// from division needs a real parser, and a regex containing a quote flips it
-// into string state until the next matching quote. Observed: a comment at
-// field.js:1258 survived stripping while one at 6509 did not.
-//
-// Writing a JS lexer is the wrong tool here, so this guard backstops it: a
-// match whose RAW line begins with // or * is prose. It is deterministic, and
-// it can only ever suppress a comment line -- a real declaration never starts
-// its line with a comment marker -- so it removes noise without hiding a bug.
-const rawLines = raw.split('\n');
-const isProseLine = (n) => /^\s*(\/\/|\*|\/\*)/.test(rawLines[n - 1] || '');
+// There is no line-start "prose" filter here any more. It existed to backstop
+// the state machine (a match whose RAW line began with // or * was taken for
+// prose) and was said to hide nothing real: "a real declaration never starts
+// its line with a comment marker". A template literal does. CSS written in a
+// template can begin a line with `*` (the universal selector), and the filter
+// skipped that line whatever it held. With comments found by lexing, a comment
+// is already blank and the filter could only hide code. Measured on today's
+// file, the gate's output is the same with and without it.
 
 const fatal = [];
 const silent = [];
@@ -80,13 +78,13 @@ for (const m of js.matchAll(/var\(\s*(--[\w-]+)\s*(,)?/g)) {
   const [, token, hasFallback] = m;
   if (defined.has(token) || runtimeSet.has(token)) continue;
   const line = js.slice(0, m.index).split('\n').length;
-  if (isProseLine(line)) continue;
   // Snippet from the RAW source so the report shows real code, not blanks.
   const snippet = raw.split('\n')[line - 1].trim().slice(0, 100);
   (hasFallback ? silent : fatal).push({ token, line, snippet });
 }
 
 console.log(`js var() references scanned in src/legacy/field.js`);
+console.log(`  comments blanked by the scanner first: ${stats.comments} (${stats.chars} characters, longest ${stats.longest})`);
 console.log(`  UNRESOLVABLE, no fallback (fatal): ${fatal.length}`);
 for (const f of fatal) console.log(`    field.js:${f.line}  ${f.token}  ${f.snippet}`);
 console.log(`  unresolvable, with fallback (silent): ${silent.length}`);
