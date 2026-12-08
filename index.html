@@ -902,10 +902,10 @@ body.wf-mode .np-inner{max-width:100%}
 .rn-card--special{border-left:3px solid var(--gold2,#c9a84c);}
 .rn-special-badge{font-size:.52rem;font-weight:700;letter-spacing:.05em;color:var(--gold2,#c9a84c);
   background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);border-radius:3px;padding:.1rem .3rem;}
-/* Featured card de-emphasis: already shown in Right Now. Scoped to the two windows below in which Right Now is displayed
-   (smoke A760 reads both window lists from this file and requires them equal); elsewhere the card keeps its drama line. */
+/* Featured card: already shown in Right Now, so its drama line is hidden. Scoped to the two windows below in which Right Now is displayed
+   (smoke A760 reads both window lists from this file and requires them equal); elsewhere the card keeps its drama line.
+   The card is not dimmed: the opacity rule that used to sit here never applied (the entrance animation's fill beats it); deleted 2026-12-08, owner ruling Q3 (b). */
 @media(max-width:600px) and (orientation:portrait),(orientation:landscape) and (min-width:700px) and (max-width:819px){
-  .game-card.rn-featured{opacity:.65;}
   .game-card.rn-featured .card-drama-line{display:none;}
 }
 /* Show at P1-P3 portrait */
@@ -28731,7 +28731,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-08c';
+  const SW_VERSION = '2026-12-08d';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)

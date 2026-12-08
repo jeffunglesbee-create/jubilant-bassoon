@@ -1,0 +1,81 @@
+control   AS-DECLARED  1 test ran (S08); S08 passed
+L1        AS-DECLARED  the exclusion off (els = all)
+          declared: [K01, K02, K03, K05]
+          observed: [K01, K02, K03, K05]  (1 test ran, S08 was red)
+L2        AS-DECLARED  the exclusion applied to every selector
+          declared: [K07]
+          observed: [K07]  (1 test ran, S08 was red)
+L3        AS-DECLARED  the exclusion inverted (keeps only the featured lines)
+          declared: [K01, K03, K05, K06, K08]
+          observed: [K01, K03, K05, K06, K08]  (1 test ran, S08 was red)
+L4        AS-DECLARED  the count left out is always 0
+          declared: [K01, K02, K03, K05]
+          observed: [K01, K02, K03, K05]  (1 test ran, S08 was red)
+L5        AS-DECLARED  the exclusion's selector typed wrong
+          declared: [K01, K02, K03, K05]
+          observed: [K01, K02, K03, K05]  (1 test ran, S08 was red)
+L6        AS-DECLARED  the exclusion's selector without .game-card
+          declared: [K08]
+          observed: [K08]  (1 test ran, S08 was red)
+J1        AS-DECLARED  the skip rule off
+          declared: [K01, K04, K05, R01, R02, R07]
+          observed: [K01, K04, K05, R01, R02, R07]  (1 test ran, S08 was red)
+J2        AS-DECLARED  nothing shown is a skip
+          declared: [K03, R03, R04]
+          observed: [K03, R03, R04]  (1 test ran, S08 was red)
+J3        AS-DECLARED  a pass is returned as a fail
+          declared: [K02, K06, K07, K08, R05, R06]
+          observed: [K02, K06, K07, K08, R05, R06]  (1 test ran, S08 was red)
+J4        AS-DECLARED  the printed line drops what was left out
+          declared: [R02, R04, R06]
+          observed: [R02, R04, R06]  (1 test ran, S08 was red)
+J5        AS-DECLARED  the printed count is the total, not the count left out
+          declared: [R02, R04, R06]
+          observed: [R02, R04, R06]  (1 test ran, S08 was red)
+J6        AS-DECLARED  what was left out is printed when it is nothing
+          declared: [R01, R03, R05, R07]
+          observed: [R01, R03, R05, R07]  (1 test ran, S08 was red)
+P1        AS-DECLARED  the page's stylesheet is not used
+          declared: [F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11]
+          observed: [F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11]  (1 test ran, S08 was red)
+T1        AS-DECLARED  the viewport is never set
+          declared: [F01, F02, F06, F07]
+          observed: [F01, F02, F06, F07]  (1 test ran, S08 was red)
+W1        AS-DECLARED  PAGE: the wrapper removed (the line rule unscoped, the pre-Q1 page)
+          declared: [F03, F04, F05, F08, F09, F10, F11]
+          observed: [F03, F04, F05, F08, F09, F10, F11]  (1 test ran, S08 was red)
+W2        AS-DECLARED  PAGE: the wrapper's portrait window widened, max-width 600px to 700px
+          declared: [F03]
+          observed: [F03]  (1 test ran, S08 was red)
+W3        AS-DECLARED  PAGE: the wrapper's landscape window widened, max-width 819px to 899px
+          declared: [F08]
+          observed: [F08]  (1 test ran, S08 was red)
+W4        AS-DECLARED  PAGE: the wrapper's landscape window widened down, min-width 700px to 600px
+          declared: [F04, F05]
+          observed: [F04, F05]  (1 test ran, S08 was red)
+W5        AS-DECLARED  PAGE: the wrapper's landscape window dropped
+          declared: [F06, F07]
+          observed: [F06, F07]  (1 test ran, S08 was red)
+W6        AS-DECLARED  PAGE: the wrapper's portrait window dropped
+          declared: [F01, F02]
+          observed: [F01, F02]  (1 test ran, S08 was red)
+W7        AS-DECLARED  PAGE: the wrapper's portrait window narrowed, max-width 600px to 599px
+          declared: [F02]
+          observed: [F02]  (1 test ran, S08 was red)
+W8        AS-DECLARED  PAGE: Right Now's own portrait window moved, max-width 600px to 640px
+          declared: [F03]
+          observed: [F03]  (1 test ran, S08 was red)
+W9        AS-DECLARED  PAGE: Right Now's own landscape window widened down, min-width 700px to 650px
+          declared: [F04, F05]
+          observed: [F04, F05]  (1 test ran, S08 was red)
+W10       AS-DECLARED  PAGE: the line hidden by visibility instead of display
+          declared: [F01, F02, F06, F07]
+          observed: [F01, F02, F06, F07]  (1 test ran, S08 was red)
+E1        AS-DECLARED  `total === 0` -> `total <= 0`  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (1 test ran, S08 passed)
+N0        AS-DECLARED  parentheses around byDesign (the no-op)  [equivalent mutant: survives by design]
+          declared: []
+          observed: []  (1 test ran, S08 passed)
+
+coverage: 27 of 27 runs (26 mutants, 1 control); anchors unique and applied: 26 of 26; 27 of 27 behaved exactly as declared; 24 of 24 non-equivalent mutants turned exactly their declared rows red; 2 equivalent survivors declared

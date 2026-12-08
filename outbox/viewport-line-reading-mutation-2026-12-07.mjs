@@ -54,7 +54,8 @@
 //   W10 the line hidden by visibility instead of display             -> F01, F02, F06, F07 (S08 reads `display`; the line is then shown where it must be hidden).
 //   survivors, declared equivalent, so that "NOT CAUGHT" is a statement and not a surprise (each edit changes the text, none changes what S08 reads):
 //   E1  `total === 0` -> `total <= 0`      a total is never negative.
-//   E3  the opacity rule removed from the page's block: S08 reads `display` only; smoke A760 reads that rule's text (outbox/featured-scope-mutation-2026-12-08.mjs, Z9 and Z11).
+//   (E3, the opacity rule removed from the page's block, was declared equivalent here until 2026-12-08 and is gone with the rule: Q3 (b) deleted `.game-card.rn-featured{opacity:.65}`; smoke A760 now pins
+//   its absence, outbox/featured-dimming-removed-mutation-2026-12-08.mjs, Z9 and Z11. Before Q3 this file ran 28 runs; after it, 27: 24 mutants, 2 equivalent survivors, 1 control.)
 //   N0  parentheses around `byDesign`      the no-op: the harness itself turns nothing red.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -89,9 +90,8 @@ const A = {
 const W_PORTRAIT = '(max-width:600px) and (orientation:portrait)';
 const W_LANDSCAPE = '(orientation:landscape) and (min-width:700px) and (max-width:819px)';
 const WRAP_OPEN = `@media${W_PORTRAIT},${W_LANDSCAPE}{`;
-const R_OPACITY = '  .game-card.rn-featured{opacity:.65;}\n';
 const R_LINE = '  .game-card.rn-featured .card-drama-line{display:none;}\n';
-const WRAP = `${WRAP_OPEN}\n${R_OPACITY}${R_LINE}}`;
+const WRAP = `${WRAP_OPEN}\n${R_LINE}}`;
 const RN_PORTRAIT = `@media${W_PORTRAIT}{\n  #field-right-now{display:block;}`;
 const RN_LANDSCAPE = `@media${W_LANDSCAPE}{\n  #field-right-now{display:block;padding:.3rem .75rem;}`;
 
@@ -110,7 +110,7 @@ const MUTANTS = [
   { id: 'J6', what: 'what was left out is printed when it is nothing', edits: [[A.apart, A.apart.replace('featured > 0 ?', 'featured >= 0 ?')]], declared: ['R01', 'R03', 'R05', 'R07'] },
   { id: 'P1', what: 'the page\'s stylesheet is not used', edits: [[A.css, "      const css = '';"]], declared: F_ALL },
   { id: 'T1', what: 'the viewport is never set', edits: [[A.vp, '        // (the viewport is left at the default)']], declared: ['F01', 'F02', 'F06', 'F07'] },
-  { id: 'W1', what: 'PAGE: the wrapper removed (the two rules unscoped, the pre-change page)', page: [[WRAP, R_OPACITY.trim() + '\n' + R_LINE.trim()]], declared: ['F03', 'F04', 'F05', 'F08', 'F09', 'F10', 'F11'] },
+  { id: 'W1', what: 'PAGE: the wrapper removed (the line rule unscoped, the pre-Q1 page)', page: [[WRAP, R_LINE.trim()]], declared: ['F03', 'F04', 'F05', 'F08', 'F09', 'F10', 'F11'] },
   { id: 'W2', what: 'PAGE: the wrapper\'s portrait window widened, max-width 600px to 700px', page: [[WRAP_OPEN, WRAP_OPEN.replace('max-width:600px', 'max-width:700px')]], declared: ['F03'] },
   { id: 'W3', what: 'PAGE: the wrapper\'s landscape window widened, max-width 819px to 899px', page: [[WRAP_OPEN, WRAP_OPEN.replace('max-width:819px', 'max-width:899px')]], declared: ['F08'] },
   { id: 'W4', what: 'PAGE: the wrapper\'s landscape window widened down, min-width 700px to 600px', page: [[WRAP_OPEN, WRAP_OPEN.replace('min-width:700px', 'min-width:600px')]], declared: ['F04', 'F05'] },
@@ -121,7 +121,6 @@ const MUTANTS = [
   { id: 'W9', what: 'PAGE: Right Now\'s own landscape window widened down, min-width 700px to 650px', page: [[RN_LANDSCAPE, RN_LANDSCAPE.replace('min-width:700px', 'min-width:650px')]], declared: ['F04', 'F05'] },
   { id: 'W10', what: 'PAGE: the line hidden by visibility instead of display', page: [[R_LINE, R_LINE.replace('display:none', 'visibility:hidden')]], declared: ['F01', 'F02', 'F06', 'F07'] },
   { id: 'E1', what: '`total === 0` -> `total <= 0`', edits: [[A.skip, A.skip.replace('total === 0', 'total <= 0')]], declared: [], equivalent: true },
-  { id: 'E3', what: 'PAGE: the opacity rule removed from the wrapper (S08 reads display only; smoke A760 reads that rule)', page: [[R_OPACITY, '']], declared: [], equivalent: true },
   { id: 'N0', what: 'parentheses around byDesign (the no-op)', edits: [[A.els, '    const els = (byDesign) ? all.filter((el) => !el.matches(byDesign)) : all;']], declared: [], equivalent: true },
 ];
 

@@ -9702,29 +9702,31 @@ assert('A759/R1 — the card root tag carries data-streams="${streamBundleSize(g
 assert(`A759 — coverage: executed ${sbRun.results.length} of ${sbCases.length} designed helper cases over the real function text, and the root tag (${sbRoot.text ? sbRoot.text.length : 0} chars) cut from the template and checked`,
   !sbRun.error && sbRun.results.length === sbCases.length && !sbRoot.error, sbRun.error || sbRoot.error);
 
-// ── A760 — the featured card's two rules apply only where Right Now is displayed ───────────────────────────────────
-// docs/CC-CMD-2026-12-07-featured-card-drama-line.md, Q1 (a). `.game-card.rn-featured{opacity:.65}` and `.game-card.rn-featured .card-drama-line{display:none}` carry the comment "already shown in Right Now", and
-// Right Now is displayed at only some viewports. The windows are READ from the page's own `#field-right-now{display:block}` rules, not copied here, so a change to Right Now's windows that leaves these two rules
-// behind turns this red. Checked: (1) the page has exactly one <style> block (the rules are read from it); (2) exactly two media windows display Right Now; (3) both rules sit in ONE @media block whose window list is
-// exactly those two (compared as sets, whitespace and case ignored), in the order opacity then line; (4) `.rn-featured` is written in no rule outside that block (the CSS text holds it exactly twice).
+// ── A760 — the featured card's drama-line rule applies only where Right Now is displayed ──────────────────────────────
+// docs/CC-CMD-2026-12-07-featured-card-drama-line.md, Q1 (a) and Q3 (b). `.game-card.rn-featured .card-drama-line{display:none}` carries the comment "already shown in Right Now", and
+// Right Now is displayed at only some viewports. The windows are READ from the page's own `#field-right-now{display:block}` rules, not copied here, so a change to Right Now's windows that leaves this rule
+// behind turns this red. Checked: (1) the page has exactly one <style> block (the rule is read from it); (2) exactly two media windows display Right Now; (3) the rule sits alone in ONE @media block whose window list is
+// exactly those two (compared as sets, whitespace and case ignored); (4) `.rn-featured` is written once in the CSS text, which is that rule. Q3 (b), 2026-12-08: the second rule, `.game-card.rn-featured{opacity:.65}`,
+// is deleted: `.game-card{animation:fadeIn .3s ease both}` ends at opacity 1 and its fill beats an ordinary rule, so it never applied (computed opacity "1" on the deployed page). Check 3 fails if it comes back inside
+// the block or the block gains any other rule, and check 4 fails if a rule on the class comes back anywhere. O counts TEXT: a CSS comment that names the class turns it red too (outbox/featured-dimming-removed-mutation-2026-12-08.mjs, Z18).
 // NOT covered: the four body modes that also hide Right Now (wc-mode, pickem-mode, stats-mode, tennis-mode); what a browser does with the windows (the S08 viewport rows and the deployed-page manifest read that).
 const fcSheets = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)];
 const fcCss = fcSheets.length === 1 ? fcSheets[0][1] : '';
 const fcNorm = (s) => s.replace(/\s+/g, '').toLowerCase();
 const fcRnWindows = [...fcCss.matchAll(/@media\s*([^{]+)\{\s*#field-right-now\s*\{\s*display\s*:\s*block/g)].map((m) => fcNorm(m[1])).sort();
-const fcWrap = fcCss.match(/@media\s*([^{]+)\{\s*\.game-card\.rn-featured\s*\{\s*opacity\s*:\s*\.65\s*;?\s*\}\s*\.game-card\.rn-featured\s+\.card-drama-line\s*\{\s*display\s*:\s*none\s*;?\s*\}\s*\}/);
+const fcWrap = fcCss.match(/@media\s*([^{]+)\{\s*\.game-card\.rn-featured\s+\.card-drama-line\s*\{\s*display\s*:\s*none\s*;?\s*\}\s*\}/);
 const fcWrapWindows = fcWrap ? fcWrap[1].split(',').map(fcNorm).sort() : [];
 const fcMentions = fcCss.split('.rn-featured').length - 1;
 assert('A760/S — index.html has exactly one <style> block (the featured rules are read from it)', fcSheets.length === 1, `found ${fcSheets.length}`);
 assert('A760/W — exactly two media windows display #field-right-now (portrait to 600px, landscape 700 to 819px), read from the page\'s own rules',
   fcRnWindows.length === 2, `found ${fcRnWindows.length}: ${JSON.stringify(fcRnWindows)}`);
-assert('A760/R — both featured rules sit in ONE @media block (opacity .65, then the drama line display:none)', !!fcWrap, fcWrap ? '' : 'no such block: the rules are unscoped, or one of them changed');
+assert('A760/R — the featured drama-line rule (display:none) sits ALONE in ONE @media block: no dimming rule, no other rule', !!fcWrap, fcWrap ? '' : 'no such block: the rule is unscoped, changed, or the block holds another rule');
 assert('A760/E — that block\'s window list is exactly the windows that display Right Now',
   !!fcWrap && fcWrapWindows.length === fcRnWindows.length && fcWrapWindows.every((w, i) => w === fcRnWindows[i]),
   `featured block: ${JSON.stringify(fcWrapWindows)}; Right Now: ${JSON.stringify(fcRnWindows)}`);
-assert('A760/O — `.rn-featured` is written in no other rule (the CSS holds it exactly twice, both inside that block)', fcMentions === 2, `found ${fcMentions}`);
+assert('A760/O — `.rn-featured` is written in no other rule (the CSS holds it exactly once, inside that block)', fcMentions === 1, `found ${fcMentions}`);
 assert(`A760 — coverage: ${fcSheets.length} <style> block(s) read, ${fcRnWindows.length} Right Now window(s) read from the page, ${fcWrapWindows.length} window(s) in the featured block, ${fcMentions} mention(s) of .rn-featured in the CSS`,
-  fcSheets.length === 1 && fcRnWindows.length === 2 && !!fcWrap && fcMentions === 2);
+  fcSheets.length === 1 && fcRnWindows.length === 2 && !!fcWrap && fcMentions === 1);
 
 // ── A761 — V2 cards draw the broadcast chips the relay's labels resolve to (EXECUTED: the helper, the mapper, the card builder and the injector, over the real function text) ───────────
 // docs/CC-CMD-2026-12-07-v2-cards-broadcast-chips.md, Q1 (a), the owner's order of 2026-12-08. Until then a V2 card was built with no `streams` and drew no chip (the shipped design of 2026-09-12, which the

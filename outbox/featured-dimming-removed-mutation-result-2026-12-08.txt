@@ -1,0 +1,60 @@
+spec A760 (featured card scope, after Q3 (b))
+Z0  AS-DECLARED failed= 0  control: the source as committed
+      declared: []
+      observed: []
+Z1  AS-DECLARED failed= 3  the line rule unscoped, at every viewport (the state before Q1)
+      declared: [A760, A760/E, A760/R]
+      observed: [A760, A760/E, A760/R]
+Z2  AS-DECLARED failed= 1  the block opens with `@media all`: scoped to nothing in particular
+      declared: [A760/E]
+      observed: [A760/E]
+Z3  AS-DECLARED failed= 1  portrait window widened: max-width 600px to 700px
+      declared: [A760/E]
+      observed: [A760/E]
+Z4  AS-DECLARED failed= 1  landscape window widened: max-width 819px to 899px
+      declared: [A760/E]
+      observed: [A760/E]
+Z5  AS-DECLARED failed= 1  the landscape window is dropped from the block (portrait only)
+      declared: [A760/E]
+      observed: [A760/E]
+Z6  AS-DECLARED failed= 1  a third window is added to the block (min-width 820px)
+      declared: [A760/E]
+      observed: [A760/E]
+Z7  AS-DECLARED failed= 1  Right Now's portrait window moves (max-width 600px to 640px): the featured block no longer matches it
+      declared: [A760/E]
+      observed: [A760/E]
+Z8  AS-DECLARED failed= 3  Right Now stops being displayed in landscape 700 to 819px (display:none)
+      declared: [A760, A760/E, A760/W]
+      observed: [A760, A760/E, A760/W]
+Z9  AS-DECLARED failed= 4  THE DELETED RULE COMES BACK inside the block (the state before Q3)
+      declared: [A760, A760/E, A760/O, A760/R]
+      observed: [A760, A760/E, A760/O, A760/R]
+Z10  AS-DECLARED failed= 4  the line rule is removed from the block (the block is empty)
+      declared: [A760, A760/E, A760/O, A760/R]
+      observed: [A760, A760/E, A760/O, A760/R]
+Z11  AS-DECLARED failed= 2  the dimming rule comes back OUTSIDE the block, unscoped
+      declared: [A760, A760/O]
+      observed: [A760, A760/O]
+Z12  AS-DECLARED failed= 4  a different dimming (opacity .5) is put inside the block before the line rule
+      declared: [A760, A760/E, A760/O, A760/R]
+      observed: [A760, A760/E, A760/O, A760/R]
+Z13  AS-DECLARED failed= 2  a different rule on the class (outline) is added outside the block
+      declared: [A760, A760/O]
+      observed: [A760, A760/O]
+Z14  AS-DECLARED failed= 6  a second <style> block is added: the rules are no longer read from one sheet
+      declared: [A760, A760/E, A760/O, A760/R, A760/S, A760/W]
+      observed: [A760, A760/E, A760/O, A760/R, A760/S, A760/W]
+Z15  AS-DECLARED failed= 0  EQUIVALENT: the block's window list in other case and spacing
+      declared: []
+      observed: []
+Z16  AS-DECLARED failed= 0  EQUIVALENT: the block's two windows in the other order
+      declared: []
+      observed: []
+Z17  AS-DECLARED failed= 3  opacity is declared inside the line rule itself (display:none;opacity:.65)
+      declared: [A760, A760/E, A760/R]
+      observed: [A760, A760/E, A760/R]
+Z18  AS-DECLARED failed= 2  DECLARED LIMIT: a CSS comment that names the class (O counts text, so it turns red though no rule changed)
+      declared: [A760, A760/O]
+      observed: [A760, A760/O]
+
+coverage: 19 of 19 runs (16 mutants that must turn rows red, 2 equivalent survivors declared, 1 control); anchors unique and applied: 18 of 18 (the control has none); 19 of 19 behaved exactly as declared
