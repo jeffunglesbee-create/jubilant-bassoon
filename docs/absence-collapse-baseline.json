@@ -1,7 +1,7 @@
 {
- "written": "2026-12-04",
+ "written": "2026-12-09",
  "heads": {
-  "jubilant-bassoon": "e011af80"
+  "jubilant-bassoon": "51499557"
  },
  "repos": {
   "jubilant-bassoon": {
@@ -34,7 +34,6 @@
      "./src/legacy/field.js :: if (_dCard) { _dCard.removeAttribute('data-debrief-injected'); setTimeout(() => injectDebriefCards().catch(() => {}), 0); }",
      "./src/legacy/field.js :: if (eData?.state === 'in') injectLineupEdge(card, eData, sport).catch(()=>{});",
      "./src/legacy/field.js :: if (game?.sourceId) injectMLBPlatoon(card, eData, game).catch(()=>{});",
-     "./src/legacy/field.js :: if (hasNBA) fetchBDLSeasonAverages().catch(()=>{});",
      "./src/legacy/field.js :: if (mlbGame?.sourceId) fetchMLBLeader(mlbGame.sourceId, key).catch(()=>{});",
      "./src/legacy/field.js :: if(!espnStandingsCache['baseball/mlb']) fetchESPNStandings('Baseball (MLB)').catch(()=>{});",
      "./src/legacy/field.js :: if(card.dataset.gameid) renderEPLMatchBriefCard(card).catch(()=>{});",

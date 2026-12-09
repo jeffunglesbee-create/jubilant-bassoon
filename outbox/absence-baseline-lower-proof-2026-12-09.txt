@@ -1,0 +1,9 @@
+PASS  clean tree, baseline as pushed at 51499557 - exit 0
+PASS  clean tree, lowered baseline - exit 0
+PASS  planted text applied exactly once
+PASS  one new site, baseline as pushed: passes unseen (the headroom) - exit 0
+PASS  one new site, lowered baseline: fails - exit 1
+PASS  scripts/lib/js-comments.mjs restored byte for byte
+
+coverage: 4 ratchet runs (2 baselines x clean and one planted site), 1 file planted (scripts/lib/js-comments.mjs), relay root ../field-relay-nba
+all checks as declared
