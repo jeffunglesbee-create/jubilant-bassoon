@@ -188,12 +188,18 @@ jobs:
       #
       # Each root's --require gates the ratchet: if either misses, the ratchet is
       # NOT EVALUATED, because a matcher that stopped matching reads as a fall.
+      #
+      # --tracked: each root's file list is `git ls-files`, so what git does not
+      # track is not read. A runner holds no gitignored or untracked tree, so this
+      # changes nothing here; it keeps this invocation the one scripts/pre-push runs
+      # on a machine that does (docs/CC-CMD-2026-12-07-ratchet-before-push.md,
+      # Decision 2026-12-09). A root git cannot list is NOT EVALUATED, never a walk.
       - name: Absence-collapse ratchet (Rule 99) — both repos, flagged and suppressed
         run: |
           set -euo pipefail
           git clone --depth 1 --quiet https://github.com/jeffunglesbee-create/field-relay-nba.git "$RUNNER_TEMP/field-relay-nba"
           node scripts/check-absence-collapse.mjs . "$RUNNER_TEMP/field-relay-nba" \
-            --require=src/legacy/field.js --require=field-relay-nba/src/index.js \
+            --tracked --require=src/legacy/field.js --require=field-relay-nba/src/index.js \
             --baseline=docs/absence-collapse-baseline.json \
             --baseline="$RUNNER_TEMP/field-relay-nba/docs/absence-collapse-baseline.json"
 

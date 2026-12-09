@@ -39,14 +39,31 @@
 // --require that hits a flagged site in that root, and if any --require
 // misses, the ratchet is NOT EVALUATED and the run fails. Not "passed".
 //
+// --tracked READS WHAT GIT TRACKS, NOT WHAT THE DIRECTORY HOLDS. Each root's file
+// list comes from `git -C <root> ls-files -z` instead of walk(), and then goes
+// through the same three filters walk() applies (SKIP_DIRS, EXTS, SELF). The
+// ratchet is a statement about what is about to leave the machine, and a gitignored
+// scratch tree never does: one under the relay's src/ refused the push of 1fc2104 on
+// 2026-12-08 (docs/CC-CMD-2026-12-07-ratchet-before-push.md, Decision 2026-12-09).
+// Without the option nothing changes: walk() stays the default, and a caller that
+// does not pass it gets the output it got before the option existed, byte for byte
+// (the --tracked self-test runs with --tracked or --self-test and not otherwise:
+// scripts/mutate-absence-collapse-ratchet.mjs M3a needs RATCHET NOT EVALUATED, and
+// a self-test that always ran would answer first). With it, a root git cannot list is NOT EVALUATED
+// (exit 1), never a fallback to the walk, and each root prints how many of its
+// tracked files were read and why the rest were not (Rule 91):
+//   --tracked: read N tracked files of M under <root> (not read: ...)
+// Regenerate a baseline with --tracked too, or a scratch tree enters the baseline.
+//
 // SUPPRESSION carries a reason, so the exemptions are greppable:
 //   const n = parseInt(row.count, 10) || 0; // absence-ok: D1 COUNT(*) always present
 // A bare pragma is not accepted -- `// absence-ok:` with nothing after it is
 // reported as a malformed suppression, not honoured.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { basename, join, relative, resolve } from 'node:path';
-import { writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import { writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 // ── what counts as "from outside this process" ──────────────────────────────
@@ -115,6 +132,47 @@ function walk(dir, out = []) {
         else if (EXTS.has(p.slice(p.lastIndexOf('.'))) && e !== SELF) out.push(p);
     }
     return out;
+}
+
+// ── --tracked: the file list is git's, the three filters are walk()'s ───────
+// Why a listed file is not read, by the rules walk() applies, kept in one place so
+// the accounting adds up: every listed file is read or has exactly one reason.
+// walk() skips a directory (or a file) whose NAME is in SKIP_DIRS at any depth,
+// skips SELF by basename, and takes the extension from the last '.' of the whole
+// path. This does the same, and the self-test below compares it with walk() itself.
+export function scanReason(rel) {
+    const parts = rel.split('/');
+    if (parts.some(p => SKIP_DIRS.has(p))) return 'dir';
+    if (parts[parts.length - 1] === SELF) return 'self';
+    if (!EXTS.has(rel.slice(rel.lastIndexOf('.')))) return 'ext';
+    return null;
+}
+
+/** `git ls-files -z` output to paths. NUL-separated, so a space, a quote or a
+ *  non-ASCII character comes back as written and not C-quoted. */
+export function parseLsFiles(out) { return out.split('\0').filter(Boolean); }
+
+/** Split a tracked list into what is read and the count of each reason it is not. */
+export function partitionTracked(rels) {
+    const files = [], notRead = { ext: 0, dir: 0, self: 0 };
+    for (const rel of rels) { const why = scanReason(rel); if (why) notRead[why]++; else files.push(rel); }
+    return { files, notRead };
+}
+
+// A root git cannot list is not a root with no files: the run stops, it does not
+// walk the directory instead (no fallback, and not a pass).
+function trackedFiles(abs, root) {
+    let listed;
+    try {
+        listed = parseLsFiles(execFileSync('git', ['-C', abs, 'ls-files', '-z'],
+            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }));
+    } catch (e) {
+        const why = String((e.stderr && e.stderr.toString()) || e.message).trim().split('\n')[0];
+        console.error(`\nRATCHET NOT EVALUATED: git -C ${abs} ls-files -z failed for root ${root} (${why}). --tracked reads the files git tracks, and it has no list here. Not a pass, and no fallback to the directory walk.`);
+        process.exit(1);
+    }
+    const { files, notRead } = partitionTracked(listed);
+    return { files: files.map(rel => join(abs, rel)), listed: listed.length, notRead };
 }
 
 // Exported so the self-test drives the SAME classifier the scan uses.
@@ -269,9 +327,47 @@ function ratchetSelfTest() {
     return bad.length === 0;
 }
 
+// Rule 90 for --tracked. Two filters that must agree (walk() prunes while it
+// descends; scanReason() judges a finished path) are two places to drift, so the
+// last case builds a real tree holding every shape the filters distinguish and
+// requires walk() over it to read exactly the files scanReason() lets through.
+function trackedSelfTest() {
+    const reasons = [
+        ['src/a.js', null], ['src/b.mjs', null], ['src/c.cjs', null], ['src/d.ts', 'ext'], ['docs/e.md', 'ext'], ['noext', 'ext'],
+        ['node_modules/x/index.js', 'dir'], ['src/node_modules/y.js', 'dir'], ['build/z.js', 'dir'], ['public/p.js', 'dir'],
+        ['dist/q.js', 'dir'], ['obj/o.js', 'dir'], ['bin/b.js', 'dir'], ['.wrangler/w.js', 'dir'], ['.git/h.js', 'dir'],
+        [SELF, 'self'], [`scripts/${SELF}`, 'self'], [`outbox/x/${SELF}`, 'self'],
+        ['a b/c d.js', null], ['é/ü.js', null], ['.js', null], ['dot.dir/noext', 'ext'], ['deep/er/est/f.js', null],
+    ];
+    const cases = reasons.map(([rel, want]) => [`scanReason(${JSON.stringify(rel)}) is ${want}`, scanReason(rel) === want]);
+    const parsed = parseLsFiles('a.js\0b c.js\0é/ü.js\0');
+    cases.push(['parseLsFiles splits on NUL and keeps a space and a non-ASCII name', JSON.stringify(parsed) === JSON.stringify(['a.js', 'b c.js', 'é/ü.js'])]);
+    cases.push(['parseLsFiles of nothing is an empty list', parseLsFiles('').length === 0]);
+    const part = partitionTracked(reasons.map(([rel]) => rel));
+    const sum = part.files.length + part.notRead.ext + part.notRead.dir + part.notRead.self;
+    cases.push(['every listed file is read or has exactly one reason', sum === reasons.length && part.notRead.dir === 9 && part.notRead.self === 3]);
+    let walked = null;
+    const tmp = mkdtempSync(join(tmpdir(), 'acr-tracked-'));
+    try {
+        for (const [rel] of reasons) { const p = join(tmp, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, 'x\n'); }
+        walked = walk(tmp).map(p => relative(tmp, p)).sort();
+    } catch (e) {
+        console.error(`TRACKED SELF-TEST FAILED: could not build the scratch tree under ${tmp}: ${e.message}`);
+        return false;
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+    const want = reasons.filter(([rel]) => scanReason(rel) === null).map(([rel]) => rel).sort();
+    cases.push(['walk() over a real tree reads exactly the files scanReason() lets through', JSON.stringify(walked) === JSON.stringify(want)]);
+    const bad = cases.filter(([, ok]) => !ok);
+    for (const [n] of bad) console.error(`TRACKED SELF-TEST FAILED: ${n}`);
+    if (!bad.length) console.log(`tracked self-test: ${cases.length}/${cases.length} cases`);
+    return bad.length === 0;
+}
+
 const args = process.argv.slice(2);
+const tracked = args.includes('--tracked');   // see the header: the file list is git's, not the directory's
 if (!selfTest()) process.exit(1);
 if (!ratchetSelfTest()) process.exit(1);
+if ((tracked || args.includes('--self-test')) && !trackedSelfTest()) process.exit(1);
 if (args.includes('--self-test')) process.exit(0);
 
 // --require SUBSTR : the scan must flag at least one site whose "path:line"
@@ -279,16 +375,19 @@ if (args.includes('--self-test')) process.exit(0);
 // a clean sweep. This is the check's own acceptance test.
 const requires = args.filter(a => a.startsWith('--require=')).map(a => a.slice('--require='.length));
 const roots = args.filter(a => !a.startsWith('--'));
-if (!roots.length) { console.error('usage: check-absence-collapse.mjs <root> [root...] [--require=path:line]'); process.exit(2); }
+if (!roots.length) { console.error('usage: check-absence-collapse.mjs <root> [root...] [--tracked] [--require=path:line]'); process.exit(2); }
 
 const flagged = [], suppressed = [];
 let cleanLines = 0, filesScanned = 0;
+const trackedReports = [];
 
 for (const root of roots) {
     const abs = resolve(root);
-    for (const f of walk(abs)) {
+    const list = tracked ? trackedFiles(abs, root) : null;
+    let unreadable = 0;
+    for (const f of list ? list.files : walk(abs)) {
         filesScanned++;
-        let src; try { src = readFileSync(f, 'utf8'); } catch (_) { continue; }
+        let src; try { src = readFileSync(f, 'utf8'); } catch (_) { unreadable++; continue; }
         const rel = `${root.replace(/\/+$/, '').split('/').pop()}/${relative(abs, f)}`;
         const repo = basename(abs);
         src.split('\n').forEach((line, i) => {
@@ -299,10 +398,14 @@ for (const root of roots) {
             else flagged.push({ ...rec, ...(c.note ? { note: c.note } : {}) });
         });
     }
+    if (list) trackedReports.push({ root, listed: list.listed, read: list.files.length - unreadable, notRead: list.notRead, unreadable });
 }
 
 console.log(`\nscanned ${filesScanned} files across ${roots.length} root(s): ${roots.join(', ')}`);
 console.log(`(${SELF} excluded from its own scan — it quotes the patterns it matches)`);
+// Rule 91: what was read, of what exists, where the result is read. The parts add up to M.
+for (const t of trackedReports)
+    console.log(`  --tracked: read ${t.read} tracked files of ${t.listed} under ${t.root} (not read: ${t.notRead.ext} with another extension, ${t.notRead.dir} inside a skipped directory, ${t.notRead.self} the scanner itself, ${t.unreadable} unreadable)`);
 console.log(`\n  flagged                 ${flagged.length}`);
 // Per-op breakdown, because one number hides the shape. `catch-collapse: 119`
 // next to `|| []: 171` is the difference between a census and a pile: the

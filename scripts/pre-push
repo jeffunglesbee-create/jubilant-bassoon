@@ -12,6 +12,8 @@
 # says so before it runs, because a check whose subject is not what leaves the machine must not read as a clean pass. A relay checkout at another commit than its origin/main is compared against its OWN
 # baseline file, as the CI step compares its clone against its own. The citation check walks every .md file under this repo's working tree (all but .git, node_modules, .wrangler, dist and build), tracked
 # or not, so an untracked scratch document counts here and not in CI; the NOTE below says when the tree is dirty.
+# The ratchet reads the files git TRACKS in each root (`--tracked`) and not the directory, so a gitignored or untracked scratch tree is not read, as none is on a runner: one under the relay's src/ refused the
+# push of 1fc2104 on 2026-12-08 (docs/CC-CMD-2026-12-07-ratchet-before-push.md, Decision 2026-12-09 and Task 5). What it reads is the working-tree content of those tracked files, so an uncommitted edit counts.
 #
 # A check that could not run is not a pass: with no relay checkout beside this one the hook REFUSES the push and names the path. No clone at push time, no skip with a warning.
 REPO=$(cd "$(dirname "$0")/.." && pwd) || exit 1
@@ -38,7 +40,7 @@ fi
 
 echo "pre-push: Rule 99 ratchet, client $REPO, relay $RELAY at $(git -C "$RELAY" rev-parse --short HEAD)"
 node scripts/check-absence-collapse.mjs . ../field-relay-nba \
-  --require=src/legacy/field.js --require=field-relay-nba/src/index.js \
+  --tracked --require=src/legacy/field.js --require=field-relay-nba/src/index.js \
   --baseline=docs/absence-collapse-baseline.json \
   --baseline=../field-relay-nba/docs/absence-collapse-baseline.json
 status=$?
