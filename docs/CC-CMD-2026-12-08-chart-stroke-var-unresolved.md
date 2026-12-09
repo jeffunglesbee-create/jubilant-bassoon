@@ -113,7 +113,7 @@ Pure append. Every workflow named below was read to its conclusion on 2026-12-09
 
 **Workflows, all `success`.** `38b2d14a`: Deploy gate (fast smoke) 48240791097, Smoke Test + Live Verify 48240791203, Desktop Chrome Viewport Audit 48240791157, Desktop Safari Viewport Audit 48240791101, chrome inventory 48240791280, Code Map (L3) 48240791161. `3cfcdb1a`: Deploy gate (fast smoke) 48241333548 (dispatch), Smoke Test + Live Verify 48241317437, Desktop Chrome Viewport Audit 48241317467, Desktop Safari Viewport Audit 48241317561. field-laboratory's four commits are outbox files only.
 
-**Moved lines.** Scope and Task 1(c) name the win-probability call as `src/legacy/field.js:28939`; the three comment lines added above it put the call at `:28942`, which is what the after-log's scan prints. The EPA call stays at `:7346`.
+**Moved lines.** Scope and Task 1(c) name the win-probability call, `fieldChart(_wpEl,`, as `src/legacy/field.js:28939`; the three comment lines added above it put the call at `:28942`, which is what the after-log's scan prints. The EPA call stays at `:7346`.
 
 **Not covered (Rule 91), added to section 5, which stands.** The harness runs the probe's pixel part on each mutant, not its served-page fetch, and runs smoke on a mutant, not the deploy gate (the harness's probe command line passes no `--served`, which is what turns that fetch on; its last lines name the deploy gate). One engine throughout (Chromium 151); the checks read `fieldChart` through the page the probe builds, not the product's card behind the line.
 
