@@ -1,14 +1,24 @@
 # FIELD HANDOFF
 
+## 2026-12-09 (ET, part 6) — F03's two 404 crests were two of 200 wrong ids: `SOCCER_ESPNID` read against ESPN and repaired (252 of 252 pairs on the deployed page, F03 green, six workflows green)
+
+`SW_VERSION` is `2026-12-09d` (bumped: `src/legacy/field.js`, `index.html` and `sw.js` changed in `0b4201d8`). Session doc: outbox/cc-session-2026-12-09-soccer-logo-ids.md. CC-CMD: `docs/CC-CMD-2026-12-09-soccer-logo-ids.md` (BUILT AND PROVEN; carries the premises table, the done condition, the owner decisions and the integration status).
+
+- **Result:** the first census of the whole table (field-laboratory run 48278287514, 10:10Z) found 200 of 260 keys failing on 111 ids: 132 keys on 73 ids answer 404 at ESPN's CDN, 59 name another club (Sunderland and Leicester City shared one id), 7 are unconfirmed, 2 name an NCAA record. The ids were rewritten from ESPN's own team lists (59 kept, 174 from the lists, 18 aliases following a sibling key, 8 keys removed), not from memory. The red F03 named two of them (ids 77 and 3843).
+- **Proof:** offline regrade PASS 252 of 252; the live census with `--served` PASS, `served     252 of 252` pairs in the deployed page (lab run 48281838771, evidence `outbox/espn-soccer-logo-census-20261209T103140Z.txt` in field-laboratory); Layer 3 F03 passes on the deployed page (run 48279974629, `87 recorded ... 15 accounted for by KNOWN_RESPONSES, 0 not`); all six workflows on `0b4201d8` are `success`; smoke 1329 passed, 0 failed.
+- **Not shown:** the pixels of a crest (a 200 is checked for the PNG signature, not decoded); ESPN after the read; 24 keys matched only weakly or by alias and are listed for a person to read in the lab's regrade log. `sportsdbTeamLogos` is declared `{}` and never assigned (seen, not touched).
+- **Integration status:** no relay contract changed. Consumer `getTeamLogo` (and the card renderers that read `g.homeLogo || getTeamLogo(...)`). VERIFIED for the table against ESPN and for the deployed page; UNTESTED for what a card draws on screen.
+- **Owner decisions waiting (the CC-CMD's "Not built"):** crest coverage for the 8 removed keys (ESPN spells three of them "FC Cologne" 122, "Hamburg SV" 127, "D.C. United" 193); a standing census (Actions budget); a second read of the keys a person judged; a rendered check of the pixels.
+
 ## 2026-12-09 (ET, part 5) — task #88's null-window read taken: F04 passed with 0 entries in 3 of 3 Layer 3 attempts, and the relay read `{"brief":null,"generatedAt":null}` in 4 of 4 reads around them
 
 `SW_VERSION` is `2026-12-09c` (unchanged; no page file). Session doc: outbox/cc-session-2026-12-09-null-window-read.md. Staged item closed: the "Open: the null-window read" section of outbox/cc-session-2026-12-08-safari-failing-legs.md (a pointer is appended there).
 
 - **Result:** read 09:36Z to 09:45Z on 2026-12-09, three re-runs of the Playwright job of run 48268061659 (jobs 148193752915, 148195413847, 148196886860), each F04 line `0 entries`, relay null before the first attempt and after each. The done condition as written is met.
 - **Not shown:** the three attempts are not independent samples (same build and slate, minutes apart); the relay was read by the handoff tool's self-fetch, not by the page, so what the page received is not recorded; Chromium only; the served `sw.js` was not read (the checkout says `2026-12-09c`). The mutation harness of `b3ae3286f` remains the proof; this is corroboration.
-- **Red, not mine, not investigated beyond the log:** Layer 3 F03 fails on `404 https://a.espncdn.com/i/teamlogos/soccer/500/77.png` and `.../3843.png` in all four jobs read today (09:18Z to 09:44Z). No `KNOWN_RESPONSES` entry and no CC-CMD names them. The step has `continue-on-error: true`.
+- **Red, not mine, not investigated beyond the log:** Layer 3 F03 fails on `404 https://a.espncdn.com/i/teamlogos/soccer/500/77.png` and `.../3843.png` in all four jobs read today (09:18Z to 09:44Z). No `KNOWN_RESPONSES` entry and no CC-CMD names them. The step has `continue-on-error: true`. **Resolved later the same day: see part 6 above.**
 - **Integration status:** no relay contract or client consumer changed. VERIFIED for the Chromium leg on the deployed page; UNTESTED on WebKit and Firefox in this window.
-- **Owner decisions waiting:** the F03 logo 404s (classify with evidence or fix at the source); the earlier items are unchanged.
+- **Owner decisions waiting:** the F03 logo 404s (classify with evidence or fix at the source) **(fixed at the source: part 6 above)**; the earlier items are unchanged.
 
 ## 2026-12-09 (ET, part 4) — the citation check runs before the push: `scripts/pre-push` runs the CI step's own two commands after the Rule 99 ratchet (35 s a push); 4 of 4 scenarios and 10 of 10 variants as declared
 

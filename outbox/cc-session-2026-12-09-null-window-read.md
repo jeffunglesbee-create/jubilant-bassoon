@@ -57,3 +57,5 @@ No relay contract and no client consumer changed. The relay route read is `GET /
 ## Open
 
 Nothing unowned from this task. The residual in the Safari audit's section is closed by this read. The F03 logo 404s above are a red on main with no CC-CMD; they need an owner's call on whether to classify them (a `KNOWN_RESPONSES` entry needs evidence, and the cause is unread; whether anything about ESPN's images needs the owner's Rule 45 review is not something I assessed) or fix them at their source. The owner's items from before are unchanged: Task 3 of the Safari CC-CMD (options a to e), the NBA route (b), whether to pause this repo's three scheduled tasks.
+
+**Update 2026-12-09, later:** the F03 logo 404s named above were two of 200 wrong ids in `SOCCER_ESPNID`. They are fixed at the source and proven on the deployed page: `docs/CC-CMD-2026-12-09-soccer-logo-ids.md`, session doc `outbox/cc-session-2026-12-09-soccer-logo-ids.md`.
