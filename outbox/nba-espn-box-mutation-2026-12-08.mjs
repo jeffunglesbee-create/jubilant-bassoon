@@ -35,6 +35,17 @@
 //         too: P50 now declares A764/N1 to A764/N5 and A764 beside the A762 labels.
 //     (c) Every other row is declared unchanged. A764 runs the builders over designed cache entries and fetches nothing, so a mutant of a reader, of the id helpers (P33 to P35 resolve `espn:910` the same way) or of
 //         the fixture's stats (C2, C3) cannot move its lines. P26 and P27 read `_id` and `_gameId` in the other order: A764's `game` carries both, equal, so that is A762's to pin (F4, S3) and not A764's.
+//   AMENDED 2026-12-09 for the single-flight wrapper on fetchNBALiveBoxscore (client src/legacy/field.js: readNBALiveBoxscore is the old body, fetchNBALiveBoxscore hands every caller the read that is out). Declared BEFORE the re-run, from the mechanism:
+//     (a) A762 gained R11 (two callers at once for one event, then a third inside the gate), R12 (the same under a 403, then a call 91 s later) and R13 (two events at once). R11 was red on the unfixed text before the fix was written (1303 passed,
+//         1 failed). R12 and R13 were GREEN on the unfixed text: they pin what the fix must not break (a failed read is not remembered, two events are not mixed up), not what it fixes. reset() now clears _nbaLiveBoxscoreInflight too:
+//         without that, a mutant that leaves an entry behind turns every later case that asks for the same event red, and the row says nothing about which case catches it.
+//     (b) FALSY names the renamed reader (`async function readNBALiveBoxscore(eid) {` and its refusal); P24 is unchanged in effect (R10 only). RF, the set a failed cut turns red, gains R11 to R13.
+//     (c) Existing rows whose declared set GAINS a label because a new case reads the thing they break: P03, P04 and P21 to P23 gain R12 (it serves a 403 and counts the recorded error), P05 gains R11 (its third call is inside the gate
+//         and must make no request), P20 gains R11 (that call must get the cached box, not null). Nothing else moves: R11 to R13 read `period`, the request count and object identity, so the shaper, the foul rule, the URL and the timeout are not theirs.
+//     (d) New rows, all on the wrapper: W1 shares nothing (R11), W2 never clears the entry (R5, R6, R9, R12: the cases that ask twice for one event after a read settled), W3 keeps one slot for every event (R13),
+//         W5 renames the map's declaration (every A762 case and the coverage label, because reset() names it), W7 clears an entry only when the cache was filled, so a failed read is remembered (R6, R12).
+//         The wrapper has no empty-id branch of its own (a falsy id is keyed as "", "null", "undefined" or "0" and the reader refuses it), so there is no row for one: R10 reaches the reader's refusal (P24).
+//     (e) Not mutated, and why: `.finally` against `.then`. The reader never rejects (its body is inside try/catch and nothing before the try can throw), so the two cannot differ on any input the sandbox can produce.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -47,7 +58,7 @@ const SRC = { page: rd('index.html'), utils: rd('field_utils.js'), fixture: rd('
 const FIXTURE_REL = 'docs/adapter-fixtures-espn-nba-summary-ok.json';
 
 const L = (...xs) => xs.map((x) => `A762/${x}`);
-const RF = L('R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7');
+const RF = L('R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7');
 const NSN = ['A764/N1', 'A764/N2', 'A764/N3', 'A764/N4', 'A764/N5', 'A764']; // smoke A764 (the suffix-name block) shares A762's sandbox text; its five case labels and its coverage label
 
 // ── anchors (each must occur exactly once in the file it is applied to) ─────────────────────────────────────────────────────────────────────
@@ -76,7 +87,7 @@ const A = {
   CAP_LIVE: "    captureFieldError('nba:live-boxscore', e, true);\n",
   CAP_SILENT: "captureFieldError('nba:live-boxscore', e, true)",
   CAP_NAME: "captureFieldError('nba:live-boxscore'",
-  FALSY: 'async function fetchNBALiveBoxscore(eid) {\n  if (!eid) return null;',
+  FALSY: 'async function readNBALiveBoxscore(eid) {\n  if (!eid) return null;',
   NOBOX: '    if (!box) return null;\n    _nbaScoreLeaders[eid]',
   FINAL_ORDER: 'const eid = espnEventIdOf(game?._gameId || game?._id);',
   READER_ID: 'const nbaId = espnEventIdOf(game?._gameId || game?._id);',
@@ -104,6 +115,11 @@ const A = {
   PTR_B: 'nba-boxscore-path-cdn-403.md, "6. STAGED"): fetchNBALiveBoxscore returns empty',
   CUT: 'function buildNBAPlayerContext(game, eData) {',
   TIMEOUT: 'await fetchNBAEspnSummary(eid, 5000)',
+  INFL_DECL: 'const _nbaLiveBoxscoreInflight = {};',
+  INFL_IF: '  if (!_nbaLiveBoxscoreInflight[eid]) {\n',
+  INFL_FIN: '.finally(() => { delete _nbaLiveBoxscoreInflight[eid]; })',
+  INFL_ALL: 'function fetchNBALiveBoxscore(eid) {\n  if (!_nbaLiveBoxscoreInflight[eid]) {\n    _nbaLiveBoxscoreInflight[eid] = readNBALiveBoxscore(eid).finally(() => { delete _nbaLiveBoxscoreInflight[eid]; });\n  }\n  return _nbaLiveBoxscoreInflight[eid];\n}',
+  INFL_ONE_SLOT: 'function fetchNBALiveBoxscore(eid) {\n  if (!_nbaLiveBoxscoreInflight.all) {\n    _nbaLiveBoxscoreInflight.all = readNBALiveBoxscore(eid).finally(() => { delete _nbaLiveBoxscoreInflight.all; });\n  }\n  return _nbaLiveBoxscoreInflight.all;\n}',
 };
 const e = (find, repl, file = 'page') => ({ file, find, repl });
 
@@ -112,9 +128,9 @@ const SMOKE = [
   { id: 'Z0', what: 'control: the source as committed', edits: [], expect: [] },
   { id: 'P01', what: 'the request goes to the wnba route', edits: [e(A.URL, A.URL.replace('/nba/', '/wnba/'))], expect: L('R1', 'F1', 'F4', 'F5') },
   { id: 'P02', what: 'no timeout signal is passed', edits: [e(A.SIGNAL, '    {});')], expect: L('R1') },
-  { id: 'P03', what: 'a non-2xx answer is no longer an error', edits: [e(A.OK, '')], expect: L('R6', 'R9', 'F6') },
-  { id: 'P04', what: 'the error message drops the status', edits: [e(A.MSG, "throw new Error('espn-summary')")], expect: L('R6', 'R9', 'F6') },
-  { id: 'P05', what: 'the 90 s gate removed', edits: [e(A.GATE, 'if (false) {')], expect: L('R5', 'R6') },
+  { id: 'P03', what: 'a non-2xx answer is no longer an error', edits: [e(A.OK, '')], expect: L('R6', 'R9', 'R12', 'F6') },
+  { id: 'P04', what: 'the error message drops the status', edits: [e(A.MSG, "throw new Error('espn-summary')")], expect: L('R6', 'R9', 'R12', 'F6') },
+  { id: 'P05', what: 'the 90 s gate removed', edits: [e(A.GATE, 'if (false) {')], expect: L('R5', 'R6', 'R11') },
   { id: 'P06', what: 'the gate compares with <= (exactly 90 s is still gated)', edits: [e(A.LT, 'now - _nbaLiveBoxscoreTs[eid] <= NBA_LIVE_BS_TTL')], expect: L('R5') },
   { id: 'P07', what: 'the gate is 30 s', edits: [e(A.TTL, 'const NBA_LIVE_BS_TTL = 30 * 1000;')], expect: L('R5') },
   { id: 'P08', what: 'the gate is stamped after a success, not before the request', edits: [e(A.STAMP1, '  try {\n    const box = shapeNBAEspnBox(await fetchNBAEspnSummary(eid, 5000));'), e(A.STAMP2, '    _nbaLiveBoxscoreCache[eid] = result;\n    _nbaLiveBoxscoreTs[eid] = now;\n')], expect: L('R6') },
@@ -130,11 +146,11 @@ const SMOKE = [
   { id: 'P17', what: 'the stint figure is 0, not null (an absence collapsed to a number)', edits: [e(A.STINT, '      homeStintPM:  0,')], expect: L('R1', 'R2') },
   { id: 'P18', what: 'the live read does not fill the leaders', edits: [e(A.LDR_LIVE, '    const result = {')], expect: L('R2') },
   { id: 'P19', what: 'a failed read returns null instead of the earlier reading', edits: [e(A.CATCH_RET, "    captureFieldError('nba:live-boxscore', e, true);\n    return null;")], expect: L('R9') },
-  { id: 'P20', what: 'inside the gate the reader returns null instead of the cached reading', edits: [e(A.GATE_RET, '    return null;\n  }\n  _nbaLiveBoxscoreTs[eid] = now;')], expect: L('R5') },
-  { id: 'P21', what: 'the live reader records no error', edits: [e(A.CAP_LIVE, '')], expect: L('R6', 'R8', 'R9') },
-  { id: 'P22', what: 'the live error is not silent', edits: [e(A.CAP_SILENT, "captureFieldError('nba:live-boxscore', e, false)")], expect: L('R6', 'R8', 'R9') },
-  { id: 'P23', what: 'the live error is recorded under another name', edits: [e(A.CAP_NAME, "captureFieldError('nba:live-box'")], expect: L('R6', 'R8', 'R9') },
-  { id: 'P24', what: 'the live reader no longer refuses an empty id', edits: [e(A.FALSY, 'async function fetchNBALiveBoxscore(eid) {')], expect: L('R10') },
+  { id: 'P20', what: 'inside the gate the reader returns null instead of the cached reading', edits: [e(A.GATE_RET, '    return null;\n  }\n  _nbaLiveBoxscoreTs[eid] = now;')], expect: L('R5', 'R11') },
+  { id: 'P21', what: 'the live reader records no error', edits: [e(A.CAP_LIVE, '')], expect: L('R6', 'R8', 'R9', 'R12') },
+  { id: 'P22', what: 'the live error is not silent', edits: [e(A.CAP_SILENT, "captureFieldError('nba:live-boxscore', e, false)")], expect: L('R6', 'R8', 'R9', 'R12') },
+  { id: 'P23', what: 'the live error is recorded under another name', edits: [e(A.CAP_NAME, "captureFieldError('nba:live-box'")], expect: L('R6', 'R8', 'R9', 'R12') },
+  { id: 'P24', what: 'the live reader no longer refuses an empty id', edits: [e(A.FALSY, 'async function readNBALiveBoxscore(eid) {')], expect: L('R10') },
   { id: 'P25', what: 'an unreadable document is not caught by `if (!box)`: it throws into the catch and is recorded', edits: [e(A.NOBOX, '    _nbaScoreLeaders[eid]')], expect: L('R7') },
   { id: 'P26', what: 'fetchNBAFinalBox reads `_id` before `_gameId`', edits: [e(A.FINAL_ORDER, 'const eid = espnEventIdOf(game?._id || game?._gameId);')], expect: L('F4', 'S3') },
   { id: 'P27', what: 'buildNBAPlayerContext looks the cache up by `_id` only', edits: [e(A.READER_ID, 'const nbaId = espnEventIdOf(game?._id);')], expect: L('F4', 'S3') },
@@ -162,6 +178,11 @@ const SMOKE = [
   { id: 'P49', what: 'the STAGED pointer in RAI Tier 0 is broken', edits: [e(A.PTR_B, A.PTR_B.replace('"6. STAGED"', '"6. X"'))], expect: L('S5') },
   { id: 'P50', what: 'a piece cannot be cut out of the page (buildNBAPlayerContext renamed)', edits: [e(A.CUT, 'function buildNBAPlayerContextX(game, eData) {')], expect: [...RF, 'A762', ...NSN] },
   { id: 'P51', what: 'EQUIVALENT: the live read times out at 5001 ms, not 5000 (R1 pins "a timeout, at most 10 s", not its value)', edits: [e(A.TIMEOUT, 'await fetchNBAEspnSummary(eid, 5001)')], expect: [] },
+  { id: 'W1', what: 'the wrapper shares nothing: every call starts a read of its own', edits: [e(A.INFL_IF, '  if (true) {\n')], expect: L('R11') },
+  { id: 'W2', what: 'the entry for a read is never cleared once the read settles', edits: [e(A.INFL_FIN, '')], expect: L('R5', 'R6', 'R9', 'R12') },
+  { id: 'W3', what: 'one slot for every event: a read for one event answers a call for another', edits: [e(A.INFL_ALL, A.INFL_ONE_SLOT)], expect: L('R13') },
+  { id: 'W5', what: "the map the wrapper keeps its reads in is not declared under that name (reset() and the wrapper both use it)", edits: [e(A.INFL_DECL, 'const _nbaLiveBoxscoreInflightX = {};')], expect: [...RF, 'A762'] },
+  { id: 'W7', what: 'an entry is cleared only when the cache was filled: a failed read is remembered and the next call gets its null', edits: [e(A.INFL_FIN, '.finally(() => { if (_nbaLiveBoxscoreCache[eid]) delete _nbaLiveBoxscoreInflight[eid]; })')], expect: L('R6', 'R12') },
   { id: 'C1', what: 'field_utils.js copy of the foul rule drifts from the page copy (> for >=)', edits: [e(A.GE, A.GE.replace('>=', '>'), 'utils')], expect: L('H1') },
   { id: 'C2', what: 'the fixture: Haliburton scored 34, not 33', edits: [{ file: 'fixture', fn: (o) => { const r = o.boxscore.players.find((t) => t.team.abbreviation === 'IND').statistics[0].athletes.find((a) => a.athlete.displayName === 'Tyrese Haliburton'); const i = o.boxscore.players[0].statistics[0].names.indexOf('PTS'); const before = r.stats[i]; r.stats[i] = '34'; return { before, after: r.stats[i] }; } }], expect: L('R2', 'F1') },
   { id: 'C3', what: 'the fixture: the header names Miami home and Indiana away', edits: [{ file: 'fixture', fn: (o) => { const cs = o.header.competitions[0].competitors; const before = cs.map((c) => c.homeAway).join(); for (const c of cs) c.homeAway = c.homeAway === 'home' ? 'away' : 'home'; return { before, after: cs.map((c) => c.homeAway).join() }; } }], expect: L('R2', 'F1') },

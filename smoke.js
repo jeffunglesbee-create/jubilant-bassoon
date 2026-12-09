@@ -9783,8 +9783,8 @@ assert(`A761 — coverage: executed ${v2cRun.results.filter((x) => !x.error).len
 // field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, owner choice (b) of 2026-12-08. The NBA CDN readers and the id map built from its scoreboard are gone. The client takes the game id from /v2/games
 // ("espn:<digits>", espnEventIdOf) and reads the box score from the relay's /espn-summary route (fetchNBAEspnSummary, shaped by shapeNBAEspnBox). Four things are RUN, none read:
 //   (R) fetchNBALiveBoxscore against a stubbed fetch and a fake clock, on the real final 401937103 (IND 138, MIA 110: docs/adapter-fixtures-espn-nba-summary-ok.json) and on designed in-play copies of it: the request
-//       URL, the result's keys, the STAGED empties (on-court lists, stint figure), the foul-trouble threshold by period, the 90 s gate, the failure paths (a 403, an unreadable body, a document that is not a box score)
-//       and what each records;
+//       URL, the result's keys, the STAGED empties (on-court lists, stint figure), the foul-trouble threshold by period, the 90 s gate, the failure paths (a 403, an unreadable body, a document that is not a box score),
+//       what each records, and two callers at once (R11 to R13: the compound brief and RAI Tier 0 both ask on a page load; the second used to get null while the first one's request was out);
 //   (F) fetchNBAFinalBox, then buildNBAPlayerContext: the id the writer keys the cache with is the id the reader looks up, `_gameId` before `_id`, an id that names no ESPN event makes no request, a failure leaves no cache;
 //   (H) field_utils.js and the page carry the same text for the two pure helpers (the unit tests run one copy, the page runs the other);
 //   (S) text pins: the CDN readers and the id map are gone, the scoreboard route the Layer 3 proof counts is read in one place, each id site applies the rule.
@@ -9846,6 +9846,12 @@ const nbxCases = [
     want: { stale: true, period: 2, requests: 2, errors: ['nba:live-boxscore|espn-summary 403|true'] } },
   { id: 'R10', label: 'an empty, null, undefined or zero id: no request, null, no error',
     want: { results: [null, null, null, null], requests: 0, errors: 0 } },
+  { id: 'R11', label: 'two callers at once for one event (the compound brief and RAI Tier 0 both ask on a page load): one request, and BOTH get the box, the same object; a third call afterwards, inside the 90 s gate, makes no request and gets it too',
+    want: { requests: 1, firstIsBox: true, secondIsBox: true, same: true, thirdSame: true } },
+  { id: 'R12', label: 'two callers at once when the relay answers 403: one request, both null, one silent error; nothing stays recorded as in flight, so a call 91 s later asks again and reads the box',
+    want: { results: [null, null], requests: 1, errors: ['nba:live-boxscore|espn-summary 403|true'], laterPeriod: 2, requestsLater: 2 } },
+  { id: 'R13', label: 'two callers at once for two different events: two requests, and each gets its own event\'s box (period 2 and period 4), not the other\'s',
+    want: { requests: 2, periods: [2, 4], distinct: true } },
   { id: 'F1', label: "fetchNBAFinalBox on the real final: one request for that event, the cache is keyed by the event id and holds the two top scorers a side with the team labels, buildNBAPlayerContext (same game object) reads it back as [NBA BOX], [LEADERS] was filled, no error",
     want: { requests: 1, url: nbxUrl + nbxId, cached: [nbxId], home: ['Tyrese Haliburton/33/Indiana Pacers', 'Pascal Siakam/22/Indiana Pacers'], away: ['Bam Adebayo/20/Miami Heat', 'Pelle Larsson/14/Miami Heat'], labels: ['Indiana Pacers', 'Miami Heat'], hasTs: true, line: nbxBoxLine, leaders: nbxLeadersLine, errors: 0 } },
   { id: 'F2', label: 'a second call for a game already cached makes no request',
@@ -9880,7 +9886,7 @@ const nbxRunner = '(' + async function () {
   const run = (src) => vm.runInContext(src, ctx);
   const ID = '401937103';
   const reset = () => {
-    run('for (const o of [_nbaBoxscoreCache, _nbaLiveBoxscoreCache, _nbaLiveBoxscoreTs, _nbaScoreLeaders]) for (const k of Object.keys(o)) delete o[k];');
+    run('for (const o of [_nbaBoxscoreCache, _nbaLiveBoxscoreCache, _nbaLiveBoxscoreTs, _nbaLiveBoxscoreInflight, _nbaScoreLeaders]) for (const k of Object.keys(o)) delete o[k];');
     ctx.__reqs.length = 0; ctx.__errs.length = 0; ctx.__now = 1000000; ctx.__serve = () => ({ status: 200, body: fx });
   };
   const live = (period, pf) => {
@@ -9959,6 +9965,28 @@ const nbxRunner = '(' + async function () {
     const results = [];
     for (const id of ['', null, undefined, 0]) results.push(await liveBox(id));
     return { results, requests: ctx.__reqs.length, errors: ctx.__errs.length };
+  };
+  S.R11 = async () => {
+    reset(); ctx.__serve = () => ({ status: 200, body: live(2) });
+    const pa = liveBox(ID); const pb = liveBox(ID);   // the second asks while the first one's request is out
+    const [a, b] = await Promise.all([pa, pb]);
+    const c = await liveBox(ID);
+    return { requests: ctx.__reqs.length, firstIsBox: !!a && a.period === 2, secondIsBox: !!b && b.period === 2, same: a === b, thirdSame: c === a };
+  };
+  S.R12 = async () => {
+    reset(); ctx.__serve = () => ({ status: 403, body: {} });
+    const pa = liveBox(ID); const pb = liveBox(ID);
+    const [a, b] = await Promise.all([pa, pb]);
+    const e1 = errs(); const n1 = ctx.__reqs.length;
+    ctx.__serve = () => ({ status: 200, body: live(2) }); ctx.__now += 91000;
+    const c = await liveBox(ID);
+    return { results: [a, b], requests: n1, errors: e1, laterPeriod: c && c.period, requestsLater: ctx.__reqs.length };
+  };
+  S.R13 = async () => {
+    reset(); ctx.__serve = (url) => ({ status: 200, body: String(url).endsWith('=111') ? live(2) : live(4) });
+    const pa = liveBox('111'); const pb = liveBox('222');
+    const [a, b] = await Promise.all([pa, pb]);
+    return { requests: ctx.__reqs.length, periods: [a && a.period, b && b.period], distinct: a !== b };
   };
   S.F1 = async () => {
     reset();

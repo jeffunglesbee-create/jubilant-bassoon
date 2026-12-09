@@ -28728,7 +28728,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-08g';
+  const SW_VERSION = '2026-12-08h';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -41871,6 +41871,7 @@ const _nbaLiveBoxscoreCache = {}; // eventId → {
 //   ts: timestamp }
 let _nbaLiveBoxscoreTs = {}; // eventId → last fetch timestamp
 const NBA_LIVE_BS_TTL = 90 * 1000; // 90s — one per ESPN poll cycle
+const _nbaLiveBoxscoreInflight = {}; // eventId → the read that is out now (a Promise), see fetchNBALiveBoxscore
 
 // Top scorer per team, the [LEADERS] line. 2026-12-08: filled from ESPN's summary by fetchNBALiveBoxscore (in play) and fetchNBAFinalBox (at a final);
 // the CDN scoreboard that used to fill it for every game on the board is gone, so a game outside the live box score's first two has no leaders until it is final.
@@ -41982,7 +41983,7 @@ async function fetchNBAEspnSummary(eid, timeoutMs) {
 // None of these are composite interest/excitement scores. No threshold-comparison
 // for live recommendation purposes. Foul trouble threshold (3 in Q1-Q2) mirrors
 // the NBA rule threshold, not a FIELD interest score.
-async function fetchNBALiveBoxscore(eid) {
+async function readNBALiveBoxscore(eid) {
   if (!eid) return null;
   const now = Date.now();
   if (_nbaLiveBoxscoreTs[eid] && now - _nbaLiveBoxscoreTs[eid] < NBA_LIVE_BS_TTL) {
@@ -42015,6 +42016,17 @@ async function fetchNBALiveBoxscore(eid) {
     captureFieldError('nba:live-boxscore', e, true);
     return _nbaLiveBoxscoreCache[eid] || null;
   }
+}
+
+// 2026-12-09: one read per game at a time. The gate in readNBALiveBoxscore stamps _nbaLiveBoxscoreTs when a read STARTS and fills the cache when it ENDS, so a
+// second caller that asked for the same game inside that gap (the compound brief and RAI Tier 0 each ask, after their own awaits) took the gate's branch and got
+// null from a cache nobody had filled yet. Whoever asks while a read is out now gets that read's own result; the entry goes when the read settles, so the 90 s
+// gate itself is unchanged and a failed read does not hold the next one back.
+function fetchNBALiveBoxscore(eid) {
+  if (!_nbaLiveBoxscoreInflight[eid]) {
+    _nbaLiveBoxscoreInflight[eid] = readNBALiveBoxscore(eid).finally(() => { delete _nbaLiveBoxscoreInflight[eid]; });
+  }
+  return _nbaLiveBoxscoreInflight[eid];
 }
 
 // ── fetchNBAFinalBox (PM-28d) ────────────────────────────────────────────────
