@@ -23658,7 +23658,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-08h';
+  const SW_VERSION = '2026-12-09a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -31026,7 +31026,7 @@ async function initFIELDBrief(sections){
         let scoutEl=briefInner.querySelector('.brief-scout-note');
         if(!scoutEl){scoutEl=document.createElement('div');scoutEl.className='brief-scout-note';briefInner.appendChild(scoutEl);}
         // ADR-003: scouts_pick may name an NBA Finals game with leader stats.
-        scoutEl.textContent='\uD83D\uDD0D Scout\u2019s Pick: '+_enforceNBAAttributionFooter(trimToCompleteSentence(compound.scouts_pick), sections);
+        scoutEl.textContent='Scout\u2019s Pick: '+_enforceNBAAttributionFooter(trimToCompleteSentence(compound.scouts_pick), sections);
       }
       if(compound.bni_note){
         let bniEl=briefInner.querySelector('.brief-bni-note');
@@ -39122,7 +39122,7 @@ function renderMobileLiveBar(){
       <span class="mlb-chip-drama d-${tier}" aria-hidden="true">${tierLabel}</span>
     </div>`;
   }).join('');
-  bar.innerHTML=`<div class="mlb-header">\u26a1 ${liveGames.length} Live</div><div class="mlb-row">${chips}</div>`;
+  bar.innerHTML=`<div class="mlb-header">${liveGames.length} Live</div><div class="mlb-row">${chips}</div>`;
   bar.style.display='block';
   // Tap chip → scroll to game card
   bar.querySelectorAll('.mlb-chip').forEach(chip=>{
@@ -39273,9 +39273,9 @@ document.addEventListener('click', e => {
     const found=allGamesFlat().find(g=>g._id===id);
     if(found) Object.assign(game,found);
   }
-  if(!game.start_time){showShareToast('\u274c No time data for this game');return;}
+  if(!game.start_time){showShareToast('No time data for this game');return;}
   generateICS(game);
-  showShareToast('\u2705 .ics downloaded \u2014 open to add to calendar');
+  showShareToast('.ics downloaded \u2014 open to add to calendar');
 });
 
 
@@ -39767,7 +39767,7 @@ function buildVibeChips(game, eData, sport) {
   if (isPre) {
     const bni = typeof computeBroadcastNarrativeIndex === 'function'
       ? computeBroadcastNarrativeIndex(game) : null;
-    if (bni) chips.push({ label: '\uD83D\uDD07 MUTED', cls: 'mute' });
+    if (bni) chips.push({ label: 'MUTED', cls: 'mute' });
   }
   // CRUNCH TIME
   if (isLive && isCrunchTimeGame(eData, sport))

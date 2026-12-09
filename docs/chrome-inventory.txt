@@ -64,15 +64,43 @@
 # REDUCE them — the five captioned emoji, the 91 status glyphs — is a design
 # decision and is not made here. The numbers, the premise corrections and the
 # apparatus are in docs/CC-CMD-2026-12-08-chrome-inventory-comment-scanner.md.
+#
+# LOWERED ON 2026-12-09: THE FIVE CAPTIONED SINGLETONS ARE GONE.
+#
+#   decorative-emoji            9 ->  4
+#   decorative-emoji-labelled   5 ->  0
+#   glyph-singleton             5 ->  0
+#
+# The design decision the note above left open is made for these five (owner
+# decision 3, Task 10 of the CC-CMD named above). Each stood beside words that
+# already said what it said, so each was deleted with the space after it and the
+# words were left as they were. All five are spelled as \u escapes, so a grep for
+# the character finds only comments and the other ⚡ (below), never one of the
+# five; they were located in the body this scanner builds:
+#
+#   🔍  the Scout's Pick note under the FIELD Brief      "Scout's Pick: ..."
+#   ⚡  the header of the mobile live bar                "3 Live"
+#   ❌  the add-to-calendar toast, no start time         "No time data for this game"
+#   ✅  the add-to-calendar toast, file saved            ".ics downloaded — open to add ..."
+#   🔇  the MUTED vibe chip                              "MUTED"
+#
+#   before   9 = 5 labelled + 4 alone
+#   after    4 = 0 labelled + 4 alone
+#
+# The total fell by exactly the five removed and the alone count did not move.
+# The other ⚡, the "crunch" mark `dramaTierMark` returns, has no caption, so it
+# stays in the alone count. Not touched: status-glyph (91) and flag-emoji (92).
+# Reducing the status glyphs is still the owner's decision and is not made here.
 
-9  decorative-emoji
+4  decorative-emoji
 # 78 distinct. Lowered from 289 on 2026-08-26: `.media-icon`'s television emoji
 # went with the tinted box it sat in.
 # RAISED 4 -> 9 on 2026-12-08, with the two lines below it: five glyphs that
 # were already on the page and that the old counter could not see. See the
 # re-baseline note at the top of this file.
+# LOWERED 9 -> 4 on 2026-12-09: the same five, deleted. See the note at the top.
 
-5  decorative-emoji-labelled
+0  decorative-emoji-labelled
 4  decorative-emoji-alone
 # THE PRODUCT DECISION, SPLIT INTO A MEASUREMENT AND A JUDGEMENT CALL.
 #
@@ -573,10 +601,12 @@
 # One remains, which is a glyph appearing in one place and is what this line
 # looks like when it is satisfied.
 
-5  glyph-singleton
+0  glyph-singleton
 # RAISED 0 -> 5 on 2026-12-08, and it is the same five as the labelled
 # decorative emoji above: 🔍 ⚡ ❌ ✅ 🔇, each appearing once, each captioned,
 # each hidden from the old counter. See the re-baseline note at the top of this file.
+# LOWERED 5 -> 0 on 2026-12-09: all five deleted, so none is left to appear once.
+# Another glyph used once, in a caption, fails this line again.
 #
 # A GLYPH USED EXACTLY ONCE IS A WORD INVENTED FOR ONE SENTENCE.
 #
