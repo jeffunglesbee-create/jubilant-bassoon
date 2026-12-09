@@ -8330,6 +8330,33 @@ assert('A-ODDS-7 — the dead field.js wiring is gone',
   !/data-slot="odds"/.test(html) && !/function oddsLine\(/.test(html),
   'renderCard and updateCard are not paths the slate uses; leaving both would be two surfaces for one feature');
 
+// ── The page without its comments (CC-CMD-2026-12-08-chrome-inventory-comment-scanner, Task 8) ───────────────────────────────────────────────────
+// FA-3, FA-4, FA-7, FA-8 and PD-1, PD-2, PD-3 read the page with its comments removed, so a gate or a constant that survives only inside a comment is not counted as code.
+// Until 2026-12-09 each block carried its own copy of a 22-line state machine for that. It cannot tell a regular expression from a string: the apostrophe in `/'/g`
+// (src/legacy/field.js:883) put it out of phase for 1,829 of field.js's 43,430 lines (field-laboratory outbox/chrome-inventory-task6-phase-2026-12-08.txt). The reader is
+// now the one the chrome ratchet uses: scripts/check-chrome-inventory.mjs stripPageComments, which sends HTML comments and markup through one rule and every JavaScript
+// <script> through the lexer in scripts/lib/js-comments.mjs, which throws on a loss of sync and never guesses. That module is ESM and this file is CommonJS: `require()` of an
+// ES module is unflagged only from Node 22.12 (Node's documentation), and deploy-gate.yml runs this file on ubuntu-latest with no setup-node (it does not pin Node), so the reader
+// runs in a child Node process, as this file's other executed blocks do, and the child is told it runs a module (a Node that does not detect module syntax in --eval needs that:
+// the harness row R11). One child reads any number of pages; a page the lexer cannot read comes back as { error }, never as a text (A765/N7).
+const pageCommentsRunner = `
+import { stripPageComments } from ${JSON.stringify(require('url').pathToFileURL(require('path').join(__dirname, 'scripts/check-chrome-inventory.mjs')).href)};
+import fs from 'node:fs';
+const pages = JSON.parse(fs.readFileSync(0, 'utf8'));
+const results = pages.map((p) => { try { return { text: stripPageComments(p) }; } catch (e) { return { error: (e && e.name ? e.name + ': ' : '') + String((e && e.message) || e) }; } });
+process.stdout.write(JSON.stringify({ results }));
+`;
+function pageCommentsRun(pages) {   // { results: [{ text } | { error }, ...] }, or { results: [], error } when the child itself did not run
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['--input-type=module', '-e', pageCommentsRunner], {
+      input: JSON.stringify(pages), encoding: 'utf8', timeout: 60000, maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'pipe'] });
+    const r = JSON.parse(out);
+    if (!Array.isArray(r.results)) return { results: [], error: 'the comment reader printed no results array' };
+    return r;
+  } catch (e) { return { results: [], error: 'the comment reader did not run: ' + String((e && e.message) || e).split('\n')[0] }; }
+}
+function pageWithoutComments(src) { const r = pageCommentsRun([src]); return r.results[0] || { error: r.error || 'the comment reader returned nothing' }; }
+
 // ── The FA Cup entry (CC-CMD-2026-08-08-fa-cup-coverage, Task 4) ─────────────
 // What these hold, each failed on purpose before it was trusted (the mutants are in the commit message):
 //  FA-1  every SOCCER_LEAGUES entry names a bundle that exists. resolveBundle(BUNDLES[key] || []) turns a typo'd key into NO STREAMS, silently.
@@ -8344,7 +8371,7 @@ assert('A-ODDS-7 — the dead field.js wiring is gone',
 //        renders and never shows a live or final score (independent review, 2026-11-07: findScore and findESPNScore returned null for a live 2-1).
 //  FA-8  every soccer router that names the EFL family on one line also names the FA Cup on it (the prompt, voice, vocab and countdown sites FA-7
 //        cannot execute without half the page). The ember threshold line is the one exemption: a tuning number, not a sport router.
-// FA-3/FA-4/FA-8 read the source with comments blanked (the state machine of scripts/check-js-var-tokens.mjs): a gate or a limit template that
+// FA-3/FA-4/FA-7/FA-8 read the source with comments removed (pageWithoutComments, defined above this block: the chrome ratchet's page router over the lexer): a gate or a limit template that
 // survives only inside a comment is not code (review mutants M27a, M27b, M28 passed the raw-text form of FA-3/FA-4).
 {
   const sliceDecl = (src, head) => {          // text of a declaration, from `head` to its balanced close
@@ -8354,30 +8381,7 @@ assert('A-ODDS-7 — the dead field.js wiring is gone',
     for (let k = j; k < src.length; k++) { if (src[k] === '{') depth++; else if (src[k] === '}' && --depth === 0) return src.slice(i, k + 1); }
     return null;
   };
-  const blankComments = src => {              // a state machine, not a regex: `//` is inside URLs and template literals throughout field.js
-    const out = src.split('');
-    let i = 0, state = 'code', quote = '';
-    while (i < src.length) {
-      const c = src[i], d = src[i + 1];
-      if (state === 'code') {
-        if (c === '/' && d === '*') { state = 'block'; out[i] = out[i + 1] = ' '; i += 2; continue; }
-        if (c === '/' && d === '/') { state = 'line'; out[i] = out[i + 1] = ' '; i += 2; continue; }
-        if (c === '"' || c === "'" || c === '`') { state = 'str'; quote = c; }
-      } else if (state === 'str') {
-        if (c === '\\') { i += 2; continue; }
-        if (c === quote) state = 'code';
-      } else if (state === 'line') {
-        if (c === '\n') { state = 'code'; i++; continue; }
-        out[i] = ' ';
-      } else if (state === 'block') {
-        if (c === '*' && d === '/') { out[i] = out[i + 1] = ' '; state = 'code'; i += 2; continue; }
-        if (c !== '\n') out[i] = ' ';
-      }
-      i++;
-    }
-    return out.join('');
-  };
-  const code = blankComments(html);
+  const code = pageWithoutComments(html).text || '';
   const bundlesText = html.match(/const BUNDLES\s*=\s*\{([\s\S]*?)\n\};/)?.[1] || '';
   const leaguesText = html.match(/const SOCCER_LEAGUES\s*=\s*\[([\s\S]*?)\n\];/)?.[1] || '';
   const entries = [...leaguesText.matchAll(/^\s*\{\s*league:\s*'([^']+)'[^\n]*\}/gm)].map(m => m[0]);
@@ -8532,35 +8536,12 @@ assert('A-ODDS-7 — the dead field.js wiring is gone',
 // fetchRelayDateSections (the PAST-date slate source) walked FIELD_V2_SOURCES only, and the three cups are ESPN-sweep cards, not V2-polled sports, so
 // "Yesterday" showed no cup games. They are asked for through V2_PAST_DATE_ONLY, which is deliberately NOT FIELD_V2_SOURCES: that object also drives
 // fetchV2AllScores, the live poll. Smoke is structural (it cannot see what the function RETURNS; scripts/check-relay-date-sections.mjs executes it, deploy-gate
-// runs that), so these three hold the wiring the check cannot be sure survived: comment-blanked source, so a mention in a comment proves nothing.
+// runs that), so these three hold the wiring the check cannot be sure survived: comment-free source (pageWithoutComments, defined above the FA block), so a mention in a comment proves nothing.
 //  PD-1  the map holds exactly the three keys with their labels, and fetchRelayDateSections both asks for them and labels from it.
 //  PD-2  none of the three is a FIELD_V2_SOURCES key (the live-poll leak).
 //  PD-3  each label equals the section label of its SOCCER_LEAGUES entry, verbatim: the same competition has the same name on a past day as on today.
 {
-  const blank = src => {                      // the same state machine as above: `//` is inside URLs and template literals throughout field.js
-    const out = src.split('');
-    let i = 0, state = 'code', quote = '';
-    while (i < src.length) {
-      const c = src[i], d = src[i + 1];
-      if (state === 'code') {
-        if (c === '/' && d === '*') { state = 'block'; out[i] = out[i + 1] = ' '; i += 2; continue; }
-        if (c === '/' && d === '/') { state = 'line'; out[i] = out[i + 1] = ' '; i += 2; continue; }
-        if (c === '"' || c === "'" || c === '`') { state = 'str'; quote = c; }
-      } else if (state === 'str') {
-        if (c === '\\') { i += 2; continue; }
-        if (c === quote) state = 'code';
-      } else if (state === 'line') {
-        if (c === '\n') { state = 'code'; i++; continue; }
-        out[i] = ' ';
-      } else if (state === 'block') {
-        if (c === '*' && d === '/') { out[i] = out[i + 1] = ' '; state = 'code'; i += 2; continue; }
-        if (c !== '\n') out[i] = ' ';
-      }
-      i++;
-    }
-    return out.join('');
-  };
-  const code = blank(html);
+  const code = pageWithoutComments(html).text || '';
   const pastDecls = [...code.matchAll(/const V2_PAST_DATE_ONLY = \{([^}]*)\};/g)];
   const past = pastDecls.length === 1 ? new Map([...pastDecls[0][1].matchAll(/([a-z0-9]+):\s*'([^']+)'/g)].map(m => [m[1], m[2]])) : new Map();
   const fetchDecls = [...code.matchAll(/async function fetchRelayDateSections\(iso\) \{[\s\S]*?\n\}/g)];
@@ -10311,6 +10292,72 @@ for (const c of nsnCases) {
 }
 assert(`A764 — coverage: executed ${nsnRun.results.filter((x) => !x.error).length} of ${nsnCases.length} designed cases over the real text of ${nbxPieces.length} pieces (A762's) and the officials statement (the NBA box-score region, buildNBAPlayerContext, lastNameOf with its token set, teamNick with its table, _gameSport; the caches hold designed entries and nothing is fetched); N4 and N5 read the 28 athletes and 3 officials of docs/adapter-fixtures-espn-nba-summary-ok.json; NOT covered: the same expression in the NHL goals, the soccer goal timeline and the team nicknames (a different sport or a team, not measured), the two qMap matchers and the clutch lookup (CC-CMD sections 4 and 5), and a live game with a suffixed player (STAGED, CC-CMD 7.5)`,
   !nsnRun.error && nsnRun.results.length === nsnCases.length && nsnRun.results.every((x) => !x.error), nsnRun.error ? nsnRun.error : '');
+
+// ── A765 — the page's comments are read by the lexer, and read right where the old state machine was not (chrome inventory, Task 8; EXECUTED in a child Node process) ──────────────
+// docs/CC-CMD-2026-12-08-chrome-inventory-comment-scanner.md, Task 8. FA-3/FA-4/FA-7/FA-8 and PD-1/PD-2/PD-3 read the page through pageWithoutComments (defined above the FA block). This block holds the reader itself:
+//   N1..N7  designed pages through the same child process, each naming text that must survive and a marker word in every comment that must go, so a survivor is visible:
+//     N1  a regular expression holding an apostrophe, `/'/g` (src/legacy/field.js:883, the line that opened the first misread stretch), then a URL string and two comments;
+//     N2  a block comment holding an apostrophe inside the `${…}` of a template literal (the shape of the stat-of-the-day badge in index.html: the old machine took the backtick for a string and kept the comment);
+//     N3  control: URL strings and trailing comments where the old machine WAS in phase (it was right here, and the reader must not lose that);
+//     N4  an HTML comment that names a <script> tag, then a real script (a plain <script>…</script> match starts the script inside the comment);
+//     N5  control: a JSON <script> holding // inside strings is not JavaScript and stays as it is;
+//     N6  control: a CSS comment;
+//     N7  an unterminated string is an ERROR naming the script, not a text: a reader that guesses is the reader that was replaced (no fallback).
+//   R   the real page, read once: no error, every <script> element kept, something removed, and the JavaScript that is left still parses (`new Function`, as 'JavaScript syntax valid' does for the page).
+//       Removing comments from a program that parses leaves a program that parses; a reader that also removes code does not. The old machine's output failed this on the real page (the 2.4 MB module script: "Invalid or unexpected token", measured 2026-12-09).
+//   W   the wiring: both consumers read through the helper, and this file holds no hand-written comment state machine (the census that found the two copies looked for an assignment of one of the machine's three states).
+// Designed pages are not claims about the real page except where a file and line are named. Mutation first (Rule 90): field-laboratory outbox/smoke-page-comments-mutation-2026-12-09.mjs.
+const pcCases = [
+  { id: 'N1', label: 'a regular expression holding an apostrophe, then a URL string and two comments: the URL, the code after it and the regex survive; both comments go',
+    page: ['<script>', 'const showEsc = (c.show || \'\').replace(/\'/g, "\\\\\'");', 'const url = "https://example.test/a"; // trailing-note-one', '// lone-comment-two', 'const kept = 1;', '</script>'].join('\n'),
+    keep: ['"https://example.test/a"', 'const kept = 1;', '.replace(/\'/g,'], gone: ['trailing-note-one', 'lone-comment-two'] },
+  { id: 'N2', label: 'a block comment holding an apostrophe inside the ${…} of a template literal: the code on both sides survives; the comment goes',
+    page: ['<script>', 'const h = `<b>${(()=>{ if (ok) return \'\'; /* it\'s folded-note-two */ return pick(); })()}</b>`;', 'const kept = 2;', '</script>'].join('\n'),
+    keep: ['return pick();', 'const kept = 2;'], gone: ['folded-note-two'] },
+  { id: 'N3', label: 'control: URL strings and trailing comments in a script the old machine read in phase: both URLs survive; both comments go',
+    page: ['<script>', 'const fox = "foxsports://", // fox-note-three', '  nbc = ["NBC", "https://www.nbc.com/sports"]; // tail-note-three', 'const kept = 3;', '</script>'].join('\n'),
+    keep: ['"foxsports://"', '"https://www.nbc.com/sports"', 'const kept = 3;'], gone: ['fox-note-three', 'tail-note-three'] },
+  { id: 'N4', label: 'an HTML comment that names a <script> tag, then a real script: the comment goes whole, the real script keeps its code and loses its comment',
+    page: ['<!-- the <script type="module"> below loads-the-app -->', '<script>', 'const real = 4; // note-four', '</script>'].join('\n'),
+    keep: ['const real = 4;'], gone: ['loads-the-app', 'note-four'] },
+  { id: 'N5', label: 'control: a JSON <script> holds // inside its strings and is left as it is; the JavaScript <script> after it loses its comment',
+    page: ['<script type="application/ld+json">{"url":"https://example.test/x//y","name":"a // b"}</script>', '<script>', 'const kept = 5; // note-five', '</script>'].join('\n'),
+    keep: ['"url":"https://example.test/x//y"', '"name":"a // b"', 'const kept = 5;'], gone: ['note-five'] },
+  { id: 'N6', label: 'control: a CSS comment goes and the rule beside it stays',
+    page: ['<style>', '/* css-note-seven */', '.a { color: red; }', '</style>'].join('\n'),
+    keep: ['.a { color: red; }'], gone: ['css-note-seven'] },
+  { id: 'N7', label: 'an unterminated string in a <script> is an error that names the problem, not a text (no fallback)',
+    page: ['<script>', 'const broken = "never closed;', 'const kept = 6;', '</script>'].join('\n'),
+    error: ['CommentScanError', 'unterminated string'] },
+];
+const pcRun = pageCommentsRun([...pcCases.map((c) => c.page), html]);
+const pcAt = (i) => pcRun.results[i] || { error: pcRun.error || 'the comment reader returned no result for this page' };
+pcCases.forEach((c, i) => {
+  const r = pcAt(i);
+  const ok = c.error ? !!r.error && c.error.every((s) => r.error.includes(s))
+    : !r.error && c.keep.every((s) => r.text.includes(s)) && c.gone.every((s) => !r.text.includes(s));
+  assert(`A765/${c.id} — ${c.label}`, ok,
+    r.error ? (c.error ? 'the error was: ' + r.error : 'the reader failed: ' + r.error)
+      : (c.error ? 'wanted an error naming ' + c.error.join(' and ') + ', got a text'
+        : 'missing: ' + JSON.stringify(c.keep.filter((s) => !r.text.includes(s))) + '; still there: ' + JSON.stringify(c.gone.filter((s) => r.text.includes(s)))));
+});
+const pcReal = pcAt(pcCases.length);
+const pcScriptCount = (t) => (t.match(/<script\b/gi) || []).length;
+let pcParse = 'no text to parse';
+if (!pcReal.error) {
+  const pcJs = (pcReal.text.match(/<script[^>]*>([\s\S]*?)<\/script>/g) || []).map((s) => s.replace(/<\/?script[^>]*>/g, '')).join('\n');
+  try { new Function(pcJs.split('\n').filter((l) => !/^(?:import|export)\b/.test(l)).join('\n')); pcParse = 'parses'; } catch (e) { pcParse = String(e.message).split('\n')[0]; }
+}
+assert('A765/R — the real page, read once: no error, every <script> element kept, something removed, and the JavaScript that is left still parses',
+  !pcReal.error && pcScriptCount(pcReal.text) === pcScriptCount(html) && pcReal.text !== html && pcParse === 'parses',
+  pcReal.error ? pcReal.error : `<script> elements ${pcScriptCount(pcReal.text)} of ${pcScriptCount(html)}; text changed: ${pcReal.text !== html}; the JavaScript that is left: ${pcParse}`);
+const pcSelf = fs.readFileSync(__filename, 'utf8');
+const pcConsumers = (pcSelf.match(/const code = pageWithoutComments\(html\)\.text \|\| '';/g) || []).length;
+const pcMachines = (pcSelf.match(/state *= *'(?:line|block|str)'/g) || []).length;
+assert('A765/W — both consumers (FA and PD) read the page through pageWithoutComments, and this file holds no hand-written comment state machine',
+  pcConsumers === 2 && pcMachines === 0, `consumers ${pcConsumers} of 2; assignments of a machine state ${pcMachines} (must be 0)`);
+assert(`A765 — coverage: executed ${Math.min(pcRun.results.length, pcCases.length)} of ${pcCases.length} designed cases in one child process, and read the real page (${html.length} characters in, ${pcReal.error ? 'none' : pcReal.text.length} out)`,
+  !pcRun.error && pcRun.results.length === pcCases.length + 1, pcRun.error ? pcRun.error : 'the child returned ' + pcRun.results.length + ' results for ' + (pcCases.length + 1) + ' pages');
 
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);
