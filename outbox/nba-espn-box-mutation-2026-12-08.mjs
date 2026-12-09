@@ -46,6 +46,17 @@
 //         W5 renames the map's declaration (every A762 case and the coverage label, because reset() names it), W7 clears an entry only when the cache was filled, so a failed read is remembered (R6, R12).
 //         The wrapper has no empty-id branch of its own (a falsy id is keyed as "", "null", "undefined" or "0" and the reader refuses it), so there is no row for one: R10 reaches the reader's refusal (P24).
 //     (e) Not mutated, and why: `.finally` against `.then`. The reader never rejects (its body is inside try/catch and nothing before the try can throw), so the two cannot differ on any input the sandbox can produce.
+//   AMENDED 2026-12-09 for the retire of the NBA on-court list and the stint figure (relay docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, section 6; live probe 48226304243: U1 fails, "L2 five active:true per team: 49 of 50 team-readings").
+//   Proof of the retire as a whole: field-laboratory outbox/retire-oncourt-stint-mutation-2026-12-09.mjs (26 rows). Declared BEFORE the re-run, from the mechanism, not from the output:
+//     (a) Gone with the code, so their anchors no longer occur once: A.ONC (`oncourt: [],`), A.STINT (`homeStintPM: null,`) and the two "6. STAGED" pointers A.PTR_A and A.PTR_B. Retired ids are not reused:
+//         P16, P17, P48 and P49 are dropped; Q1 to Q4 take their place. Q1 puts an on-court key back into the live reader's result (A762/R1 pins the key list; A762/S5 pins the absence of the retired names and of
+//         `oncourt` in any case: R1 and S5), Q2 puts a stint key back there (R1 and S5), Q3 puts a stint key back into RAI's result (R14 pins that key list; S5), Q4 removes RAI's one remaining read of the live
+//         box score, `if (eidR) await fetchNBALiveBoxscore(eidR);` (R14 reads two requests and both caches; S4 counts the statement once: R14 and S4). P49 has no replacement: its subject, the pointer in the Tier 0 comment, is gone.
+//     (b) A762 gained R14 (fetchRosterAdvantage over the in-play document) and three pieces in its sandbox. R14 observes the request count and the URL set, the live-box cache (period, the number of foul-trouble starters,
+//         the number of referees), the leaders cache (home name, away name), the key list of RAI's result and the error count. A mutant that moves one of those turns R14 red beside what it turned red before:
+//         P01 (the URL), P09 and C3 (home/away mapping: the two leaders swap), P10 and P12 (the length of the foul list at period 2), P13 (the leader is the lowest scorer), P18 (the leaders cache is not filled).
+//         Declared unchanged because R14 does not read what they break: P02 to P08, P09b, P11 (period 2), P14 (the leader is still the top scorer), P15 (a period exists), P19 to P47, P51, W1 to W3, W7, C1 and C2 (R14 reads names, not points).
+//         RF (the set a failed cut turns red) and so P50 and W5 gain R14 (reset() runs before it); NSN loses A764/N3 (the case was retired with the builder). P45 keeps its id and its set, and is renamed (the Tier 0 comment is gone).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -58,8 +69,8 @@ const SRC = { page: rd('index.html'), utils: rd('field_utils.js'), fixture: rd('
 const FIXTURE_REL = 'docs/adapter-fixtures-espn-nba-summary-ok.json';
 
 const L = (...xs) => xs.map((x) => `A762/${x}`);
-const RF = L('R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7');
-const NSN = ['A764/N1', 'A764/N2', 'A764/N3', 'A764/N4', 'A764/N5', 'A764']; // smoke A764 (the suffix-name block) shares A762's sandbox text; its five case labels and its coverage label
+const RF = L('R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'R14', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7');
+const NSN = ['A764/N1', 'A764/N2', 'A764/N4', 'A764/N5', 'A764']; // smoke A764 (the suffix-name block) shares A762's sandbox text; its four case labels (N3 was retired 2026-12-09 with the on-court builder) and its coverage label
 
 // ── anchors (each must occur exactly once in the file it is applied to) ─────────────────────────────────────────────────────────────────────
 const A = {
@@ -79,8 +90,9 @@ const A = {
   SORT: '.sort((x, y) => y.pts - x.pts)',
   SLICE2: 'y.pts - x.pts).slice(0, 2)',
   FT: 'foulTrouble:  box.period == null ? null : [...box.home.foulTrouble, ...box.away.foulTrouble],',
-  ONC: '      oncourt:      [],',
-  STINT: '      homeStintPM:  null,',
+  OFFS: '      officials:    box.officials,',
+  PBPSRC: "      pbpSource: pbpData?.source || 'boxscore',",
+  WARM: '    if (eidR) await fetchNBALiveBoxscore(eidR);',
   LDR_LIVE: '    _nbaScoreLeaders[eid] = { home: box.home.leader, away: box.away.leader, ts: now };\n    const result = {',
   CATCH_RET: "    captureFieldError('nba:live-boxscore', e, true);\n    return _nbaLiveBoxscoreCache[eid] || null;",
   GATE_RET: '    return _nbaLiveBoxscoreCache[eid] || null;\n  }\n  _nbaLiveBoxscoreTs[eid] = now;',
@@ -111,8 +123,6 @@ const A = {
   SITE_RAI: 'const eidR = espnEventIdOf(espnGameId);',
   SITE_SNAP: 'const nbaIdS = espnEventIdOf(game._gameId || game._id);',
   SITE_OWL: 'const _nbaId30 = espnEventIdOf(topGame._gameId || topGame._id);',
-  PTR_A: 'nba-boxscore-path-cdn-403.md, "6. STAGED"): on-court and the stint figure',
-  PTR_B: 'nba-boxscore-path-cdn-403.md, "6. STAGED"): fetchNBALiveBoxscore returns empty',
   CUT: 'function buildNBAPlayerContext(game, eData) {',
   TIMEOUT: 'await fetchNBAEspnSummary(eid, 5000)',
   INFL_DECL: 'const _nbaLiveBoxscoreInflight = {};',
@@ -126,7 +136,7 @@ const e = (find, repl, file = 'page') => ({ file, find, repl });
 // ── smoke group: declared red sets ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 const SMOKE = [
   { id: 'Z0', what: 'control: the source as committed', edits: [], expect: [] },
-  { id: 'P01', what: 'the request goes to the wnba route', edits: [e(A.URL, A.URL.replace('/nba/', '/wnba/'))], expect: L('R1', 'F1', 'F4', 'F5') },
+  { id: 'P01', what: 'the request goes to the wnba route', edits: [e(A.URL, A.URL.replace('/nba/', '/wnba/'))], expect: L('R1', 'R14', 'F1', 'F4', 'F5') },
   { id: 'P02', what: 'no timeout signal is passed', edits: [e(A.SIGNAL, '    {});')], expect: L('R1') },
   { id: 'P03', what: 'a non-2xx answer is no longer an error', edits: [e(A.OK, '')], expect: L('R6', 'R9', 'R12', 'F6') },
   { id: 'P04', what: 'the error message drops the status', edits: [e(A.MSG, "throw new Error('espn-summary')")], expect: L('R6', 'R9', 'R12', 'F6') },
@@ -134,17 +144,18 @@ const SMOKE = [
   { id: 'P06', what: 'the gate compares with <= (exactly 90 s is still gated)', edits: [e(A.LT, 'now - _nbaLiveBoxscoreTs[eid] <= NBA_LIVE_BS_TTL')], expect: L('R5') },
   { id: 'P07', what: 'the gate is 30 s', edits: [e(A.TTL, 'const NBA_LIVE_BS_TTL = 30 * 1000;')], expect: L('R5') },
   { id: 'P08', what: 'the gate is stamped after a success, not before the request', edits: [e(A.STAMP1, '  try {\n    const box = shapeNBAEspnBox(await fetchNBAEspnSummary(eid, 5000));'), e(A.STAMP2, '    _nbaLiveBoxscoreCache[eid] = result;\n    _nbaLiveBoxscoreTs[eid] = now;\n')], expect: L('R6') },
-  { id: 'P09', what: 'teams are mapped home/away by position in boxscore.players, not by team id (page copy)', edits: [e(A.SIDE, "    const side = players.indexOf(p) === 0 ? 'home' : 'away';")], expect: L('R2', 'F1', 'H1') },
+  { id: 'P09', what: 'teams are mapped home/away by position in boxscore.players, not by team id (page copy)', edits: [e(A.SIDE, "    const side = players.indexOf(p) === 0 ? 'home' : 'away';")], expect: L('R2', 'R14', 'F1', 'H1') },
   { id: 'P09b', what: 'teams are mapped by position the way probe P10 reports it (players[0] is away), not by team id (page copy): correct on the real document, so A762 cannot see it', edits: [e(A.SIDE, "    const side = players.indexOf(p) === 0 ? 'away' : 'home';")], expect: L('H1') },
-  { id: 'P10', what: 'foul threshold is passed (>), not reached (>=) (page copy)', edits: [e(A.GE, A.GE.replace('>=', '>'))], expect: L('R2', 'R4', 'H1') },
+  { id: 'P10', what: 'foul threshold is passed (>), not reached (>=) (page copy)', edits: [e(A.GE, A.GE.replace('>=', '>'))], expect: L('R2', 'R4', 'R14', 'H1') },
   { id: 'P11', what: 'the early threshold runs through period 3 (page copy)', edits: [e(A.PER, '(period <= 3 ? 3 : 4)')], expect: L('R3', 'H1') },
-  { id: 'P12', what: 'reserves count toward foul trouble (starter filter dropped, page copy)', edits: [e(A.STARTER, 'rows.filter(r => r.pf != null && r.pf >= (period <= 2 ? 3 : 4))')], expect: L('R2', 'R3', 'R4', 'H1') },
-  { id: 'P13', what: 'scorers sorted ascending (page copy)', edits: [e(A.SORT, '.sort((x, y) => x.pts - y.pts)')], expect: L('R2', 'F1', 'H1') },
+  { id: 'P12', what: 'reserves count toward foul trouble (starter filter dropped, page copy)', edits: [e(A.STARTER, 'rows.filter(r => r.pf != null && r.pf >= (period <= 2 ? 3 : 4))')], expect: L('R2', 'R3', 'R4', 'R14', 'H1') },
+  { id: 'P13', what: 'scorers sorted ascending (page copy)', edits: [e(A.SORT, '.sort((x, y) => x.pts - y.pts)')], expect: L('R2', 'R14', 'F1', 'H1') },
   { id: 'P14', what: 'one scorer a side instead of two (page copy)', edits: [e(A.SLICE2, 'y.pts - x.pts).slice(0, 1)')], expect: L('F1', 'H1') },
   { id: 'P15', what: 'no period gives an empty foul list, not null', edits: [e(A.FT, A.FT.replace('? null :', '? [] :'))], expect: L('R1') },
-  { id: 'P16', what: 'the on-court list is no longer empty (STAGED breached)', edits: [e(A.ONC, "      oncourt:      [{ name: 'X' }],")], expect: L('R1', 'R2') },
-  { id: 'P17', what: 'the stint figure is 0, not null (an absence collapsed to a number)', edits: [e(A.STINT, '      homeStintPM:  0,')], expect: L('R1', 'R2') },
-  { id: 'P18', what: 'the live read does not fill the leaders', edits: [e(A.LDR_LIVE, '    const result = {')], expect: L('R2') },
+  { id: 'Q1', what: "an on-court list returns to the live reader's result (retired 2026-12-09)", edits: [e(A.OFFS, A.OFFS + '\n      oncourt:      [],')], expect: L('R1', 'S5') },
+  { id: 'Q2', what: "a stint figure returns to the live reader's result (retired 2026-12-09)", edits: [e(A.OFFS, A.OFFS + '\n      homeStintPM:  null,')], expect: L('R1', 'S5') },
+  { id: 'Q3', what: "a stint figure returns to RAI's result (retired 2026-12-09)", edits: [e(A.PBPSRC, A.PBPSRC + '\n      homeStintNet: null,')], expect: L('R14', 'S5') },
+  { id: 'P18', what: 'the live read does not fill the leaders', edits: [e(A.LDR_LIVE, '    const result = {')], expect: L('R2', 'R14') },
   { id: 'P19', what: 'a failed read returns null instead of the earlier reading', edits: [e(A.CATCH_RET, "    captureFieldError('nba:live-boxscore', e, true);\n    return null;")], expect: L('R9') },
   { id: 'P20', what: 'inside the gate the reader returns null instead of the cached reading', edits: [e(A.GATE_RET, '    return null;\n  }\n  _nbaLiveBoxscoreTs[eid] = now;')], expect: L('R5', 'R11') },
   { id: 'P21', what: 'the live reader records no error', edits: [e(A.CAP_LIVE, '')], expect: L('R6', 'R8', 'R9', 'R12') },
@@ -171,11 +182,10 @@ const SMOKE = [
   { id: 'P42', what: 'checkForNewFinals no longer calls fetchNBAFinalBox', edits: [e(A.CALLER, "if (false) fetchNBAFinalBox(game);")], expect: L('S4') },
   { id: 'P43', what: 'the live trigger reads `_id` only', edits: [e(A.SITE_LIVE, 'const id = espnEventIdOf(g._id);')], expect: L('S3') },
   { id: 'P44', what: 'compound PM-30 reads `_id` only', edits: [e(A.SITE_COMPOUND, 'const _nbaId30=espnEventIdOf(g._id);')], expect: L('S3') },
-  { id: 'P45', what: 'RAI Tier 0 hands the raw game id to the reader', edits: [e(A.SITE_RAI, 'const eidR = espnGameId;')], expect: L('S3') },
+  { id: 'P45', what: "RAI's warm-up read hands the raw game id to the reader", edits: [e(A.SITE_RAI, 'const eidR = espnGameId;')], expect: L('S3') },
   { id: 'P46', what: 'the final snapshot reads `_id` raw', edits: [e(A.SITE_SNAP, 'const nbaIdS = game._id;')], expect: L('S3') },
   { id: 'P47', what: 'Night Owl reads `_id` raw', edits: [e(A.SITE_OWL, 'const _nbaId30 = topGame._id;')], expect: L('S3') },
-  { id: 'P48', what: 'the STAGED pointer in fetchNBALiveBoxscore is broken', edits: [e(A.PTR_A, A.PTR_A.replace('"6. STAGED"', '"6. X"'))], expect: L('S5') },
-  { id: 'P49', what: 'the STAGED pointer in RAI Tier 0 is broken', edits: [e(A.PTR_B, A.PTR_B.replace('"6. STAGED"', '"6. X"'))], expect: L('S5') },
+  { id: 'Q4', what: "RAI no longer reads the live box score: its warm-up read is removed (2026-12-09)", edits: [e(A.WARM, '')], expect: L('R14', 'S4') },
   { id: 'P50', what: 'a piece cannot be cut out of the page (buildNBAPlayerContext renamed)', edits: [e(A.CUT, 'function buildNBAPlayerContextX(game, eData) {')], expect: [...RF, 'A762', ...NSN] },
   { id: 'P51', what: 'EQUIVALENT: the live read times out at 5001 ms, not 5000 (R1 pins "a timeout, at most 10 s", not its value)', edits: [e(A.TIMEOUT, 'await fetchNBAEspnSummary(eid, 5001)')], expect: [] },
   { id: 'W1', what: 'the wrapper shares nothing: every call starts a read of its own', edits: [e(A.INFL_IF, '  if (true) {\n')], expect: L('R11') },
@@ -185,7 +195,7 @@ const SMOKE = [
   { id: 'W7', what: 'an entry is cleared only when the cache was filled: a failed read is remembered and the next call gets its null', edits: [e(A.INFL_FIN, '.finally(() => { if (_nbaLiveBoxscoreCache[eid]) delete _nbaLiveBoxscoreInflight[eid]; })')], expect: L('R6', 'R12') },
   { id: 'C1', what: 'field_utils.js copy of the foul rule drifts from the page copy (> for >=)', edits: [e(A.GE, A.GE.replace('>=', '>'), 'utils')], expect: L('H1') },
   { id: 'C2', what: 'the fixture: Haliburton scored 34, not 33', edits: [{ file: 'fixture', fn: (o) => { const r = o.boxscore.players.find((t) => t.team.abbreviation === 'IND').statistics[0].athletes.find((a) => a.athlete.displayName === 'Tyrese Haliburton'); const i = o.boxscore.players[0].statistics[0].names.indexOf('PTS'); const before = r.stats[i]; r.stats[i] = '34'; return { before, after: r.stats[i] }; } }], expect: L('R2', 'F1') },
-  { id: 'C3', what: 'the fixture: the header names Miami home and Indiana away', edits: [{ file: 'fixture', fn: (o) => { const cs = o.header.competitions[0].competitors; const before = cs.map((c) => c.homeAway).join(); for (const c of cs) c.homeAway = c.homeAway === 'home' ? 'away' : 'home'; return { before, after: cs.map((c) => c.homeAway).join() }; } }], expect: L('R2', 'F1') },
+  { id: 'C3', what: 'the fixture: the header names Miami home and Indiana away', edits: [{ file: 'fixture', fn: (o) => { const cs = o.header.competitions[0].competitors; const before = cs.map((c) => c.homeAway).join(); for (const c of cs) c.homeAway = c.homeAway === 'home' ? 'away' : 'home'; return { before, after: cs.map((c) => c.homeAway).join() }; } }], expect: L('R2', 'R14', 'F1') },
 ];
 
 // ── unit group: field_unit.js on a mutated field_utils.js (or fixture). `kill` names the tests designed to catch it, by a substring that must resolve to ONE line of the control run ───────────────

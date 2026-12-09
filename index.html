@@ -1213,7 +1213,6 @@ body.wf-mode .np-inner{max-width:100%}
 .rai-val{font-size:.7rem;font-weight:700;min-width:2.8rem;text-align:right}
 .rai-pos{color:#63cab7}.rai-neg{color:var(--muted)}
 .rai-edge{font-size:.63rem;color:var(--smoke);margin-top:.25rem;border-top:1px solid rgba(255,255,255,.07);padding-top:.25rem}
-.rai-stint{color:var(--muted);font-size:.6rem;font-weight:400}
 
 /* ── Share Button ───────────────────────────────────────────────────── */
 .share-btn{
@@ -6144,10 +6143,8 @@ const FIELD_FEATURES = {
   'pm29-owl-drama-ctx-fix':     '2026-06-06',  // _owlDramaPromptCtx: fixed undeclared var + added arc/score to Night Owl prompt
   'pm29-bs-postgame-drama':     '2026-06-06',  // Bottom sheet: postgame Game Summary section (peak + sustained + trend + score narrative)
   'pm29-compound-postgame':     '2026-06-06',  // buildCompoundPrompt: arc + score narrative injected for state=post games
-  'pm30-nba-live-boxscore':     '2026-06-06',  // fetchNBALiveBoxscore() 90s cadence from ESPN's summary (2026-12-08; was the CDN) — foul trouble, officials; oncourt and stint +/- STAGED (empty)
+  'pm30-nba-live-boxscore':     '2026-06-06',  // fetchNBALiveBoxscore() 90s cadence from ESPN's summary (2026-12-08; was the CDN) — foul trouble, officials; the on-court list and the stint figure were retired 2026-12-09
   'pm30-nba-scoreboard-leaders':'2026-06-06',  // _nbaScoreLeaders top scorer per team; 2026-12-08 filled from ESPN's summary by fetchNBALiveBoxscore and fetchNBAFinalBox (the CDN scoreboard parser is removed)
-  'pm30-nba-rai-tier0':         '2026-06-06',  // RAI Tier 0: on-court flag from the live box score replaces fragile PBP sub-event parsing; STAGED 2026-12-08 (on-court ships empty until the live probe)
-  'pm30-nba-rai-stint-blend':   '2026-06-06',  // RAI quality: 0.4×live stint +/- + 0.6×season average blended signal; dormant while Tier 0 is STAGED (2026-12-08)
   'pm30-nba-foul-trouble':      '2026-06-06',  // buildFoulTroubleContext() — [FOUL TROUBLE] tag in compound + Night Owl
   'pm30-nba-officials':         '2026-06-06',  // [OFFICIALS] tag in compound + Night Owl from live boxscore
   'pm28-nba-player-context':    '2026-06-05',  // buildNBAPlayerContext() formats [NBA BOX] from boxscore cache → Night Owl
@@ -28728,7 +28725,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-09b';
+  const SW_VERSION = '2026-12-09c';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -32416,9 +32413,6 @@ function buildCompoundPrompt(sections) {
         // Gap 3: foul trouble (named factual observable)
         const _fouls30=buildFoulTroubleContext(_nbaId30);
         if(_fouls30) parts30.push(_fouls30);
-        // Gap 1: on-court lineup + live stint net
-        const _oc30=buildNBAOncourtContext(_nbaId30,g.home||'',g.away||'');
-        if(_oc30) parts30.push(_oc30);
         // Gap 5: officials (factual identity)
         const _bs30=_nbaLiveBoxscoreCache[_nbaId30];
         if(_bs30?.officials?.length) {
@@ -32615,7 +32609,7 @@ async function fetchCompoundEditorial(sections) {
       .filter(g => (g._sport||'').toLowerCase().includes('mlb') && g.sourceId && (findESPNScore(g)?.state==='in'))
       .slice(0,3)
       .map(g => fetchMLBBoxscoreContext(g.sourceId)),
-    // PM-30: NBA live boxscore for live NBA games (oncourt, foul trouble, stint +/-)
+    // PM-30: NBA live boxscore for live NBA games (foul trouble, officials, leaders)
     ...games
       .filter(g => {
         const sp = (_gameSport(g)).toLowerCase();
@@ -41850,27 +41844,26 @@ const RAI_TTL = 90000;    // 90s — one refresh per ESPN poll cycle
 // The game id comes from /v2/games (espnEventIdOf) and the box score from ESPN's summary, read through the relay's /espn-summary route
 // (fetchNBAEspnSummary, shaped by shapeNBAEspnBox). Nothing asks the CDN first and ESPN second.
 // Lineup tiers that remain in fetchRosterAdvantage:
-//   Tier 0  on-court players from the live box score. STAGED: fetchNBALiveBoxscore returns empty on-court lists until the live probe
-//           shows what ESPN's `active` flag marks (that CC-CMD, section "6. STAGED", thresholds U0 to U3); empty lists skip the tier.
 //   Tier 2  ESPN plays[] from the summary (substitution events)
 //   Tier 3  ESPN boxscore minutes (the RAI approximation, always works)
 // The play-by-play tier that read cdn.nba.com (Tier 1) is removed with the id map: its only caller was fetchRosterAdvantage.
+// Tier 0 (the on-court players read from the live box score) and the live stint figure were retired 2026-12-09: the live probe failed the display rule
+// (field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, section "LIVE PROBE RESULT 2026-12-09": U1 failed, 49 of 50 team-readings), so nothing reads ESPN's `active` flag.
+// fetchRosterAdvantage still makes one read of the live box score per game: a warm-up that fills the two caches below, see where it is made.
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _nbaBoxscoreCache = {};  // ESPN event id → {homePlayers:[], awayPlayers:[], homeLabel, awayLabel, ts}, written once per final by fetchNBAFinalBox
 
 // ── NBA Live Boxscore Cache (PM-30) ──────────────────────────────────────────
 // Populated by fetchNBALiveBoxscore() on 90s cadence during live games.
-// 2026-12-08: keyed by ESPN event id, filled from ESPN's summary. oncourt, homeOncourt and awayOncourt are always [] and homeStintPM and
-// awayStintPM always null (STAGED, see above); foulTrouble is null while ESPN's summary gives no period.
-// RUWT note: all fields are named observable facts (who is on court, foul count,
-// current stint +/-) — not composite interest scores. Safe for live display.
+// 2026-12-08: keyed by ESPN event id, filled from ESPN's summary; foulTrouble is null while ESPN's summary gives no period.
+// 2026-12-09: the on-court lists and the live stint figure are retired (see the header above); an entry holds foulTrouble, officials, period and ts.
+// RUWT note: all fields are named observable facts (foul count, referee names, the period)
+// — not composite interest scores. Safe for live display.
 const _nbaLiveBoxscoreCache = {}; // eventId → {
-//   oncourt: [{name, tricode, pts, reb, ast, plusMinus, fouls}],  ← on court NOW (STAGED: always [])
 //   foulTrouble: [{name, tricode, fouls, isStarter, period}],     ← starters ≥3 fouls (null without a period)
 //   officials: [{name, assignment}],                              ← referees
-//   homeStintPM: number,  ← live current-lineup net (home) (STAGED: always null)
-//   awayStintPM: number,  ← live current-lineup net (away) (STAGED: always null)
+//   period: number|null,                                          ← ESPN's period for the game (null when the summary gives none)
 //   ts: timestamp }
 let _nbaLiveBoxscoreTs = {}; // eventId → last fetch timestamp
 const NBA_LIVE_BS_TTL = 90 * 1000; // 90s — one per ESPN poll cycle
@@ -41972,15 +41965,12 @@ async function fetchNBAEspnSummary(eid, timeoutMs) {
 // ── fetchNBALiveBoxscore (PM-30) ─────────────────────────────────────────────
 // Reads ESPN's summary for a game in play, keyed by its ESPN event id. Runs on 90s cadence
 // (same as fetchNHLLiveStats). Extracts:
-//   Gap 1: oncourt[] — which 10 players are on the floor right now. STAGED: always [] (see the header above)
-//   Gap 2: live stint plusMinusPoints — blended with season +/- for RAI quality. STAGED: always null
 //   Gap 3: foul trouble — starters ≥ 3 fouls in Q1-Q2, or ≥ 4 in Q3 (named fact); null while ESPN's summary gives no period
 //   Gap 5: officials — referee names for compound prompt context
 //   Gap 6: the top scorer per team, into _nbaScoreLeaders
+// (Gaps 1 and 2, the on-court list and the live stint figure, were retired 2026-12-09; the numbers are kept so the other comments still point at the right gap.)
 //
 // RUWT compliance: all fields are named observable facts.
-//   - oncourt: who is physically on the court (binary observable)
-//   - plusMinusPoints: current unit net (factual score differential)
 //   - foulsPersonal: foul count (factual observable, named threshold per NBA rules)
 //   - officials: who is officiating (factual identity)
 // None of these are composite interest/excitement scores. No threshold-comparison
@@ -41998,15 +41988,8 @@ async function readNBALiveBoxscore(eid) {
     if (!box) return null;
     _nbaScoreLeaders[eid] = { home: box.home.leader, away: box.away.leader, ts: now };
     const result = {
-      // STAGED (field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "6. STAGED"): on-court and the stint figure ship empty until the live
-      // probe (outbox/nba-espn-box-probe-live-*.txt in field-laboratory) meets U0 to U3 there. buildNBAOncourtContext and RAI Tier 0 print nothing on empty input.
-      oncourt:      [],
-      homeOncourt:  [],
-      awayOncourt:  [],
       foulTrouble:  box.period == null ? null : [...box.home.foulTrouble, ...box.away.foulTrouble],
       officials:    box.officials,
-      homeStintPM:  null,
-      awayStintPM:  null,
       period:       box.period,
       ts: now,
     };
@@ -42074,22 +42057,6 @@ function buildFoulTroubleContext(nbaId) {
   } catch(_) { return ''; }
 }
 
-// ── buildNBAOncourtContext (Gap 1 display) ────────────────────────────────────
-// Returns a formatted string of current on-court units for compound/Night Owl.
-// Uses live boxscore oncourt flag — more reliable than PBP sub-event parsing.
-function buildNBAOncourtContext(nbaId, homeLabel, awayLabel) {
-  try {
-    const bs = _nbaLiveBoxscoreCache[nbaId];
-    if (!bs?.oncourt?.length) return '';
-    const sp = (homeLabel + awayLabel).toLowerCase();
-    const hFmt = bs.homeOncourt.map(p => lastNameOf(p.name)).join('/');
-    const aFmt = bs.awayOncourt.map(p => lastNameOf(p.name)).join('/');
-    const hPM  = bs.homeStintPM != null ? ` (${bs.homeStintPM > 0 ? '+' : ''}${bs.homeStintPM.toFixed(0)})` : '';
-    const aPM  = bs.awayStintPM != null ? ` (${bs.awayStintPM > 0 ? '+' : ''}${bs.awayStintPM.toFixed(0)})` : '';
-    return `[ON COURT] ${teamNick(homeLabel||'')}${hPM}: ${hFmt} · ${teamNick(awayLabel||'')}${aPM}: ${aFmt}`;
-  } catch(_) { return ''; }
-}
-
 // ── buildNBAScoreLeadersContext (Gap 6 display) ───────────────────────────────
 // Formats the top scorer per team from _nbaScoreLeaders (filled from ESPN's summary). A rebounds or assists cell ESPN left unreadable is null
 // in the leader and is left out of the line; points always print.
@@ -42136,7 +42103,7 @@ function parseESPNPlays(plays, homeLabel, awayLabel) {
   const hl = [...homeLineup].slice(0, 5);
   const al = [...awayLineup].slice(0, 5);
   if (!hl.length && !al.length) return null;
-  return { homeLineup: hl, awayLineup: al, homeStintNet: null, awayStintNet: null, source: 'espn' };
+  return { homeLineup: hl, awayLineup: al, source: 'espn' };
 }
 
 async function fetchRosterAdvantage(espnGameId, homeLabel, awayLabel) {
@@ -42158,43 +42125,18 @@ async function fetchRosterAdvantage(espnGameId, homeLabel, awayLabel) {
       }
     }
 
-    // ── Tier 0: on-court players from the live box score (PM-30) ──────────────
-    // STAGED (field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, "6. STAGED"): fetchNBALiveBoxscore returns empty on-court lists
-    // until the live probe shows what ESPN's `active` flag marks (thresholds U0 to U3 there), so this tier is skipped and Tiers 2 and 3 decide.
-    // When it is built: oncourt is a named binary observable fact. plusMinusPoints is the
-    // factual score differential while that unit has been on the court.
+    // ── Warm-up read of the live box score (PM-30) ───────────────────────────
+    // This was Tier 0 (the on-court players, with the live stint figure blended into qMap). Both were retired 2026-12-09: the live probe failed the display rule
+    // (field-relay-nba docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md, section "LIVE PROBE RESULT 2026-12-09"). Nothing below reads what the call returns.
+    // The call stays because it is the one per-card read that fills _nbaLiveBoxscoreCache and _nbaScoreLeaders for every live NBA card that draws a Lineup Edge line, and the
+    // compound brief and Night Owl read those two caches for [FOUL TROUBLE], [OFFICIALS] and [LEADERS]; the compound brief's own prefetch covers the first two live NBA games only.
+    // fetchNBALiveBoxscore gates each game at 90 s and hands a second caller the read that is out, so this adds no request the compound brief did not already make.
     // 2026-12-08: the game is the ESPN event id this function was given; the CDN id map it was looked up in is gone.
-    let tier0Data = null;
     const eidR = espnEventIdOf(espnGameId);
-    if (eidR) {
-      const liveBS = await fetchNBALiveBoxscore(eidR);
-      if (liveBS?.homeOncourt?.length && liveBS?.awayOncourt?.length) {
-        tier0Data = {
-          homeLineup: liveBS.homeOncourt.map(p => p.name.toLowerCase()),
-          awayLineup: liveBS.awayOncourt.map(p => p.name.toLowerCase()),
-          homeStintNet: liveBS.homeStintPM,  // Gap 2: live unit net
-          awayStintNet: liveBS.awayStintPM,
-          source: 'boxscore-oncourt',
-        };
-        // Gap 2: blend live stint +/- into qMap for current on-court players
-        // Each on-court player's live plusMinus overrides their season average
-        // with a blended signal: 0.4×live + 0.6×season (season anchors small samples)
-        for (const p of [...liveBS.homeOncourt, ...liveBS.awayOncourt]) {
-          if (p.plusMinus == null) continue;
-          const pNameLower = p.name.toLowerCase();
-          const lastName = pNameLower.split(' ').slice(-1)[0];
-          const seasonKey = pNameLower in qMap ? pNameLower
-            : Object.keys(qMap).find(k => k.endsWith(' ' + lastName)) || null;
-          const seasonPM = seasonKey ? qMap[seasonKey] : 0;
-          const blended = 0.4 * p.plusMinus + 0.6 * seasonPM;
-          qMap[pNameLower] = blended;  // overwrite with blended value
-        }
-        if (FIELD_DEBUG) console.debug('[RAI] Tier 0 oncourt:', tier0Data.homeLineup.length, 'vs', tier0Data.awayLineup.length, 'src: boxscore-oncourt');
-      }
-    }
+    if (eidR) await fetchNBALiveBoxscore(eidR);
 
     // ── Tier 1 removed 2026-12-08: it read the NBA CDN play-by-play through the id map ──
-    let pbpData = tier0Data; // Tier 0 takes precedence if available
+    let pbpData = null;
 
     // ── Single ESPN summary fetch: captures plays[] (Tier 2) + boxscore (Tier 3) ─
     // Avoids the prior double-fetch pattern. Relay edge-caches 25s — one call.
@@ -42289,8 +42231,6 @@ async function fetchRosterAdvantage(espnGameId, homeLabel, awayLabel) {
       awayQ: awayR.q,
       homeAbbr: bsPlayers?.[homeIdx]?.team?.abbreviation || teamNick(homeLabel||''),
       awayAbbr: bsPlayers?.[awayIdx]?.team?.abbreviation || teamNick(awayLabel||''),
-      homeStintNet: pbpData?.homeStintNet ?? null,
-      awayStintNet: pbpData?.awayStintNet ?? null,
       pbpSource: pbpData?.source || 'boxscore',
       matched: totalMatched, // track real data quality
       ts: now
@@ -42327,15 +42267,6 @@ function buildRaiSheetSection(rai, homeLabel, awayLabel) {
   const leader = rai.edge > 0 ? hL : aL;
   const ctx = abs >= 8 ? ' · significant' : abs >= 4 ? ' · clear edge' : abs >= 2 ? ' · slight edge' : '';
 
-  // Stint net score display — only when a source gives a stint figure (Tier 0, STAGED 2026-12-08: none today)
-  function stintLabel(stintNet) {
-    if (stintNet == null) return '';
-    const sign = stintNet > 0 ? '+' : '';
-    return ` <span class="rai-stint">(tonight: ${sign}${stintNet})</span>`;
-  }
-  const hStint = stintLabel(rai.homeStintNet);
-  const aStint = stintLabel(rai.awayStintNet);
-
   // Source indicator — helps debug and shows data quality
   const srcLabel = rai.pbpSource === 'espn' ? ' · ESPN plays'
     : '';
@@ -42343,8 +42274,8 @@ function buildRaiSheetSection(rai, homeLabel, awayLabel) {
   return `<div class="bs-section">
     <div class="bs-section-label">Lineup Edge${srcLabel}</div>
     <div class="bs-section-body">
-      <div class="rai-row"><span class="rai-lbl">${hL}</span><span class="rai-bar">${_raiQualityBar(rai.homeQ)}</span><span class="rai-val ${rai.homeQ>=0?'rai-pos':'rai-neg'}">${rai.homeQ>=0?'+':''}${rai.homeQ.toFixed(1)}${hStint}</span></div>
-      <div class="rai-row"><span class="rai-lbl">${aL}</span><span class="rai-bar">${_raiQualityBar(rai.awayQ)}</span><span class="rai-val ${rai.awayQ>=0?'rai-pos':'rai-neg'}">${rai.awayQ>=0?'+':''}${rai.awayQ.toFixed(1)}${aStint}</span></div>
+      <div class="rai-row"><span class="rai-lbl">${hL}</span><span class="rai-bar">${_raiQualityBar(rai.homeQ)}</span><span class="rai-val ${rai.homeQ>=0?'rai-pos':'rai-neg'}">${rai.homeQ>=0?'+':''}${rai.homeQ.toFixed(1)}</span></div>
+      <div class="rai-row"><span class="rai-lbl">${aL}</span><span class="rai-bar">${_raiQualityBar(rai.awayQ)}</span><span class="rai-val ${rai.awayQ>=0?'rai-pos':'rai-neg'}">${rai.awayQ>=0?'+':''}${rai.awayQ.toFixed(1)}</span></div>
       <div class="rai-edge">${leader} edge: +${abs.toFixed(1)}${ctx}</div>
     </div>
   </div>`;
