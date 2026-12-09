@@ -19,7 +19,7 @@
 /// rule — `/\/\*[\s\S]*?\*\//g` — pairs the first `/*` it meets with the next
 /// `*/` ANYWHERE after it. It cannot tell a `/*` that opens a comment from one
 /// inside a `//` comment, a string or a regular expression, and this page is
-/// full of the first of those: `// BDL /bdl/* relay`, `// Relay live — /atp/*
+/// full of the first of those: `// Relay live — /atp/*
 /// route`, `// Source: api-web.nhle.com via /nhl/* relay route`. Each opened a
 /// "block comment" that closed 53,401 to 258,734 characters later, in an
 /// unrelated `/* … */` further down, and everything between — real code, with

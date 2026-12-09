@@ -26,7 +26,7 @@
 //     player-name extraction -- not necessarily a bug either)
 //
 // Built 2026-07-15 during the never-adopted-utilities-disposal /
-// bdl-recent-form work, checked in per CC-CMD session discussion so it's
+// recent-form work, checked in per CC-CMD session discussion so it's
 // reusable next time this prompt-tag cluster grows, rather than lost in a
 // scratchpad (see HANDOFF.md's own 2026-07-13 note about this exact gap).
 
