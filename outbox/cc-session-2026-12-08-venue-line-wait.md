@@ -395,3 +395,49 @@ Verified: the checker's exit and counts, smoke, units, the mutation rows, the de
 ### Residuals and owner decisions
 
 Decision 3 of the five is built. The rest stand as in Part 6, plus A447. Unbuilt and unblocked: the Rule 99 ratchet's `git ls-files` walk (`docs/CC-CMD-2026-12-07-ratchet-before-push.md`, Task 5) and the chart CC-CMD's Tasks 0 to 2.
+
+## Part 8 (2026-12-09, about 05:30Z to 06:20Z): the chart-stroke fix lands (Tasks 0, 1 and 2 of `docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md`: client `38b2d14a`, `af0f7313`, `3cfcdb1a`, SW `2026-12-09b`)
+
+HEAD at the start of this part: `5238d126` (my Task 10 records) and the bot's state commit `bc816cd6` (05:35:45Z), which is the client the before-log ran against. HEAD at the end: `3cfcdb1a`, then the bot's probe and state commits through `473bc3c9`, then this part's records commit.
+
+### Result
+
+1. **The two uPlot charts no longer reach a canvas with a `var(--…)` stroke.** `src/utils/chart.js` resolves every `colors` entry through `resolveStroke(entry, theme)` (lines 66 to 74; applied at line 152) before uPlot sees it: a literal passes unchanged; nothing, `null` or `''` gives `theme.ink`; `var(--name[, fallback])` reads the page's token, else the written fallback (itself resolved), else `theme.ink`; any other string holding `var(` gives `theme.ink`, never the raw string; a function or gradient passes untouched. The win-probability call (`src/legacy/field.js:28942`) passes no `colors` and draws in the default ink, the owner's decision of 2026-12-09 (Task 3 closed with "none"). The EPA call (`:7346`) keeps `var(--c-nba,#f97316)` and now draws `#f97316`.
+2. **All six done conditions of the CC-CMD are met, each with a committed artifact**; the table is in the CC-CMD's "Results 2026-12-09". Before: probe `FAIL` on both call sites, black (0,0,0) on 1844 of 1844 line pixels, the served page carrying 1 `colors:[var(--c-live)]` call site (lab `9b17f25c`, run 48237211994). After: `PASS`, `checked 2 of 2 call sites`, 12 of 12 pairs, 2 of 2 controls, the served page 0 such sites at SW `2026-12-09b` (lab `1e5ee70e`, run 48241162135).
+3. **Rule 90, field-laboratory `dcd1d73d`:** 13 of 13 harness rows as declared on the first run, anchors found exactly once and applied 13 of 13, baseline clean. **Pre-fix, `973c200d`:** on a copy of the client whose `chart.js` is `bc816cd6`'s, smoke fails 24 labels and the probe 8, exactly the declared sets.
+4. **Task 2 landed (`af0f7313`, `3cfcdb1a`):** the deploy gate now runs the var() gate's mutation harness and then the gate, before the install. Proof: dispatch run 48241333548, both steps `success`, `CONTROL … 0 fatal, 2 silent, exit 0`, J1 to J7 caught, `PASS`.
+5. **Every workflow on both pushes concluded `success`** (listed in the CC-CMD): Deploy gate 48240791097, Smoke Test + Live Verify 48240791203, chrome inventory, Code Map (L3) and both viewport audits for `38b2d14a`; the dispatched Deploy gate 48241333548, Smoke Test + Live Verify 48241317437 and both viewport audits for `3cfcdb1a`. The Confirm step read `live site confirmed serving 2026-12-09b (attempt 1)` on both deploy runs.
+
+### HEAD progression and smoke (UTC)
+
+Client: `bc816cd6` (05:35:45Z) to `38b2d14a` (06:03:41Z, Task 1) to `165fffbf` (06:05:03Z, Code Map refresh) to `af0f7313` and `3cfcdb1a` (both 06:07:59Z) to bot probe and state commits `00de87c6` through `473bc3c9` (06:13:40Z). Smoke: 1304 passed at the start (Part 7), **1329 passed, 0 failed** at the end; the 25 added labels are the block A766. field-laboratory: `76f4fd01` (05:34:07Z, Task 0), `9b17f25c` (05:37:03Z, the runner's before-log), `dcd1d73d` (06:01:46Z, harness), `1e5ee70e` (06:08:15Z, after-log), `973c200d` (06:14:18Z, pre-fix run). SW_VERSION `2026-12-09a` to `2026-12-09b`, in `src/legacy/field.js` and `sw.js`.
+
+### What each commit does
+
+- `38b2d14a`: `resolveStroke` and its use in `chart.js`; the win-probability call loses `colors` and gains a three-line comment; `smoke.js` block A766 (cases C1 to C21, the property list P, S1, W1 and a coverage label) over the real text of `chart.js` and `field.js`; SW bump. Smoke 1329/0 on the commit.
+- `af0f7313`: `scripts/mutate-js-var-tokens.mjs` read a clean tree as unreadable (below).
+- `3cfcdb1a`: two steps in `deploy-gate.yml`, before "Build esbuild bundle".
+
+### Verified, and what stays STAGED (Rule 74)
+
+Verified end to end: the stroke colour read as pixels in a real browser from the client's own bundled module (runner, Chromium 151, uPlot 1.6.32), the served page's two call-site counts, the deploy and its Confirm step, the smoke block and the harness on both the fixed and the pre-fix text. STAGED: nothing.
+
+### Corrections to my own earlier statements (Rule 100)
+
+1. **A harness defect found by running Task 2 as written.** `scripts/mutate-js-var-tokens.mjs` printed `FAIL — the gate's output on the unmutated copy could not be read, so no row means anything.` (exit 1) on a tree whose gate exits 0, because `buckets()` required a line between the fatal and the silent counts. Reproduced on `165fffbf` in a throwaway worktree before writing this. Its header said the gate exited 1 at the time it was written; running Task 2 was the first time I ran it on a tree where the gate exits 0. Fixed in `af0f7313`.
+2. **Condition 4 of the CC-CMD cannot be satisfied by its wording** ("prints no `UNRESOLVABLE, no fallback (fatal)` line"): the gate prints that heading with `: 0`. Recorded in the CC-CMD with the reading used; the spec text is mine and is not rewritten.
+3. **Plumbing edits to the Rule 90 harness after its red sets were written and before any mutant ran** (the probe-row regex, the probe's working directory, the default job count); disclosed in the harness header. No declared set changed after a mutant had run.
+
+### Not verified and not determined (each with the command that would answer)
+
+1. How the line looks on the product's card: the probe's page background is `#0b0b0b`, not the product's. The command: a Playwright screenshot of a deployed card with a win-probability line and an EPA chart, at a named viewport, committed with a manifest (the client's Rule 90 corollary).
+2. WebKit and Firefox: the pixel probe runs Chromium only. The command: the probe's script launched with Playwright's `webkit` and `firefox` on a runner.
+3. `fieldChart`'s `setData` path keeps the stroke a chart was mounted with (known; section 5 of the CC-CMD).
+
+### Integration state (Rule 65)
+
+1. Relay contract: none (client-only change). 2. Client consumer: `fieldChart`, two call sites (`src/legacy/field.js:7346` and `:28942`). 3. Status: VERIFIED. 4. Known mismatches: none.
+
+### Residuals and owner decisions
+
+None new from this work. Task 3 stays closed with "none". Unbuilt and unblocked: the retire commit for on-court and the stint figure (U0 holds, U1 fails 49 of 50; relay CC-CMD section 6) and its relay half (check 19's terminal state), then the Rule 99 ratchet's `git ls-files` walk (`docs/CC-CMD-2026-12-07-ratchet-before-push.md`, Task 5).
