@@ -510,7 +510,7 @@ SANDBOX CONSTRAINTS:
 WORKERS:
   W1 jubilant-bassoon  — static host (no env vars)
   W2 field-claude-proxy — AI journalism proxy (GEMINI_KEY, ANTHROPIC_KEY)
-  W3 field-relay-nba   — data relay all sports (BDL_API_KEY, ODDS_API_KEY)
+  W3 field-relay-nba   — data relay all sports (ODDS_API_KEY)
   W4 field-deploy      — OIDC deploy bridge (GITHUB_PAT, CI-only)
 
 GITHUB SECRETS: DRIVE_FILE_ID deleted, RESEND_API_KEY active
@@ -2097,7 +2097,7 @@ model instructions that override default match-preview framing.
 | FREE GAME | game is free OTA | Explicitly name the free network. Write for someone new to the sport. |
 | LOW-STAKES NATIONAL | national broadcast + drama < 35 | Prominent broadcast, low interest. Brief mention only. |
 | MY TEAM | game in MY_TEAMS | Address reader directly — "your [team]". Personal framing. |
-| MILESTONE TONIGHT | BDL milestone pct ≥ 0.97 | Name the player, the gap, the specific record. |
+| ~~MILESTONE TONIGHT~~ | removed 2026-12-09 (NO-BDL-A): its only source was the dropped feed | none: the instruction is no longer emitted. |
 | RISING | drama trend > 12 | Drama climbing fast. Use urgency language. |
 | OVERTIME / EXTRA | live period > standard maximum | Sport-correct label. Describe the live situation immediately. |
 | RIVALRY | isRivalGame() + MY_TEAMS | Acknowledge the history briefly. |
