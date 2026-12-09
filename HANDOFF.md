@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-09 (ET, part 5) — task #88's null-window read taken: F04 passed with 0 entries in 3 of 3 Layer 3 attempts, and the relay read `{"brief":null,"generatedAt":null}` in 4 of 4 reads around them
+
+`SW_VERSION` is `2026-12-09c` (unchanged; no page file). Session doc: outbox/cc-session-2026-12-09-null-window-read.md. Staged item closed: the "Open: the null-window read" section of outbox/cc-session-2026-12-08-safari-failing-legs.md (a pointer is appended there).
+
+- **Result:** read 09:36Z to 09:45Z on 2026-12-09, three re-runs of the Playwright job of run 48268061659 (jobs 148193752915, 148195413847, 148196886860), each F04 line `0 entries`, relay null before the first attempt and after each. The done condition as written is met.
+- **Not shown:** the three attempts are not independent samples (same build and slate, minutes apart); the relay was read by the handoff tool's self-fetch, not by the page, so what the page received is not recorded; Chromium only; the served `sw.js` was not read (the checkout says `2026-12-09c`). The mutation harness of `b3ae3286f` remains the proof; this is corroboration.
+- **Red, not mine, not investigated beyond the log:** Layer 3 F03 fails on `404 https://a.espncdn.com/i/teamlogos/soccer/500/77.png` and `.../3843.png` in all four jobs read today (09:18Z to 09:44Z). No `KNOWN_RESPONSES` entry and no CC-CMD names them. The step has `continue-on-error: true`.
+- **Integration status:** no relay contract or client consumer changed. VERIFIED for the Chromium leg on the deployed page; UNTESTED on WebKit and Firefox in this window.
+- **Owner decisions waiting:** the F03 logo 404s (classify with evidence or fix at the source); the earlier items are unchanged.
+
 ## 2026-12-09 (ET, part 4) — the citation check runs before the push: `scripts/pre-push` runs the CI step's own two commands after the Rule 99 ratchet (35 s a push); 4 of 4 scenarios and 10 of 10 variants as declared
 
 `SW_VERSION` is `2026-12-09c` (unchanged; no page file). Session doc: outbox/cc-session-2026-12-08-venue-line-wait.md (Part 10). CC-CMD: `docs/CC-CMD-2026-12-07-ratchet-before-push.md` (entry "Results 2026-12-09 ... Task 6 is built").

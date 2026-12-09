@@ -96,3 +96,7 @@ No relay contract and no client consumer changed. The audit's workflow, tests an
 ## Open, owned by someone else
 
 Nothing unowned beyond the staged read above. The owner's: Task 3 of the Safari CC-CMD (options a to e), the NBA route (b) (the relay CC-CMD's session), whether to pause this repo's three scheduled tasks (unanswered).
+
+## Result of the null-window read (appended 2026-12-09)
+
+The staged read above was taken on 2026-12-09 between 09:36Z and 09:45Z: F04 passed with 0 entries in 3 of 3 attempts (jobs `148193752915`, `148195413847`, `148196886860`), and the relay answered `{"brief":null,"generatedAt":null}` in 4 of 4 reads (before the first attempt and after each). Every read time, job id and F04 line, what it does not show (the attempts are not independent samples; the relay was read by the tool, not by the page; Chromium only), and an unrelated F03 red on two ESPN logo 404s are in `outbox/cc-session-2026-12-09-null-window-read.md` (a new file, so that it reaches Drive; edits to this document do not).
