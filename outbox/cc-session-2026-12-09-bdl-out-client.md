@@ -67,3 +67,11 @@ The census's own "not covered" line, kept here because it is the denominator: a 
 - Whether the relay Worker has a `BDL_API_KEY` secret set outside the repository: not measured; the owner's to delete if it is there.
 - The playground's captured `/health` fixture still lists the route's name; not touched.
 - The Lineup Edge holds are unchanged: gate 1 unanswered, Tasks 5 to 7 STAGED, and this work builds nothing toward them.
+
+## Part 2 — one item measured after the first push (17:22Z)
+
+Supersedes the third bullet of "Not done, and not measured" above, which is left as it was written.
+
+- The relay Worker's secret store was read by the relay's existing dispatch-only `worker-secret-names.yml`, run 48360717380 (names and types only, never a value): `BDL_API_KEY` is PRESENT on `field-relay-nba` and ABSENT on `field-claude-proxy`. The relay's `outbox/worker-secret-names-2026-12-09T1722.log` is the artifact, and its `HANDOFF.md` and session doc Part 2 carry the record.
+- Coverage: one name on two Workers. The value is never returned, so whether the bound value is the dead key is not known. Nothing in the relay reads the binding.
+- Not deleted: it changes the production secret store and is the owner's call. This repository's code did not touch it.
