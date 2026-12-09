@@ -75,3 +75,5 @@ All 11 individually investigated against all three lessons. Real gaps get real t
 - TASK 2 all additions forced-tested, all suites clean, queue updated (35 pts)
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop.
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** `bdlLoad` and the BDL prefetch callback in `fetchSchedule` were removed from the client in `b1332c63` under the owner's order of 2026-12-09 (no use of BDL for any process, item or feature); `fetchSchedule` itself stays. Nothing above is edited. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.

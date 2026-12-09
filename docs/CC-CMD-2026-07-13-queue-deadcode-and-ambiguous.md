@@ -68,3 +68,5 @@ Update `docs/TYPED-RESULT-MIGRATION-QUEUE.md`: remove the AMBIGUOUS flag from bo
 - TASK 3 all suites clean, queue file updated to match reality (15 pts)
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop.
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** The function this document fences, `fetchBDLRecentForm` (heading 'DO NOT DELETE', TASK 1b), was removed from the client in `b1332c63`. The fence and TASK 1b were the ruling for that function when written; the owner's order of 2026-12-09 (no use of BDL for any process, item or feature) is later and higher. Nothing above is edited. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.

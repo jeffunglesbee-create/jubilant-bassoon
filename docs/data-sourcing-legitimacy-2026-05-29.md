@@ -89,3 +89,5 @@ Raw scores/lines are commodity — source them from the most-permissible option,
 3. **Tennis + Golf:** secure a licensed feed before commercial launch (both currently RED in production).
 4. **Social signal:** swap Reddit → Wikimedia Pageviews.
 5. **ESPN/MLB/NHL/FPL:** keep derived-only, low-rate, cached; line up licensed fallbacks for commercial scale.
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** BallDontLie (item 13, and the NBA and Soccer/EPL recommendation lines) is ordered out of every process, item and feature by the owner as of 2026-12-09 (NO-BDL-A). Nothing here recommends it any more, and the client removed its use in `b1332c63`. The legitimacy assessment above is a record of 2026-05-29 and is not edited. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.

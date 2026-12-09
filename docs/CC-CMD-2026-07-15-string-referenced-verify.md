@@ -41,3 +41,5 @@ All 26 genuinely unclear functions individually resolved with real evidence — 
 - TASK 1 (40 pts): real spot-check of both buckets confirms reachability, not just re-confirming what this chat session already found
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop.
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** `bdlPrefetchAll`, `bdlInjuryContextSync` and `fetchBDLRecentForm`, named in the classification above, were removed from the client in `b1332c63` under the owner's order of 2026-12-09 (no use of BDL for any process, item or feature). Nothing above is edited. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.

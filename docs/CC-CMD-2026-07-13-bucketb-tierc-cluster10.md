@@ -77,3 +77,5 @@ All 15 individually investigated. Real gaps get real telemetry; correct exclusio
 - TASK 3 queue totals reconciled across all locations, clear closing statement written (15 pts)
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop.
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** `bdlFetch` and `bdlLoad` were removed from the client in `b1332c63` under the owner's order of 2026-12-09 (no use of BDL for any process, item or feature). Nothing above is edited. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.

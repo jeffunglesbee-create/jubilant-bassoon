@@ -44,3 +44,5 @@ Remove each confirmed-dead function and its genuinely-orphaned supporting consta
 - TASK 2 (30 pts): smoke confirmed, re-run orphan sweep confirms clean removal with no collateral effect
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop. Automate follow-ups. No fallbacks, only fixes.
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** Of the four names this CC-CMD lists for the BDL wrapper, `bdlFetchStats` and `bdlContextForGame` were already absent from the client at `30162ad6`; `bdlCache` and `BDL_SPORT_MAP` were still there (14 and 5 lines) and were removed in `b1332c63` under the owner's order of 2026-12-09 (no use of BDL for any process, item or feature). Nothing above is edited. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.

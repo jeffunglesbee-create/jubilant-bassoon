@@ -46,3 +46,5 @@ feature found" framing, which already covers both candidate targets.
 
 No action needed. See docs/outbox/cc-string-referenced-verify-2026-07-15.md
 for the full correction trail.
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** `fetchBDLPlayerContext` and `fetchBDLRecentForm`, the wiring this CC-CMD built, were removed from the client in `b1332c63` under the owner's order of 2026-12-09 (no use of BDL for any process, item or feature). Nothing above is edited. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.

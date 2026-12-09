@@ -48,3 +48,5 @@ All 8 functions have a real, individually-justified disposition (adopted with a 
 - TASK 2 (30 pts): real verification matching each function's actual disposition (grep-clean removal, forced-test wiring, or diff-clean deferral)
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop. Automate follow-ups. No fallbacks, only fixes.
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** `fetchBDLRecentForm`, the precedent this document cites for a deliberately deferred decision, was removed from the client in `b1332c63` under the owner's order of 2026-12-09 (no use of BDL for any process, item or feature). The method described is unchanged; the function it points at is gone. Nothing above is edited. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.

@@ -56,3 +56,5 @@ All 7 standings/cache discard-pattern functions have real telemetry, proven via 
 - TASK 2 all 7 forced-tested, all suites clean, queue updated (30 pts)
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop.
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** Both functions this CC-CMD handled, `fetchBDLSeasonAverages` and `fetchBDLMilestones`, were removed from the client in `b1332c63` under the owner's order of 2026-12-09 (no use of BDL for any process, item or feature). Nothing above is edited, and nothing above applies to a function that still exists. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.

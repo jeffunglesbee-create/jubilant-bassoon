@@ -847,3 +847,5 @@ scheduled by this survey; noted as a real but lower-priority option.
 Bucket C requires no action. Do not re-litigate these without new evidence
 (per Rule 71 — read the function, understand why it does what it does,
 before assuming a "false"/"null" is wrong).
+
+> **2026-12-09 pointer (owner order NO-BDL-A; BUILD-ON-A).** Every BDL function this queue names (`fetchBDLRecentForm`, `fetchBDLPlayerContext`, `fetchBDLSeasonAverages`, `fetchBDLMilestones`, `bdlFetch`, `bdlFetchInjuries`, `bdlLoad`, `bdlSave` and the BDL prefetch callback in `fetchSchedule`) was removed from the client in `b1332c63` under the owner's order of 2026-12-09 (no use of BDL for any process, item or feature). Their rows stay as the record of what was decided and done on 2026-07-13; none is a queue item now. See `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` section 13.
