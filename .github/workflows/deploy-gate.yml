@@ -407,6 +407,20 @@ jobs:
       - name: Chrome inventory (unslop-ui checklist, ratcheted)
         run: node scripts/check-chrome-inventory.mjs --self-test && node scripts/check-chrome-inventory.mjs
 
+      # A JavaScript string holding `var(--token)` where nothing defines the token is dropped silently
+      # by the browser, and handed to a canvas it draws black. scripts/check-js-var-tokens.mjs finds those
+      # in src/legacy/field.js and index.html; its only caller was token-resolution-probe.yml, a manual
+      # workflow last run 2026-08-09, so the gate sat red and unseen until
+      # docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md Task 1 removed its one fatal finding
+      # (--c-live) and it first exited 0. Both scripts are dependency-free and read source, so they run
+      # before the install. The harness runs first: a gate that cannot be made to fail proves nothing
+      # (Rule 90), and its own control (the unmutated copy) must read before any row means anything.
+      - name: The var() token gate can actually fail (mutation)
+        run: node scripts/mutate-js-var-tokens.mjs
+
+      - name: No JavaScript var() reads a token that is defined nowhere and has no fallback
+        run: node scripts/check-js-var-tokens.mjs
+
       - name: Build esbuild bundle
         run: |
           npm ci --prefer-offline 2>/dev/null || npm install --ignore-scripts
