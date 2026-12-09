@@ -509,31 +509,6 @@ try {
   if(espnStoresGameId) pass('A52 — espnScores._gameId stored + ticker uses it');
   else fail('A52 — espnScores._gameId missing — trend sort always returns 0');
 
-  // A53 — bdlInjuryContextSync called at most once per game (not twice)
-  // Structural check, not comment-anchored (fixed 2026-07-11): the original
-  // check matched real invocations only between a "// Fix 9: BDL" and
-  // "// Fix 6:" comment pair -- those comments no longer exist verbatim
-  // anywhere in the file (naming convention drifted to lowercase "fix9"),
-  // so the old check failed unconditionally regardless of the real code.
-  // This counts real invocation call sites directly: lines containing
-  // "bdlInjuryContextSync(" that are neither the function's own
-  // definition nor a comment-only mention. (Currently 0 real call sites --
-  // surrounding comments elsewhere in the file describe this function as
-  // "operationally-inert", replaced by a later fix -- flagged separately,
-  // not this assertion's concern; 0 calls still satisfies "at most once".)
-  const bdlCalledOnce = (() => {
-    const calls = js.split('\n').filter(line => {
-      if (!line.includes('bdlInjuryContextSync(')) return false;
-      const codePart = line.split('//')[0];
-      if (!codePart.includes('bdlInjuryContextSync(')) return false; // only in the comment part
-      if (/function\s+bdlInjuryContextSync\(/.test(codePart)) return false; // its own definition
-      return true;
-    }).length;
-    return calls <= 1;
-  })();
-  if(bdlCalledOnce) pass('A53 — bdlInjuryContextSync called at most once per game');
-  else fail('A53 — bdlInjuryContextSync called multiple times — double injury cache traversal');
-
   // A54 — Night Owl save/load uses ET timezone consistently
   const nightOwlETKey =
     html.includes("America/New_York") &&
@@ -650,17 +625,9 @@ try {
   if(hasIsEU) pass('A75 — isEUTimezone() EU detection function present');
   else fail('A75 — EU timezone detection missing');
 
-  const hasInjuryIntel = html.includes('function assessInjuryPriceImpact(');
-  if(hasInjuryIntel) pass('A76 — assessInjuryPriceImpact() defined (Injury Intel)');
-  else fail('A76 — assessInjuryPriceImpact missing');
-
   const hasWatchEngine = html.includes('function computeWatchValue(');
   if(hasWatchEngine) pass('A77 — computeWatchValue() defined (Pipeline C / Watch Engine)');
   else fail('A77 — computeWatchValue missing');
-
-  const hasInjuryWiring = html.includes('assessInjuryPriceImpact(g)');
-  if(hasInjuryWiring) pass('A78 — Injury Intel wired into card template');
-  else fail('A78 — assessInjuryPriceImpact not called in card template');
 
   const hasWatchInStayUp = html.includes('computeWatchValue(g');
   if(hasWatchInStayUp) pass('A79 — Watch Engine feeds Stay Up Signal');

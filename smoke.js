@@ -549,20 +549,6 @@ assert('A52 — espnScores._gameId stored + used in ticker trend sort',
   (html.includes('function resolveGameIdByHome') || /import\s*\{[^}]*\bresolveGameIdByHome\b/.test(html)) &&
   html.includes('e._gameId || gid'));
 
-assert('A53 — bdlInjuryContextSync function retained but no live call sites (replaced by ESPN injuries feed)',
-  (() => {
-    // June 1 2026 PM-4: ESPN injuries feed replaces the inert BDL pass-through.
-    // BDL_SPORT_MAP has been empty since May 15 2026 → bdlInjuryContextSync
-    // always returned '' in practice. The function is retained for backward
-    // compatibility (other callers may exist; localStorage-backed cache layer
-    // still relies on it as a no-op fallback) but no longer wired into the
-    // injury data path. Invariant: exactly 1 definition, 0 call sites.
-    const stripped = html.replace(/\/\/[^\n]*/g, '');
-    const callOrDef = stripped.match(/[^A-Za-z0-9_]bdlInjuryContextSync\s*\(/g) || [];
-    // Expected: 1 (the function declaration itself, `function bdlInjuryContextSync(`)
-    return callOrDef.length === 1;
-  })());
-
 assert('A54 — Night Owl save/load uses ET timezone key consistently',
   html.includes("America/New_York") &&
   html.includes("field_tonight_finals_") &&
@@ -671,7 +657,6 @@ assert('A56 — field_utils.js loaded in index.html',
     ['A67', 'card-life-stages: updateCardLifeStages defined',         /function updateCardLifeStages\s*\(/],
     ['A68', 'card-story-moments: detectAndStoreStoryMoment defined',  /function detectAndStoreStoryMoment\s*\(/],
     ['A69', 'comeback-probability: buildComebackProbability defined', /function buildComebackProbability\s*\(/],
-    ['A70', 'bdl-relay: bdlPrefetchAll defined',                      /function bdlPrefetchAll\s*\(/],
     ['A71', 'live-score-ticker: renderScoreTicker defined',           /function renderScoreTicker\s*\(/],
     ['A72', 'pin-floating-widget: pinGame defined',                   /function pinGame\s*\(/],
     ['A73', 'share-card: shareGame defined',                          /function shareGame\s*\(/],
@@ -715,13 +700,11 @@ assert('A56 — field_utils.js loaded in index.html',
     ['A94', 'j5-night-owl: renderNightOwlRecap + night-owl-card',     [/function renderNightOwlRecap\s*\(/, 'night-owl-card']],
     ['A95', 'j6-smt-notes: MEDIA_SPECIALS array',                     ['const MEDIA_SPECIALS', 'MEDIA_SPECIALS']],
     ['A96', 'j7-cdw-notes: cdw-notes + matchupNote',                  ['cdw-notes', 'matchupNote']],
-    // ── A97-A104: Night Owl enhancements + BDL + AFL + ATP ───────────────────
+    // ── A97-A104: Night Owl enhancements + AFL + ATP ───────────────────
     ['A97',  'night-owl-peak-time: getDramaPeakWithTime defined',      /function getDramaPeakWithTime\s*\(/],
     ['A98',  'night-owl-sustained-drama: getDramaSustained defined',   /function getDramaSustained\s*\(/],
     ['A99',  'afl-drama-v5: refreshAFLSection + _aflDramaScore',       [/function refreshAFLSection\s*\(/, '_aflDramaScore']],
     ['A100', 'atp-live-scores: fetchATPLiveScores + atpIntervalId',    [/function fetchATPLiveScores\s*\(/, 'atpIntervalId']],
-    ['A101', 'bdl-injury-compound: bdlInjuryContextSync defined',      /function bdlInjuryContextSync\s*\(/],
-    ['A102', 'bdl-milestones-p2c: _bdlMilestonesCache present',        '_bdlMilestonesCache'],
     ['A103', 'bni-strength-otw: getBNIStrength + computeBroadcastNarrativeIndex', [/function getBNIStrength\s*\(/, /function computeBroadcastNarrativeIndex\s*\(/]],
     ['A104', 'detect-arc-type: detectArcType defined',                 /function detectArcType\s*\(/],
     // ── A105-A111: Live polling + ESPN infra ─────────────────────────────────
@@ -918,14 +901,6 @@ assert('A168 — Item 2: MLB pitchers wired into compound prompt',
 assert('A169 — Item 3: Cliché check extended to series previews',
   html.includes('Series[${i}] clichés') || html.includes("Series["),
   'Compound series[] entries must be checked for banned phrases');
-
-assert('A170 — Item 4: BDL relay base constant defined',
-  html.includes("BDL_RELAY") && html.includes('/bdl'),
-  'BDL relay base constant must exist');
-
-assert('A171 — Item 4: fetchBDLPlayerContext function defined',
-  html.includes('async function fetchBDLPlayerContext('),
-  'fetchBDLPlayerContext() must be defined for season averages');
 
 assert('A172 — Item 5: fetchNHLLiveStats function defined',
   html.includes('async function fetchNHLLiveStats('),
@@ -1685,13 +1660,6 @@ assert('A248 — Journalism: MLB at-bat context in compound prompt (Item 6b — 
   html.includes('pitching: ${p.pitcherName}'),
   'MLB at-bat item: must include [MLB AT-BAT] tag, read from _mlbPlatoonCache, surface batterName and pitcherName');
 
-assert('A249 — Journalism: BDL PPG leaders in compound prompt (Item 6c — pre-game)',
-  html.includes('[PPG LEADERS]') &&
-  html.includes('_bdlSeasonAvgByTeam') &&
-  html.includes('window._bdlSeasonAvgByTeam = byTeam') &&
-  html.includes("eS?.state==='in') return ''"),
-  'BDL PPG leaders: must include [PPG LEADERS] tag, build _bdlSeasonAvgByTeam index, skip when game is live');
-
 assert('A250 — fetchMLBLiveGame: includes batter and pitcher from currentPlay.matchup',
   html.includes('batter:  play.matchup?.batter?.fullName') &&
   html.includes('pitcher: play.matchup?.pitcher?.fullName'),
@@ -1703,13 +1671,6 @@ assert('A251 — Journalism quota fix: journalismCallsToday.canCall() respects _
   html.includes('canCall(){') &&
   html.includes('if(this.get()>=50) return false'),
   'canCall must block during active 429 backoff — prevents J2/J3 cascade burning Gemini quota');
-
-assert('A252 — isScoutsPick: hasMilestone defined from _bdlMilestonesCache (was undefined after betting removal)',
-  html.includes('let hasMilestone = false') &&
-  html.includes('_bdlMilestonesCache') &&
-  html.includes('hasMilestone = !!(ms?.pct >= 0.95)') &&
-  html.includes('return hasSeriesContext || hasMilestone'),
-  'isScoutsPick must define hasMilestone from milestone cache — undefined reference breaks Scout\'s Pick and BNI');
 
 assert('A253 — Squiggle engine restored: all functions defined (dropped in betting removal)',
   html.includes('const SQUIGGLE_RELAY') &&
@@ -1833,9 +1794,9 @@ assert('A270 — P5: FIELD Desk shows static brief placeholder before AI journal
   html.includes('staticText.length > 30'),
   'FIELD Desk must show static brief text as placeholder card when sessionStorage has no AI brief yet');
 
-assert('A271 — Tier 1A: Night Owl injects box score / PPG / analytics stat context into prompt with mandatory citation',
+assert('A271 — Tier 1A: Night Owl injects box score / analytics stat context into prompt with mandatory citation',
   html.includes('_owlStatCtx') &&
-  html.includes('MLB BOX') && html.includes('PPG LEADERS') &&
+  html.includes('MLB BOX') &&
   // PM-32-JQ: mandatory citation rule — strip bracket labels, cite figures only
   html.includes('REQUIRED — CITE ALL STATS') &&
   html.includes('strip all brackets') &&
@@ -2416,7 +2377,7 @@ assert('A362 — Axis 3 Phase B subtask 7: SERIES_HISTORICAL_ANCHORS defined for
 assert('A363 — Axis 3 Phase B: populateSeriesContext defined and wired into both J3 paths before buildSeriesContextTags',
   /function populateSeriesContext\(game\)\s*\{/.test(html) &&
   // Helper populates the three Phase B fields (coaches, historical, injuries).
-  // Injury write was `game.injuries = parts` (PM-2 BDL parser); PM-4 routes
+  // Injury write was `game.injuries = parts` (the PM-2 parser); PM-4 routes
   // through ESPN feed, so the write is `game.injuries = inj`.
   /game\.coaches\s*=\s*\{\}/.test(html) &&
   /game\.historical\s*=\s*anchor/.test(html) &&
@@ -2425,16 +2386,12 @@ assert('A363 — Axis 3 Phase B: populateSeriesContext defined and wired into bo
   (html.match(/populateSeriesContext\(g\)/g) || []).length >= 2,
   'populateSeriesContext must mutate game.coaches/historical/injuries (subtasks 6/7/8) and be invoked from at least two call sites — the standalone J3 per-game line and the compound prompt per-game line — preceding buildSeriesContextTags in each');
 
-assert('A364 — Phase B subtask 8 final state: inline bdlInjuryContextSync retired, injuries now routed through ESPN feed via buildSeriesContextTags',
-  // The PM-2 inline pattern in the standalone J3 block must still be gone
-  !html.includes("(()=>{try{const inj=bdlInjuryContextSync(g.home||'',g.away||'',g._sport||g._section||'');return inj?`  ${inj}`:''}catch(e_){return ''}})()") &&
-  // bdlInjuryContextSync function definition retained for backward compatibility
-  /function bdlInjuryContextSync\(/.test(html) &&
-  // populateSeriesContext now uses the ESPN feed (not the inert BDL pass-through)
+assert('A364 — Phase B subtask 8 final state: injuries routed through the ESPN feed via buildSeriesContextTags',
+  // populateSeriesContext uses the ESPN feed
   html.includes('getESPNInjuriesForGame(game)') &&
   // [INJURY: tag still emitted from buildSeriesContextTags
   html.includes('[INJURY: '),
-  'Injury data path: inline standalone-J3 bdlInjuryContextSync call retired (PM-2); operationally-inert BDL pass-through inside populateSeriesContext replaced by ESPN feed (PM-4); [INJURY:] tag still emitted via the same buildSeriesContextTags hook');
+  'Injury data path: populateSeriesContext reads the ESPN feed (PM-4); [INJURY:] tag still emitted via the same buildSeriesContextTags hook');
 
 assert('A365 — Axis 3 Phase B subtask 9: NHL playoff leaders feed wired (cache + fetcher + sync getter + prefetch + populateSeriesContext hook)',
   // Cache + TTL constants
@@ -2475,11 +2432,9 @@ assert('A366 — ESPN injuries feed (NHL + NBA): cache + fetcher + builder + get
   /function getESPNInjuriesForGame\(game\)/.test(html) &&
   // Prefetch covers both sports + scheduled at init
   html.includes('setTimeout(espnInjuriesPrefetch') &&
-  // populateSeriesContext now routes injuries through ESPN feed (not the inert BDL pass-through)
-  html.includes('getESPNInjuriesForGame(game)') &&
-  // The OLD inert BDL pass-through inside populateSeriesContext must be gone
-  !html.includes("bdlInjuryContextSync(game.home || ''"),
-  'ESPN injuries feed must replace the operationally-inert bdlInjuryContextSync pass-through inside populateSeriesContext: defines _espnInjuryCache (nhl+nba) with 30-min TTL + localStorage, fetchESPNInjuries hitting the league-wide /injuries endpoint, buildESPNInjuriesByTeam parser, getESPNInjuriesForGame sync consumer, espnInjuriesPrefetch scheduled at init, and populateSeriesContext writing game.injuries from the new source rather than the empty BDL cache');
+  // populateSeriesContext routes injuries through the ESPN feed
+  html.includes('getESPNInjuriesForGame(game)'),
+  'ESPN injuries feed: defines _espnInjuryCache (nhl+nba) with 30-min TTL + localStorage, fetchESPNInjuries hitting the league-wide /injuries endpoint, buildESPNInjuriesByTeam parser, getESPNInjuriesForGame sync consumer, espnInjuriesPrefetch scheduled at init, and populateSeriesContext writing game.injuries from that source');
 
 assert('A367 — Axis 3 Phase B subtask 9 NBA half: NBA playoff leaders feed wired via /nba-stats/leagueLeaders (ADR-003) + attribution surface',
   // Cache + TTL constants
@@ -7422,18 +7377,6 @@ assert('A-NHLDRIFT-2 — trackNHLPenaltyTransitions is wired into the real per-c
   html.includes('const _prevNHLSituation = {};'),
   'the per-card loop must call trackNHLPenaltyTransitions with the real game object and a real prevSit/curSit pair sourced from a dedicated gameId-keyed snapshot cache, so computePenaltyDriftSignal (already live) finally receives real penalty counts instead of always-undefined ones');
 
-// ── BDL recent form wired into a real, non-duplicate home (A-BDLFORM — 2026-07-15) ──
-assert('A-BDLFORM-1 — fetchBDLRecentForm\'s header comment no longer makes the two false "Used in" claims',
-  !html.includes('Used in: J3 compound prompt (momentum context), Night Owl arc context') &&
-  html.includes('compound-prompt series matchupNote pipeline'),
-  'the header comment must accurately reflect the real integration point, not the two claims confirmed false this dispatch (J3 dramaTrend is game-level, buildNightOwlStatic has no BDL reference)');
-
-assert('A-BDLFORM-2 — fetchBDLRecentForm is genuinely prefetched (same real player names already extracted for [SEASON STATS]) and surfaced as a real, distinct [RECENT FORM] compound-prompt tag',
-  html.includes('for (const n of names.slice(0,3)) { try { await fetchBDLRecentForm(n); } catch(_) {} }') &&
-  html.includes("_bdlRecentFormCache[k]?.formatted||''") &&
-  html.includes('[RECENT FORM] ${forms.join'),
-  'the prefetch side must call fetchBDLRecentForm for the same player names already extracted for fetchBDLPlayerContext, and the prompt-reader must read the real .formatted field (the raw cache entry is an object, not a string) to surface a [RECENT FORM] tag distinct from [SEASON STATS]');
-
 // ── Never-adopted utilities disposal (A-DISPOSAL — 2026-07-15) ────────────
 assert('A-DISPOSAL-1 — the 7 confirmed never-adopted/superseded utilities are genuinely removed, not just left as dead code',
   !/function nhlStreams\(/.test(html) &&
@@ -8917,7 +8860,7 @@ const nsSandbox = (() => {
       if (j < 0) throw new Error('end anchor missing: ' + to);
       return html.slice(i, j);
     };
-    return { error: null, code: cut('async function fetchNBAStandingsParsed() {', '// ── BDL Milestone Detection (Game Notes P2C)') };
+    return { error: null, code: cut('async function fetchNBAStandingsParsed() {', 'async function fetchNHLStandingsParsed() {') };
   } catch (e) { return { error: e.message, code: null }; }
 })();
 const nsEspn = { children: [
@@ -8930,8 +8873,8 @@ const nsCases = [
     want: { value: 'teams:2:Milwaukee Bucks', errors: 0, fetches: 1, direct: 0, urlOk: true, cached: 'Basketball (NBA),NBA Playoffs' } },
   { id: 'E2', label: "the first source answers 200 with ESPN's bare {fullViewLink} stub (no children): falls through to the relay's 1 team, not counted as standings", espn: { status: 200, body: { fullViewLink: 'https://www.espn.com/nba/standings' } }, relay: 'ok',
     want: { value: 'teams:1:New York Knicks', errors: 0, fetches: 1, direct: 0 } },
-  { id: 'E3', label: 'the first source fails (the fetch throws), the relay fails, BDL is tier-gated empty: null, and one standings:nba-parsed field error per call (a failure is not cached, so the second call retries: 2 errors, first source + BDL = 2 fetches per call)', espn: { throws: true }, relay: 'throws',
-    want: { value: null, errors: 2, fetches: 4, direct: 0 } },
+  { id: 'E3', label: 'the first source fails (the fetch throws) and the relay fails: null, and one standings:nba-parsed field error per call (a failure is not cached, so the second call retries: 2 errors, and the first source is the only request per call: 2 fetches)', espn: { throws: true }, relay: 'throws',
+    want: { value: null, errors: 2, fetches: 2, direct: 0 } },
 ];
 const nsRunner = `
 const vm = require('vm');
@@ -8940,7 +8883,7 @@ const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
   const out = [];
   for (const c of input.cases) {
     const errors = []; const urls = [];
-    const ctx = { _relayStandingsCache: {}, FIELD_DEBUG: false, _MLB_RELAY: 'https://relay.test', RELAY_BASE: 'https://relay.test/nba', BDL_RELAY_BASE: 'https://relay.test/bdl', AbortSignal,
+    const ctx = { _relayStandingsCache: {}, FIELD_DEBUG: false, _MLB_RELAY: 'https://relay.test', RELAY_BASE: 'https://relay.test/nba', AbortSignal,
       captureFieldError(fn, e) { errors.push(fn); },
       fetchNBAStandingsViaRelay: async () => { if (c.relay === 'throws') throw new Error('relay 403'); return input.relay; },
       fetch: async (url) => {
@@ -8949,7 +8892,7 @@ const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
           if (c.espn.throws) throw new TypeError('Failed to fetch');
           return { ok: c.espn.status >= 200 && c.espn.status < 300, status: c.espn.status, json: async () => c.espn.body };
         }
-        return { ok: true, status: 200, json: async () => ({ data: [] }) };   // BDL through the relay: 200, tier-gated, empty
+        return { ok: false, status: 404, json: async () => ({}) };   // no other source exists: a request that lands here is counted in fetches, so a source that came back would fail E3
       } };
     vm.createContext(ctx);
     vm.runInContext(input.code + '\\n;globalThis.__x = { fetchNBAStandingsParsed };', ctx);
@@ -8979,7 +8922,14 @@ for (const c of nsCases) {
     !!r && r.value === w.value && r.errors === w.errors && r.fetches === w.fetches && r.direct === w.direct && (!w.urlOk || (r.urlOk === true && r.cached === w.cached)),
     nsRun.error ? 'sandbox: ' + nsRun.error : (r ? 'got ' + JSON.stringify(r) : 'case did not run'));
 }
-assert(`A752 — coverage: executed ${nsRun.results.length} of ${nsCases.length} designed cases; ${nsSandbox.error ? 'EXTRACTION FAILED' : 'real fetchNBAStandingsParsed cut from the source (fetch, fetchNBAStandingsViaRelay, captureFieldError, _relayStandingsCache, _MLB_RELAY, RELAY_BASE and BDL_RELAY_BASE stubbed)'}`,
+// E3 alone cannot see a source come back: a source whose base constant the sandbox does not define fails inside its own try and is skipped, so
+// the structure is pinned too (2026-12-09: the third source, a stats provider the owner ordered out of use, was removed; run against the page
+// from before its removal, this pin reads 2 fetch calls and goes red).
+const nsFetchCalls = nsSandbox.code ? (nsSandbox.code.match(/await fetch\(/g) || []).length : -1;
+const nsRelayCalls = nsSandbox.code ? (nsSandbox.code.match(/fetchNBAStandingsViaRelay\(/g) || []).length : -1;
+assert('A752/S — fetchNBAStandingsParsed has two sources and no more: one `await fetch(` (the relay\'s /espn-standings route) and one call to fetchNBAStandingsViaRelay',
+  nsFetchCalls === 1 && nsRelayCalls === 1, `\`await fetch(\` x${nsFetchCalls} (must be 1); \`fetchNBAStandingsViaRelay(\` x${nsRelayCalls} (must be 1)`);
+assert(`A752 — coverage: executed ${nsRun.results.length} of ${nsCases.length} designed cases; ${nsSandbox.error ? 'EXTRACTION FAILED' : 'real fetchNBAStandingsParsed cut from the source (fetch, fetchNBAStandingsViaRelay, captureFieldError, _relayStandingsCache, _MLB_RELAY and RELAY_BASE stubbed)'}`,
   !nsRun.error && nsRun.results.length === nsCases.length, nsRun.error);
 
 // ── A753 — the service-worker reload guard, EXECUTED: a first visit must not reload, an update of a controlled page must ───────────
@@ -9879,7 +9829,6 @@ const nbxRunner = '(' + async function () {
     Date: { now() { return ctx.__now; } },
     AbortSignal: { timeout(ms) { return { __ms: ms }; } },
     captureFieldError(fn, err, silent) { ctx.__errs.push({ fn, message: String(err && err.message), silent }); },
-    async fetchBDLSeasonAverages() { return []; },   // R14: no season +/- table, so the lineup quality is empty and the case reads only what the live-box read left behind
     async fetch(url, opts) {
       ctx.__reqs.push({ url, ms: opts && opts.signal ? opts.signal.__ms : null });
       const a = ctx.__serve(url);
@@ -10123,7 +10072,7 @@ const nbxRetiredStill = nbxRetired.filter((n) => nbxCount(n) > 0);
 const nbxOncourtAnyCase = (html.match(/oncourt/gi) || []).length;
 assert(`A762/S5 — the on-court list, the stint figure and RAI Tier 0 are retired (2026-12-09, the CC-CMD's section 6, U1 failed): ${nbxRetired.length} names, comments included, none left on the page, and the word "oncourt" in any case occurs 0 times`, nbxRetiredStill.length === 0 && nbxOncourtAnyCase === 0,
   'still present: ' + nbxRetiredStill.map((n) => n + ' x' + nbxCount(n)).join(', ') + (nbxOncourtAnyCase ? ' | "oncourt" any case x' + nbxOncourtAnyCase : ''));
-assert(`A762 — coverage: executed ${nbxRun.results.filter((x) => !x.error).length} of ${nbxCases.length} designed cases over the real text of ${nbxPieces.length} pieces (the relay URL constant, _multiWordNicks, _gameSport, teamNick, the suffix token set and lastNameOf, the NBA box-score region from the caches through buildNBAScoreLeadersContext, buildNBAPlayerContext, RAI's cache and TTL, parseESPNPlays, fetchRosterAdvantage; fetch, the clock, AbortSignal, captureFieldError and fetchBDLSeasonAverages stubbed); H1 compares the two helper copies; S1 to S5 are text pins over the page (S3 covers 7 id sites, 4 of them not run here; S4 covers 3 callers, 2 of them not run here, the warm-up counted with comments removed and run by R14; S5 covers ${nbxRetired.length} retired names plus the word "oncourt" in any case); ESPN's live period and clock are not exercised (UNVERIFIED until the live probe)`,
+assert(`A762 — coverage: executed ${nbxRun.results.filter((x) => !x.error).length} of ${nbxCases.length} designed cases over the real text of ${nbxPieces.length} pieces (the relay URL constant, _multiWordNicks, _gameSport, teamNick, the suffix token set and lastNameOf, the NBA box-score region from the caches through buildNBAScoreLeadersContext, buildNBAPlayerContext, RAI's cache and TTL, parseESPNPlays, fetchRosterAdvantage; fetch, the clock, AbortSignal, captureFieldError stubbed); H1 compares the two helper copies; S1 to S5 are text pins over the page (S3 covers 7 id sites, 4 of them not run here; S4 covers 3 callers, 2 of them not run here, the warm-up counted with comments removed and run by R14; S5 covers ${nbxRetired.length} retired names plus the word "oncourt" in any case); ESPN's live period and clock are not exercised (UNVERIFIED until the live probe)`,
   !nbxRun.error && nbxRun.results.length === nbxCases.length && nbxRun.results.every((x) => !x.error), nbxRun.error ? nbxRun.error : '');
 
 // ── A763 — scheduleRenderAll handles the one rejection a skipped view transition raises, EXECUTED ─────────────────────────────────────────
@@ -10527,6 +10476,84 @@ assert("A766/W1 — the win-probability line passes no `colors` and draws in the
   ccWp !== null && !/\bcolors\s*:/.test(ccWp), ccWp === null ? 'the call text was not found exactly once' : 'the call still passes colors: ' + ccWp.replace(/\s+/g, ' ').slice(0, 160));
 assert(`A766 — coverage: executed ${ccRun.results.filter((x) => !x.error).length} of ${ccCases.length} designed cases and ${ccRun.weird.filter((w) => !w.error).length} of ${ccWeird.length} property strings (each twice) over the real text of ${ccPieces.length} pieces cut from src/utils/chart.js (token, chartTheme, resolveStroke) in one child process; uPlot's drawing, a theme change after the first mount, WebKit and Firefox are not covered`,
   !ccRun.error && ccRun.results.length === ccCases.length && ccRun.results.every((x) => !x.error) && ccRun.weird.length === ccWeird.length, ccRun.error ? ccRun.error : 'the child returned ' + ccRun.results.length + ' case results and ' + ccRun.weird.length + ' property results');
+
+// ── A767 — fetchESPNAthleteStats after its in-memory cache was renamed (2026-12-09), EXECUTED over the real text ─────────────────────
+// The cache carried the name of a provider the owner ordered out of use on 2026-12-09 (docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md,
+// section 13), and the only other reader of it was removed with that provider, so it is now `_espnAthleteStatCache`. `node --check` cannot see a
+// half-finished rename: an undeclared name is a ReferenceError at run time, and inside the try block of fetchESPNAthleteStats the catch
+// swallows it and the function returns no stats, so nothing else in this file would notice. The real text of the cache, the sport map, the line
+// parser and the function runs here against a stubbed fetch and an EMPTY localStorage (only the in-memory cache can serve a repeat), on designed
+// data: a made-up player and made-up figures, no claim about a real player.
+// Mutation first (Rule 90): outbox/provider-removal-mutation-2026-12-09.txt (the write and the read renamed back to the old name, and the write deleted).
+const aeSandbox = (() => {
+  try {
+    const from = 'const _espnAthleteStatCache = {};';
+    const stop = "// Pre-fetch ESPN athlete stats for all tonight's games";
+    const i = html.indexOf(from);
+    if (i < 0) throw new Error('anchor missing: ' + from);
+    if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+    const j = html.indexOf(stop, i);
+    if (j < 0) throw new Error('end anchor missing: ' + stop);
+    if (html.indexOf(stop, j + 1) >= 0) throw new Error('end anchor not unique: ' + stop);
+    return { error: null, code: html.slice(i, j) };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const aeSearch = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/athletes?name=Alex%20Sample&limit=5';
+const aeStats = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/athletes/1234567/statistics';
+const aeLine = 'A.Sample: 20.1 PPG / 5.2 APG / 4.3 RPG';
+const aeKey = 'espn_ath_basketball_nba_alex_sample';
+const aeCases = [
+  { id: 'T1', sport: 'Basketball', found: true, calls: 1, label: 'one made-up player, first call: the athlete search then the statistics request (2 requests, both under basketball/nba), the line is built from the statistics, and the cache holds it under its key',
+    want: { calls: [aeLine], requests: 2, urls: [aeSearch, aeStats], cached: [aeKey] } },
+  { id: 'T2', sport: 'Basketball', found: true, calls: 2, label: 'the same player twice: both calls return the line and the second makes no request (2 requests in all, not 4): the in-memory cache is written and read under its new name',
+    want: { calls: [aeLine, aeLine], requests: 2, urls: [aeSearch, aeStats], cached: [aeKey] } },
+  { id: 'T3', sport: 'Basketball', found: false, calls: 2, label: 'a search that finds no athlete: an empty string, nothing cached, and the second call asks again (a miss is not remembered: 2 requests, one per call)',
+    want: { calls: ['', ''], requests: 2, urls: [aeSearch, aeSearch], cached: [] } },
+  { id: 'T4', sport: 'Soccer', found: true, calls: 1, label: 'a sport the map does not hold: an empty string and no request',
+    want: { calls: [''], requests: 0, urls: [], cached: [] } },
+];
+const aeRunner = `
+const vm = require('vm');
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const stats = [{ name: 'avgPoints', displayValue: '20.1' }, { name: 'avgAssists', displayValue: '5.2' }, { name: 'avgRebounds', displayValue: '4.3' }];
+(async () => {
+  const out = [];
+  for (const c of input.cases) {
+    const urls = [];
+    const ctx = { FIELD_DEBUG: false, console, AbortSignal: { timeout(ms) { return { __ms: ms }; } },
+      localStorage: { getItem() { return null; }, setItem() {} },
+      fetch: async (url) => {
+        urls.push(String(url));
+        if (/\\/athletes\\?name=/.test(url)) return { ok: true, status: 200, json: async () => (c.found ? { athletes: [{ id: '1234567', fullName: 'Alex Sample', lastName: 'Sample' }] } : { athletes: [] }) };
+        if (/\\/athletes\\/1234567\\/statistics$/.test(url)) return { ok: true, status: 200, json: async () => ({ statistics: { splits: { categories: [{ name: 'total', stats }] } } }) };
+        return { ok: false, status: 404, json: async () => ({}) };
+      } };
+    vm.createContext(ctx);
+    vm.runInContext(input.code + '\\n;globalThis.__x = { fetchESPNAthleteStats, cache: _espnAthleteStatCache };', ctx);
+    const calls = [];
+    for (let k = 0; k < c.calls; k++) calls.push(await ctx.__x.fetchESPNAthleteStats(['Alex Sample'], c.sport));
+    out.push({ id: c.id, calls, requests: urls.length, urls: urls.slice(0, 2), cached: Object.keys(ctx.__x.cache) });
+  }
+  console.log(JSON.stringify(out));
+})().catch((e) => { console.error(String(e && e.stack || e)); process.exit(2); });
+`;
+const aeRun = (() => {
+  if (aeSandbox.error) return { error: aeSandbox.error, results: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', aeRunner], {
+      input: JSON.stringify({ code: aeSandbox.code, cases: aeCases }), encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    return { error: null, results: JSON.parse(out.trim().split('\n').pop()) };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [] }; }
+})();
+for (const c of aeCases) {
+  const r = aeRun.results.find((x) => x.id === c.id) || null;
+  const got = r ? { calls: r.calls, requests: r.requests, urls: r.urls, cached: r.cached } : null;
+  assert(`A767/${c.id} — fetchESPNAthleteStats, ${c.label}`,
+    !!got && JSON.stringify(got) === JSON.stringify(c.want),
+    aeRun.error ? 'sandbox: ' + aeRun.error : (got ? 'got ' + JSON.stringify(got) + ', want ' + JSON.stringify(c.want) : 'case did not run'));
+}
+assert(`A767 — coverage: executed ${aeRun.results.length} of ${aeCases.length} designed cases over the real text of the cache, ESPN_ATHLETE_SPORT_MAP, _parseESPNStatLine and fetchESPNAthleteStats (fetch, localStorage, AbortSignal and console stubbed; one sport with data, one made-up player; the multi-name join and the other sports are not run here)`,
+  !aeRun.error && aeRun.results.length === aeCases.length, aeRun.error);
 
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

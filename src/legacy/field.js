@@ -1179,10 +1179,8 @@ const FIELD_FEATURES = {
   'atp-live-scores':        '2026-05-20',  // ATP polling enabled, relay endpoint live
   // Drama-Aware Journalism ($14 session)
   'ember-buried-lead':      '2026-05-28',  // evaluateEMBER() — distribution tier + isLateCloseGame() boolean gate (patent-safe)
-  'bdl-relay':              '2026-05-20',  // BDL /bdl/* relay — player stats + standings tertiary
-  'bdl-milestones-p2c':     '2026-05-20',  // NBA milestone notes via BDL season_averages
   'build-game-context':     '2026-05-20',  // buildGameContext() — shared signal object
-  'j3-momentum-briefs':     '2026-05-20',  // [DRAMA: RISING/COOLING], [ODDS], [MILESTONE] in J3
+  'j3-momentum-briefs':     '2026-05-20',  // [DRAMA: RISING/COOLING], [ODDS] in J3
   // Playoff Intelligence Trilogy ($9.50 session)
   'drama-sparkline':        '2026-05-21',  // Wow#45 Stage 2 — inline SVG arc in J5 Night Owl
   'series-margins':         '2026-05-21',  // Series margin dots on playoff game cards
@@ -1219,7 +1217,6 @@ const FIELD_FEATURES = {
   'ufl-2026':                '2026-06-14',  // UFL 2026 season: UFL_FOX/UFL_ABC/UFL_ESPN2 broadcast bundles + schedule integration
   'ember-fields-compound':   '2026-05-19',  // fix7: EMBER tier/channel/contextFlag in compound prompt + Night Owl
   'ticker-trend-sort':       '2026-05-19',  // fix8: score ticker sorts by drama+trend momentum
-  'bdl-injury-compound':     '2026-05-19',  // fix9: bdlInjuryContextSync() in compound prompt gameLines
   'j1-anti-hype':           '2026-05-14',
   'j2-series-preview':      '2026-05-14',
   'j3-field-brief':         '2026-05-14',
@@ -6763,9 +6760,8 @@ const isPlayoffGame = g => g._gameImportance || /playoff|final|semifinal|confere
 //
 // Ranking priority (not summed — categorical tiebreaker order):
 //   1. Stat anomaly with highest deviation (getStatOfDay result)
-//   2. Milestone proximity (BDL pct)
-//   3. Series context without national broadcast
-//   4. WC stakes game (MD2/MD3 with meaningful pAdv variance)
+//   2. Series context without national broadcast
+//   3. WC stakes game (MD2/MD3 with meaningful pAdv variance)
 //
 // Returns the single best game object, or null if nothing qualifies.
 // Used by: Desk Card 4, slate summary, buildWatchWindowReason primary surface.
@@ -6786,13 +6782,6 @@ function buildSlateScoutsPick(allGames) {
       // Stat anomaly: highest deviation wins
       const sd = (typeof getStatOfDay === 'function') ? getStatOfDay(g, _gameSport(g)) : null;
       if (sd?.deviation >= 0.25) rank += 100 + Math.round(sd.deviation * 100);
-    } catch(e_) {}
-    try {
-      // Milestone: very close (>= 0.98) beats distant (0.95)
-      const gameKey = g._id || `${g.home}_${g.away}`;
-      const ms = _bdlMilestonesCache?.[gameKey];
-      if (ms?.pct >= 0.98) rank += 80;
-      else if (ms?.pct >= 0.95) rank += 60;
     } catch(e_) {}
     // Series context (no national) — reliable baseline signal
     if (!isNationalGame(g) && (g.seriesRecord || /playoff|final/i.test(g.league||''))) rank += 40;
@@ -6818,14 +6807,6 @@ function isScoutsPick(g) {
   const hasSeriesContext = !!(g.seriesRecord || /playoff|final|cup|conference|series/i.test(g.league||''));
 
   // Gate 2 (odds) removed — decoupled from betting engine (May 29 2026)
-
-  // Gate 3: BDL milestone proximity — player within 5% of career milestone
-  let hasMilestone = false;
-  try {
-    const gameKey = g._id || `${g.home}_${g.away}`;
-    const ms = (typeof _bdlMilestonesCache !== 'undefined') ? _bdlMilestonesCache?.[gameKey] : null;
-    hasMilestone = !!(ms?.pct >= 0.95);
-  } catch(e_) {}
 
   // Gate C: Stat anomaly — getStatOfDay deviation > 0.25 (normalised).
   // 0.25 = ~20pt PK gap, ~7pt DRTG gap, +25% park factor.
@@ -6865,7 +6846,7 @@ function isScoutsPick(g) {
   }
 
   // Eligible if at least ONE positive dimension is present (boolean OR — not summed)
-  return hasSeriesContext || hasMilestone || hasStatAnomaly || hasWCStakes;
+  return hasSeriesContext || hasStatAnomaly || hasWCStakes;
 }
 
 // Helper: get advancement probability for a team from cached scenario data.
@@ -6886,15 +6867,6 @@ function preGameScore(g){
   const nationalKeys=new Set(['NBA_ESPN','NBA_ABC','NBA_NBC','NBA_PRIME','NHL_ESPN','NHL_ABC','NHL_TNT','MLB_TBS','MLB_FOX','MLB_APPLE','MLB_NBC','MLB_PEACOCK_SNB','NFL_PRIME','NFL_NBC','NFL_ESPN','NFL_ABC','NFL_CBS','NFL_FOX','MLS_FOX','MLS_FS1','EFL_FINAL','EFL_PLAYOFF','EPL_NBC','EPL_USA','EPL_PEACOCK',
     'WC26_FREE','WC26_FOX','WC26_FS1','WC26_PEACOCK','WC26_NBC','WC26_ESPN']);  // WC 2026 nationals
   const cb=nationalKeys.has(g.nationalBundle)?5:0;
-  // Milestone boost (ROOT 3): BDL milestone proximity → drama signal
-  // A player within 5% of a career milestone makes tonight's game more interesting
-  let mb = 0;
-  try {
-    const gameKey = g._id || `${g.home}_${g.away}`;
-    const ms = _bdlMilestonesCache?.[gameKey];
-    if (ms?.pct >= 0.98) mb = 15; // within 2% — could happen tonight
-    else if (ms?.pct >= 0.95) mb = 8; // within 5%
-  } catch(e_) {}
   // BUG-07 fix: Conference Finals, championship rounds must outrank lower-tier eliminations.
   // A League Two Playoff Final has _gameImportance:'elimination' (ib=20) and might beat a
   // Conference Finals game that lacks _gameImportance. Add tier boost from league string.
@@ -6908,7 +6880,7 @@ function preGameScore(g){
     /conference finals|cf g\d|wcf|ecf g\d|wcf g\d|ecf.*g\d/i.test(g.league||'') ? 40 :
     /conference semi|second round|round 2|wc playoff|copa final/i.test(g.league||'') ? 15 :
     leagueStr.includes('playoff') || leagueStr.includes('final day') ? 5 : 0;
-  return nb+ib+cb+mb+tierBoost;
+  return nb+ib+cb+tierBoost;
 }
 
 
@@ -8587,7 +8559,6 @@ function renderAll(skipUnchanged){
           ${(()=>{const _ed=typeof findESPNScore==='function'?findESPNScore(g):null;const _dl=buildDramaLineTiers(g,_ed,sec.sport);if(_dl.tight){const _q=s=>s.replace(/"/g,'&quot;');return `<div class="card-drama-line" data-drama-tight="${_q(_dl.tight)}" data-drama-mid="${_q(_dl.mid)}" data-drama-full="${_q(_dl.full)}">${_dl.tight}</div>`;}return g.narrative?.label&&!isPlayoffGame(g)?`<div class="narrative-line${(g.narrative.boost||0)>=20?' narrative-hi':''}">${g.narrative.label}</div>`:'';})()}
           ${g._layer4Watch?`<div class="layer4-watch-line">${g._layer4Watch}</div>`:""}
           ${(()=>{const _cs=buildCheapSeats(g);if(!_cs)return '';return `<div class="cheap-seats"><span class="cs-badge ${_cs.badgeClass}">${_cs.badge}</span><span class="cs-text">${_cs.text}</span></div>`;})()}
-                    ${(()=>{const _ii=assessInjuryPriceImpact(g);if(!_ii)return '';return `<div class="injury-intel"><span class="ii-badge ${_ii.cls}">${_ii.badge}</span><span class="ii-text">${_ii.text}</span></div>`;})()}
           ${(()=>{ if(!['UFL','NFL'].includes(g._sport)||!g._epaLive?.lastPlay) return ''; return _buildUFLEpaHTML(g._epaLive); })()}
           <span class="card-tap-hint">tap for intel ›</span>
         </div>
@@ -8719,8 +8690,8 @@ function renderAll(skipUnchanged){
   const majorContainer = document.getElementById("major-preview-container");
   if(majorContainer) renderMajorPreviewCard(majorContainer);
   mvSyncBtns();
-  // Re-inject BDL injury badges and Squiggle tips after each render
-  setTimeout(()=>{ injectBdlInjuryBadges(); injectSquiggleTips(); }, 150);
+  // Re-inject Squiggle tips after each render
+  setTimeout(()=>{ injectSquiggleTips(); }, 150);
   setTimeout(initSeriesPreviews, 400);  // J2: series preview cards
   setTimeout(initEPLMatchBriefs, 700);  // J7: EPL + MLS + Bundesliga match briefs
   setTimeout(initStakesBriefs,   900);  // J10: stakes brief (elimination/clinch/series-deciding)
@@ -11052,8 +11023,6 @@ function renderFieldDesk(){
         ? getStatOfDay(topPick, _gameSport(topPick)) : null;
       const statLine = sd ? `<div style="font-size:.64rem;color:#2dd4bf;margin-top:.2rem">${sd.fullText}</div>` : '';
       const gameKey = topPick._id || `${topPick.home}_${topPick.away}`;
-      const ms = (typeof _bdlMilestonesCache !== 'undefined') ? _bdlMilestonesCache?.[gameKey] : null;
-      const msLine = ms ? `<div style="font-size:.64rem;color:var(--smoke);margin-top:.15rem">${ms.playerName} needs ${ms.gap} more ${ms.stat}</div>` : '';
       const isWCGame = /wc26|world cup|fifa/i.test(topPick._sport||topPick.league||'');
       const wcLine = isWCGame && /MD[23]/.test(topPick.league||'')
         ? `<div style="font-size:.64rem;color:var(--smoke);margin-top:.15rem">Advancement on the line</div>` : '';
@@ -11065,7 +11034,7 @@ function renderFieldDesk(){
       cards.push(`<div class="desk-card type-scout" style="cursor:pointer" onclick="(()=>{const c=document.querySelector('[data-gameid=\"${topPick._id||''}\"]');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});})()" title="Click to scroll to this game">
         <div class="desk-card-label">Scout's Pick · Tonight</div>
         <div class="desk-card-title" style="font-size:.8rem;font-weight:700;margin-top:.2rem">${topPick.away||''} @ ${topPick.home||''}${networkLine}</div>
-        ${seriesLine}${statLine}${msLine}${wcLine}${footnote}
+        ${seriesLine}${statLine}${wcLine}${footnote}
       </div>`);
     }
   }catch(e_){ captureFieldError('render:field-desk-card4-scouts-pick', e_, true); }
@@ -12184,124 +12153,6 @@ function renderJournalismArchive() {
 }
 
 
-// ═══════════════════════════════════════════════════════════════
-// BALLDONTLIE ENGINE — Injuries, Stats, Live Game Data
-// ═══════════════════════════════════════════════════════════════
-
-// ── Cache ──────────────────────────────────────────────────────
-const bdlCache = {
-  injuries:  {},   // sport → [{player, team, status, description}]
-  stats:     {},   // sport → [{player, team, stat_line}]
-  gameData:  {},   // game_id → {period, time, status, home_score, away_score}
-  lastFetch: {},   // sport → timestamp
-};
-const BDL_CACHE_TTL = 60 * 60 * 1000; // 1 hour for injuries/stats
-
-// ── Sport keys map FIELD sport names → BDL API paths ──────────
-const BDL_SPORT_MAP = {
-  // NOTE May 15 2026: All /v1/injuries endpoints returning 404.
-  // Balldontlie free key does not support injury data at these paths.
-  // Re-add entries when correct API paths are verified.
-  // "NBA Playoffs": { league:"nba", injuryPath:"/nba/v1/injuries", statsPath:"/nba/v1/stats" },
-};
-
-// ── Generic BDL fetch with auth header ────────────────────────
-async function bdlFetch(path, params = {}) {
-  if (!BDL_KEY) return null;
-  const url = new URL(BDL_BASE + path);
-  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
-  try {
-    const r = await fetch(url.toString(), {
-      headers: { "Authorization": BDL_KEY },
-      signal: AbortSignal.timeout(4000)
-    });
-    if (!r.ok) { if(FIELD_DEBUG) console.warn("[BDL] HTTP", r.status, path); return null; }
-    return await r.json();
-  } catch(e) {
-    if(FIELD_DEBUG) console.warn("[BDL] fetch error:", e.message);
-    captureFieldError('bdl:fetch', e, true);
-    return null;
-  }
-}
-
-// ── Fetch injuries for a sport ─────────────────────────────────
-// ── BDL localStorage persistence ─────────────────────────────────────────────
-// Injury data rarely changes minute-to-minute. Persisting to localStorage
-// means returning users within 1hr see 0 BDL requests on reload.
-// Key format: "bdl_inj_{sport}" → {data:[...], ts:timestamp}
-function bdlSave(key, data){
-  try{
-    localStorage.setItem("bdl_"+key, JSON.stringify({data, ts:Date.now()}));
-  }catch(e){ /* storage full or private mode — silent */ }
-}
-function bdlLoad(key){
-  try{
-    const raw = localStorage.getItem("bdl_"+key);
-    if(!raw) return null;
-    const {data, ts} = JSON.parse(raw);
-    if(Date.now() - ts < BDL_CACHE_TTL) return data; // fresh
-    localStorage.removeItem("bdl_"+key);             // expired — clear it
-  }catch(e){if(FIELD_DEBUG)console.debug('[bdlLoad] cache error:',e.message);captureFieldError('bdl:cache-read', e, true);}
-  return null;
-}
-
-async function bdlFetchInjuries(sportName) {
-  const map = BDL_SPORT_MAP[sportName];
-  if (!map) return [];
-  const now = Date.now();
-  // Layer 1: in-memory cache (fastest, resets on reload)
-  if (bdlCache.injuries[sportName] && (now - bdlCache.lastFetch["inj_"+sportName]) < BDL_CACHE_TTL) {
-    return bdlCache.injuries[sportName];
-  }
-  // Layer 2: localStorage cache (survives reload — returning users pay 0 BDL requests)
-  const stored = bdlLoad("inj_"+sportName);
-  if(stored){
-    bdlCache.injuries[sportName] = stored;       // warm the in-memory cache
-    bdlCache.lastFetch["inj_"+sportName] = now;  // prevent re-checking localStorage this session
-    if(FIELD_DEBUG) console.debug(`[BDL] ${sportName} injuries from localStorage`);
-    return stored;
-  }
-  const data = await bdlFetch(map.injuryPath, { per_page: 100 });
-  if (!data || !data.data) return [];
-  const injuries = data.data.map(i => ({
-    player: i.player ? `${i.player.first_name} ${i.player.last_name}` : (i.player_name || ""),
-    team:   i.team   ? (i.team.abbreviation || i.team.name || "") : (i.team_name || ""),
-    status: i.status || "",
-    desc:   i.description || i.injury_notes || "",
-  })).filter(i => i.player && i.status);
-  bdlCache.injuries[sportName] = injuries;
-  bdlCache.lastFetch["inj_"+sportName] = now;
-  bdlSave("inj_"+sportName, injuries); // persist to localStorage for next reload
-  if(FIELD_DEBUG) console.debug(`[BDL] ${sportName} injuries: ${injuries.length} (saved to localStorage)`);
-  return injuries;
-}
-
-
-// ── Build injury HTML for a game card ─────────────────────────
-// Returns "" if no relevant injuries, or a badge string
-function bdlInjuryBadge(home, away, injuries) {
-  if (!injuries || !injuries.length) return "";
-  const homeWords = home.toLowerCase().split(" ").filter(w => w.length > 3);
-  const awayWords = away.toLowerCase().split(" ").filter(w => w.length > 3);
-  const relevant = injuries.filter(inj => {
-    const t = inj.team.toLowerCase();
-    return homeWords.some(w => t.includes(w)) || awayWords.some(w => t.includes(w));
-  });
-  if (!relevant.length) return "";
-  // Show max 3 injuries — prioritize OUT over Q over D
-  const priority = { "out":0, "o":0, "questionable":1, "q":1, "doubtful":2, "d":2 };
-  const sorted = relevant.sort((a,b) => {
-    const pa = priority[a.status.toLowerCase()] ?? 3;
-    const pb = priority[b.status.toLowerCase()] ?? 3;
-    return pa - pb;
-  }).slice(0,3);
-  const chips = sorted.map(inj => {
-    const s = inj.status.toUpperCase();
-    const cls = s === "OUT" || s === "O" ? "inj-out" : s === "Q" || s === "QUESTIONABLE" ? "inj-q" : "inj-d";
-    return `<span class="inj-chip ${cls}"><span class="inj-player">${inj.player}</span><span class="inj-status">${s}</span></span>`;
-  }).join("");
-  return `<div class="inj-row">${chips}</div>`;
-}
 
 // ── Prefetch FD live scores — single batch call replaces N sequential calls ──
 // OLD: 9 sequential calls with 7s gaps = 63s minimum, 9 API quota units
@@ -12423,34 +12274,6 @@ function applyFDLiveToCards(){
   if(updated) renderESPNScores();
 }
 
-// ── Prefetch injuries for all sports visible today ─────────────
-async function bdlPrefetchAll() {
-  if (!BDL_KEY || !allData || !allData.sports) return;
-  const sportsToday = [...new Set(allData.sports.map(s => s.sport))];
-  const toFetch = sportsToday.filter(s => BDL_SPORT_MAP[s]);
-  if(FIELD_DEBUG) console.log("[BDL] prefetching injuries for:", toFetch);
-  await Promise.allSettled(toFetch.map(s => bdlFetchInjuries(s)));
-  // Re-render cards to inject badges now that data is available
-  injectBdlInjuryBadges();
-}
-
-// ── Inject injury badges into already-rendered game cards ──────
-// Fix 9: Sync BDL injury context for compound prompt — reads from warm bdlCache (no await)
-// Called from buildCompoundPrompt after bdlPrefetchAll has run (data available in bdlCache)
-function bdlInjuryContextSync(home, away, sportName) {
-  try {
-    const injuries = bdlCache?.injuries?.[sportName];
-    if (!injuries?.length) return '';
-    const hW = (home||'').toLowerCase().split(' ').filter(w=>w.length>3);
-    const aW = (away||'').toLowerCase().split(' ').filter(w=>w.length>3);
-    const relevant = injuries.filter(inj=>{
-      const t=(inj.team||'').toLowerCase();
-      return hW.some(w=>t.includes(w))||aW.some(w=>t.includes(w));
-    });
-    if(!relevant.length) return '';
-    return 'Injuries: '+relevant.slice(0,3).map(i=>`${i.player} (${i.status})`).join(', ')+'.';
-  } catch(e_) { return ''; }
-}
 // ── J1 Anti-Hype + J4 Scout's Pick — per-card badge injection ───────────────
 // J4 Scout's Pick: preGameScore > 70 AND not a national TV game
 //   Signals: high drama potential being overlooked by broadcast calendar
@@ -12691,23 +12514,8 @@ function injectJ1J4Badges() {
   });
 }
 
-function injectBdlInjuryBadges() {
-  document.querySelectorAll(".game-card").forEach(card => {
-    if (card.querySelector(".inj-row")) return; // already injected
-    const sport = card.dataset.sport || "";
-    const home  = card.dataset.home  || "";
-    const away  = card.dataset.away  || "";
-    const injuries = bdlCache.injuries[sport] || [];
-    const badge = bdlInjuryBadge(home, away, injuries);
-    if (!badge) return;
-    const meta = card.querySelector(".game-meta");
-    if (meta) meta.insertAdjacentHTML("afterend", badge);
-  });
-}
-
 
 // ═══════════════════════════════════════════════════════════════
-const BDL_KEY  = "4c881f4b-3845-4542-841f-a0e685c9f10e";
 const SLASH_GOLF_KEY  = "1d6ac6f06bmshf789a26fcf28816p135cdbjsn2eedede3efec";
 const SLASH_GOLF_HOST = "live-golf-data.p.rapidapi.com";
 const SLASH_GOLF_BASE = "https://live-golf-data.p.rapidapi.com";
@@ -12715,7 +12523,6 @@ const SLASH_GOLF_ORG  = "1";  // 1 = PGA Tour, 2 = LPGA
 const slashGolfCache  = {}; // key → {data, ts}
 const SLASH_GOLF_TTL  = 3600000; // 60-min cache — optimal for 20 req/day free tier
 
-const BDL_BASE = "https://api.balldontlie.io";
 const FD_KEY   = ""; // Auth token moved to relay worker (server-side) — no longer needed in browser
 const FD_BASE  = "https://api.football-data.org/v4";
 const FD_RELAY = "https://field-relay-nba.jeffunglesbee.workers.dev/fd"; // CORS bypass + auth
@@ -17074,18 +16881,15 @@ const ESPN_SUMMARY_RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev/es
 const SAVANT_BASE = 'https://baseballsavant.mlb.com';
 
 // ── Items 4-6: Journalism depth relay bases ──────────────────────────────────
-const BDL_RELAY   = 'https://field-relay-nba.jeffunglesbee.workers.dev/bdl';
 const NHL_RELAY   = 'https://field-relay-nba.jeffunglesbee.workers.dev/nhl';
 const MLB_STATS_RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev/mlb-stats';
 const SQUIGGLE_RELAY  = 'https://field-relay-nba.jeffunglesbee.workers.dev/squiggle'; // AFL Squiggle API proxy
 
-// Item 4 — BDL season averages for active playoff players
-// Cache: localStorage 24h per player (season stats don't change intraday)
-// Output: "Brunson: 24.2 PPG / 6.7 APG this season" — real facts for journalism
-const _bdlStatCache = {};
+// In-memory cache for fetchESPNAthleteStats (Item 7), keyed `espn_ath_<path>_<name>`; the localStorage copy keeps each line for 24h.
+const _espnAthleteStatCache = {};
 
 // ── Item 7 — ESPN Athlete Stats ──────────────────────────────────────────────
-// Coverage: MLB (primary — BDL is NBA-only), NHL, NBA (supplement BDL)
+// Coverage: the sports in ESPN_ATHLETE_SPORT_MAP below
 // Sources: site.api.espn.com public endpoints — no API key required, CORS-open
 // Cache: localStorage 24h per player + in-memory session cache
 // Output: "J.Brunson: 28.4 PPG / 6.7 APG · F.Freeman: .312 AVG / 8 HR / 31 RBI"
@@ -17143,10 +16947,10 @@ async function fetchESPNAthleteStats(names, sportSection) {
     const name = raw.trim();
     if (!name || name.length < 4) continue;
     const ck = `espn_ath_${espnPath.replace(/\//g,'_')}_${name.toLowerCase().replace(/\s+/g,'_')}`;
-    if (_bdlStatCache[ck]) { results.push(_bdlStatCache[ck]); continue; } // reuse single cache
+    if (_espnAthleteStatCache[ck]) { results.push(_espnAthleteStatCache[ck]); continue; }
     try {
       const cached = localStorage.getItem(ck);
-      if (cached) { const p=JSON.parse(cached); if(Date.now()-p.ts<86400000){_bdlStatCache[ck]=p.line;results.push(p.line);continue;} }
+      if (cached) { const p=JSON.parse(cached); if(Date.now()-p.ts<86400000){_espnAthleteStatCache[ck]=p.line;results.push(p.line);continue;} }
     } catch(_){}
     try {
       // Step 1: search for athlete ID
@@ -17177,7 +16981,7 @@ async function fetchESPNAthleteStats(names, sportSection) {
       const shortName = name.split(' ').map((w,i)=>i===0?w[0]+'.':w).join('');
       const line = _parseESPNStatLine(shortName, stats, sportSection);
       if (!line) continue;
-      _bdlStatCache[ck] = line;
+      _espnAthleteStatCache[ck] = line;
       try { localStorage.setItem(ck, JSON.stringify({line, ts:Date.now()})); } catch(_){}
       results.push(line);
     } catch(e_) {
@@ -17219,113 +17023,6 @@ async function fetchESPNAthleteContextAll(games) {
     })());
   }
   await Promise.allSettled(tasks);
-}
-async function fetchBDLPlayerContext(playerNames) {
-  if (!playerNames?.length) return '';
-  const results = [];
-  for (const raw of playerNames.slice(0, 4)) {
-    const name = raw.trim();
-    if (!name) continue;
-    const cacheKey = 'bdl_stat_' + name.toLowerCase().replace(/\s+/g,'_');
-    // 24h localStorage cache
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) { const p = JSON.parse(cached); if (Date.now() - p.ts < 86400000) { results.push(p.line); continue; } }
-    } catch(_) {}
-    if (_bdlStatCache[cacheKey]) { results.push(_bdlStatCache[cacheKey]); continue; }
-    try {
-      const lastName = name.split(' ').slice(-1)[0];
-      const sr = await fetch(`${BDL_RELAY}/nba/v1/players?search=${encodeURIComponent(lastName)}&per_page=5`, { signal: AbortSignal.timeout(3000) });
-      if (!sr.ok) continue;
-      const sd = await sr.json();
-      const player = (sd.data||[]).find(p => {
-        const full = `${p.first_name||''} ${p.last_name||''}`.toLowerCase();
-        return full.includes(name.toLowerCase()) || name.toLowerCase().includes((p.last_name||'').toLowerCase());
-      });
-      if (!player?.id) continue;
-      const ar = await fetch(`${BDL_RELAY}/nba/v1/season_averages?player_ids[]=${player.id}&season=2025`, { signal: AbortSignal.timeout(3000) });
-      if (!ar.ok) continue;
-      const ad = await ar.json();
-      const avg = (ad.data||[])[0];
-      if (!avg) continue;
-      const pts  = avg.pts  != null ? `${Number(avg.pts).toFixed(1)} PPG`  : '';
-      const ast  = avg.ast  != null ? `${Number(avg.ast).toFixed(1)} APG`  : '';
-      const reb  = avg.reb  != null ? `${Number(avg.reb).toFixed(1)} RPG`  : '';
-      const line = [pts, ast, reb].filter(Boolean).join(' / ');
-      if (!line) continue;
-      const entry = `${name}: ${line} (season)`;
-      _bdlStatCache[cacheKey] = entry;
-      try { localStorage.setItem(cacheKey, JSON.stringify({line: entry, ts: Date.now()})); } catch(_) {}
-      results.push(entry);
-    } catch(_) {}
-  }
-  return results.length ? results.join(' · ') : '';
-}
-
-// ── BDL Recent Form — NBA momentum signal (last 5 games) ────────────────────
-// Answers "how has this player performed recently?" vs season average
-// CC-CMD-2026-07-15-bdl-recent-form: the two "Used in" claims this comment
-// previously made (J3 compound prompt momentum context, Night Owl arc
-// context) were both confirmed false -- J3's real [DRAMA: RISING/COOLING]
-// tag is powered by ctx.dramaTrend, a game-level signal, not player-level
-// form; buildNightOwlStatic contains no BDL/momentum reference at all.
-// Real home found instead: the compound-prompt series matchupNote pipeline
-// (~L29253 prefetch, ~L29094 [SEASON STATS] reader) -- same real player
-// names already extracted there for season averages, now also prefetched
-// here and surfaced as a sibling [RECENT FORM] tag, a genuinely distinct
-// signal (this player's own recent trend, not getStatOfDay's team-vs-
-// league deviation or ctx.dramaTrend's game-level trend).
-// Cache: 4h per player (recent form changes more than season avg)
-// Pattern: "Brunson: 34.1 PPG last 5 (34.1 APG / 5.2 RPG)" — .formatted field
-const _bdlRecentFormCache = {};
-async function fetchBDLRecentForm(playerName) {
-  if (!playerName) return null;
-  const ck = `bdl_recent_${playerName.toLowerCase().replace(/\s+/g,'_')}`;
-  if (_bdlRecentFormCache[ck]) return _bdlRecentFormCache[ck];
-  try {
-    const cached = localStorage.getItem(ck);
-    if (cached) {
-      const p = JSON.parse(cached);
-      if (Date.now() - p.ts < 14400000) { _bdlRecentFormCache[ck]=p.data; return p.data; } // 4h TTL
-    }
-  } catch(_) {}
-  try {
-    // Step 1: look up player ID (reuse _bdlStatCache key pattern if already fetched)
-    const lastName = playerName.split(' ').slice(-1)[0];
-    const sr = await fetch(`${BDL_RELAY}/nba/v1/players?search=${encodeURIComponent(lastName)}&per_page=5`,
-      {signal:AbortSignal.timeout(4000)});
-    if (!sr.ok) return null;
-    const sd = await sr.json();
-    const player = (sd.data||[]).find(p=>{
-      const full = `${p.first_name||''} ${p.last_name||''}`.toLowerCase();
-      return full.includes(playerName.toLowerCase()) || playerName.toLowerCase().includes((p.last_name||'').toLowerCase());
-    });
-    if (!player?.id) return null;
-    // Step 2: get stats from last 5 games (dates_from = 10 days ago covers at least 5 NBA games)
-    const daysAgo10 = new Date(Date.now()-10*86400000).toISOString().slice(0,10);
-    const gr = await fetch(
-      `${BDL_RELAY}/nba/v1/stats?player_ids[]=${player.id}&dates_from=${daysAgo10}&per_page=10`,
-      {signal:AbortSignal.timeout(5000)}
-    );
-    if (!gr.ok) return null;
-    const gd = await gr.json();
-    const games = (gd.data||[]).filter(s=>s.pts!=null).slice(0,5); // last 5 completed games
-    if (games.length < 3) return null; // not enough data
-    const avg = f => (games.reduce((s,g)=>s+(g[f]||0),0)/games.length);
-    const pts = avg('pts').toFixed(1), ast = avg('ast').toFixed(1), reb = avg('reb').toFixed(1);
-    const data = {
-      name: playerName,
-      gamesBack: games.length,
-      line: `${pts} PPG / ${ast} APG / ${reb} RPG`,
-      formatted: `${playerName}: ${pts} PPG last ${games.length} (${ast} APG / ${reb} RPG)`,
-    };
-    _bdlRecentFormCache[ck] = data;
-    try { localStorage.setItem(ck, JSON.stringify({data, ts:Date.now()})); } catch(_) {}
-    return data;
-  } catch(e_) {
-    if(FIELD_DEBUG) console.warn('[BDL-RECENT]', playerName, e_.message);
-    return null;
-  }
 }
 
 // Item 5 — NHL live shot + save% context
@@ -18532,7 +18229,7 @@ function getNBATeamAnalytics(name) {
 }
 
 // ── NBA Clutch Stats (Wave 1 — playoffs 2026) ─────────────────────────────────
-// Source: stats.nba.com Clutch dashboard (last 5 min, within 5 pts) + BDL leaders.
+// Source: stats.nba.com Clutch dashboard (last 5 min, within 5 pts) + a third-party leaders feed that is no longer used.
 // [VERIFY] all values against stats.nba.com/stats/playerclustering after each Finals game.
 const NBA_CLUTCH_PLAYERS = {
   'brunson':        { team:'NYK', clutchPts: 8.4,  clutchFg: 0.52, plusMinus: '+18.2', tier:'elite',  note:'Historically elite in clutch — series closer.' },    // [VERIFY playoffs 2026]
@@ -20207,7 +19904,6 @@ async function fetchMLBFixtures(){
 // as fetchSoccerFixtures ESPN path. periodPrefix:"'" triggers soccer clock display.
 
 const FPL_RELAY_BASE = 'https://field-relay-nba.jeffunglesbee.workers.dev/fpl';
-const BDL_RELAY_BASE  = 'https://field-relay-nba.jeffunglesbee.workers.dev/bdl';   // BallDontLie — apiKey injected server-side
 const MLS_RELAY_BASE  = 'https://field-relay-nba.jeffunglesbee.workers.dev/mls/stats';
 
 const MLS_SEASON_2026 = 'MLS-SEA-0001KA';
@@ -22555,17 +22251,8 @@ async function fetchSchedule(){
       if (typeof buildCFLStaticFallback === 'function') pushCFLSection(buildCFLStaticFallback());
     });
   }, 4300);
-  // Pre-fetch BDL season averages once (ROOT 3 — feeds milestones for all tonight's NBA games)
-  // One relay call per day covers all games — fetchBDLMilestones() reads from shared cache
-  setTimeout(() => {
-    try {
-      const hasNBA = (allData?.sports||[]).some(s => (s.sport||'').includes('Basketball'));
-      if (hasNBA) fetchBDLSeasonAverages().catch(()=>{});
-    } catch(e_) { captureFieldError('schedule:bdl-prefetch-kickoff', e_, true); }
-  }, 4500);
   setTimeout(weatherPrefetchAll, 4000);  // Open-Meteo outdoor venue weather
   setTimeout(fetchATPLiveScores, 4500);  // ATP Tour live scores (CORS open, no proxy needed)
-  setTimeout(bdlPrefetchAll, 2000);       // BallDontLie injury prefetch (after schedule renders)
   setTimeout(uflEpaInit, 3500);           // UFL EPA live: SR PBP → EPA per play (self-gating, silent on fail)
   setTimeout(nflEpaInit, 4000);           // NFL EPA live: ESPN PBP → EPA per play (self-gating, silent on fail)
   initBottomSheetSwipe();                 // Bottom sheet: swipe-to-dismiss + focus trap
@@ -23656,7 +23343,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-09d';
+  const SW_VERSION = '2026-12-09e';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -23874,8 +23561,8 @@ function applyQW1SituationBonus(eData, sport){
 // (confirmed real and expected via live probe against a nonexistent team
 // name — not a crash, not a bug, just no upset bonus for that team).
 // Ranks don't change per-game, so cached with a long (7-day) TTL, matching
-// the relay's own KV cache lifetime and fetchBDLRecentForm's established
-// in-memory + localStorage cache pattern (index.html ~17804), reused here
+// the relay's own KV cache lifetime and the in-memory + localStorage cache pattern
+// fetchESPNAthleteStats uses, reused here
 // rather than inventing a new caching mechanism.
 const _fifaRankCache = {};
 const FIFA_RANK_TTL = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -26428,7 +26115,7 @@ async function checkLeadSentence(originalPrompt, text, proxyUrl, label) {
 }
 
 // ── Layer 2d: Stat verification check ─────────────────────────────────────
-// When a [SEASON STATS], [PPG LEADERS], or [FEATURED STAT] context line was
+// When an [ESPN STATS], [FEATURED STAT] or [MLB BOX] context line was
 // injected into the prompt, verify the stat appears in the output.
 // If not, add it to a targeted retry. This closes the loop between data
 // injection and actual output — strengthens patent claim directly.
@@ -26436,8 +26123,8 @@ async function checkLeadSentence(originalPrompt, text, proxyUrl, label) {
 // player names from context tags, checks they appear in the text.
 function extractStatsFromContext(prompt) {
   const stats = [];
-  // Tagged context lines: [SEASON STATS], [PPG LEADERS], etc.
-  const contextRe = /\[(SEASON STATS|PPG LEADERS|ESPN STATS|FEATURED STAT|MLB BOX)[^\]]*\]\s*(.+)/g;
+  // Tagged context lines: [ESPN STATS], [FEATURED STAT], [MLB BOX].
+  const contextRe = /\[(ESPN STATS|FEATURED STAT|MLB BOX)[^\]]*\]\s*(.+)/g;
   let m;
   while ((m = contextRe.exec(prompt)) !== null) _extractNums(m[2], stats);
   // P2: also extract from Series/Matchup/Context lines (matchupNote stats, e.g. "Brunson 29.0 PPG")
@@ -27050,9 +26737,6 @@ function buildLayer3Rules(games) {
       rules.push('- LOW-STAKES NATIONAL ['+name+']: Prominent broadcast, low interest. Brief mention only.');
     if (typeof MY_TEAMS!=='undefined' && MY_TEAMS.size>0 && (MY_TEAMS.has(g.home)||MY_TEAMS.has(g.away)))
       rules.push('- MY TEAM ['+name+']: Address reader directly — "your [team]". Personal framing.');
-    const ms = (typeof _bdlMilestonesCache!=='undefined') ? _bdlMilestonesCache?.[g._id] : null;
-    if (ms?.pct >= 0.97)
-      rules.push('- MILESTONE TONIGHT ['+name+']: '+ms.playerName+' is '+ms.gap+' away from '+ms.next+' '+ms.stat+'. Mention this specifically.');
     const trend = typeof getDramaTrend==='function' ? (getDramaTrend(g._id||'')||0) : 0;
     if (trend > 12)
       rules.push('- RISING ['+name+']: Drama climbing fast. Use urgency language.');
@@ -27359,13 +27043,11 @@ function buildCompoundPrompt(sections) {
       (()=>{try{if(g._cflSpread==null&&g._cflTotal==null)return '';const sp=g._cflSpread!=null?`${g._cflSpread>0?'+':''}${g._cflSpread}`:'';const tot=g._cflTotal!=null?`O/U ${g._cflTotal}`:'';const pct=g.wp!=null?` · home ${Math.round(g.wp*100)}%`:'';const parts=[sp,tot].filter(Boolean).join(' · ');return parts?`  [CFL ODDS] ${parts}${pct}`:''}catch(e_){return ''}})(),
       // Fix 7: EMBER buried lead — tier + channel context for editorial framing
       (()=>{try{const er=_emberResultCache[g._id||''];return er?`  [EMBER BURIED LEAD: Tier${er.tier} on ${er.channel}${er.lateClose?' · late-close game':''}${er.contextFlag?' · context boost':''}]`:''}catch(e_){return ''}})(),
-      // Axis 3 Phase B: BDL injury context now routed through buildSeriesContextTags
-      // via populateSeriesContext(g) → [INJURY: ...] tag. Inline call retired
-      // June 1 2026 PM to prevent double-injection now that the compound path also
-      // surfaces injuries through the same helper. bdlInjuryContextSync function
-      // retained as the data source for NBA pulls inside populateSeriesContext.
+      // Axis 3 Phase B: injury context is routed through buildSeriesContextTags
+      // via populateSeriesContext(g) → [INJURY: ...] tag (ESPN injuries feed). The inline
+      // call that used to sit here was retired June 1 2026 PM to prevent double-injection.
       // Item 7: ESPN athlete stats — pre-fetched in fetchESPNAthleteContextAll
-      // MLB pitchers: ERA/W-L/K. NHL: G/A/PTS. NBA: PPG/APG/RPG (supplements BDL)
+      // MLB pitchers: ERA/W-L/K. NHL: G/A/PTS. NBA: PPG/APG/RPG
       // DO NOT INVENT: only surfaces stats that ESPN confirmed — never generate stats
       (()=>{try{const s=_espnAthleteContextCache[g._id||''];return s?`  [ESPN STATS] ${s}`:''}catch(e_){return ''}})(),
       // DA-01: Broadcaster crew context — enriches journalism with crew names
@@ -27381,24 +27063,10 @@ function buildCompoundPrompt(sections) {
       (()=>{try{const sp=(_gameSport(g)).toLowerCase();if(!(sp.includes('mlb')||sp.includes('baseball'))) return '';if(!g.sourceId) return '';const cached=_mlbBoxscoreCache[`mlb_box_${g.sourceId}`];return cached?.line?`  [MLB BOX] ${cached.line}`:''}catch(e_){return ''}})(),
       // Item 6b: MLB live at-bat context — current batter/pitcher from platoon cache
       (()=>{try{const sp=(_gameSport(g)).toLowerCase();if(!(sp.includes('mlb')||sp.includes('baseball'))) return '';const eS=findESPNScore?.(g);if(eS?.state!=='in') return '';const labelKey=`${g.home||''}|${g.away||''}`;const p=(_mlbPlatoonCache[g.sourceId]||_mlbPlatoonCache[labelKey])?.result;if(!p?.batterName&&!p?.pitcherName) return '';const parts=[];if(p.batterName) parts.push(`batting: ${p.batterName}`);if(p.pitcherName) parts.push(`pitching: ${p.pitcherName}`);if(p.platoonLabel) parts.push(p.platoonLabel);return parts.length?`  [MLB AT-BAT] ${parts.join(' · ')}`:''}catch(e_){return ''}})(),
-      // Item 6c: BDL pre-game leader averages for NBA games (non-series)
-      (()=>{try{const sp=(_gameSport(g)).toLowerCase();if(!sp.includes('basketball')&&!sp.includes('nba')) return '';const eS=findESPNScore?.(g);if(eS?.state==='in') return ''; // live leaders handled by Item 1
-        if(!window._bdlSeasonAvgByTeam) return '';
-        const hNick=teamNick(g.home||'').toLowerCase(), aNick=teamNick(g.away||'').toLowerCase();
-        const pick=(nick)=>{const pool=(window._bdlSeasonAvgByTeam[nick]||[]);if(!pool.length) return null;const top=pool[0];const name=`${top.player?.first_name||top.first_name||''} ${top.player?.last_name||top.last_name||''}`.trim();const pts=top.pts;return (name&&pts)?`${name} ${pts.toFixed(1)} PPG`:null;};
-        const h=pick(hNick), a=pick(aNick);const parts=[a,h].filter(Boolean);return parts.length?`  [PPG LEADERS] ${parts.join(' · ')}`:'';
-      }catch(e_){return ''}})(),
-      // Item 4: BDL season averages for named players (from pre-fetched _bdlStatCache)
-      (()=>{try{if(!g.seriesRecord||!g.matchupNote) return '';const names=[];const m=g.matchupNote.matchAll(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\s+\d+/g);for(const match of m){if(!names.includes(match[1]))names.push(match[1]);}const stats=names.slice(0,3).map(n=>{const k='bdl_stat_'+n.toLowerCase().replace(/\s+/g,'_');return _bdlStatCache[k]||''}).filter(Boolean);return stats.length?`  [SEASON STATS] ${stats.join(' · ')}`:''}catch(e_){return ''}})(),
-      // CC-CMD-2026-07-15-bdl-recent-form: last-5-games form vs season avg,
-      // for the same named players -- a real, distinct signal from
-      // [SEASON STATS] above (this player's own recent trend, not a static
-      // season number), pre-fetched into _bdlRecentFormCache above.
-      (()=>{try{if(!g.seriesRecord||!g.matchupNote) return '';const names=[];const m=g.matchupNote.matchAll(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\s+\d+/g);for(const match of m){if(!names.includes(match[1]))names.push(match[1]);}const forms=names.slice(0,3).map(n=>{const k='bdl_recent_'+n.toLowerCase().replace(/\s+/g,'_');return _bdlRecentFormCache[k]?.formatted||''}).filter(Boolean);return forms.length?`  [RECENT FORM] ${forms.join(' · ')}`:''}catch(e_){return ''}})(),
       // Volatility Index: game flow context for AI — CHAOTIC or LOCKED IN framing
       (()=>{try{const vL=getVolatilityLabel(g._id||'');return vL?`  [GAME FLOW: ${vL.toUpperCase()} — drama swinging ${vL==='chaotic'?'significantly':'steadily'} this period]`:''}catch(e_){return ''}})(),
       // Axis 3 Phase B: populate optional fields (coaches/historical from
-      // hardcoded lookups; injuries pass-through from bdlCache). Mutates g so
+      // hardcoded lookups; injuries from the ESPN feed). Mutates g so
       // buildSeriesContextTags reads populated fields. Idempotent — safe to
       // call multiple times. STABLE data only per ADR-001 — playoff leaders
       // (subtask 9, COUNTERS) require feed integration and remain deferred.
@@ -27551,25 +27219,8 @@ async function fetchCompoundEditorial(sections) {
         const id = espnEventIdOf(g._gameId || g._id); // the ESPN event id (2026-12-08: the CDN id map is gone)
         return id ? fetchNBALiveBoxscore(id) : Promise.resolve(null);
       }),
-    // Item 4: BDL season averages — extract player names from series matchupNotes
-    (async () => {
-      const names = [];
-      games.filter(g=>g.seriesRecord && g.matchupNote).forEach(g => {
-        // Extract "FirstName LastName" patterns from matchupNote (names before stats like "32pts")
-        const m = g.matchupNote.matchAll(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\s+\d+/g);
-        for (const match of m) { if (!names.includes(match[1])) names.push(match[1]); }
-      });
-      if (names.length) await fetchBDLPlayerContext(names.slice(0,6));
-      // CC-CMD-2026-07-15-bdl-recent-form: same real player set, a genuinely
-      // distinct signal (last-5-games vs THIS player's own season average,
-      // not a team-vs-league deviation like getStatOfDay, nor a game-level
-      // trend like ctx.dramaTrend). Serial, matching fetchBDLPlayerContext's
-      // own rate-conscious pattern above rather than bursting the relay.
-      // Only the top 3 (matches the [RECENT FORM] reader below).
-      for (const n of names.slice(0,3)) { try { await fetchBDLRecentForm(n); } catch(_) {} }
-    })(),
     // Item 7: ESPN athlete stats — MLB pitchers (structured names) + named players all sports
-    // Covers MLB/NHL where BDL has no data; supplements NBA BDL with ESPN's own figures
+    // Covers MLB, NHL and NBA with ESPN's own figures
     fetchESPNAthleteContextAll(games),
   ]);
 
@@ -28172,7 +27823,6 @@ function buildFIELDBriefStatic(sections){
 // fetchStandingsForPrompt(sport) → populates _relayStandingsCache synchronously usable
 // by buildGameStandingsContext() immediately after await.
 const _relayStandingsCache = {}; // sportName → [{team, abbrev, wins, losses, pct, gb}]
-const _bdlMilestonesCache = {}; // gameId → {shortLabel, playerName, stat, gap, pct}
 // Living card state
 const _storyMoments = {}; // gameId → [{text, ts, highlight}] max 8
 const _prevEspnScores = {}; // gameId → {homeScore, awayScore, period} for delta detection
@@ -29538,131 +29188,8 @@ async function fetchNBAStandingsParsed() {
     if (FIELD_DEBUG) console.warn('[Standings] NBA relay CDN also failed:', e.message);
   }
 
-  // Tertiary: BallDontLie relay (fully independent of NBA infrastructure)
-  try {
-    const r = await fetch(`${BDL_RELAY_BASE}/nba/v1/standings?season=2025`, { signal: AbortSignal.timeout(6000) });
-    if (r.ok) {
-      const d = await r.json();
-      const teams = (d.data || []).map(t => ({
-        team:   `${t.team?.city || ''} ${t.team?.name || ''}`.trim(),
-        abbrev: t.team?.abbreviation || '',
-        wins:   String(t.wins || 0),
-        losses: String(t.losses || 0),
-        pct:    t.win_percentage ? String(t.win_percentage) : '0',
-        gb:     t.games_behind != null ? String(t.games_behind) : '0',
-      })).filter(t => t.team);
-      if (teams.length) {
-        _relayStandingsCache[key] = teams;
-        _relayStandingsCache['NBA Playoffs'] = teams;
-        if (FIELD_DEBUG) console.log(`[Standings] NBA: ${teams.length} teams from BDL tertiary`);
-        return teams;
-      }
-    }
-  } catch(e) { if (FIELD_DEBUG) console.warn('[Standings] NBA BDL tertiary failed:', e.message); }
-
-  captureFieldError('standings:nba-parsed', new Error('all 3 fallback sources failed (ESPN, NBA CDN relay, BDL)'), true);
+  captureFieldError('standings:nba-parsed', new Error('both sources failed (ESPN, NBA CDN relay)'), true);
   return null;
-}
-
-// ── BDL Milestone Detection (Game Notes P2C) ─────────────────────────────────
-// ONE relay call per day covers all games — data cached in localStorage.
-// Per-game calls (old pattern) cost N calls for N games. New pattern: 1/day.
-// Uses per_page=100 to cover top scorers — those closest to round milestones.
-const BDL_MILESTONE_THRESHOLDS = [500,1000,1500,2000,2500,3000,4000,5000];
-const BDL_MILESTONE_STATS = ['pts','ast','reb'];
-let _bdlSeasonAveragesPromise = null; // in-flight dedup — prevents concurrent requests
-
-function nearestMilestone(val, stat) {
-  const next = BDL_MILESTONE_THRESHOLDS.find(t => t > val);
-  if (!next) return null;
-  const gap = next - val;
-  const pct = val / next;
-  return pct >= 0.95 ? { next, gap, pct, stat } : null;
-}
-
-// Shared season averages fetch — one call per day, shared across all games
-async function fetchBDLSeasonAverages() {
-  const lsKey = `field_bdl_seasavg_${TODAY_ISO}`;
-  // Check localStorage (per-day TTL)
-  try {
-    const raw = localStorage.getItem(lsKey);
-    if (raw) return JSON.parse(raw);
-  } catch(e) {}
-  // Dedup: if a fetch is already in-flight, reuse it
-  if (_bdlSeasonAveragesPromise) return _bdlSeasonAveragesPromise;
-  _bdlSeasonAveragesPromise = (async () => {
-    try {
-      // per_page=100 sorted by pts gives top scorers — most likely milestone candidates
-      // Two pages covers ~200 players — sufficient for NBA slate milestone detection
-      const r = await fetch(
-        `${BDL_RELAY_BASE}/nba/v1/season_averages?season=2025&per_page=100`,
-        { signal: AbortSignal.timeout(6000) }
-      );
-      if (!r.ok) {
-        captureFieldError('bdl:season-averages', new Error('HTTP ' + r.status), true);
-        return null;
-      }
-      const d = await r.json();
-      const players = d.data || [];
-      try { localStorage.setItem(lsKey, JSON.stringify(players)); } catch(e) {}
-      // Build team-nick index for journalism prompt PPG leaders — O(1) lookup
-      try {
-        const byTeam = {};
-        players.forEach(p => {
-          const fullName = p.team?.full_name || p.team?.name || '';
-          if (!fullName) return;
-          const nick = teamNick(fullName).toLowerCase();
-          if (!byTeam[nick]) byTeam[nick] = [];
-          byTeam[nick].push(p);
-        });
-        Object.values(byTeam).forEach(arr => arr.sort((a,b) => (b.pts||0) - (a.pts||0)));
-        window._bdlSeasonAvgByTeam = byTeam;
-      } catch(e) {}
-      if (FIELD_DEBUG) console.debug(`[BDL] season averages: ${players.length} players cached for ${TODAY_ISO}`);
-      return players;
-    } catch(e) {
-      if (FIELD_DEBUG) console.warn('[BDL] season averages fetch failed:', e.message);
-      captureFieldError('bdl:season-averages', e, true);
-      return null;
-    } finally {
-      _bdlSeasonAveragesPromise = null; // clear dedup
-    }
-  })();
-  return _bdlSeasonAveragesPromise;
-}
-
-// Per-game milestone detection — reads from shared daily cache, zero extra API calls
-async function fetchBDLMilestones(game) {
-  if (!game || !game._section?.includes('Basketball')) return null;
-  const gameKey = game._id || `${game.home}_${game.away}`;
-  if (_bdlMilestonesCache[gameKey] !== undefined) return _bdlMilestonesCache[gameKey];
-  const players = await fetchBDLSeasonAverages();
-  if (!players?.length) { _bdlMilestonesCache[gameKey] = null; return null; }
-  // Filter to players on tonight's two teams (by team name substring match)
-  const hSlug = teamNick(game.home).toLowerCase();
-  const aSlug = teamNick(game.away).toLowerCase();
-  const gamePlayers = players.filter(p => {
-    const t = (p.team?.full_name || p.team?.name || '').toLowerCase();
-    return t.includes(hSlug) || t.includes(aSlug);
-  });
-  // Fall back to all players if team filtering yields nothing (name mismatch)
-  const pool = gamePlayers.length > 0 ? gamePlayers : players;
-  let best = null;
-  pool.forEach(p => {
-    BDL_MILESTONE_STATS.forEach(stat => {
-      const season_total = Math.round((p[stat] || 0) * (p.games_played || 0));
-      const m = nearestMilestone(season_total, stat);
-      if (m && (!best || m.pct > best.pct)) {
-        best = {
-          shortLabel: `${p.player?.last_name || p.last_name || ''} −${m.gap}`,
-          playerName: `${p.player?.first_name || p.first_name || ''} ${p.player?.last_name || p.last_name || ''}`.trim(),
-          stat: m.stat, gap: m.gap, pct: m.pct, next: m.next,
-        };
-      }
-    });
-  });
-  _bdlMilestonesCache[gameKey] = best;
-  return best;
 }
 
 async function fetchNHLStandingsParsed() {
@@ -29829,8 +29356,8 @@ function buildGameStandingsContext(game) {
 //   entries → no [COACH] tag fires for that team (graceful degradation).
 // Subtask 7: Historical anchors for active championship rounds. STABLE for the
 //   duration of the series. Update when a new championship matchup is set.
-// Subtask 8: NBA injury pass-through reuses existing bdlInjuryContextSync; NHL
-//   injury feed (api-web.nhle.com) deferred until subtask 9 wiring.
+// Subtask 8: injuries come from the ESPN league-wide feed (NHL + NBA), read in populateSeriesContext;
+//   nothing is hardcoded here.
 // DO NOT INVENT: every coach name + anchor verified before commit.
 const NHL_HEAD_COACHES = {
   'ANA':'Joel Quenneville',    'BOS':'Marco Sturm',         'BUF':'Lindy Ruff',
@@ -29930,9 +29457,9 @@ function getSeriesHistoricalAnchor(game) {
 //         details: { type, detail?, location?, side?, returnDate } } ] } ] }
 // ADR-001: counters (active injury status); must come from feed, never hardcoded.
 //
-// Replaces the operationally-inert bdlInjuryContextSync pass-through (BDL_SPORT_MAP
-// has been empty since May 15 2026 — see comment at line ~9034 — so the PM-2
-// Phase B subtask 8 wiring was structurally correct but produced no live data).
+// Replaces an earlier injury pass-through that was operationally inert (its sport map
+// had been empty since May 15 2026, so the PM-2 Phase B subtask 8 wiring was structurally
+// correct but produced no live data); that pass-through was removed 2026-12-09.
 //
 // Cache: 30-min TTL — injury status changes slowly, daily-update cadence in practice.
 const ESPN_INJURY_TTL = 30 * 60 * 1000;
@@ -30219,7 +29746,7 @@ function getNHLPlayoffLeadersForGame(game) {
   return lines.length ? lines : null;
 }
 
-// Prefetch entrypoint — call from init sequence alongside bdlPrefetchAll.
+// Prefetch entrypoint — call from the init sequence.
 // Fire-and-forget; sync getter reads from cache once data lands.
 function nhlPlayoffLeadersPrefetch() {
   try { fetchNHLPlayoffLeaders(); } catch(_) {}
@@ -30435,9 +29962,9 @@ function populateSeriesContext(game) {
       if (anchor) game.historical = anchor;
     }
     // Subtask 8 — Injuries (ESPN league-wide /injuries feed; NHL + NBA via same source).
-    // Replaces the operationally-inert bdlInjuryContextSync pass-through that PM-2
-    // wired through populateSeriesContext: BDL_SPORT_MAP has been empty since May 15
-    // 2026, so the prior wiring was structurally correct but produced zero data.
+    // Replaces an earlier injury pass-through that PM-2 wired through populateSeriesContext:
+    // its sport map had been empty since May 15 2026, so the prior wiring was structurally
+    // correct but produced zero data (removed 2026-12-09).
     // ESPN's league-wide injuries endpoint is verified, CORS-open, and updates on a
     // 30-minute TTL via fetchESPNInjuries (prefetched at init by espnInjuriesPrefetch).
     if (!Array.isArray(game.injuries) || !game.injuries.length) {
@@ -30485,7 +30012,7 @@ function populateSeriesContext(game) {
 // "\n"-joined string of tag lines suitable for inclusion in per-game prompt
 // blocks (both standalone fetchFIELDBriefFromClaude and compound
 // buildCompoundPrompt callers). All tags carry the same "  [TAG: payload]"
-// shape as existing context tags (BNI, MILESTONE, EMBER, etc.) so the AI
+// shape as existing context tags (BNI, EMBER, etc.) so the AI
 // reads them through the same channel. DO NOT INVENT: helper never fabricates
 // payload content — it is a strict pass-through of provided field values.
 function buildSeriesContextTags(game) {
@@ -30623,10 +30150,6 @@ async function fetchGameNotes(game){
     note=await fetchMLBGameNotes(game.sourceId,game);
   } else if((sport.includes('Hockey')||sport.includes('NHL'))&&game._nhlGameId){
     note=await fetchNHLGameNotes(game._nhlGameId);
-  } else if(sport.includes('Basketball')||sport.includes('NBA')){
-    // P2C: BDL milestone note — "SGA needs 2 more pts to reach 2500"
-    const ms=await fetchBDLMilestones(game);
-    if(ms) note=`${ms.playerName} needs ${ms.gap} more ${ms.stat} to reach ${ms.next}`;
   }
   // P3: structured assembly (any sport, zero API)
   if(!note) note=assembleNoteFromContext(game);
@@ -30718,14 +30241,11 @@ function buildGameContext(g) {
     }
   } catch(e_) {}
 
-  // Milestone from BDL cache
-  const milestone = _bdlMilestonesCache?.[gid] || null;
-
   // Live smoothed drama score (if available)
   let liveDrama = null;
   try { liveDrama = getSmoothedDrama(gid); } catch(e_) {}
 
-  return { gid, sport, dramaTrend, standingsGap, milestone, liveDrama };
+  return { gid, sport, dramaTrend, standingsGap, liveDrama };
 }
 
 // 2026-07-13 (TYPED-RESULT-MIGRATION-QUEUE.md Bucket A #8): the sole
@@ -30818,14 +30338,13 @@ async function fetchFIELDBriefFromClaude(sections){
       isNationalGame(g)&&isBigMarketGame(g)&&preGameScore(g)<35?'  [ANTI-HYPE]':'',
       (()=>{const b=computeBroadcastNarrativeIndex(g);return b?'  [BNI: '+b.replace(/-/g,' ').toUpperCase()+']':'';})()
 ,
-      // ROOT 2: momentum + milestone context from buildGameContext()
+      // ROOT 2: momentum context from buildGameContext()
       (()=>{
         try {
           const ctx = buildGameContext(g);
           const lines = [];
           if (ctx.dramaTrend > 10)  lines.push('  [DRAMA: RISING — game tightening]');
           if (ctx.dramaTrend < -10) lines.push('  [DRAMA: COOLING — pulling away]');
-          if (ctx.milestone)        lines.push(`  [MILESTONE: ${ctx.milestone.playerName} needs ${ctx.milestone.gap} ${ctx.milestone.stat} for ${ctx.milestone.next}]`);
           if (ctx.standingsGap != null && ctx.standingsGap <= 2) lines.push('  [STANDINGS: teams within 2 games]');
           return lines.join('\n');
         } catch(e_) { return ''; }
@@ -33734,8 +33253,6 @@ function renderStatsSection() {
         if (hT && aT) _tgStandingsStr = `${teamNick(game.home)}: ${hT.wins}–${hT.losses} \xb7 ${teamNick(game.away)}: ${aT.wins}–${aT.losses}`;
       }
       const _tgSeriesMargins = buildSeriesMarginsDots(game);
-      const _tgMilestone = _bdlMilestonesCache?.[_tgId];
-      const _tgMilestoneStr = _tgMilestone ? `${_tgMilestone.playerName} needs ${_tgMilestone.gap} more ${_tgMilestone.stat} → ${_tgMilestone.next}` : '';
       const _tgCb = buildComebackProbability(_tgId, _tgEData, _tgSport) || '';
       const _tgPlId = _tgEData?._plId || null;
       const _tgBsdId = _tgEData?.bsdEventId || game.bsdEventId || null;
@@ -33754,14 +33271,13 @@ function renderStatsSection() {
             .catch(() => {});
         }
       }
-      if (!_tgScout && !_tgStandingsStr && !_tgSeriesMargins && !_tgMilestoneStr && !_tgCb && !_tgBsdHtml && !_tgPlId) return;
+      if (!_tgScout && !_tgStandingsStr && !_tgSeriesMargins && !_tgCb && !_tgBsdHtml && !_tgPlId) return;
       if (_tgPlId) _tgPlPairs.push({ id: _tgId, plId: _tgPlId });
       _todayGames.push(
         `<div class="stats-subsection"><div class="stats-subsection-label">${esc(game.away||'?')} @ ${esc(game.home||'?')}</div>` +
         _tgScout +
         (_tgStandingsStr ? `<div class="bs-section-body">${_tgStandingsStr}</div>` : '') +
         (_tgSeriesMargins || '') +
-        (_tgMilestoneStr ? `<div class="bs-section-body" style="font-size:.7rem;opacity:.8">${esc(_tgMilestoneStr)}</div>` : '') +
         (_tgCb ? `<div class="bs-section-body" style="font-size:.7rem;opacity:.8">${esc(_tgCb)}</div>` : '') +
         _tgBsdHtml +
         (_tgPlId ? `<div id="tg-pl-${_tgId}"></div>` : '') +
@@ -35503,13 +35019,11 @@ function _buildFinalsDeskPrompt(game, sport) {
     if (hPDO && hPDO.note) analyticsCtx += `\n[PDO] ${ha}: ${hPDO.note}`;
     if (aPDO && aPDO.note) analyticsCtx += `\n[PDO] ${aa}: ${aPDO.note}`;
   }
-  const msLine = (() => { try { const ms = _bdlMilestonesCache?.[game._id]; return ms ? `[MILESTONE] ${ms.playerName} needs ${ms.gap} more ${ms.stat} for career milestone.` : ''; } catch(e_) { return ''; } })();
   return [
     `Write a FIELD Finals Desk analytical piece for today's ${/nba/i.test(game.league||'')?'NBA':'Stanley Cup'} Finals.`,
     `${game.away||'?'} @ ${game.home||'?'} · ${game.venue||''} · ${series ? 'Series: '+series : 'Series begins today'}.`,
     game.matchupNote ? `Series context: ${game.matchupNote}` : '',
     analyticsCtx || '',
-    msLine,
     '',
     'Write exactly 4 sections with these headers (bold):',
     '**Series Arc** — 2 sentences. What has defined this series so far, or what defines the matchup if this is Game 1. Cite one specific fact.',
@@ -36758,7 +36272,7 @@ function evaluateEMBER(g, sport, ed) {
 // ═══════════════════════════════════════════════════════════════════════════
 // FEATURE: NBA LINEUP EDGE — Roster Advantage Index (RAI)
 // Quality differential between current team rotations.
-// Signal: BDL season +/- per player (pre-game quality proxy)
+// Signal: none today (the quality figure came from a provider that was removed 2026-12-09; the NBA-stats source is STAGED, see CC-CMD-2026-12-09-lineup-edge-quality-signal)
 // Active players: ESPN boxscore minutes/starter status (who's been on court)
 // Display: .rai-line on card (all viewports) + bottom sheet section
 //          [CLOSING UNIT] badge when trailing team's top rotation is on late
@@ -37046,15 +36560,10 @@ async function fetchRosterAdvantage(espnGameId, homeLabel, awayLabel) {
   if (cached && now - cached.ts < RAI_TTL) return cached;
 
   try {
-    // Quality signal: BDL season +/- (shared cache from milestone system)
-    const seasonAvgs = await fetchBDLSeasonAverages();
+    // Quality signal: none today. The figure came from a provider the owner ordered out of use on 2026-12-09, and its feed had been empty for about six months,
+    // so no card has drawn a Lineup Edge line in that time. computeQuality below reads qMap; the NBA-stats source (CC-CMD-2026-12-09-lineup-edge-quality-signal,
+    // Tasks 5 to 7) is STAGED behind the owner's source choice, and until it lands qMap stays empty and buildRaiCardLine returns ''.
     const qMap = {};
-    if (seasonAvgs?.length) {
-      for (const p of seasonAvgs) {
-        const key = `${p.player?.first_name||''} ${p.player?.last_name||''}`.trim().toLowerCase();
-        if (key && p.plus_minus != null) qMap[key] = parseFloat(p.plus_minus) || 0;
-      }
-    }
 
     // ── Warm-up read of the live box score (PM-30) ───────────────────────────
     // This was Tier 0 (the on-court players, with the live stint figure blended into qMap). Both were retired 2026-12-09: the live probe failed the display rule
@@ -37180,7 +36689,7 @@ async function fetchRosterAdvantage(espnGameId, homeLabel, awayLabel) {
 
 function buildRaiCardLine(rai, homeLabel, awayLabel) {
   if (!rai) return '';
-  // Only show if we had actual quality data (at least 1 player matched in BDL)
+  // Only show if we had actual quality data (at least 1 player matched in the quality map)
   if (!rai.matched) return '';
   const abs = Math.abs(rai.edge);
   const hL = rai.homeAbbr || teamNick(homeLabel||'') || 'Home';
@@ -37354,7 +36863,7 @@ async function injectMLBPlatoon(card, eData, game) {
 
 async function injectLineupEdge(card, eData, sport) {
   const sp = (sport || '').toLowerCase();
-  // NBA only — explicitly exclude WNBA (also contains 'basketball' via BDL avgs)
+  // NBA only — explicitly exclude WNBA (also a 'basketball' section)
   if (!sp.includes('nba') && !sp.includes('nba playoffs')) return;
   if (sp.includes('wnba')) return;
   // Allow during live AND halftime — ESPN reports state='in' throughout
@@ -37442,18 +36951,9 @@ function renderCardBadges(card, eData, sport, gid, smoothed) {
     Math.abs((eData.homeScore||0) - (eData.awayScore||0)), sport);
   if (vcResult.badge) {
     const vcBadge = document.createElement('span');
-    const gameCardObj = (()=>{ try {
-      return {_id: gid, home: card.dataset.home||'', away: card.dataset.away||'', _section: card.dataset.sport||''};
-    } catch(e_) { return null; } })();
-    const milestoneMs = gameCardObj ? _bdlMilestonesCache?.[gid] : null;
     if (vcResult.badge === 'CRUNCH TIME') {
       vcBadge.className = 'badge-crunch badge-pulse';
-      if (milestoneMs?.shortLabel) {
-        vcBadge.textContent = `${milestoneMs.shortLabel} · CRUNCH TIME`;
-        vcBadge.title = `${milestoneMs.playerName} needs ${milestoneMs.gap} more ${milestoneMs.stat} to reach ${milestoneMs.next}`;
-      } else {
-        vcBadge.textContent = 'CRUNCH TIME';
-      }
+      vcBadge.textContent = 'CRUNCH TIME';
       try {
         const sportKey = (card.dataset.sport||sport||'').toLowerCase();
         const gameIdNum = (gid||'').replace(/^[a-z]+:/, '');
@@ -40437,14 +39937,6 @@ async function fetchNightOwlFromClaude(topGame){
       const _boxCached = _mlbBoxscoreCache['mlb_box_'+topGame.sourceId];
       if(_boxCached?.line) _owlStatCtx += '  [MLB BOX] '+_boxCached.line;
     }
-    // NBA/WNBA PPG leaders
-    if((_sp.includes('nba')||_sp.includes('basketball')||_sp.includes('wnba')) && window._bdlSeasonAvgByTeam) {
-      const hNick=(topGame.home||'').split(' ').pop();
-      const aNick=(topGame.away||'').split(' ').pop();
-      const pick=(nick)=>{ const pool=(window._bdlSeasonAvgByTeam[nick]||[]); if(!pool.length) return null; const top=pool[0]; const name=`${top.player?.first_name||top.first_name||''} ${top.player?.last_name||top.last_name||''}`.trim(); const pts=top.pts; return (name&&pts)?`${name} ${pts.toFixed(1)} PPG`:null; };
-      const h=pick(hNick), a=pick(aNick); const parts=[a,h].filter(Boolean);
-      if(parts.length) _owlStatCtx += (_owlStatCtx?'\n':'')+'  [PPG LEADERS] '+parts.join(' · ');
-    }
     // NHL skater leaders (PP%, PK% from analytics)
     if((_sp.includes('nhl')||_sp.includes('hockey')) && window._nhlAnalyticsCache) {
       const _nhlKey=Object.keys(window._nhlAnalyticsCache||{}).find(k=>k.includes((topGame.home||'').slice(0,4).toLowerCase()));
@@ -40710,7 +40202,6 @@ async function fetchNightOwlFromClaude(topGame){
     const _espnId = topGame.sourceId || topGame.espnEventId;
     const _hasSportStats = _owlStatCtx && (
       _owlStatCtx.includes('[MLB BOX]') ||
-      _owlStatCtx.includes('[PPG LEADERS]') ||
       _owlStatCtx.includes('[NHL LIVE]') ||
       _owlStatCtx.includes('[GOAL TIMELINE]') ||
       _owlStatCtx.includes('[NBA BOX]')
@@ -41055,37 +40546,6 @@ function buildStayUpSignal(sportsData){
   return {verdict:'NO',reason:'Nothing compelling left tonight.',cls:'su-no'};
 }
 
-// ══ WORKING CLASS: Injury Intel ═════════════════════════════════════════════
-function assessInjuryPriceImpact(game){
-  if(!game||!game.home||!game.away) return null;
-  // Check BDL injury cache for this game's teams
-  const allInjuries=[];
-  const sports=Object.values(bdlCache?.injuries||{});
-  for(const list of sports){
-    if(!Array.isArray(list)) continue;
-    for(const inj of list){
-      const team=(inj.team||'').toLowerCase();
-      if((game.home||'').toLowerCase().includes(team)||(game.away||'').toLowerCase().includes(team)||
-         team.includes(teamNick(game.home).toLowerCase())||
-         team.includes(teamNick(game.away).toLowerCase())){
-        allInjuries.push(inj);
-      }
-    }
-  }
-  if(!allInjuries.length) return null;
-  // Find most impactful injury (questionable/doubtful/out)
-  const priority={out:3,doubtful:2,questionable:1,probable:0,day_to_day:1};
-  allInjuries.sort((a,b)=>(priority[b.status?.toLowerCase()]||0)-(priority[a.status?.toLowerCase()]||0));
-  const top=allInjuries[0];
-  if(!top||!top.player) return null;
-  const status=(top.status||'unknown').toLowerCase();
-  const desc=top.description||top.bodyPart||'';
-  const badge=status==='out'?'OUT':status==='doubtful'?'DOUBTFUL':'GTD';
-  const cls=status==='out'?'ii-out':status==='doubtful'?'ii-doubtful':'ii-gtd';
-  const text=`${top.player} is ${status}${desc?' ('+desc+')':''}. ${top.team||''}.`;
-  return {badge,cls,text,player:top.player,status};
-}
-
 // ══ PIPELINE C: Watch Engine ════════════════════════════════════════════════
 // computeWatchValue: "Is this game worth watching right now?"
 // Returns: { value:0-100, verdict:'must'|'watch'|'skip', reason:string }
@@ -41157,36 +40617,13 @@ function computeInsights(game, sport){
     game.seriesRecord?'high':'moderate';
   standings={stakeLevel,source:'espn',confidence:1.0,ts:now};
 
-  // ── PLAYER INTELLIGENCE (Phase 5 — from BDL cache) ──────────
-  let playerStats=null;
-  const injuries=[];
-  const allInj=Object.values(bdlCache?.injuries||{});
-  for(const list of allInj){
-    if(!Array.isArray(list)) continue;
-    for(const inj of list){
-      const team=(inj.team||'').toLowerCase();
-      if((game.home||'').toLowerCase().includes(team)||(game.away||'').toLowerCase().includes(team)||
-         team.includes(teamNick(game.home).toLowerCase())||
-         team.includes(teamNick(game.away).toLowerCase())){
-        injuries.push({player:inj.player,team:inj.team,status:inj.status,
-          bodyPart:inj.description||inj.bodyPart||'',source:'bdl',confidence:0.9,ts:now});
-      }
-    }
-  }
-  if(injuries.length) playerStats={topPerformer:null,injuries};
+  // ── PLAYER INTELLIGENCE ─────────────────────────────────────
+  // No injury source feeds this object today: the cache it read was removed 2026-12-09 and had been empty since May 15 2026.
+  // Injuries reach the prompts through the ESPN feed (populateSeriesContext).
+  const playerStats=null;
 
   // ── COMPOSITE SIGNALS ───────────────────────────────────────
   const injuryMarketImpact={detected:false,player:null,priceShift:0,significance:'none',note:''};
-  if(injuries.length&&market){
-    const topInj=injuries[0];
-    injuryMarketImpact.detected=true;
-    injuryMarketImpact.player=topInj.player;
-    const spread=Math.abs(market.homeOdds-market.awayOdds);
-    injuryMarketImpact.significance=spread>1.5?'low':spread<0.3?'high':'moderate';
-    injuryMarketImpact.note=injuryMarketImpact.significance==='high'?
-      `Market hasn't adjusted for ${topInj.player} (${topInj.status})`:
-      `${topInj.player} impact appears priced in`;
-  }
 
   // Narrative grade (maps to semantic vocabulary)
   const wv=computeWatchValue(game,sport);
@@ -41410,8 +40847,6 @@ function buildLifeStageContent(game, eData, stage) {
           : note.slice(0, limit).replace(/\s+\S*$/, '\u2026');
         parts.push(truncated);
       }
-      const ms = _bdlMilestonesCache?.[game._id];
-      if (ms) parts.push(`${ms.playerName} needs ${ms.gap} ${ms.stat}`);
       // GOTD surfacing in card brief — makes streaming context visible without badge-row scroll
       if (game.peacockGOTD) parts.push('Peacock GOTD — free to stream');
       else if (game.espnGOTD) parts.push('Free on ESPN App / ESPN Unlimited');
