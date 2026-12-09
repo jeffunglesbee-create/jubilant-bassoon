@@ -1,5 +1,16 @@
 # FIELD HANDOFF
 
+## 2026-12-09 (ET, part 1) — the five captioned singleton emoji are removed and the chrome-inventory ceilings are lowered to 4, 0 and 0 (`affa2ece`, SW 2026-12-09a)
+
+`SW_VERSION` is `2026-12-09a` (set by `affa2ece`). Session doc: outbox/cc-session-2026-12-08-venue-line-wait.md (Part 7). CC-CMDs: `docs/CC-CMD-2026-12-08-chrome-inventory-comment-scanner.md` (Task 10 DONE, so Task 7's decision is built; Task 9 is its own CC-CMD).
+
+- **Result:** the five captioned singleton emoji (`🔍 ⚡ ❌ ✅ 🔇`, each used once, each beside its caption) are gone from five strings in `src/legacy/field.js`, and `docs/chrome-inventory.txt` is `4 decorative-emoji`, `0 decorative-emoji-labelled`, `0 glyph-singleton` (it was 9, 5, 5). `node scripts/check-chrome-inventory.mjs` exits 0 at those counts; smoke 1304 passed, 0 failed; units 140 passed, 0 failed. All six workflows on the commit concluded `success` (Deploy gate run 48234439471, its Confirm step included; Smoke Test + Live Verify 48234439365). Mutation (Rule 90), field-laboratory `ed15c753`: 10 of 10 rows as declared; the first run was 9 of 10, a wrong declared red set of mine, kept beside the result.
+- **Changed:** `src/legacy/field.js`, `index.html` (by the sync), `sw.js`, `docs/chrome-inventory.txt`; the CC-CMD above (Results and a status line), the session doc and this file; in field-laboratory `outbox/chrome-inventory-ceiling-mutation-2026-12-09.mjs` and its two result files.
+- **Integration status:** VERIFIED, client-only; no relay contract changed. Not measured: how the five lines look on the page (no screenshot; the session doc's Part 7 names the command).
+- **Owner decisions waiting:** unchanged from part 14: the source for Lineup Edge's quality figure and ADR-006 OPEN 1; V2 broadcast chips Q1; the two questions of `docs/CC-CMD-2026-12-07-featured-card-drama-line.md`; the 52 status glyphs behind the `status-glyph` ceiling (91, untouched).
+- **Not done, and why:** the live box-score log (run 48226304243) is read for U0 to U3 at about 05:58Z (`trig_01LSBPM69CWSQgUf7URFTFwH`); the two re-reads are armed; the ratchet's `git ls-files` walk and the chart CC-CMD's Tasks 0 to 2 are unblocked and not built as of this entry. Adjacent finding, not changed: smoke A447's second conjunct cannot see the bolt it names (session doc Part 7).
+- **Next:** chart Task 0 (a laboratory probe and a dispatch-only workflow, red first), then Task 1 and Task 2; then the ratchet's Task 5.
+
 ## 2026-12-08 (ET, part 14) — the Worker does not answer `/leaguedashplayerstats` (HTTP 520 four times), so the Lineup Edge build item STOPs by the declared rule; the source is the owner's to choose
 
 `SW_VERSION` is `2026-12-08h` (unchanged: no client code changed in this part). Session doc: outbox/cc-session-2026-12-08-venue-line-wait.md (Part 6, unchanged); this part's record is section 11 of `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` and the relay's `outbox/cc-session-2026-12-08-nba-oncourt-verdict.md` (Part 3).

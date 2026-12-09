@@ -358,3 +358,40 @@ The Lineup Edge client build (the id path, the source switch, the attribution). 
 ### Residuals and owner decisions
 
 New: ADR-006 OPEN 1 (the owner's reply, "NBA stats, accept the risk.", is recorded with the NBA.com terms language; whether it stands with clauses (iii) to (vii) in view, and with the narrowing to one path, no R2 and no lineups, is the owner's). The lists of Parts 3 to 5 otherwise stand, minus the five decided above.
+
+## Part 7 (2026-12-09, about 04:50Z to 05:30Z): the five captioned singleton emoji are removed and the three chrome-inventory ceilings are lowered (Task 10: `affa2ece`, SW `2026-12-09a`)
+
+HEAD at the start of this part: `71e82870` on origin/main (my Lineup Edge STOP records), then the CI chore commit `ce597200`. HEAD at the end: `affa2ece` (my commit `50a84e7a` rebased over `ce597200`), then the Code Map refresh `35284db2` and three later probe and state commits.
+
+### Result
+
+1. **Task 10 of `docs/CC-CMD-2026-12-08-chrome-inventory-comment-scanner.md` (the build of Task 7's decision) is DONE.** The five captioned singleton emoji (`🔍 ⚡ ❌ ✅ 🔇`) are removed from five strings in `src/legacy/field.js` (lines 31029, 39125, 39276, 39278, 39770; `index.html` by the sync) and `docs/chrome-inventory.txt` is lowered: `decorative-emoji` 9 to 4, `decorative-emoji-labelled` 5 to 0, `glyph-singleton` 5 to 0. SW_VERSION `2026-12-09a`. The site list, the caption reading, the test search and the arithmetic are in that CC-CMD's "Result of Task 10, 2026-12-09".
+2. **Measured on `affa2ece`:** `node scripts/check-chrome-inventory.mjs` exits 0 and prints the three lowered counts; `node smoke.js index.html` 1304 passed, 0 failed; `node field_unit.js` 140 passed, 0 failed. **All six workflows on the commit concluded `success`**, read to the end: Deploy gate (fast smoke) 48234439471 (its steps "Chrome inventory (unslop-ui checklist, ratcheted)", "Deploy to Cloudflare Workers" and "Confirm — assert the LIVE site actually serves this deploy" each `success`), Smoke Test + Live Verify 48234439365, chrome inventory 48234439371, Code Map (L3) 48234439364, Desktop Chrome Viewport Audit 48234439375, Desktop Safari Viewport Audit 48234439465.
+3. **Rule 90, field-laboratory `ed15c753`:** `outbox/chrome-inventory-ceiling-mutation-2026-12-09.mjs` puts glyphs back in copies of `index.html` and runs the client's own checker: **10 of 10 rows as declared.** The first run was 9 of 10 (kept beside the result): the declared red set for M9 left out `emoji-announced`, which the mutant also turns red. The declaration was wrong and the check was right.
+
+### HEAD progression and smoke (client main, UTC)
+
+`71e82870` (docs) to `ce597200` (CI chore) to `affa2ece` (the build; its Smoke Test run was created at 05:14:05Z) to `35284db2` (Code Map). Smoke at the end: 1304 passed, 0 failed. Laboratory: `45d26727` (the cron sentence in the A3b note corrected) to `ed15c753` (the mutation proof).
+
+### Verified, and what stays STAGED (Rule 74)
+
+Verified: the checker's exit and counts, smoke, units, the mutation rows, the deploy and the live-site confirm step (the sandbox cannot reach `workers.dev`, so the confirm step's `success` is the evidence, not a curl of mine). STAGED: nothing.
+
+### Corrections to my own earlier statements (Rule 100)
+
+1. The Task's text said "SW_VERSION to the next letter"; the ET day had rolled, so the version is `2026-12-09a` (the CC-CMD's Result (e) gives the commits that show the first version of a day is `a`).
+2. The mutation harness's declared red set for M9 (above).
+3. **A process finding:** `scripts/sync-source.mjs`'s divergence guard refuses a second sync made before the commit, and smoke A190 was red until `index.html` was restored (`git checkout -- index.html`, its diff read first: only the first sync's ten lines) and synced once. Sync once, after the last `field.js` edit.
+
+### Not verified and not determined (each with the command that would answer)
+
+1. How the five lines look on the page: no screenshot was taken. The change deletes characters from five strings and no layout rule is known to depend on them, which is a reading and not a measurement. The command: one Playwright screenshot of the mobile live bar (`renderMobileLiveBar`) and of a vibe-chip row on the deployed page.
+2. Adjacent finding, not changed (TOUCH-ONLY-A): smoke A447's second conjunct, `html.includes('⚡')` for the World Cup simultaneous-kickoff banner, is satisfied by the other bolt (`dramaTierMark`) and by comments, before and after; it does not show that the banner carries a bolt. The command: print the banner's built HTML in a vm and look for the glyph.
+
+### Integration state (Rule 65)
+
+1. Relay contract: none (client-only change). 2. Client consumer: the five render sites above. 3. Status: VERIFIED. 4. Known mismatches: none.
+
+### Residuals and owner decisions
+
+Decision 3 of the five is built. The rest stand as in Part 6, plus A447. Unbuilt and unblocked: the Rule 99 ratchet's `git ls-files` walk (`docs/CC-CMD-2026-12-07-ratchet-before-push.md`, Task 5) and the chart CC-CMD's Tasks 0 to 2.
