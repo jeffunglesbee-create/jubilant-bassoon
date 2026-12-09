@@ -10387,5 +10387,128 @@ assert('A765/W — both consumers (FA and PD) read the page through pageWithoutC
 assert(`A765 — coverage: executed ${Math.min(pcRun.results.length, pcCases.length)} of ${pcCases.length} designed cases in one child process, and read the real page (${html.length} characters in, ${pcReal.error ? 'none' : pcReal.text.length} out)`,
   !pcRun.error && pcRun.results.length === pcCases.length + 1, pcRun.error ? pcRun.error : 'the child returned ' + pcRun.results.length + ' results for ' + (pcCases.length + 1) + ' pages');
 
+// ── A766 — chart.js turns a `colors` entry into a colour a canvas can read before uPlot sees it (EXECUTED: token, chartTheme and resolveStroke over the real text, in a child Node process) ───────────────
+// docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md, Task 1. A canvas ignores a strokeStyle it cannot parse and keeps the one it had, which is black, so `var(--c-nba,#f97316)` handed to uPlot drew black
+// (field-laboratory outbox/chart-stroke-probe-*.txt: the before-log ends FAIL on both call sites). resolveStroke is the whole fix, so it is RUN here and not read: the three pieces are cut from the real text of
+// src/utils/chart.js and executed against a stubbed document whose getComputedStyle answers from a designed token table (or throws, for a detached document):
+//   C1..C3    var(--c-nba,#f97316) with --c-nba #f97316; with --c-nba #00ff00 (the token, not the fallback); with it undefined (the written fallback);
+//   C4, C5    var(--c-live), no fallback and nothing defined for it: the page's --white; and the module's own #f2f2f2 when --white is missing too;
+//   C6, C7    a literal colour passes unchanged: #abcdef, rgb(1,2,3);
+//   C8..C10   nothing gives theme.ink: '', undefined, null;
+//   C11       an unterminated `var(--c-nba` with the token defined never comes back as itself;
+//   C12, C13  a detached document (getComputedStyle throws): the written fallback; the module's fallback;
+//   C14..C16  nested fallbacks: only the inner token defined, neither defined, only the outer one defined;
+//   C17, C18  upper case VAR( and whitespace around the name and the fallback;
+//   C19       a function, and a gradient-like object, come back as the same value (uPlot accepts both);
+//   C20       rgb(var(--r),0,0) is no colour a canvas reads and comes back as theme.ink, not as itself (a `var(` anywhere, not only a leading one);
+//   C21       twelve nested var() with nothing defined give the innermost written fallback: nesting is not capped (each fallback is a strictly shorter string, so the recursion ends);
+//   P         a property list: every string below holding `var(` (the 12-deep chain among them) is resolved with the token table empty and with every token defined: no result contains `var(`.
+// Text pins: S1 every colour reaches uPlot through resolveStroke; W1 the win-probability call passes no `colors` (owner decision 2026-12-09: that line has no colour of its own).
+// Not covered: uPlot's own drawing (the laboratory probe reads the pixels of the real module), a theme change after the first mount (the update path keeps the first colours, as before), WebKit and Firefox.
+// Mutation first (Rule 90): field-laboratory outbox/chart-stroke-mutation-2026-12-09.mjs. Coverage is in the last label.
+const ccCut = (from) => {
+  const i = _chartSrc.indexOf(from);
+  if (i < 0) return { error: 'anchor missing: ' + from };
+  if (_chartSrc.indexOf(from, i + 1) >= 0) return { error: 'anchor not unique: ' + from };
+  const j = _chartSrc.indexOf('\n}\n', i + from.length);
+  if (j < 0) return { error: 'end not found after: ' + from };
+  return { code: _chartSrc.slice(i, j + 3) };
+};
+const ccPieces = ['function token(name, fallback) {', 'function chartTheme() {', 'function resolveStroke(entry, theme) {'].map((f) => [f, ccCut(f)]);
+const ccError = (ccPieces.find(([, r]) => r.error) || [null, {}])[1].error || null;
+const ccCode = ccError ? null : ccPieces.map(([, r]) => r.code).join('\n');
+const ccWhite = { '--white': '#f2f2fa' };
+const ccDeep = 'abcdefghijkl'.split('').reduceRight((inner, n) => `var(--${n}, ${inner})`, '#fff');   // twelve levels, built so the parentheses balance
+const ccCases = [
+  { id: 'C1', label: 'var(--c-nba,#f97316) with --c-nba defined as #f97316 gives #f97316', tokens: { ...ccWhite, '--c-nba': '#f97316' }, entry: 'var(--c-nba,#f97316)', want: '#f97316' },
+  { id: 'C2', label: 'the same with --c-nba defined as #00ff00 gives #00ff00: the token, not the fallback', tokens: { ...ccWhite, '--c-nba': '#00ff00' }, entry: 'var(--c-nba,#f97316)', want: '#00ff00' },
+  { id: 'C3', label: 'the same with --c-nba undefined gives the written fallback #f97316', tokens: ccWhite, entry: 'var(--c-nba,#f97316)', want: '#f97316' },
+  { id: 'C4', label: "var(--c-live), no fallback, nothing defined for it, gives the page's --white (#f2f2fa)", tokens: ccWhite, entry: 'var(--c-live)', want: '#f2f2fa' },
+  { id: 'C5', label: "the same with --white undefined too gives the module's own fallback #f2f2f2", tokens: {}, entry: 'var(--c-live)', want: '#f2f2f2' },
+  { id: 'C6', label: '#abcdef passes unchanged', tokens: ccWhite, entry: '#abcdef', want: '#abcdef' },
+  { id: 'C7', label: 'rgb(1,2,3) passes unchanged', tokens: ccWhite, entry: 'rgb(1,2,3)', want: 'rgb(1,2,3)' },
+  { id: 'C8', label: "the empty string gives theme.ink (#f2f2fa)", tokens: ccWhite, entry: '', want: '#f2f2fa' },
+  { id: 'C9', label: 'undefined gives theme.ink (#f2f2fa)', tokens: ccWhite, want: '#f2f2fa' },
+  { id: 'C10', label: 'null gives theme.ink (#f2f2fa)', tokens: ccWhite, entry: null, want: '#f2f2fa' },
+  { id: 'C11', label: 'an unterminated var(--c-nba, with the token defined, gives theme.ink and never the raw string', tokens: { ...ccWhite, '--c-nba': '#f97316' }, entry: 'var(--c-nba', want: '#f2f2fa' },
+  { id: 'C12', label: 'a detached document (getComputedStyle throws): var(--c-nba,#f97316) gives the written fallback #f97316', tokens: {}, detached: true, entry: 'var(--c-nba,#f97316)', want: '#f97316' },
+  { id: 'C13', label: "a detached document: var(--c-live) gives the module's fallback #f2f2f2", tokens: {}, detached: true, entry: 'var(--c-live)', want: '#f2f2f2' },
+  { id: 'C14', label: 'a nested fallback reads the inner token: var(--a, var(--b, #123456)) with only --b defined as #abcdef gives #abcdef', tokens: { ...ccWhite, '--b': '#abcdef' }, entry: 'var(--a, var(--b, #123456))', want: '#abcdef' },
+  { id: 'C15', label: 'the same with neither defined gives the inner written fallback #123456', tokens: ccWhite, entry: 'var(--a, var(--b, #123456))', want: '#123456' },
+  { id: 'C16', label: 'the same with only the outer --a defined as #111111 gives #111111', tokens: { ...ccWhite, '--a': '#111111' }, entry: 'var(--a, var(--b, #123456))', want: '#111111' },
+  { id: 'C17', label: 'upper case VAR( is read: VAR(--c-nba, #f97316) with --c-nba defined as #222222 gives #222222', tokens: { ...ccWhite, '--c-nba': '#222222' }, entry: 'VAR(--c-nba, #f97316)', want: '#222222' },
+  { id: 'C18', label: 'whitespace around the whole entry, the name and the fallback is tolerated: gives the fallback #f97316', tokens: ccWhite, entry: '  var( --c-nba ,  #f97316 )  ', want: '#f97316' },
+  { id: 'C19', label: 'a function and a gradient-like object come back as the same value (uPlot accepts both)', tokens: ccWhite, kind: 'both', want: { fn: true, obj: true } },
+  { id: 'C20', label: 'rgb(var(--r),0,0), a `var(` that does not lead, gives theme.ink (#f2f2fa) and not the raw string', tokens: ccWhite, entry: 'rgb(var(--r),0,0)', want: '#f2f2fa' },
+  { id: 'C21', label: 'nesting is resolved to its end and not capped: twelve nested var() with nothing defined give the innermost written fallback #fff', tokens: ccWhite, entry: ccDeep, want: '#fff' },
+];
+const ccWeird = ['var(', 'var()', 'var(--)', 'var(--a,', 'var(--a))', 'var(--a) extra', 'x var(--a)', 'url(var(--a))', 'calc(var(--a))', 'rgb(var(--r), 0, 0)', 'VAR(--A, ', 'var(--a, rgb(var(--b), 0, 0))',
+  'var(\n--a\n)  var(--b)', 'var( --a, #fff ) var(--b)', 'var(--a,)', 'var(--a, )', 'var(,)', 'var(--a, var(', 'var(--a, var(--b', 'color-mix(in srgb, var(--a) 50%, red)', '  var(  ',
+  ccDeep];
+const ccNames = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'r', 'A'];
+const ccRunner = '(' + function () {
+  const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+  const build = (tokens, detached) => {
+    const gcs = () => {
+      if (detached) throw new Error('no document');
+      return { getPropertyValue: (n) => (Object.prototype.hasOwnProperty.call(tokens, n) ? tokens[n] : '') };
+    };
+    return new Function('document', 'getComputedStyle', input.code + '\nreturn { resolveStroke, chartTheme };')({ documentElement: {} }, gcs);
+  };
+  const out = [];
+  for (const c of input.cases) {
+    try {
+      const api = build(c.tokens, !!c.detached);
+      const theme = api.chartTheme();
+      if (c.kind === 'both') {
+        const f = () => 1, g = { addColorStop() {} };
+        out.push({ id: c.id, got: { fn: api.resolveStroke(f, theme) === f, obj: api.resolveStroke(g, theme) === g } });
+      } else out.push({ id: c.id, got: api.resolveStroke(c.entry, theme) });
+    } catch (e) { out.push({ id: c.id, error: String((e && e.message) || e).slice(0, 160) }); }
+  }
+  const full = { '--white': '#f2f2fa' };
+  for (const n of input.names) full['--' + n] = '#0a0b0c';
+  const weird = input.weird.map((s) => {
+    try {
+      const a = build({ '--white': '#f2f2fa' }, false), b = build(full, false);
+      return { s, empty: a.resolveStroke(s, a.chartTheme()), full: b.resolveStroke(s, b.chartTheme()) };
+    } catch (e) { return { s, error: String((e && e.message) || e).slice(0, 160) }; }
+  });
+  console.log(JSON.stringify({ out, weird }));
+} + ')()';
+const ccRun = (() => {
+  if (ccError) return { error: ccError, results: [], weird: [] };
+  try {
+    const out = require('child_process').execFileSync(process.execPath, ['-e', ccRunner], {
+      input: JSON.stringify({ code: ccCode, cases: ccCases.map(({ id, tokens, detached, entry, kind }) => ({ id, tokens, detached, entry, kind })), weird: ccWeird, names: ccNames }),
+      encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+    const parsed = JSON.parse(out.trim().split('\n').pop());
+    return { error: null, results: parsed.out, weird: parsed.weird };
+  } catch (e) { return { error: String(e.stderr || e.message).slice(0, 400), results: [], weird: [] }; }
+})();
+for (const c of ccCases) {
+  const r = ccRun.results.find((x) => x.id === c.id) || null;
+  const same = !!r && !r.error && JSON.stringify(r.got) === JSON.stringify(c.want);
+  assert(`A766/${c.id} — ${c.label}`, same, ccRun.error ? 'sandbox: ' + ccRun.error : (r ? (r.error ? 'threw: ' + r.error : 'got ' + JSON.stringify(r.got) + ', want ' + JSON.stringify(c.want)) : 'case did not run'));
+}
+const ccLeaks = ccRun.weird.flatMap((w) => (w.error ? [w.s + ' threw: ' + w.error] : [w.empty, w.full].map((v, k) => (typeof v === 'string' && !/var\(/i.test(v) ? null : JSON.stringify(w.s) + (k ? ' (every token defined)' : ' (table empty)') + ' -> ' + JSON.stringify(v))).filter(Boolean)));
+assert(`A766/P — ${ccWeird.length} strings holding \`var(\`, each resolved with the token table empty and with every token defined: no result contains \`var(\` and none throws`,
+  !ccRun.error && ccRun.weird.length === ccWeird.length && ccLeaks.length === 0, ccRun.error ? 'sandbox: ' + ccRun.error : (ccRun.weird.length !== ccWeird.length ? 'ran ' + ccRun.weird.length + ' of ' + ccWeird.length : 'leaked: ' + ccLeaks.slice(0, 3).join('; ')));
+const ccUses = (_chartSrc.match(/colors\[/g) || []).length;
+const ccCall = _chartSrc.split('stroke: resolveStroke(colors[i - 1], theme),').length - 1;
+assert('A766/S1 — every colour reaches uPlot through resolveStroke: chart.js reads `colors[` once, as `stroke: resolveStroke(colors[i - 1], theme),`, and has no `stroke: colors[`',
+  ccUses === 1 && ccCall === 1 && !/stroke:\s*colors\[/.test(_chartSrc), `reads of colors[ ${ccUses} (must be 1); resolveStroke calls ${ccCall} (must be 1); a raw stroke: colors[ ${/stroke:\s*colors\[/.test(_chartSrc)}`);
+const ccWp = (() => {
+  const from = 'fieldChart(_wpEl,', end = "labels: ['home win probability']";
+  const i = html.indexOf(from);
+  if (i < 0 || html.indexOf(from, i + 1) >= 0) return null;
+  const j = html.indexOf(end, i);
+  return j < 0 ? null : html.slice(i, j + end.length);
+})();
+assert("A766/W1 — the win-probability line passes no `colors` and draws in the module's default ink (owner decision 2026-12-09); its call is found exactly once",
+  ccWp !== null && !/\bcolors\s*:/.test(ccWp), ccWp === null ? 'the call text was not found exactly once' : 'the call still passes colors: ' + ccWp.replace(/\s+/g, ' ').slice(0, 160));
+assert(`A766 — coverage: executed ${ccRun.results.filter((x) => !x.error).length} of ${ccCases.length} designed cases and ${ccRun.weird.filter((w) => !w.error).length} of ${ccWeird.length} property strings (each twice) over the real text of ${ccPieces.length} pieces cut from src/utils/chart.js (token, chartTheme, resolveStroke) in one child process; uPlot's drawing, a theme change after the first mount, WebKit and Firefox are not covered`,
+  !ccRun.error && ccRun.results.length === ccCases.length && ccRun.results.every((x) => !x.error) && ccRun.weird.length === ccWeird.length, ccRun.error ? ccRun.error : 'the child returned ' + ccRun.results.length + ' case results and ' + ccRun.weird.length + ' property results');
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

@@ -43,6 +43,36 @@ function chartTheme() {
   };
 }
 
+// A canvas cannot resolve a CSS custom property. `ctx.strokeStyle = 'var(--x)'`
+// is not a colour, so the assignment is IGNORED and the canvas keeps the value
+// it had, which is black. uPlot passes a string `stroke` to the canvas as it
+// was given, so a `colors` entry written `var(--c-nba,#f97316)` drew black on
+// the page where --c-nba is orange everywhere else (measured 2026-12-08 in two
+// Chromium builds, WebKit and Firefox not run: docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md).
+//
+// So every entry is resolved HERE, against the page's own tokens, before it
+// reaches uPlot, and a `var(` string never gets past this function:
+//   a literal colour              -> itself, unchanged
+//   nothing, null or ''           -> theme.ink (the module default)
+//   var(--name) / var(--name, f)  -> the page's token; else the written
+//                                    fallback (itself resolved the same way);
+//                                    else theme.ink
+//   a var( string it cannot read  -> theme.ink, never the raw string. That is any
+//                                    string with `var(` in it that is not, whole,
+//                                    one var(--name[, fallback]): `rgb(var(--r),0,0)`
+//                                    and `var(--a) x` included, not only a leading one
+// Anything that is not a string (a function or a gradient, which uPlot accepts)
+// passes untouched.
+function resolveStroke(entry, theme) {
+  if (typeof entry !== 'string') return entry || theme.ink;
+  const s = entry.trim();
+  if (s === '') return theme.ink;
+  if (!/var\(/i.test(s)) return entry;
+  const m = /^var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*([\s\S]*?)\s*)?\)$/i.exec(s);
+  if (!m) return theme.ink;
+  return token(m[1], m[2] ? resolveStroke(m[2], theme) : theme.ink);
+}
+
 /**
  * Render (or update) a chart.
  *
@@ -57,7 +87,9 @@ function chartTheme() {
  * @param {Array<Array<number>>} data  uPlot format: [xs, ...series]
  * @param {Object} opts
  * @param {number}  opts.height    px, default 64
- * @param {string[]} opts.colors   one per series; falls back to --white
+ * @param {string[]} opts.colors   one per series; falls back to --white. A CSS colour, or
+ *        `var(--token)` / `var(--token, fallback)`, which is resolved against the page here
+ *        because a canvas cannot (see resolveStroke).
  * @param {string[]} opts.labels   one per series, for the accessible summary
  * @param {[number,number]} [opts.range]  fixed y-domain. STRONGLY preferred:
  *        auto-scaling to the series maximum makes every chart look identical
@@ -117,7 +149,7 @@ export function fieldChart(el, data, opts = {}) {
   for (let i = 1; i < data.length; i++) {
     series.push({
       label: labels[i - 1] || `series ${i}`,
-      stroke: colors[i - 1] || theme.ink,
+      stroke: resolveStroke(colors[i - 1], theme),
       width: 1.5,
       points: { show: false },
     });

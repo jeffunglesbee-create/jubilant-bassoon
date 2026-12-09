@@ -28728,7 +28728,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-09a';
+  const SW_VERSION = '2026-12-09b';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -34006,9 +34006,12 @@ document.addEventListener('visibilitychange', () => {
               // it as `wp * 100`), so the axis is the full probability range
               // and not the range this game happened to visit. A game that
               // moved 48% to 52% must LOOK like a game that barely moved.
+              // NO `colors`: this line has no colour of its own and draws in the chart
+              // module's default ink. It was `var(--c-live)`, a token defined nowhere
+              // (owner decision 2026-12-09, docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md).
               fieldChart(_wpEl,
                 [_wpEvents.map((_, i) => i), _wpEvents.map(e => e.data.homeWP)],
-                { height: 28, range: [0, 1], colors: ['var(--c-live)'],
+                { height: 28, range: [0, 1],
                   labels: ['home win probability'] });
             } else if (_wpEl) {
               // One point is not a trend. Remove it rather than draw a flat
