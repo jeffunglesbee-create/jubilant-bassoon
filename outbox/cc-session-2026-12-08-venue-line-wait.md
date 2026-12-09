@@ -488,3 +488,48 @@ Verified end to end: the served page's eight counts (two runners, one served pag
 
 - **Optional, the owner's:** whether to overrule section 6's "one miss" in the relay CC-CMD. It was applied as written and the retire is served. Overruling would mean restoring the retired code from `7e392f7c`; the relay's check 19 would then read `FAIL` naming the identifiers on the served page until a threshold or `NBA_LIVE_LOGS_FROM` changes.
 - Unbuilt and unblocked: the Rule 99 ratchet's `git ls-files` walk (`docs/CC-CMD-2026-12-07-ratchet-before-push.md`, Task 5) and running the citation check before the push (the finding in that CC-CMD). Unchanged and waiting on the owner: the source for Lineup Edge's quality figure and ADR-006 OPEN 1; V2 broadcast chips Q1; the two questions of `docs/CC-CMD-2026-12-07-featured-card-drama-line.md`; the 52 status glyphs.
+
+
+## Part 10 (2026-12-09, about 08:20Z to 09:07Z): the citation check runs in `scripts/pre-push` (Task 6 of `docs/CC-CMD-2026-12-07-ratchet-before-push.md`), proved by four scenarios and ten variants as declared
+
+HEAD at the start of this part: `0c89590b` (08:17:50Z, my Part 9 records). The spec is "Finding 2026-12-09 (about 08:25Z)" in `docs/CC-CMD-2026-12-07-ratchet-before-push.md`; the results are its entry "Results 2026-12-09 ... Task 6 is built" that follows it.
+
+### Result
+
+1. **`scripts/pre-push` runs the CI step's own two commands after the Rule 99 ratchet.** `node scripts/check-doc-citations.mjs --self-test`, then `node scripts/check-doc-citations.mjs`, each refusing the push on a non-zero exit with a message that names the command (the whole-tree refusal also names the CI step "Document citations are anchored, not just numbered"). A refused ratchet exits first. The change to the hook is 25 insertions and 6 deletions (`git diff --stat`), mode still 100755.
+2. **Proof: `outbox/pre-push-citation-proof-2026-12-09.txt`** (from `outbox/pre-push-citation-mutation-2026-12-09.mjs`, red sets declared in its header before the first run): `coverage: 4 of 4 scenarios as declared on the hook under test` (C1 clean exits 0 and creates the ref, 35.0 s; C2 over budget exits 1 and the ref is absent, 35.9 s; C3 failing self-test exits 1 without running the walk, 0.4 s; C4 a refused ratchet exits 1 without any citation-check line, 0.4 s) and `coverage: 10 of 10 variants as declared` (nine non-equivalent variants each turned exactly their declared scenarios red, the hook as it was at `0c89590b` among them; the one equivalent variant survived as declared). First run, exit 0, 14 min 9 s.
+3. **The ratchet's own harness, run over the new hook (the neighbour proof). `outbox/pre-push-ratchet-mutation-2026-12-08.mjs` copies the working tree's `scripts/pre-push` into its clone, so it ran over the hook with the citation check in it (08:46:12Z to 09:04:49Z, exit 0, 18 min 37 s): `coverage: 4 of 4 scenarios as declared (S1 to S4, the CC-CMD's); 6 of 6 including the hook's own NOTE (S5, S6)` and `coverage: 12 of 12 mutants as declared (0 not applied); 11 of 11 non-equivalent mutants turned exactly their declared scenarios red; 1 equivalent survivor declared`. Output: `outbox/pre-push-ratchet-neighbour-run-2026-12-09.txt`.**
+4. **Task 6(c) decided and recorded: the whole-tree run, 35 s a push.** The owner may overrule it in one line; the changed-files mode is the alternative and is not started.
+5. **The Finding's open question answered by measurement.** Neither hook runs five of the CI steps of `smoke-static`: the Layer 2 gate (1.0 s), the ruled-out vendor check (0.3 s), the literal-secret check (0.1 s), the push-retry check (1.0 s) and the exposed-credential check (152.2 s, timed while another harness was running). The four cheap ones are Task 7 in the CC-CMD, unblocked and not started.
+
+### HEAD progression and smoke (UTC)
+
+Client: `0c89590b` (08:17:50Z), then the bots' commits, then this part's commit. No page file changed in this part (`git diff --stat 0c89590b -- index.html src sw.js smoke.js field_utils.js` prints nothing before the commit), so SW_VERSION stays `2026-12-09c` and the smoke count stays what the pre-commit hook reads on the tree. The pre-commit hook runs on this commit.
+
+### What each commit does
+
+- This part's commit: `scripts/pre-push` (the citation check), `outbox/pre-push-citation-mutation-2026-12-09.mjs` (the harness), `outbox/pre-push-citation-proof-2026-12-09.txt` (its run), the neighbour proof file (`outbox/pre-push-ratchet-neighbour-run-2026-12-09.txt`), the CC-CMD entry, this part and the HANDOFF entry.
+
+### Verified, and what stays STAGED (Rule 74)
+
+Verified: the four scenarios and ten variants above, on clones pushing to a bare repository; the earlier ratchet harness on the new hook; the walk's reading of untracked files on a fixture (exit 0 on a clean tracked tree, exit 1 with one untracked document carrying one unanchored citation, `git status --porcelain` listing it as `??`); the timings of the five other CI-only steps (all eleven commands exited 0). STAGED: nothing new. Task 7 is recorded as unblocked and not started.
+
+### Corrections to my own earlier statements (Rule 100)
+
+1. **The Finding's Task 6(b) asked for one unanchored citation; the harness adds budget+1.** One citation fails only while the count already equals the budget (26 of 26 on 2026-12-09, measured at 08:51Z). The scenario would pass vacuously, with the hook refusing nothing, the day the count falls below the budget; budget+1 does not depend on today's count. The CC-CMD entry says so.
+2. **The Finding's "Not covered" paragraph named three CI-only steps; there are five.** It listed the exposed-credential check, the literal-secret check and the push-retry check, and the measurement found the Layer 2 gate and the ruled-out vendor check as well (read from `smoke-and-verify.yml` and the two hooks' commands, 2026-12-09).
+
+### Not verified and not determined (each with the command that would answer)
+
+1. **The first push of this hook through the real checkout.** It is the push of this commit; its output is not in this part. The command that answers it: read the push's own output, which prints `pre-push: document citations` and the checker's two summaries, or a refusal.
+2. **The exposed-credential check's cost with nothing else running.** 152.2 s was measured while the neighbour harness was running. The command: `time node scripts/check-exposed-secrets.mjs` on an idle machine.
+3. **A scratch document in the working tree.** The check reads untracked `.md` files (measured on a fixture, not through the hook). The operational rule stands: scratch notes go to the session's scratchpad directory, not into the repository.
+
+### Integration state (Rule 65)
+
+1. Relay contract: none. 2. Client consumer: none; the change is the hook and its records, no page file. 3. Status: VERIFIED on clones for the four scenarios and ten variants and for the old harness's six scenarios; the real checkout's first push is read after this commit. 4. Known mismatches: none.
+
+### Residuals and owner decisions
+
+- **Optional, the owner's:** whether to overrule the whole-tree choice (35 s a push) in favour of a changed-files mode.
+- **Unbuilt and unblocked:** Task 7 (the four cheap CI-only steps into the hook; the exposed-credential check's cost is the open choice) and Task 5 (the Rule 99 ratchet reads `git ls-files`; the same question for the citation check). Unchanged and waiting on the owner: the source for Lineup Edge's quality figure and ADR-006 OPEN 1; V2 broadcast chips Q1; the two questions of `docs/CC-CMD-2026-12-07-featured-card-drama-line.md`; the 52 status glyphs.

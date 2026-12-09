@@ -1,5 +1,17 @@
 # FIELD HANDOFF
 
+## 2026-12-09 (ET, part 4) — the citation check runs before the push: `scripts/pre-push` runs the CI step's own two commands after the Rule 99 ratchet (35 s a push); 4 of 4 scenarios and 10 of 10 variants as declared
+
+`SW_VERSION` is `2026-12-09c` (unchanged; no page file). Session doc: outbox/cc-session-2026-12-08-venue-line-wait.md (Part 10). CC-CMD: `docs/CC-CMD-2026-12-07-ratchet-before-push.md` (entry "Results 2026-12-09 ... Task 6 is built").
+
+- **Result:** after the ratchet, `scripts/pre-push` runs `node scripts/check-doc-citations.mjs --self-test` and `node scripts/check-doc-citations.mjs`, the two commands of the CI step "Document citations are anchored, not just numbered"; a failure of either refuses the push and names the command. Proof `outbox/pre-push-citation-proof-2026-12-09.txt`: `coverage: 4 of 4 scenarios as declared` (clean 35.0 s exit 0; over budget 35.9 s exit 1, ref absent; failing self-test 0.4 s exit 1; refused ratchet 0.4 s exit 1 with no citation line) and `coverage: 10 of 10 variants as declared`. The ratchet's older harness over the same hook: 6 of 6 scenarios, 11 of 11 non-equivalent mutants as declared and its one equivalent survivor as declared (`outbox/pre-push-ratchet-neighbour-run-2026-12-09.txt`).
+- **Changed:** `scripts/pre-push` (25 insertions, 6 deletions), the harness `outbox/pre-push-citation-mutation-2026-12-09.mjs`, the proof files, and the records: the CC-CMD entry (pure append), the session doc and this file.
+- **Corrections:** the Finding's Task 6(b) asked for one unanchored citation; the harness adds budget+1, so the scenario does not pass vacuously when the count falls below 26. The Finding's "Not covered" paragraph named three CI-only steps; there are five (the Layer 2 gate and the ruled-out vendor check as well).
+- **Integration status:** VERIFIED on clones (a bare repository, real `git push`); the first push of the hook through the real checkout is the push of this commit and its output is not recorded here. No relay contract, no consumer, no page file.
+- **Owner decisions waiting:** unchanged from part 3. Optional: overrule the whole-tree choice (35 s a push) in favour of a changed-files mode.
+- **Not done, and why:** Task 7 (the four cheap CI-only steps, 2.4 s together, into the hook; the exposed-credential check took 152.2 s while another harness ran, and stays the open choice) and Task 5 (the ratchet reads `git ls-files`) are unblocked and not started. The two re-reads are armed as in part 3.
+- **Next:** the laboratory's commit-time pin check, then Task 5.
+
 ## 2026-12-09 (ET, part 3) — on-court and the stint figure are retired (`a8ad9a8b`, SW 2026-12-09c); the served page names 0 of the eight; the relay's check 19 reads `PASS — retired` (relay `a79fe43`)
 
 `SW_VERSION` is `2026-12-09c` (set by `a8ad9a8b`). Session doc: outbox/cc-session-2026-12-08-venue-line-wait.md (Part 9). CC-CMDs: the retire's spec is the relay's `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md` (task R1; its results entry "RESULTS 2026-12-09" is in that repository); here `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` (section 12, gate 2 met), `docs/CC-CMD-2026-12-08-nba-suffix-names-last-token.md` (a pointer: A764 N3 retired) and `docs/CC-CMD-2026-12-07-ratchet-before-push.md` (a finding: the citation check runs only in CI).

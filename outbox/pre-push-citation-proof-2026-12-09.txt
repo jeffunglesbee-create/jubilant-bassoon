@@ -1,0 +1,36 @@
+# pre-push citation-check proof, 2026-12-09T08:32:35.104Z. Client clone at 0c89590b (this repo's HEAD, with this working tree's scripts/pre-push as the hook under test), budget 26 (docs/citation-budget.txt), relay clone at 649bc7b, every scenario a real `git push` to a bare repository, node v22.23.5.
+
+## control: the hook under test
+C1  AS-DECLARED  exit=0  ref CREATED  35.0 s  pre-push: Rule 99 ratchet, client /tmp/prepush-cit-bFast6/jubilant-bassoon, relay /tmp/prepush-cit-bFast6/jubilant-bassoon/../field-relay-nba at 649bc | ratchet OK: no op in jubilant-bassoon, field-relay-nba rose above docs/absence-collapse-baseline.json + ../field-relay-nba/docs/absence-collapse-basel | pre-push: document citations, the CI step's own two commands (the walk of the whole tree took 34 s on 2026-12-09) | PASS  a citation with a matching quoted fragment is anchored | PASS  a citation with nothing quoted beside it is bare | PASS  a WRONG line number with a right anchor still resolves | PASS  a quoted fragment that is NOT in the file does not count as an anchor | PASS  a citation to a file this repo does not have is its own state | PASS  an anchor appearing twice yields no repair line | PASS  ...and appearing exactly once still does | PASS  quoting the path is not an anchor | PASS  a ROOT-FILE citation with a matching fragment is anchored | PASS  a ROOT-FILE citation with nothing quoted beside it is bare | PASS  the root file name is not an anchor for itself | PASS  a root-looking name NOT on the allow-list is not a citation | PASS  a rooted path still parses, with the line number in its new group | PASS  every anchored citation resolves | PASS  bare citations do not grow (budget 26)
+C2  AS-DECLARED  exit=1  ref absent  35.9 s  pre-push: Rule 99 ratchet, client /tmp/prepush-cit-bFast6/jubilant-bassoon, relay /tmp/prepush-cit-bFast6/jubilant-bassoon/../field-relay-nba at 649bc | ratchet OK: no op in jubilant-bassoon, field-relay-nba rose above docs/absence-collapse-baseline.json + ../field-relay-nba/docs/absence-collapse-basel | pre-push: document citations, the CI step's own two commands (the walk of the whole tree took 34 s on 2026-12-09) | PASS  a citation with a matching quoted fragment is anchored | PASS  a citation with nothing quoted beside it is bare | PASS  a WRONG line number with a right anchor still resolves | PASS  a quoted fragment that is NOT in the file does not count as an anchor | PASS  a citation to a file this repo does not have is its own state | PASS  an anchor appearing twice yields no repair line | PASS  ...and appearing exactly once still does | PASS  quoting the path is not an anchor | PASS  a ROOT-FILE citation with a matching fragment is anchored | PASS  a ROOT-FILE citation with nothing quoted beside it is bare | PASS  the root file name is not an anchor for itself | PASS  a root-looking name NOT on the allow-list is not a citation | PASS  a rooted path still parses, with the line number in its new group | PASS  every anchored citation resolves | FAIL  bare citations do not grow (budget 26) | pre-push: BLOCKED, the citation check exited 1 (node scripts/check-doc-citations.mjs; the CI step "Document citations are anchored, not just numbered"
+C3  AS-DECLARED  exit=1  ref absent  0.4 s  pre-push: Rule 99 ratchet, client /tmp/prepush-cit-bFast6/jubilant-bassoon, relay /tmp/prepush-cit-bFast6/jubilant-bassoon/../field-relay-nba at 649bc | ratchet OK: no op in jubilant-bassoon, field-relay-nba rose above docs/absence-collapse-baseline.json + ../field-relay-nba/docs/absence-collapse-basel | pre-push: document citations, the CI step's own two commands (the walk of the whole tree took 34 s on 2026-12-09) | pre-push: BLOCKED, the citation check's self-test exited 1 (node scripts/check-doc-citations.mjs --self-test; see the lines above). Bypass on purpose:
+C4  AS-DECLARED  exit=1  ref absent  0.4 s  pre-push: Rule 99 ratchet, client /tmp/prepush-cit-bFast6/jubilant-bassoon, relay /tmp/prepush-cit-bFast6/jubilant-bassoon/../field-relay-nba at 649bc | RATCHET FAILED: jubilant-bassoon flagged [|| []] 14 > baseline 13. New site(s): | pre-push: BLOCKED, the ratchet exited 1 (see the lines above). Bypass on purpose: git push --no-verify
+
+## variants of the hook
+B0  AS-DECLARED  the hook before the change (0c89590b)
+      declared red: [C1, C2, C3]   observed red: [C1, C2, C3]
+M1  AS-DECLARED  the self-test never runs
+      declared red: [C3]   observed red: [C3]
+M2  AS-DECLARED  the whole-tree check never runs
+      declared red: [C1, C2]   observed red: [C1, C2]
+M3  AS-DECLARED  a failing self-test does not stop the hook
+      declared red: [C3]   observed red: [C3]
+M4  AS-DECLARED  a failing whole-tree run does not stop the push
+      declared red: [C2]   observed red: [C2]
+M5  AS-DECLARED  the whole-tree refusal does not name the CI step
+      declared red: [C2]   observed red: [C2]
+M6  AS-DECLARED  the self-test refusal does not name the self-test
+      declared red: [C3]   observed red: [C3]
+M7  AS-DECLARED  the announcement line is gone
+      declared red: [C1]   observed red: [C1]
+M8  AS-DECLARED  a refused ratchet falls through to the citation check
+      declared red: [C4]   observed red: [C4]
+E1  AS-DECLARED  EQUIVALENT: the last line `exit 0` becomes `exit "$cstatus"`  [equivalent: survives by design]
+      declared red: []   observed red: []
+
+## the bare repository after the control run (refs/heads/control-*)
+  refs/heads/control-c1 0c89590
+
+coverage: 4 of 4 scenarios as declared on the hook under test (C1 clean, C2 over budget, C3 self-test fails, C4 ratchet refuses)
+coverage: 10 of 10 variants as declared (9 of 9 non-equivalent ones turned exactly their declared scenarios red, B0 the hook before the change among them; 1 of 1 equivalent ones survived as declared); every anchor occurred once and changed the hook before anything ran
+NOT covered: the checker run by a tool other than git; a clone whose outbox/ is smaller or larger than this one (the cost is the walk); a pushed commit whose documents differ from the working tree the hook reads (the hook prints a NOTE for a dirty tree); Windows; the old ratchet scenarios S1 to S6 (outbox/pre-push-ratchet-mutation-2026-12-08.mjs covers them, and its run on this hook is the file named in the commit).

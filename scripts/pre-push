@@ -1,13 +1,17 @@
 #!/bin/sh
-# scripts/pre-push: the Rule 99 absence-collapse ratchet, run BEFORE the push instead of after it.
+# scripts/pre-push: the Rule 99 absence-collapse ratchet and the document-citation check, run BEFORE the push instead of after it.
 # docs/CC-CMD-2026-12-07-ratchet-before-push.md (Q1 answered (a): refuse and name the missing path). Read by git because `core.hooksPath` is `scripts` (package.json `prepare`, scripts/setup.sh).
 #
-# Runs once per `git push`, with the CI step's own invocation ("Absence-collapse ratchet (Rule 99)" in smoke-and-verify.yml). The relay root is the sibling checkout ../field-relay-nba. The exit status of
-# the ratchet is the hook's exit status. Bypass on purpose with `git push --no-verify`, as `git commit --no-verify` bypasses the pre-commit hook.
+# Runs once per `git push`, with the CI steps' own invocations, both in smoke-and-verify.yml: "Absence-collapse ratchet (Rule 99)" first, then "Document citations are anchored, not just numbered" (its
+# `--self-test`, then the whole tree). The relay root is the sibling checkout ../field-relay-nba. The exit status of the check that failed is the hook's exit status, and the hook stops at the first one that
+# failed (the citation walk takes about 35 s, so it does not run behind a ratchet that has already refused). Bypass on purpose with `git push --no-verify`, as `git commit --no-verify` bypasses the pre-commit hook.
+# The citation check was added 2026-12-09 (docs/CC-CMD-2026-12-07-ratchet-before-push.md, Finding 2026-12-09 and Task 6): a records commit of mine made the 27th bare citation against a budget of 26, and the
+# client's Smoke Test + Live Verify was red for 59 minutes on a check that ran only after the push.
 #
 # WHAT IS CHECKED: the WORKING TREE of this repo and of the sibling relay checkout, not the commit being pushed. Where those differ (a dirty tree, or a pushed ref that is not the checked-out HEAD) the hook
 # says so before it runs, because a check whose subject is not what leaves the machine must not read as a clean pass. A relay checkout at another commit than its origin/main is compared against its OWN
-# baseline file, as the CI step compares its clone against its own.
+# baseline file, as the CI step compares its clone against its own. The citation check walks every .md file under this repo's working tree (all but .git, node_modules, .wrangler, dist and build), tracked
+# or not, so an untracked scratch document counts here and not in CI; the NOTE below says when the tree is dirty.
 #
 # A check that could not run is not a pass: with no relay checkout beside this one the hook REFUSES the push and names the path. No clone at push time, no skip with a warning.
 REPO=$(cd "$(dirname "$0")/.." && pwd) || exit 1
@@ -29,7 +33,7 @@ if [ ! -t 0 ]; then
   done
 fi
 if [ "$changed" != "0" ] || [ -n "$differs" ]; then
-  echo "pre-push: NOTE the ratchet reads the working tree at $(git rev-parse --short HEAD) with $changed changed file(s); refs pushed that are not that HEAD:${differs:- none}. What it checks is not exactly what is sent." >&2
+  echo "pre-push: NOTE the ratchet and the citation check read the working tree at $(git rev-parse --short HEAD) with $changed changed file(s); refs pushed that are not that HEAD:${differs:- none}. What it checks is not exactly what is sent." >&2
 fi
 
 echo "pre-push: Rule 99 ratchet, client $REPO, relay $RELAY at $(git -C "$RELAY" rev-parse --short HEAD)"
@@ -40,5 +44,20 @@ node scripts/check-absence-collapse.mjs . ../field-relay-nba \
 status=$?
 if [ "$status" -ne 0 ]; then
   echo "pre-push: BLOCKED, the ratchet exited $status (see the lines above). Bypass on purpose: git push --no-verify" >&2
+  exit "$status"
 fi
-exit "$status"
+
+echo "pre-push: document citations, the CI step's own two commands (the walk of the whole tree took 34 s on 2026-12-09)"
+node scripts/check-doc-citations.mjs --self-test
+cstatus=$?
+if [ "$cstatus" -ne 0 ]; then
+  echo "pre-push: BLOCKED, the citation check's self-test exited $cstatus (node scripts/check-doc-citations.mjs --self-test; see the lines above). Bypass on purpose: git push --no-verify" >&2
+  exit "$cstatus"
+fi
+node scripts/check-doc-citations.mjs
+cstatus=$?
+if [ "$cstatus" -ne 0 ]; then
+  echo "pre-push: BLOCKED, the citation check exited $cstatus (node scripts/check-doc-citations.mjs; the CI step \"Document citations are anchored, not just numbered\" fails on the same run; see the lines above). Bypass on purpose: git push --no-verify" >&2
+  exit "$cstatus"
+fi
+exit 0
