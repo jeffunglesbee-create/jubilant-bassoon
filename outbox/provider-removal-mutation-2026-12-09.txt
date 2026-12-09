@@ -1,0 +1,50 @@
+mutation proof for the 2026-12-09 provider removal: smoke.js A767 and the exposed-secrets zero entry
+repo root: /home/user/jubilant-bassoon
+index.html sha256 (proved)        1f07bfe532242601de772ea4a234596e0b02e3ed7a92e2f9ffd3b0040fbd3059
+smoke.js sha256 (proved)          984a4877336b9bf051766649118d7d85c73e66b856e8c23aa269d7c571a83603
+exposed-secrets.sha256 (proved)   2c00861cf979da380288978a6be7c73b2b966f7bb70caafa2377d450515f44df
+check-exposed-secrets.mjs (proved) c23b6386272196fb58fb14574a3f6e76b344a79cb818f4808e0ce41f605130b4
+the removed key was found in the old files by its hash: yes (value not printed)
+
+C0  AS-DECLARED [control] the page as committed (nothing changed): smoke must be green on everything
+      declared A767 red: []
+      observed A767 red: []   smoke: 1325 passed, 0 failed, exit 0
+A1  AS-DECLARED [smoke] the cache WRITE renamed back to the old name (the half-finished rename: swallowed by the try/catch, the function returns no stats)
+      declared A767 red: [A767/T1, A767/T2]
+      observed A767 red: [A767/T1, A767/T2]   smoke: 1323 passed, 2 failed, exit 1
+A2  AS-DECLARED [smoke] the cache READ renamed back to the old name (thrown outside the try: the function rejects, the sandbox child dies)
+      declared A767 red: [A767/T1, A767/T2, A767/T3, A767/T4, A767]
+      observed A767 red: [A767/T1, A767/T2, A767/T3, A767/T4, A767]   smoke: 1320 passed, 5 failed, exit 1
+A3  AS-DECLARED [smoke] the cache write DELETED (nothing is remembered: the repeat call asks ESPN again)
+      declared A767 red: [A767/T1, A767/T2]
+      observed A767 red: [A767/T1, A767/T2]   smoke: 1323 passed, 2 failed, exit 1
+A4  AS-DECLARED [smoke] the cache DECLARATION renamed back (A767 cannot find its own start anchor)
+      declared A767 red: [A767/T1, A767/T2, A767/T3, A767/T4, A767]
+      observed A767 red: [A767/T1, A767/T2, A767/T3, A767/T4, A767]   smoke: 1320 passed, 5 failed, exit 1
+A5  AS-DECLARED [smoke] a search that finds no athlete is REMEMBERED in the cache (a miss must be asked again)
+      declared A767 red: [A767/T3]
+      observed A767 red: [A767/T3]   smoke: 1324 passed, 1 failed, exit 1
+A6  AS-DECLARED [smoke] a sport the map does not hold ('Soccer') is added to ESPN_ATHLETE_SPORT_MAP (it must stay: no request, no line)
+      declared A767 red: [A767/T4]
+      observed A767 red: [A767/T4]   smoke: 1324 passed, 1 failed, exit 1
+A7  AS-DECLARED [smoke] the cache key prefix changed (the cached key is part of what A767 pins)
+      declared A767 red: [A767/T1, A767/T2]
+      observed A767 red: [A767/T1, A767/T2]   smoke: 1323 passed, 2 failed, exit 1
+A8  AS-DECLARED [smoke] the points label changed from PPG to PTS (the line built from the statistics is part of what A767 pins)
+      declared A767 red: [A767/T1, A767/T2]
+      observed A767 red: [A767/T1, A767/T2]   smoke: 1323 passed, 2 failed, exit 1
+B0  AS-DECLARED [registry] a clean tree (a decoy file that only reads the key from the environment): the zero entry must PASS at 0
+      declared: exit 0, the zero entry PASS, 0 found
+      observed: exit 0, the zero entry PASS, 0 found
+B1  AS-DECLARED [registry] the literal planted in a single-quoted JS string: the zero entry must FAIL with 1 found
+      declared: exit 1, the zero entry FAIL, 1 found
+      observed: exit 1, the zero entry FAIL, 1 found
+B2  AS-DECLARED [registry] the literal planted as a bare token in prose: the zero entry must FAIL with 1 found
+      declared: exit 1, the zero entry FAIL, 1 found
+      observed: exit 1, the zero entry FAIL, 1 found
+B3  AS-DECLARED [registry] the three files that carried the literal at HEAD 30162ad6 (field.js, index.html, indexreview.html): the zero entry must FAIL with 3 found (red on the old tree)
+      declared: exit 1, the zero entry FAIL, 3 found
+      observed: exit 1, the zero entry FAIL, 3 found
+
+coverage: 13 of 13 runs executed (smoke: 9 = 8 mutants + 1 control; registry: 4 of 4 = 3 mutants + 1 control); anchors unique and applied: 8 of 8; 13 of 13 behaved exactly as declared; NOT covered here: the localStorage-hit branch of fetchESPNAthleteStats, the multi-name join, the other sports, and the full-repository scan (run separately: exit 0, 0 found, the entry at 0)
+harness exit=0
