@@ -441,3 +441,50 @@ Verified end to end: the stroke colour read as pixels in a real browser from the
 ### Residuals and owner decisions
 
 None new from this work. Task 3 stays closed with "none". Unbuilt and unblocked: the retire commit for on-court and the stint figure (U0 holds, U1 fails 49 of 50; relay CC-CMD section 6) and its relay half (check 19's terminal state), then the Rule 99 ratchet's `git ls-files` walk (`docs/CC-CMD-2026-12-07-ratchet-before-push.md`, Task 5).
+
+## Part 9 (2026-12-09, about 06:20Z to 08:20Z): on-court and the stint figure are retired (task R1: `a8ad9a8b`, SW `2026-12-09c`), the served page names 0 of the eight, and my records commit had turned Smoke Test + Live Verify red
+
+HEAD at the start of this part: `7e392f7c` (06:21Z, my Part 8 records). HEAD at the end: `65f801af` (07:11Z) and the bot's probe and state commits through `c50565e3` (07:38Z), then this part's records commit. The spec is the relay's `docs/CC-CMD-2026-10-25-nba-boxscore-path-cdn-403.md`, entry "LIVE PROBE RESULT 2026-12-09" (tasks R1 to R3); its results are the entry "RESULTS 2026-12-09" that follows it there.
+
+### Result
+
+1. **The retire landed as `a8ad9a8b`** (2026-12-09T06:56:06Z). It removes `buildNBAOncourtContext` and its caller in the compound prompt, RAI Tier 0 and its blend into the season plus-minus, the keys `oncourt`, `homeOncourt`, `awayOncourt`, `homeStintPM`, `awayStintPM`, `homeStintNet`, `awayStintNet`, `stintLabel` and the `.rai-stint` rule, and the labels `pm30-nba-rai-tier0` and `pm30-nba-rai-stint-blend`. It keeps one thing the CC-CMD's text did not say: Tier 0's first statement, `await fetchNBALiveBoxscore(eidR)`, as a warm-up read in `fetchRosterAdvantage`, because it is the only per-card periodic read that fills the live-box and leaders caches the compound brief's [LEADERS] and [FOUL TROUBLE] lines read (the commit message's reason; A762 S4 pins the statement and R14 executes it in a vm with stubs).
+2. **The served page names 0 of the eight identifiers, read by two independent runners.** field-laboratory run 48251398891 (`served-page-names`): HTTP 200, 2146595 bytes, SW_VERSION `2026-12-09c`, total 0 against 43 on the control (the client's `index.html` at `7e392f7c`). The relay's staged verifier, run 48257185486 (relay `a79fe43`): the same 2146595 bytes, counts all 0, and check 19 reads `PASS — retired`.
+3. **Proof of the instruments (Rule 90).** field-laboratory `6fa2441f`: 26 of 26 rows as declared (1 control, 17 name rows, 3 warm-up rows, 5 key, CSS and code rows), anchors once and applied 25 of 25. This repo's A762 harness, amended and re-run in `a8ad9a8b` (`outbox/nba-espn-box-mutation-result-retire-oncourt-2026-12-09.{txt,json}`): 61 of 61 smoke rows and 30 of 30 unit rows as declared. The older instruments are listed one by one in field-laboratory `outbox/retire-oncourt-stint-older-instruments-2026-12-09.md`. The four page files of `a8ad9a8b` hash to the sums that note records (sha256[0:16]: `index.html` d452bb0680d60b44, `smoke.js` df255e5963209c8c, `src/legacy/field.js` 8dcc7e3319cdde64, `sw.js` bea2be4d7818ebf5; read 08:05Z).
+4. **The deploy:** Deploy gate run 48248647815 `success`; its Confirm step read "live site confirmed serving 2026-12-09c (attempt 1)" at 07:05:15Z.
+
+### HEAD progression and smoke (UTC)
+
+Client: `7e392f7c` (06:21Z) to `a8ad9a8b` (06:56:06Z, task R1) to the bot's Code Map refresh `b800723c` (07:03Z) to `65f801af` (07:11Z, the citation fix below) to the bot's probe and state commits through `c50565e3`. Smoke: 1329 passed at the start (Part 8) and 1329 passed, 0 failed at the retire; the amended smoke on the unretired page read 1326 passed, 2 failed, which is the red the retire turns green. SW_VERSION `2026-12-09b` to `2026-12-09c` (in `src/legacy/field.js` and `sw.js`). field-laboratory: `6fa2441f` (06:54Z), `260dc97d` (07:00Z), `fcd8a4bb` (07:20Z), `9503ce4c` (07:24Z), `fd7f5fd9` (07:34Z), `0b6e9c59` (07:51Z). Relay: `a79fe43` (08:02Z) and the bot's manifest commit `1c32373`.
+
+### What each commit does
+
+- `a8ad9a8b`: the retire above; `smoke.js` (A502 keeps the pins of what is left of PM-30, A762's R1 and R2 lose the retired keys, R14 added, S4 pins the warm-up, S5 is the absence pin: 16 names, comments included, and "oncourt" in any case, 0; A764's N3 retires with the builder), the A762 harness amended, SW bump.
+- `65f801af`: one quoted anchor beside a moved-lines citation in `docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md`, the 27th bare citation. No page file.
+- field-laboratory: `6fa2441f` the retire's harness and the older instruments amended and re-run; `260dc97d` the client-path probe's two sentences ("STAGED" became "retired 2026-12-09"); `fcd8a4bb` and `9503ce4c` the served-page workflow and its run; `fd7f5fd9` the lab's own red, below.
+- relay `a79fe43`: check 19's terminal state (the relay CC-CMD's task R2).
+
+### Verified, and what stays STAGED (Rule 74)
+
+Verified end to end: the served page's eight counts (two runners, one served page), the deploy and its Confirm step, smoke on the retired tree (1329 passed, 0 failed) and the harnesses, check 19 reading `PASS — retired` from a dispatched runner. STAGED, nothing new. The Lineup Edge build (its Tasks 5 to 7) stays STAGED behind three gates; its gate 2 (this retire) is met and recorded in section 12 of `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md`.
+
+### Corrections to my own earlier statements (Rule 100)
+
+1. **R1's text called Tier 0 the on-court path only.** Tier 0 also held the warm-up read of `fetchNBALiveBoxscore`; deleting it whole would have emptied the caches the compound brief reads. The commit kept that statement and its message says so; the relay CC-CMD's results entry records the correction.
+2. **My records commit turned the client's Smoke Test + Live Verify red, and the retire's push sits inside the red.** `7e392f7c` made the 27th bare citation against a budget of 26; its own run, 48243153262, failed at "Document citations are anchored, not just numbered" at 06:23:25Z. Run 48248647826 on `a8ad9a8b` failed on the same step, and the steps and jobs after it (the credential checks, the Rule 99 ratchet, the push-retry check, live smoke, Layer 1, Layer 3 and the state update) did not run. `65f801af` anchored the citation; run 48250035034 concluded `success` at 07:22:19Z with every job, Layer 3 included, on the same page files (`git diff --stat a8ad9a8b 65f801af -- index.html src sw.js smoke.js field_utils.js` prints nothing). The red lasted from 06:23Z to 07:22Z. **Why it could happen:** neither `scripts/pre-commit` nor `scripts/pre-push` runs `scripts/check-doc-citations.mjs`; it runs only in CI. The finding is appended to `docs/CC-CMD-2026-12-07-ratchet-before-push.md`, the CC-CMD for checks that run only after the push, not filed again.
+3. **The laboratory's `verify` was red from `76f4fd01` to `fd7f5fd9`,** my chart-stroke workflow having added one command the no-launch pin did not count (75 against 76). That is the laboratory's record (`outbox/lab-verify-no-launch-pin-2026-12-09.md` and `outbox/lab-verify-no-launch-pin-run-2026-12-09.md` there), named here because it ran across the same stretch.
+
+### Not verified and not determined (each with the command that would answer)
+
+1. **A browser or a service worker holding the older page.** The verdict's own coverage line says so. The command: a Playwright context loaded on the live URL with a service worker registered at SW_VERSION `2026-12-09b`, then a reload, reading `SW_VERSION` after `activate`.
+2. **The retired page in a live compound prompt.** R14 runs in a vm with stubs. The NBA client-path probe's rehearsal has not been re-judged on the retired page; its NOT JUDGED cause (NBA game blocks absent from some compound prompts) is open.
+3. **How a card looks.** Nothing visible should change: the Lineup Edge CC-CMD's section 5 records the on-court list and the stint keys as STAGED and inert, so the retire removes inert code. No screenshot was taken.
+
+### Integration state (Rule 65)
+
+1. Relay contract: none changed by the retire. The relay's check 19 now reads this repo's served page (`https://jubilant-bassoon.jeffunglesbee.workers.dev/`), a new coupling: if the page cannot be read, the verdict stays at the thresholds' `FAIL` with the reason appended, never `PASS`. 2. Client consumer: `fetchRosterAdvantage` keeps the warm-up read of `fetchNBALiveBoxscore`; the compound brief and Night Owl read the caches it fills. 3. Status: VERIFIED for the served page, the deploy and the harnesses; not measured in a browser. 4. Known mismatches: none.
+
+### Residuals and owner decisions
+
+- **Optional, the owner's:** whether to overrule section 6's "one miss" in the relay CC-CMD. It was applied as written and the retire is served. Overruling would mean restoring the retired code from `7e392f7c`; the relay's check 19 would then read `FAIL` naming the identifiers on the served page until a threshold or `NBA_LIVE_LOGS_FROM` changes.
+- Unbuilt and unblocked: the Rule 99 ratchet's `git ls-files` walk (`docs/CC-CMD-2026-12-07-ratchet-before-push.md`, Task 5) and running the citation check before the push (the finding in that CC-CMD). Unchanged and waiting on the owner: the source for Lineup Edge's quality figure and ADR-006 OPEN 1; V2 broadcast chips Q1; the two questions of `docs/CC-CMD-2026-12-07-featured-card-drama-line.md`; the 52 status glyphs.
