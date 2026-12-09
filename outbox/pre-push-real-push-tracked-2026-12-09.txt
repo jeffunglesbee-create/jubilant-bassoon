@@ -1,0 +1,180 @@
+# The first push through the real hook with --tracked: `git push origin main` from /home/user/jubilant-bassoon at 11:37:20Z on 2026-12-09, client commit 43c03d89 (committed as f0d9c141 and rebased over two bot commits first; the blobs are the same), relay checkout /home/user/field-relay-nba at 6849311. The output follows exactly as it was; the exit status and the timing are its last lines.
+pre-push: Rule 99 ratchet, client /home/user/jubilant-bassoon, relay /home/user/jubilant-bassoon/../field-relay-nba at 6849311
+classifier self-test: 16/16 fixtures, 3 kinds
+ratchet self-test: 12/12 cases
+tracked self-test: 27/27 cases
+
+scanned 1025 files across 2 root(s): ., ../field-relay-nba
+(check-absence-collapse.mjs excluded from its own scan — it quotes the patterns it matches)
+  --tracked: read 313 tracked files of 5812 under . (not read: 5498 with another extension, 0 inside a skipped directory, 1 the scanner itself, 0 unreadable)
+  --tracked: read 712 tracked files of 6710 under ../field-relay-nba (not read: 5998 with another extension, 0 inside a skipped directory, 0 the scanner itself, 0 unreadable)
+
+  flagged                 423
+      || []            212
+      catch-collapse   114
+      || ''            65
+      ?? []            24
+      || 0             5
+      ?? ''            2
+      ?? 0             1
+  suppressed-with-reason  21
+
+  jubilant-bassoon: flagged 98, suppressed 3
+      flagged    catch-collapse   70
+      flagged    || []            13
+      flagged    || ''            9
+      flagged    || 0             3
+      flagged    ?? []            3
+      suppressed || []            2
+      suppressed catch-collapse   1
+
+  field-relay-nba: flagged 325, suppressed 18
+      flagged    || []            199
+      flagged    || ''            56
+      flagged    catch-collapse   44
+      flagged    ?? []            21
+      flagged    || 0             2
+      flagged    ?? ''            2
+      flagged    ?? 0             1
+      suppressed catch-collapse   15
+      suppressed || 0             2
+      suppressed ?? 0             1
+  clean (lines)           278552
+
+Three counts, not a verdict. "flagged 0" alone cannot distinguish
+"nothing to find" from "the matcher matched nothing" — run --require
+against a known instance to rule the second out (Rule 99).
+
+── first 10 of 423 flagged ──
+  ./ambient_skeleton_probe.js:85  [catch-collapse]
+      await page.screenshot({ path: screenshotPath, fullPage: false }).catch(() => {});
+  ./badge_token_sweep_probe.js:62  [catch-collapse]
+      await page.waitForSelector('.game-card', { timeout: 25000 }).catch(() => {});
+  ./badge_visual_probe.js:40  [catch-collapse]
+      await page.waitForSelector('.mlb-park-badge', { timeout: 25000 }).catch(() => {});
+  ./bracketdo_visibilitychange_probe.js:109  [catch-collapse]
+      ).catch(() => {});
+  ./comeback_liveness_probe.js:65  [catch-collapse]
+      await page.waitForSelector('.game-card', { timeout: 45000 }).catch(() => {});
+  ./comeback_liveness_probe.js:116  [catch-collapse]
+      if (tgBox) await tgBox.screenshot({ path: `outbox/comeback-liveness-${PHASE}-block-${TS}.png` }).catch(() => {});
+  ./layer2_review.js:22  [|| '']
+      const COMMIT_MSG      = (process.env.COMMIT_MESSAGE || '').slice(0, 200) || '(no commit message)';
+  ./layout_probe.js:20  [catch-collapse]
+      await page.goto(FIELD_URL, { waitUntil:'networkidle', timeout:20000 }).catch(()=>{});
+  ./nfl_bdb_scout_probe.js:48  [catch-collapse]
+      await page.waitForSelector('.game-card', { timeout: 45000 }).catch(() => {});
+  ./nfl_epa_probe.js:50  [catch-collapse]
+      }, { timeout: 75000 }).catch(() => {});
+
+── suppressions (21) ──
+  ./outbox/layer-suites-probe-mutation-2026-12-03.mjs:66  the text of a mutant that the harness writes into a COPY of the probe to prove check 11 notices the collapse coming back; nothing here reads external data
+  ./outbox/layer1-css-mutation-selftest-2026-12-03.mjs:48  the text of a mutant that the harness writes into a COPY of the harness to prove check 4 notices the collapse coming back; nothing here reads external data
+  ./scripts/mutate-forward-window-relay.mjs:105  the text of a mutant that the harness writes into a COPY of the relay reader to prove the check notices serial requests; the .catch only keeps that queue alive and nothing here reads a value from outside
+  field-relay-nba/src/ambient-do.js:266  an unparseable body and an empty one both reach the same required-field validation below, and both answer 400 — no value is decoded into a narrow type
+  field-relay-nba/src/ambient-do.js:278  an unparseable body and an empty one both reach the same required-field validation below, and both answer 400 — no value is decoded into a narrow type
+  field-relay-nba/src/bracket-do.js:423  fire-and-forget archive write. CLAUDE.md Rule 5 REQUIRES this — an archive failure must never break the primary function, here the WebSocket fan-out below
+  field-relay-nba/src/browser-do.js:34  an unparseable body and an empty one both reach the same required-field validation below, and both answer 400 — no value is decoded into a narrow type
+  field-relay-nba/src/browser-do.js:128  a network-idle timeout is the expected case on a live page, not a value being decoded — the screenshot proceeds either way
+  field-relay-nba/src/index.js:6457  an absent field and a real 0 take the same branch at the `count <= lastDraftedCount` gate; the unsafe direction is skipping a draft, which neither produces
+  field-relay-nba/src/index.js:13188  an unparseable body and an empty one both reach the same required-field validation below, and both answer 400 — no value is decoded into a narrow type
+
+require OK: src/legacy/field.js flagged as catch-collapse (./src/legacy/field.js:5762)
+
+require OK: field-relay-nba/src/index.js flagged as || [] (field-relay-nba/src/index.js:2907)
+
+ratchet OK: no op in jubilant-bassoon, field-relay-nba rose above docs/absence-collapse-baseline.json + ../field-relay-nba/docs/absence-collapse-baseline.json, flagged or suppressed
+pre-push: document citations, the CI step's own two commands (the walk of the whole tree took 34 s on 2026-12-09)
+PASS  a citation with a matching quoted fragment is anchored
+PASS  a citation with nothing quoted beside it is bare
+PASS  a WRONG line number with a right anchor still resolves
+PASS  a quoted fragment that is NOT in the file does not count as an anchor
+PASS  a citation to a file this repo does not have is its own state
+PASS  an anchor appearing twice yields no repair line
+PASS  ...and appearing exactly once still does
+PASS  quoting the path is not an anchor
+PASS  a ROOT-FILE citation with a matching fragment is anchored
+PASS  a ROOT-FILE citation with nothing quoted beside it is bare
+PASS  the root file name is not an anchor for itself
+PASS  a root-looking name NOT on the allow-list is not a citation
+PASS  a rooted path still parses, with the line number in its new group
+
+1065 document(s) scanned
+  anchored   4138  (a quoted fragment beside the citation is present in the file)
+  bare       26  (a line number and nothing to verify it against)
+  no file    401  (cross-repo or deleted — reported, never fatal)
+  path only  2773
+  COVERAGE   roots src|scripts|workers|.github/ with .{js|mjs|py|yml|yaml|json|jsonc|fs|toml|html}, plus 7 root files: index.html, sw.js, smoke.js, field_smoke.js, field_unit.js, field_utils.js, wrangler.jsonc
+             anything else cited is invisible here, not clean.
+
+ANCHORED BUT THE NUMBER MOVED — advisory, and the anchor is a GUESS:
+  The anchor is the first quoted fragment within 400 chars that the file
+  contains — proximity, not meaning. It can belong to a NEIGHBOURING
+  sentence, and then the line it suggests is not this citation's line.
+  Measured 2026-09-14: HANDOFF cites an `INSERT OR IGNORE` site and this
+  list paired it with `CREATE TRIGGER` from the sentence before, offering
+  a repair that would have pointed the citation at a trigger definition.
+  READ THE CITING SENTENCE BEFORE APPLYING ANY LINE BELOW.
+
+  CONTRACTS.md: src/legacy/field.js:31075 → now :42771   (/archive/query?sport=)
+  CONTRACTS.md: src/legacy/field.js:9461 → now :32217   (epl_match)
+  CONTRACTS.md: index.html:7716 → now :9343   (buildRoundBadge(game))
+  docs/CC-CMD-2026-07-04-circadian-client-phase-v2.md: index.html:16876 → now :7942   (mapV2ToESPN())
+  docs/CC-CMD-2026-07-04-circadian-client-phase-v2.md: index.html:9126 → now :7376   (getStatus(iso, opts))
+  docs/CC-CMD-2026-07-04-circadian-client-phase-v2.md: index.html:20960 → now :1898   (data-circadian="PRIME")
+  docs/CC-CMD-2026-07-04-newspaper-6th-bypass-fix.md: index.html:10793 → now :13691   (applyMainHTML(_renderAllHTML))
+  docs/CC-CMD-2026-07-07-worth-watching-clickthrough.md: index.html:13301 → now :454   (.ww-row)
+  docs/CC-CMD-2026-07-10-mlb-whos-up-next.md: index.html:27791 → now :24878   (fetchMLBLiveGame(gamePk))
+  docs/CC-CMD-2026-07-16-amnesty-card-face.md: index.html:7089 → now :1877   (.game-card.espn-final .card-accent{background:#3)
+  docs/CC-CMD-2026-08-12-mlb-pitcher-payload-audit.md: src/legacy/field.js:16380 → now :41987   (CC-CMD-2026-08-12-comeback-probability-liveness-)
+  docs/CC-CMD-2026-08-12-scouting-coverage-gaps.md: src/legacy/field.js:31036 → now :3017   (teamNick())
+  docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md: src/utils/chart.js:120 → now :1   (chart.js)
+  docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md: index.html:34011 → now :76   (--c-nba:#f97316)
+  docs/CC-CMD-2026-12-08-chart-stroke-var-unresolved.md: src/legacy/field.js:28939 → now :28937   (fieldChart(_wpEl,)
+  docs/outbox/cc-circadian-client-phase-v2-2026-07-04.md: index.html:19788 → now :7924   (normalizeMLBStatus())
+  docs/outbox/cc-circadian-client-phase-v2-2026-07-04.md: index.html:19827 → now :7924   (normalizeMLBStatus())
+  docs/outbox/cc-circadian-client-phase-v2-2026-07-04.md: index.html:21995 → now :7924   ('pregame'/'live'/'final'/'postponed')
+  docs/outbox/cc-dead-fallback-clause-2026-07-12.md: index.html:8013 → now :9293   (getMLBAnalyticsContext(game))
+  docs/outbox/cc-mlb-pitch-pace-probe-2026-07-10.md: index.html:7381 → now :24878   (fetchMLBLiveGame(gamePk))
+
+PASS  every anchored citation resolves
+
+BARE — a line number with nothing quoted beside it:
+  docs/CC-CMD-2026-07-07-adr002-full-consistency-pass.md: index.html:34453
+  docs/CC-CMD-2026-07-07-adr002-full-consistency-pass.md: index.html:23715
+  docs/CC-CMD-2026-07-07-worth-watching-clickthrough.md: index.html:13301
+  docs/CC-CMD-2026-07-07-worth-watching-display.md: index.html:9793
+  docs/CC-CMD-2026-07-08-pick-cross-session-resolution.md: index.html:18489
+  docs/CC-CMD-2026-08-12-scouting-coverage-gaps.md: src/legacy/field.js:16388
+  docs/CC-CMD-2026-10-10-season-gate-stays-wired.md: src/legacy/field.js:15434
+  docs/outbox/cc-enqueue-context-gap-task5-2026-07-09.md: index.html:25464
+  outbox/adr-002-audit-v2.md: index.html:17081
+  outbox/cc-night-owl-narrative-inversion-2026-06-18.md: index.html:33201
+  outbox/cc-night-owl-narrative-inversion-2026-06-18.md: index.html:24803
+  outbox/cc-night-owl-narrative-inversion-2026-06-18.md: index.html:34610
+  outbox/cc-night-owl-narrative-inversion-2026-06-18.md: index.html:34917
+  outbox/cc-night-owl-wc-drama-2026-06-24.md: index.html:26546
+  outbox/cc-session-2026-07-30-layer4-cross-game-facts-pull.md: smoke.js:43
+  outbox/cc-session-2026-08-25-cross-repo-secrets.md: workers/field-claude-proxy/src/index.js:105
+  outbox/cc-session-2026-09-12-absence-collapse-triage.md: sw.js:47
+  outbox/cc-session-2026-09-12-absence-collapse-triage.md: sw.js:47
+  outbox/cc-sprintspeed-key-fix-2026-07-01.md: scripts/mlb-weekly-update.py:43
+  outbox/cc-wc-czechia-duplicate-row-2026-06-18.md: index.html:28983
+  outbox/cc-wc-czechia-duplicate-row-2026-06-18.md: index.html:29589
+  outbox/cc-wc-grammar-relay-side-2026-06-18.md: index.html:11926
+  outbox/cc-wc-grammar-relay-side-2026-06-18.md: index.html:16447
+  outbox/rule59-audit-2026-06-15.md: index.html:10226
+  outbox/viewport-audit.md: index.html:1143
+  outbox/viewport-audit.md: index.html:2218
+  If a quote IS present, two things stop it anchoring: a fragment
+  broken across a line (backticks must open and close on ONE line),
+  and a quote that normalises the cited line's own whitespace —
+  the fragment has to be a literal substring of the file.
+PASS  bare citations do not grow (budget 26)
+To https://github.com/jeffunglesbee-create/jubilant-bassoon
+   03926efe..43c03d89  main -> main
+
+real	0m37.876s
+user	0m33.201s
+sys	0m2.599s
+push exit=0
