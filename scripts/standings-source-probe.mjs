@@ -1,10 +1,12 @@
-// scripts/standings-source-probe.mjs: what the three NBA standings sources do for a fresh browser on a runner.
+// scripts/standings-source-probe.mjs: what the two NBA standings sources do for a fresh browser on a runner.
 //
 // Why: Desktop Chrome Viewport Audit run 47184078012 (post-deploy, 2026-12-03) failed #1 on one entry, standings:nba-parsed
-// ("all 3 fallback sources failed (ESPN, NBA CDN relay, BDL)"), in 3 of 4 loads; Desktop Safari run 47183442649 job 144528721078
-// (D1, post-deploy) was clean. fetchNBAStandingsParsed (src/legacy/field.js) swallows each source's failure and records only the
-// last line, so the audit cannot say which source failed or how. This probe records what the page's own requests to the three
-// sources did, in a fresh browser context per load (the audit's session is a fresh profile per attempt).
+// ("all 3 fallback sources failed", the chain's last line while it had a third source), in 3 of 4 loads; Desktop Safari run
+// 47183442649 job 144528721078 (D1, post-deploy) was clean. fetchNBAStandingsParsed (src/legacy/field.js) swallows each source's
+// failure and records only the last line, so the audit cannot say which source failed or how. This probe records what the page's
+// own requests to the sources did, in a fresh browser context per load (the audit's session is a fresh profile per attempt).
+// The third source, a stats provider read through the relay, was removed on 2026-12-09 on the owner's order; the chain has two
+// sources and this probe observes those two.
 //
 // Since 2026-12-03g the first source is ESPN's table through the relay's /espn-standings route, not site.api.espn.com, which answers
 // a HeadlessChrome user agent with 403 (docs/CC-CMD-2026-12-03-chrome-audit-espn-denial.md, Task 1). The id stays 'espn' (it is ESPN's
@@ -17,7 +19,7 @@
 //
 //   node scripts/standings-source-probe.mjs              the live page, the real sources (run from the repo root)
 //   node scripts/standings-source-probe.mjs --self-test  the observer against a local fixture page whose sources misbehave on purpose
-//   node outbox/standings-probe-mutation-2026-12-03.mjs  the observer broken on purpose, 45 runs: 40 mutants and 5 controls (Rule 90)
+//   node outbox/standings-probe-mutation-2026-12-09.mjs  the observer broken on purpose, 44 runs: 39 mutants and 5 controls (Rule 90)
 //
 //   PROBE_TARGET_URL  page to load (default: the audit's own URL)
 //   PROBE_LOADS       fresh browser contexts, one load each (default 6)
@@ -38,18 +40,17 @@ const WAIT_MS = Number(process.env.PROBE_WAIT_MS || 25000);
 const VIEWPORT = { width: 1366, height: 768 };   // the audit's D1
 
 // The exact requests fetchNBAStandingsParsed makes (src/legacy/field.js, read 2026-12-03): ESPN's table through the relay's
-// /espn-standings route first (through 2026-12-03f: site.api.espn.com direct), then the relay's NBA CDN passthrough (fetchNBAStandingsViaRelay, RELAY_BASE = .../nba), then BDL through the relay (BDL_RELAY_BASE = .../bdl).
+// /espn-standings route first (through 2026-12-03f: site.api.espn.com direct), then the relay's NBA CDN passthrough (fetchNBAStandingsViaRelay, RELAY_BASE = .../nba).
 let SOURCES = [
   { id: 'espn', re: /^https:\/\/field-relay-nba\.jeffunglesbee\.workers\.dev\/espn-standings\/basketball\/nba\/standings\?/ },
   { id: 'relay', re: /^https:\/\/field-relay-nba\.jeffunglesbee\.workers\.dev\/nba\/liveData\/standings\/standings_v2\.json/ },
-  { id: 'bdl', re: /^https:\/\/field-relay-nba\.jeffunglesbee\.workers\.dev\/bdl\/nba\/v1\/standings\?/ },
 ];
-const HEADERS_KEPT = ['access-control-allow-origin', 'content-type', 'x-relay-tier-gated', 'x-relay-error', 'x-field-source',
+const HEADERS_KEPT = ['access-control-allow-origin', 'content-type', 'x-relay-error', 'x-field-source',
   'cf-cache-status', 'age', 'retry-after', 'server'];
 
 const shortJson = (v) => (v == null ? null : JSON.stringify(v).slice(0, 160));
 
-// The matchers above are copies of what the app requests. A matcher that matches nothing is invisible in the result (relay or bdl
+// The matchers above are copies of what the app requests. A matcher that matches nothing is invisible in the result (relay
 // "never requested" reads the same as "ESPN answered, so the chain stopped"), so main() ties each one to the URL src/legacy/field.js
 // builds, read from the checkout, and stops before opening a browser when one does not match.
 function appUrls(src) {
@@ -59,11 +60,9 @@ function appUrls(src) {
   const body = src.slice(start, src.indexOf('\n}\n', start));
   const relayBase = need(src.match(/^const RELAY_BASE = '([^']+)';/m), 'RELAY_BASE')[1];
   const mlbRelay = need(src.match(/^const _MLB_RELAY = '([^']+)';/m), '_MLB_RELAY')[1];
-  const bdlBase = need(src.match(/^const BDL_RELAY_BASE\s*=\s*'([^']+)'/m), 'BDL_RELAY_BASE')[1];
   return {
     espn: mlbRelay + need(body.match(/`\$\{_MLB_RELAY\}(\/espn-standings\/[^`]+)`/), 'the first source (the relay /espn-standings route)')[1],
     relay: relayBase + need(src.match(/async function fetchNBAStandingsViaRelay\(\) \{\s*const r = await fetch\(`\$\{RELAY_BASE\}([^`]+)`/), 'the relay standings path')[1],
-    bdl: bdlBase + need(body.match(/fetch\(`\$\{BDL_RELAY_BASE\}([^`]+)`/), 'the BDL standings path')[1],
   };
 }
 function checkMatchers() {
@@ -96,8 +95,7 @@ function summarize(source, text) {
     ['east', 'west'].forEach((c) => { teams += (d.league?.[c]?.teams || []).length; });
     return { kind: 'relay', teams, leagueKeys: d.league ? Object.keys(d.league).slice(0, 10) : null, topKeys };
   }
-  const rows = (d.data || []).map((t) => `${t.team?.city || ''} ${t.team?.name || ''}`.trim()).filter(Boolean);
-  return { kind: 'bdl', teams: rows.length, dataLen: Array.isArray(d.data) ? d.data.length : null, meta: shortJson(d.meta), topKeys };
+  throw new Error(`summarize: no reader for source ${source}`);
 }
 
 async function observeLoad(browser, n, target, waitMs, opts = {}) {
@@ -167,7 +165,7 @@ function line(rec) {
       : `${q.outcome.toUpperCase()}${q.failure ? ` ${q.failure}` : ''} @${q.t}ms`)).join(' ; ');
   };
   const errs = (rec.fieldErrors || []).map((e) => e.fn).join(',') || '-';
-  return `load ${rec.load} | navs=${rec.navigations.length} | espn: ${by('espn')} | relay: ${by('relay')} | bdl: ${by('bdl')} | sw=${rec.swControlled} mode=${rec.swMode} | ua=${String(rec.userAgent).slice(0, 72)} | fieldErrors: ${errs}`
+  return `load ${rec.load} | navs=${rec.navigations.length} | espn: ${by('espn')} | relay: ${by('relay')} | sw=${rec.swControlled} mode=${rec.swMode} | ua=${String(rec.userAgent).slice(0, 72)} | fieldErrors: ${errs}`
     + (rec.gotoError ? ` | GOTO ERROR ${rec.gotoError}` : '') + (rec.evalError ? ` | EVAL ERROR ${rec.evalError}` : '');
 }
 
@@ -190,7 +188,7 @@ function launch() {
 }
 
 // ── self-test: a fixture page runs the same chain as the app against local sources that misbehave on purpose ───────────────────
-// Load 1: ESPN answers. Load 2: ESPN 500, relay connection reset, BDL 200 empty and tier-gated, the chain's last line recorded.
+// Load 1: ESPN answers. Load 2: ESPN 500, relay connection reset, the chain's last line recorded.
 // Load 3: a service worker (as sw.js does for ESPN) answers ESPN with its synthetic 200 offline body, relay answers.
 function fixtureServer() {
   let pageHits = 0;
@@ -202,8 +200,7 @@ async function chain() {
   const S = ${s};
   try { const r = await fetch('/espn/standings?limit=100&s=' + S); if (r.ok) { const d = await r.json(); if (Array.isArray(d.children) && d.children.length) return; } } catch (e) {}
   try { const r = await fetch('/relay/liveData/standings/standings_v2.json?s=' + S); if (!r.ok) throw new Error('relay ' + r.status); const d = await r.json(); if (d.league) return; } catch (e) {}
-  try { const r = await fetch('/bdl/nba/v1/standings?season=2025&s=' + S); if (r.ok) { const d = await r.json(); if (Array.isArray(d.data) && d.data.length) return; } } catch (e) {}
-  window._fieldErrors.push({ fn: 'standings:nba-parsed', err: 'all 3 fallback sources failed', ts: Date.now() });
+  window._fieldErrors.push({ fn: 'standings:nba-parsed', err: 'both sources failed', ts: Date.now() });
 }
 async function controlled() {
   if (${s} !== 3) return;
@@ -235,7 +232,6 @@ self.addEventListener('fetch', (e) => { if (e.request.url.includes('/espn/')) e.
       if (s === 2) { req.socket.destroy(); return; }
       return json(res, 200, { league: { east: { teams: teams15 }, west: { teams: teams15 } } });
     }
-    if (u.pathname === '/bdl/nba/v1/standings') return json(res, 200, { data: [], meta: { tier_required: 'GOAT', upstream_status: 401 } }, { 'x-relay-tier-gated': '1' });
     res.writeHead(404); res.end('no');
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
@@ -248,7 +244,6 @@ async function selfTest() {
   SOURCES = [
     { id: 'espn', re: new RegExp(`^${o}/espn/standings\\?`) },
     { id: 'relay', re: new RegExp(`^${o}/relay/liveData/standings/standings_v2\\.json`) },
-    { id: 'bdl', re: new RegExp(`^${o}/bdl/nba/v1/standings\\?`) },
   ];
   const browser = await launch();
   const recs = [];
@@ -262,12 +257,12 @@ async function selfTest() {
     ['load 1: exactly one request, to espn', recs[0].requests.length === 1 && q(recs[0], 'espn').length === 1],
     ['load 1: espn 200, 30 teams, 82 games played by the first team', q(recs[0], 'espn')[0]?.status === 200 && q(recs[0], 'espn')[0]?.body?.teams === 30 && q(recs[0], 'espn')[0]?.body?.firstGp === 82],
     ['load 1: no field error recorded', recs[0].fieldErrors?.length === 0],
-    ['load 2: espn 500, relay failed with a failure text, bdl 200', q(recs[1], 'espn')[0]?.status === 500 && q(recs[1], 'relay')[0]?.outcome === 'failed' && !!q(recs[1], 'relay')[0]?.failure && q(recs[1], 'bdl')[0]?.status === 200],
-    ['load 2: bdl body empty and tier-gated (header and meta both read)', q(recs[1], 'bdl')[0]?.body?.teams === 0 && /tier_required/.test(q(recs[1], 'bdl')[0]?.body?.meta || '') && q(recs[1], 'bdl')[0]?.headers?.['x-relay-tier-gated'] === '1'],
+    ['load 2: espn 500, relay failed with a failure text', q(recs[1], 'espn')[0]?.status === 500 && q(recs[1], 'relay')[0]?.outcome === 'failed' && !!q(recs[1], 'relay')[0]?.failure],
+    ['load 1: the espn answer\'s response headers were recorded (access-control-allow-origin and content-type, which the fixture sends)', q(recs[0], 'espn')[0]?.headers?.['access-control-allow-origin'] === '*' && /application\/json/.test(q(recs[0], 'espn')[0]?.headers?.['content-type'] || '')],
     ['load 2: the chain\'s last line was read back from the page', recs[1].fieldErrors?.length === 1 && recs[1].fieldErrors[0].fn === 'standings:nba-parsed'],
     ['load 3: espn 200 with the offline body reads as 0 teams and its keys, relay 200 with 30 teams', q(recs[2], 'espn')[0]?.status === 200 && q(recs[2], 'espn')[0]?.body?.teams === 0 && q(recs[2], 'espn')[0]?.body?.topKeys?.join() === 'error,cached' && q(recs[2], 'relay')[0]?.body?.teams === 30],
     ['load 3: the espn answer is reported as from the service worker and the page as controlled; loads 1 and 2 as neither', q(recs[2], 'espn')[0]?.fromServiceWorker === true && recs[2].swControlled === true && q(recs[0], 'espn')[0]?.fromServiceWorker === false && q(recs[1], 'espn')[0]?.fromServiceWorker === false && recs[0].swControlled === false && recs[1].swControlled === false],
-    ['load 3: bdl never requested, no field error', q(recs[2], 'bdl').length === 0 && recs[2].fieldErrors?.length === 0],
+    ['load 3: no field error recorded', recs[2].fieldErrors?.length === 0],
     ['every load recorded its main-frame navigation', recs.every((r) => r.navigations.length === 1)],
     ['load 4 (worker blocked): the espn answer came from the network, not a worker, and the page was not controlled', q(recs[3], 'espn')[0]?.status === 200 && q(recs[3], 'espn')[0]?.fromServiceWorker === false && recs[3].swControlled === false && q(recs[3], 'espn')[0]?.body?.topKeys?.join() === 'error,cached'],
     ['the block invariant: clean for load 4, one violation for load 3 (a worker answered it)', checkInvariants([recs[3]], { sw: 'block' }).length === 0 && checkInvariants([recs[2]], { sw: 'block' }).length === 1],
@@ -302,7 +297,7 @@ async function main() {
   console.log('PROBE-JSON-END');
   const seen = (id) => recs.filter((r) => r.requests.some((q) => q.source === id)).length;
   const chainErr = recs.filter((r) => (r.fieldErrors || []).some((e) => e.fn === 'standings:nba-parsed')).length;
-  console.log(`coverage: ${recs.length} of ${LOADS} loads run; requests seen per source: espn in ${seen('espn')}, relay in ${seen('relay')}, bdl in ${seen('bdl')}; `
+  console.log(`coverage: ${recs.length} of ${LOADS} loads run; requests seen per source: espn in ${seen('espn')}, relay in ${seen('relay')}; `
     + `standings:nba-parsed recorded in ${chainErr} of ${recs.length} loads; first source (espn) seen in ${seen('espn')} of ${recs.length}`);
   process.exitCode = seen('espn') === 0 ? 1 : 0;
 }

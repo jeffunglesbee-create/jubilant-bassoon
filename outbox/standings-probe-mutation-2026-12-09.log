@@ -1,0 +1,136 @@
+mutation proof for scripts/standings-source-probe.mjs
+M0  AS-DECLARED [selftest] control: the probe as committed
+      declared: []
+      observed: []
+M1  AS-DECLARED [selftest] the status is always 200
+      declared: [C4]
+      observed: [C4]
+M2  AS-DECLARED [selftest] the failure text is dropped
+      declared: [C4]
+      observed: [C4]
+M3  AS-DECLARED [selftest] a failed request is recorded as a response
+      declared: [C4]
+      observed: [C4]
+M4  AS-DECLARED [selftest] the espn team count is always 0
+      declared: [C2]
+      observed: [C2]
+M5  AS-DECLARED [selftest] the espn games played is dropped
+      declared: [C2]
+      observed: [C2]
+M6  AS-DECLARED [selftest] the relay team count is always 0
+      declared: [C7]
+      observed: [C7]
+M8  AS-DECLARED [selftest] no response header is recorded
+      declared: [C5]
+      observed: [C5]
+M9  AS-DECLARED [selftest] the page's _fieldErrors always reads back empty
+      declared: [C6]
+      observed: [C6]
+M10 AS-DECLARED [selftest] main-frame navigations are not recorded
+      declared: [C10]
+      observed: [C10]
+M11 AS-DECLARED [selftest] a service-worker answer is reported as a network answer
+      declared: [C12, C8]
+      observed: [C12, C8]
+M12 AS-DECLARED [selftest] the page is always reported as not controlled by a service worker
+      declared: [C8]
+      observed: [C8]
+M13 AS-DECLARED [selftest] the espn matcher matches nothing (the first source of the chain is never seen)
+      declared: [C1, C11, C12, C2, C4, C5, C7, C8]
+      observed: [C1, C11, C12, C2, C4, C5, C7, C8]
+M14 AS-DECLARED [selftest] the relay matcher matches nothing (a non-first source is invisible)
+      declared: [C4, C7]
+      observed: [C4, C7]
+M16 AS-DECLARED [selftest] the serviceWorkers option is ignored (a blocked pass would run with workers allowed)
+      declared: [C11, C12]
+      observed: [C11, C12]
+M17 AS-DECLARED [selftest] the block invariant never reports a violation
+      declared: [C12]
+      observed: [C12]
+M18 AS-DECLARED [selftest] the UA invariant never reports a violation
+      declared: [C13]
+      observed: [C13]
+M19 AS-DECLARED [selftest] the page user agent is not read back
+      declared: [C13]
+      observed: [C13]
+M20 AS-DECLARED [selftest] the fixture's scenario override is removed (load 4 is no longer load 3's page)
+      declared: [C11]
+      observed: [C11]
+M21 AS-DECLARED [selftest] the fixture's own worker setup fails (register() points at a path the fixture answers 404): the page must record it
+      declared: [C12, C8, C9]
+      observed: [C12, C8, C9]
+M22 AS-DECLARED [selftest] the same failure with the record replaced by a swallow (a handler that returns nothing, as the line did before): invisible, so C9 stays green
+      declared: [C12, C8]
+      observed: [C12, C8]
+M23 AS-DECLARED [selftest] content-type is dropped from the kept header list (its recording cannot be seen)
+      declared: [C5]
+      observed: [C5]
+M24 AS-DECLARED [selftest] access-control-allow-origin is dropped from the kept header list
+      declared: [C5]
+      observed: [C5]
+N0  AS-DECLARED [nodata] control: main() on a page that never asks for standings
+      declared: []
+      observed: []
+N1  AS-DECLARED [nodata] the "saw nothing" guard is removed (exit 0 whatever was seen)
+      declared: [K1]
+      observed: [K1]
+N2  AS-DECLARED [nodata] the espn production matcher is wrong (the host)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N3  AS-DECLARED [nodata] the relay production matcher is wrong (the file name)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N5  AS-DECLARED [nodata-ua] control: main() with PROBE_UA set
+      declared: []
+      observed: []
+N6  AS-DECLARED [nodata-ua] main() does not pass PROBE_UA to the browser (the invariant must stop the run)
+      declared: [K1, K2, K4]
+      observed: [K1, K2, K4]
+N7  AS-DECLARED [nodata-ua] main() does not pass PROBE_UA AND the abort is removed (the run would print a false "applied")
+      declared: [K4]
+      observed: [K4]
+N8  AS-DECLARED [nodata-block] control: main() with PROBE_SW=block
+      declared: []
+      observed: []
+N9  AS-DECLARED [nodata-block] main() does not pass PROBE_SW on to the observer
+      declared: [K5]
+      observed: [K5]
+N10 AS-DECLARED [nodata-ua-empty] control: main() with PROBE_UA set to the empty string (refused)
+      declared: []
+      observed: []
+N11 AS-DECLARED [nodata-ua-empty] the empty-PROBE_UA refusal is removed (the run goes on and prints "applied in every load" with nothing applied)
+      declared: [K7]
+      observed: [K7]
+N12 AS-DECLARED [nodata] the invariants line's user-agent conditional is inverted (no PROBE_UA, yet it says "applied in every load")
+      declared: [K6]
+      observed: [K6]
+N13 AS-DECLARED [nodata-ua] the same inversion with PROBE_UA set (it says "browser default, not asserted" over an applied user agent)
+      declared: [K4]
+      observed: [K4]
+N14 AS-DECLARED [nodata] the browser line's text for no PROBE_UA is changed
+      declared: [K6]
+      observed: [K6]
+N21 AS-DECLARED [nodata] the probe's espn matcher is restored to the old direct site.api.espn.com one (the app asks the relay route)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N15 AS-DECLARED [nodata] the probe drops the host prefix from the first source's URL (the URL it derives has no host)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N16 AS-DECLARED [nodata] the probe cannot find the _MLB_RELAY constant in field.js
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N17 AS-DECLARED [nodata] the probe cannot find the first source's route template in field.js
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N18 AS-DECLARED [nodata] the APP goes back to a direct site.api.espn.com literal for its first source (the probe must stop before a browser opens)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N19 AS-DECLARED [nodata] the APP names another host in _MLB_RELAY (the first source is no longer on the relay the matcher expects)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+N20 AS-DECLARED [nodata] the APP asks the relay route for another league (basketball/wnba)
+      declared: [K1, K2, K3, K6]
+      observed: [K1, K2, K3, K6]
+
+coverage: 44 of 44 runs (39 mutants, 5 controls); anchors unique and applied: 41 of 41 (the 5 controls have none); 44 of 44 behaved exactly as declared
+harness exit=0

@@ -1,12 +1,12 @@
 # .github/workflows/standings-source-probe.yml
-# What the three NBA standings sources (ESPN's table through the relay's /espn-standings route, the relay's NBA CDN passthrough, BDL
-# through the relay) do for a fresh browser on a runner, observed on the live page's own requests (scripts/standings-source-probe.mjs).
+# What the two NBA standings sources (ESPN's table through the relay's /espn-standings route, the relay's NBA CDN passthrough)
+# do for a fresh browser on a runner, observed on the live page's own requests (scripts/standings-source-probe.mjs).
 #
 # Why: the Desktop Chrome Viewport Audit's #1 fails on one entry, standings:nba-parsed ("all 3 fallback sources failed"), that
 # fetchNBAStandingsParsed raises after swallowing each source's failure, so the audit cannot say which source failed or how.
 #
 # Read-only: no commit, no secret. The observer self-tests first, against a local fixture whose sources misbehave on purpose, so a
-# probe result is only read from a job whose observer has just shown it can see a 500, a reset connection, a tier-gated empty body
+# probe result is only read from a job whose observer has just shown it can see a 500, a reset connection
 # and a service-worker answer, and can block the worker. Trigger: workflow_dispatch, or a push to outbox/.trigger-standings-source-probe.
 #
 # Four passes over the same live page, one cell each of {service worker allowed, blocked} x {the browser's own user agent, a plain
@@ -83,7 +83,6 @@ jobs:
           peek "source 1 as the app asks since 2026-12-03g, with a headless Chrome user agent (the relay fetches ESPN with its own headers; this tests that the client's user agent does not reach ESPN)" "$R/espn-standings/basketball/nba/standings?limit=100&seasontype=2" "$HUA"; espn_shape
           peek "source 2 as the app asks (the relay's NBA CDN passthrough)" "https://field-relay-nba.jeffunglesbee.workers.dev/nba/liveData/standings/standings_v2.json"
           peek "source 2's upstream, from this runner (cdn.nba.com directly)" "https://cdn.nba.com/static/json/liveData/standings/standings_v2.json"
-          peek "source 3 as the app asks (BDL through the relay)" "https://field-relay-nba.jeffunglesbee.workers.dev/bdl/nba/v1/standings?season=2025"
 
       - name: Observer self-test (fixture sources misbehave on purpose)
         env:
