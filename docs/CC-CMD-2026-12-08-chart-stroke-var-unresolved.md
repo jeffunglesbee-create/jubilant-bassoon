@@ -75,4 +75,15 @@ On the canvas API alone: after `ctx.strokeStyle = '#123456'`, assigning `var(--k
 
 ## Results
 
-(none yet)
+No task is built yet. One correction to the measurement note in section 1, recorded 2026-12-09:
+
+- **The scratch script is committed after all, and on two engines.** Section 1 says "Measured by a scratch script (not committed; Task 0 commits its replacement)". It was committed six minutes after this CC-CMD was filed (`45aaed6`, 2026-12-08T23:52:31Z), in field-laboratory: `outbox/chart-stroke-scratch-probe-2026-12-08.cjs` with its outputs, `chart-stroke-scratch-probe-2026-12-08.txt` (HeadlessChrome/153.0.0.0) and `chart-stroke-scratch-probe-2026-12-08-second-engine.txt` (HeadlessChrome/157.0.8103.78, the engine section 1 names), both uPlot 1.6.32, commit `52ce1adc` (2026-12-08T23:58:41Z). Both engines print the same four rows: `var(--c-nba,#f97316)` as written at `field.js:7347` and `var(--c-live)` as written at `field.js:28941` each 606 opaque pixels, 606 of them (0,0,0); the literal `#f97316` control and the token-read-first control each 570 pixels of (249,115,22) and 36 of (249,114,21). Last line of both: `RESULT  both var() strokes draw in the canvas default, (0,0,0); the two controls draw (249,115,22)`. This does not replace Task 0, which commits a probe that bundles the real `src/utils/chart.js` and reads the served page; it moves "not committed" to "committed, as a scratch measurement".
+
+## Decision 2026-12-09 (Rule 42, at the owner's order for all five pending decisions): Task 3 is closed with "none"
+
+Pure append. Nothing above is rewritten. The owner asked on 2026-12-09 for Rule 42 on the five pending decisions; this is the fifth. **The win-probability line has no colour of its own: it draws in the module's default ink, `theme.ink`, until a token with that meaning exists.** That is the recommendation Task 3 already carried, now decided. What follows from it:
+
+- **Task 1 no longer waits on anything.** Its (c), deleting the `colors` option at `src/legacy/field.js:28939`, is the decision's whole code effect there. Its (a) and (b), the resolution of `var(` strings inside `fieldChart` and the smoke block over the real text of `chart.js`, are unchanged: the EPA chart's `var(--c-nba,#f97316)` still needs them, and the fix there must not depend on the other call site being deleted.
+- **Still honoured:** the 2026-08-09 audit's ruling on `--c-live` (not repointed at `--live` or any token, not defined, its CSS use at `index.html:1619` untouched). No sport or status colour is given to the line; Rule 37 reserves those meanings.
+- **Task 2 follows Task 1** as written: after `node scripts/check-js-var-tokens.mjs` exits 0.
+- **Build order, with the artifact each step ends in (Rule 89).** Task 0 first (a laboratory probe and a dispatch-only workflow, red first: its before-result is committed and must read FAIL on both call sites), then Task 1, then Task 2. Not started as of this entry.
