@@ -34,6 +34,8 @@ A 34,000+ line single-file PWA (index.html) for global sports intelligence. Depl
 
 **LAB-FIRST-A.** Do not build here what could be built in field-laboratory. This repo holds the served page and the captures that feed the laboratory. New computation, new proofs and new metrics go to field-laboratory. Direct owner order, 2026-10-18. It outranks the routing default (client-scoped work here, relay-scoped work in field-relay-nba) wherever a choice exists; where work can live in only one repo, that default still decides it. Not retroactive: existing client code stays where it is (field-laboratory `docs/CC-CMD-2026-10-18-lab-first.md`).
 
+**NO-BDL-A.** Do not use BallDontLie (BDL) for any process, item or feature, and do not propose it. Direct owner order, 2026-12-09, standing, all repositories. The owner's words: "Bdl api key has been invalid for around six months" and, in the same turn, "don't use BDL for any process, item or feature". The key is reported dead, so there is nothing to rotate; the work is to stop using the provider and remove the literal. Removed from this repo in `b1332c63` (SW `2026-12-09e`). The footprint, the order of work across the three repos, the guard that fails when BDL use returns, and the done condition are section 13 of `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md`; its status is recorded there. Historical records in `docs/` and `outbox/` stay as recorded.
+
 1. **DO NOT INVENT** — never fabricate data, stats, scores, or content
 2. **DO NOT ASSUME** — verify before acting; read the code, don't guess
 3. **Smoke must pass before push** — `node smoke.js index.html` must show 0 failed
