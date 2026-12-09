@@ -1355,14 +1355,6 @@ body.wf-mode .np-inner{max-width:100%}
 .epa-chip{font-weight:600;font-size:.7rem;letter-spacing:.01em}
 .epa-sit{color:var(--smoke);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .epa-drive-tot{color:var(--muted);font-size:.6rem;white-space:nowrap}
-/* ── Working Class: Injury Intel ───────────────────────────── */
-.injury-intel{font-size:.62rem;color:var(--muted);margin-top:.15rem;display:flex;align-items:baseline;gap:.3rem;overflow:hidden;}
-.ii-badge{font-weight:700;font-size:.62rem;padding:.08rem .25rem;border-radius:3px;flex-shrink:0;}
-.ii-out{background:rgba(248,113,113,.15);color:#f87171;border:1px solid rgba(248,113,113,.3);}
-.ii-doubtful{background:rgba(245,158,11,.12);color:#f59e0b;border:1px solid rgba(245,158,11,.3);}
-.ii-gtd{background:rgba(245,158,11,.08);color:#d97706;border:1px solid rgba(245,158,11,.2);}
-.ii-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-@media(min-width:820px){.ii-text{white-space:normal;}}
 @media(orientation:landscape) and (max-height:430px){.card-drama-line{font-size:.63rem;}}
 @media(min-width:820px) and (orientation:landscape){.card-drama-line{font-size:.64rem;white-space:normal;max-height:2.8em;}}
 /* Working Class: tablet+ text wrapping */
@@ -3271,14 +3263,7 @@ body.stats-mode .main{margin-right:0 !important}
 .bs-scout-val{color:var(--white);flex:1}
 .bs-scout-val em{font-style:normal;color:var(--teal,#2dd4bf);font-weight:600}
 .bs-scout-val .scout-warn{color:#f59e0b;font-weight:600}
-.inj-row{display:flex;flex-wrap:wrap;gap:.25rem;padding:.3rem .75rem .2rem;margin-top:-.1rem}
-.inj-chip{display:inline-flex;align-items:center;gap:.25rem;font-family:var(--ff-mono);font-size:.6rem;padding:.15rem .4rem;border-radius:.2rem;letter-spacing:.02em;white-space:nowrap}
 .situation-badge{font-family:var(--ff-mono);font-size:.6rem;padding:.2rem .75rem .15rem;color:#60a5fa;letter-spacing:.03em;opacity:.9}
-.inj-out{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:#f87171}
-.inj-q{background:rgba(234,179,8,.15);border:1px solid rgba(234,179,8,.4);color:#fbbf24}
-.inj-d{background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.4);color:#fb923c}
-.inj-player{font-weight:600;color:inherit}
-.inj-status{opacity:.8}
 
     /* ── SETUP / ENTITLEMENT MODAL ── */
 .setup-overlay{
@@ -28412,7 +28397,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-09e';
+  const SW_VERSION = '2026-12-09f';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
