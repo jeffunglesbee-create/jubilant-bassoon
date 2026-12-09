@@ -24,7 +24,7 @@
 // is run in a temporary directory holding a COPY of field.js with the row's text appended, and index.html
 // linked from the repository. The repository's own files are never written. Every row asserts that its text is in
 // the copy before the verdict, and the control (the unmutated copy) is run first: each row's counts are read against
-// THAT baseline, not against a number written here, because the gate exits 1 today on a real finding (--c-live).
+// THAT baseline, not against a number written here (on 2026-12-08 the gate exited 1 on a real finding, --c-live; the baseline is whatever it prints).
 //
 // usage: node scripts/mutate-js-var-tokens.mjs [--gate FILE]    (default: scripts/check-js-var-tokens.mjs)
 import { execFileSync } from 'node:child_process';
@@ -52,9 +52,11 @@ function run(text) {
   catch (e) { code = e.status ?? 1; out = `${e.stdout || ''}${e.stderr || ''}`; }
   return { code, out };
 }
-// the two buckets the gate prints, as counts and as text
+// the two buckets the gate prints, as counts and as text. The fatal bucket's body is OPTIONAL: with zero fatal references the gate prints no
+// line between the two counts, and a pattern that needed one read the clean tree as "could not be read" (found 2026-12-09, when chart.js stopped
+// handing a var() to a canvas and the gate first exited 0: this harness exited 1 on its own control).
 function buckets(out) {
-  const m = out.match(/UNRESOLVABLE, no fallback \(fatal\): (\d+)\n([\s\S]*?)\n  unresolvable, with fallback \(silent\): (\d+)\n?([\s\S]*)$/);
+  const m = out.match(/UNRESOLVABLE, no fallback \(fatal\): (\d+)\n((?:[\s\S]*?\n)?)  unresolvable, with fallback \(silent\): (\d+)\n?([\s\S]*)$/);
   return m ? { fatalN: +m[1], fatal: m[2], silentN: +m[3], silent: m[4] } : null;
 }
 
