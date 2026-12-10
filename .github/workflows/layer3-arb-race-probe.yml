@@ -1,0 +1,107 @@
+name: Layer 3 Arb Race Probe
+# Mutant G of outbox/layer3-mutation-2026-12-03.mjs ("#field-arb shown with a row and no header", declared red: F06) read MISMATCH once, in layer3-mutation.yml run 48640514657 (F06 passed under it), after
+# 8 of 8 earlier results read it as declared. outbox/layer3-arb-race-probe-2026-12-10.mjs tests one hypothesis about it, and its header declares the premises and the outcomes before any run: the mutant is a 50 ms
+# interval, the page writes #field-arb too, and a read between a page write and the next tick sees the page's bar. A runner, because a sandbox cannot reach the deployed page.
+# The steps: the self-test (the pure functions, the table of cases against seven wrong judges, the generated snippets, the source anchors), the rig on a model page that runs the page's own renderArbitrageBar
+# (the instrument must show the window and the observer's lack of one before it is aimed at the deployed page), each of the rig's three sabotages (each must make the rig exit 1), and then the run: F06's own
+# sequence on the deployed page, 70 loads one at a time and 64 loads four at a time, the interval mutant against the observer variant. The exit status of the run step is the probe's own verdict; its result is
+# committed either way.
+# The Commit results step is f16-dialog-proof.yml's, copied by text, with its own git add line.
+# Trigger: push to outbox/.trigger-layer3-arb-race-probe OR workflow_dispatch
+
+on:
+  push:
+    paths: ['outbox/.trigger-layer3-arb-race-probe']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: layer3-arb-race-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    # Setup is about 2 to 3 minutes (the checkout of the mutation run before this took 2). A load is about 6 s one at a time and the four-at-a-time batches about 9 s: 70 loads and 16 batches are about 11 minutes. 30 leaves room for a slow evening.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the commit step below is the layer-suites-probe one, proven against a full clone
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install @playwright/test
+          npx playwright install chromium --with-deps
+
+      - name: Self-test (the probe's engine is not trusted until its own checks pass)
+        run: node outbox/layer3-arb-race-probe-2026-12-10.mjs --self-test
+
+      - name: Rig on a model page (the instrument shows the window, and the observer's lack of one, before it is aimed at the deployed page)
+        run: node outbox/layer3-arb-race-probe-2026-12-10.mjs --rig
+
+      - name: Rig sabotages (the rig is not trusted until it has failed on purpose; each must exit 1)
+        run: |
+          for s in interval-as-observer observer-late recorder-off; do
+            code=0
+            RIG_SABOTAGE="$s" node outbox/layer3-arb-race-probe-2026-12-10.mjs --rig > "$RUNNER_TEMP/rig-$s.log" 2>&1 || code=$?
+            echo "sabotage $s: exit $code"
+            [ "$code" -eq 1 ] || { echo "FAIL: sabotage $s exited $code, not 1"; tail -n 8 "$RUNNER_TEMP/rig-$s.log"; exit 1; }
+          done
+
+      - name: Artifact stamp
+        # Date, run id and attempt: a name that two runs can share is a name two runs overwrite, and a run queued behind another (the concurrency group above) is checked out
+        # BEFORE the earlier run's artifact commit, so its commit then collides with it on the same path and cannot be rebased (run 47243030377, 2026-12-04: success, artifacts
+        # lost). A re-run of one run is the same run id with a new attempt, and checks out the same commit, so the attempt is in the name too.
+        run: echo "STAMP=$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      - name: The probe - F06's sequence on the deployed page, the interval mutant against the observer variant, one at a time and four at a time
+        run: node outbox/layer3-arb-race-probe-2026-12-10.mjs --run --json-out "outbox/layer3-arb-race-probe-result-${STAMP}.json" --txt-out "outbox/layer3-arb-race-probe-result-${STAMP}.txt"
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.email "probe@field"
+          git config user.name "Layer Suites Probe"
+          git add outbox/layer3-arb-race-probe-result-*.json outbox/layer3-arb-race-probe-result-*.txt
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          # The files this run is about to commit, by name: what "landed" is judged against below.
+          git diff --cached --name-only > "$RUNNER_TEMP/probe-artifacts.txt"
+          git commit -m "layer suites probe result [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when EVERY attempt fails (its last command is `sleep`), so a lost artifact would read as a green step.
+          # The check that stood here asked `git merge-base --is-ancestor HEAD origin/main`. Another bot pushing after us is routine and must not read as our failure, which is why
+          # it was ancestry and not HEAD equality, but it is VACUOUS after a conflicted rebase: the rebase stops with HEAD at the upstream tip, which is an ancestor of origin/main by
+          # definition, so run 47243030377 passed it with nothing pushed. What landed is read from the files: each one this run wrote must be on origin/main, byte for byte.
+          git fetch -q origin main
+          total=0; landed=0
+          while IFS= read -r f; do
+            total=$((total + 1))
+            if git cat-file -e "origin/main:$f" 2>/dev/null && git show "origin/main:$f" | cmp -s - "$f"; then
+              landed=$((landed + 1))
+            else
+              echo "FAIL: $f is not on origin/main as this run wrote it"
+            fi
+          done < "$RUNNER_TEMP/probe-artifacts.txt"
+          echo "coverage: ${landed} of ${total} artifact files are on origin/main byte for byte"
+          [ "$total" -gt 0 ] && [ "$landed" -eq "$total" ] \
+            || { echo "FAIL: the artifacts of this run did not land"; exit 1; }
