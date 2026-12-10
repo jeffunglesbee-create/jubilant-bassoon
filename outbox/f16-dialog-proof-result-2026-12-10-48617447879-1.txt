@@ -1,0 +1,20 @@
+page: https://jubilant-bassoon.jeffunglesbee.workers.dev/ 2100330 bytes sha256 182126a05c92b13f (one read, at the start); Version 1.65.2; checked-out commit 45c51e2f23eea6ab759d8904661414be3c14befd; old file 7e26e0e03cf38cfa2764bbc69e19fb55390e58f1
+F16 blocks: old 86bc7f19401f8e4a, new f7ea04543be48364; W1 = the page's 2500 ms wait for the first-visit dialog becomes 0 (only the timer whose callback names field_setup_done)
+old/control   as declared declared passed; passed; 3992 ms
+    marks (ms since navigation, the page's clock): card 2749 · target 2749 · overlay - · pointerdown 3215 div.ganalytics · pointerup 3216 div.ganalytics · click 3216 div.ganalytics · sheet 3219 · teams 3220 27
+    report: 0 error(s)
+old/W1        as declared declared red; red, W1 announced 1x, collapsed the dialog timer 1x; 61830 ms; reason: Test timeout of 60000ms exceeded. | Error: locator.click: Test timeout of 60000ms exceeded. | Browser logs: | <launching> /home/runner/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrom…
+    marks (ms since navigation, the page's clock): card 3231 · target 3231 · overlay 2697 · pointerdown - · pointerup - · click - · sheet - · teams -
+    report: 2 error(s): Test timeout of 60000ms exceeded. | Error: locator.click: Test timeout of 60000ms exceeded.
+    trace: 1 call(s) pending at the end (Click locator('.card-body[data-open]').first()); call log: 687 lines, 99 retries; interceptors named: div#setup-overlay x95; calls: Navigate 1206 ms, Wait for selector 2790 ms, Click PENDING, Attach "error-context" 0 ms
+new/control   as declared declared passed; passed; 7530 ms
+    marks (ms since navigation, the page's clock): card 6707 · target 6708 · overlay - · pointerdown 7220 div.venue-line · pointerup 7220 div.venue-line · click 7221 div.venue-line · sheet 7224 · teams 7224 45
+    report: 0 error(s)
+new/W1        as declared declared passed; passed, W1 announced 1x, collapsed the dialog timer 0x; 5285 ms
+    marks (ms since navigation, the page's clock): card 2896 · target 2896 · overlay - · pointerdown 4381 div.ganalytics · pointerup 4382 div.ganalytics · click 4382 div.ganalytics · sheet 4386 · teams 4387 27
+    report: 0 error(s)
+    trace: 0 call(s) pending at the end; call log: 0 lines, 0 retries; interceptors named: none; calls: Navigate 468 ms, Wait for selector 2867 ms, Evaluate 13 ms, First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card 0 ms, Click 1070 ms, Bottom sheet did not open after card tap — card-body[data-open] pointer events may not be wired 128 ms, Get text content 61 ms, Bottom sheet .bs-teams is empty — sheet opened but not populated 0 ms
+nowpt/control as declared declared red; red; 3782 ms; reason: Error: First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card | expect(received).toBe(expected) // Object.is equality | Expected: "1" | Received: null | Err…
+    marks (ms since navigation, the page's clock): card 2434 · target 2434 · overlay - · pointerdown - · pointerup - · click - · sheet - · teams -
+    report: 1 error(s): Error: First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #se…
+coverage: 5 of 5 arms as declared; F16 only, one run per arm (retries 0), the real test file against the deployed page. When old/W1 and new/W1 are both as declared it shows that the dialog is sufficient to make the old F16 fail with the recorded signature and that the new F16 does not use it. It does NOT show that F16 cannot fail for another reason.

@@ -1,0 +1,22 @@
+page: https://jubilant-bassoon.jeffunglesbee.workers.dev/ 2100330 bytes sha256 182126a05c92b13f; one browser, one runner, fresh context per load, F16's own wait and click (click timeout 8 s); the bare URL, and in a ?wpt pass F16's remaining steps too
+1 at a time: 8 loads; no card 0; click ok 8; lost to #setup-overlay 0; failed otherwise 0; dialog seen in-page 8 of 8
+1 at a time: dialog opened after the first card: 1529 ms (min 1134, max 1980, n 8)
+1 at a time: click started after the first card: 64 ms (min 48, max 624, n 8); click ended: 476 ms (min 456, max 1556, n 8)
+1 at a time: click started with the dialog already open 0 of 8; click ended after the dialog opened 0 of 8
+1 at a time: card batches after the first (recorded until the dialog opened), per load: 2 (min 1, max 3, n 8); the first came 549 ms (min 542, max 612, n 8) after the first card; view transitions started per load: 2 (min 1, max 3, n 8)
+1 at a time: the click window overlapped a card batch in 2 of 8 loads and a view transition in 8 of 8
+4 at a time: 16 loads; no card 0; click ok 5; lost to #setup-overlay 11; failed otherwise 0; dialog seen in-page 16 of 16
+4 at a time: dialog opened after the first card: 1732 ms (min -1365, max 2004, n 16)
+4 at a time: click started after the first card: 218 ms (min 23, max 1551, n 16); click ended: 8155 ms (min 527, max 9552, n 16)
+4 at a time: click started with the dialog already open 1 of 16; click ended after the dialog opened 11 of 16
+4 at a time: card batches after the first (recorded until the dialog opened), per load: 2 (min 0, max 2, n 16); the first came 1156 ms (min 274, max 1372, n 13) after the first card; view transitions started per load: 3 (min 1, max 3, n 16)
+4 at a time: the click window overlapped a card batch in 8 of 16 loads and a view transition in 16 of 16
+4 at a time, ?wpt: 32 loads; no card 0; click ok 32; lost to #setup-overlay 0; failed otherwise 0; dialog seen in-page 0 of 32
+4 at a time, ?wpt: dialog opened after the first card: n/a (n 0)
+4 at a time, ?wpt: click started after the first card: 195 ms (min 61, max 1271, n 32); click ended: 1243 ms (min 566, max 2382, n 32)
+4 at a time, ?wpt: click started with the dialog already open 0 of 32; click ended after the dialog opened 0 of 32
+4 at a time, ?wpt: card batches after the first (recorded until the dialog opened), per load: 1 (min 1, max 3, n 32); the first came 377 ms (min 290, max 1576, n 32) after the first card; view transitions started per load: 1 (min 1, max 2, n 32)
+4 at a time, ?wpt: the click window overlapped a card batch in 28 of 32 loads and a view transition in 31 of 32
+4 at a time, ?wpt: F16's own steps: the bypass held in 32 of 32; click ok 32; sheet class open within 4 s in 32 of 32; .bs-teams text in 32 of 32
+instrument: the dialog was seen in-page in 24 of 24 bare-URL loads (at least 90%, the timeline is readable)
+coverage: 24 bare-URL loads and 32 ?wpt loads in 3 passes, one runner at one time. The real job runs four WORKERS (four browsers) with the other tests loading the same page; this is four contexts in one browser, an approximation. A rate here is a sample, not the job's rate. The batch and transition counts are read, not judged; the instrument only gates on the dialog.

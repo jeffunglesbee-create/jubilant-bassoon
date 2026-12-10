@@ -1,0 +1,378 @@
+{
+  "tag": "f16-dialog-proof",
+  "page": {
+    "origin": "https://jubilant-bassoon.jeffunglesbee.workers.dev",
+    "bytes": 2100330,
+    "sha256_16": "182126a05c92b13f"
+  },
+  "playwright": "Version 1.65.2",
+  "checkedOut": "45c51e2f23eea6ab759d8904661414be3c14befd",
+  "oldSha": "7e26e0e03cf38cfa2764bbc69e19fb55390e58f1",
+  "blocks": {
+    "old": "86bc7f19401f8e4a",
+    "new": "f7ea04543be48364"
+  },
+  "rows": [
+    {
+      "id": "old/control",
+      "file": "old",
+      "mutant": null,
+      "declared": "passed",
+      "verdict": "as-declared",
+      "detail": "passed",
+      "observed": {
+        "status": "passed",
+        "durationMs": 3992,
+        "announced": 0,
+        "collapsed": 0,
+        "errorCount": 0
+      },
+      "message": "",
+      "errors": [],
+      "marks": [
+        {
+          "name": "card",
+          "t": 2749,
+          "detail": ""
+        },
+        {
+          "name": "target",
+          "t": 2749,
+          "detail": ""
+        },
+        {
+          "name": "pointerdown",
+          "t": 3215,
+          "detail": "div.ganalytics"
+        },
+        {
+          "name": "pointerup",
+          "t": 3216,
+          "detail": "div.ganalytics"
+        },
+        {
+          "name": "click",
+          "t": 3216,
+          "detail": "div.ganalytics"
+        },
+        {
+          "name": "sheet",
+          "t": 3219,
+          "detail": ""
+        },
+        {
+          "name": "teams",
+          "t": 3220,
+          "detail": "27"
+        }
+      ],
+      "badMarks": 0,
+      "trace": null
+    },
+    {
+      "id": "old/W1",
+      "file": "old",
+      "mutant": "W1",
+      "declared": "red",
+      "verdict": "as-declared",
+      "detail": "red, W1 announced 1x, collapsed the dialog timer 1x",
+      "observed": {
+        "status": "red",
+        "durationMs": 61830,
+        "announced": 1,
+        "collapsed": 1,
+        "errorCount": 2
+      },
+      "message": "Test timeout of 60000ms exceeded. | Error: locator.click: Test timeout of 60000ms exceeded. | Browser logs: | <launching> /home/runner/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-bloc…",
+      "errors": [
+        "Test timeout of 60000ms exceeded.",
+        "Error: locator.click: Test timeout of 60000ms exceeded."
+      ],
+      "marks": [
+        {
+          "name": "overlay",
+          "t": 2697,
+          "detail": ""
+        },
+        {
+          "name": "card",
+          "t": 3231,
+          "detail": ""
+        },
+        {
+          "name": "target",
+          "t": 3231,
+          "detail": ""
+        }
+      ],
+      "badMarks": 0,
+      "trace": {
+        "actions": [
+          {
+            "title": "Navigate",
+            "subtitle": "jubilant-bassoon.jeffunglesbee.workers.dev/",
+            "ms": 1206,
+            "pending": false,
+            "error": null
+          },
+          {
+            "title": "Wait for selector",
+            "subtitle": "locator('.game-card')",
+            "ms": 2790,
+            "pending": false,
+            "error": null
+          },
+          {
+            "title": "Click",
+            "subtitle": "locator('.card-body[data-open]').first()",
+            "ms": null,
+            "pending": true,
+            "error": null
+          },
+          {
+            "title": "Attach \"error-context\"",
+            "subtitle": "",
+            "ms": 0,
+            "pending": false,
+            "error": null
+          }
+        ],
+        "pending": [
+          {
+            "title": "Click",
+            "subtitle": "locator('.card-body[data-open]').first()",
+            "sinceMs": 5489
+          }
+        ],
+        "failed": [],
+        "interceptors": {
+          "div#setup-overlay": 95
+        },
+        "logLines": 687,
+        "retries": 99,
+        "lastLog": [
+          "scrolling into view if needed",
+          "done scrolling",
+          "<div role=\"dialog\" aria-modal=\"true\" id=\"setup-overlay\" class=\"setup-overlay\" aria-label=\"My Services setup\">…</div> intercepts pointer events",
+          "retrying click action",
+          "waiting 500ms",
+          "waiting for element to be visible, enabled and stable"
+        ],
+        "badLines": 0
+      }
+    },
+    {
+      "id": "new/control",
+      "file": "new",
+      "mutant": null,
+      "declared": "passed",
+      "verdict": "as-declared",
+      "detail": "passed",
+      "observed": {
+        "status": "passed",
+        "durationMs": 7530,
+        "announced": 0,
+        "collapsed": 0,
+        "errorCount": 0
+      },
+      "message": "",
+      "errors": [],
+      "marks": [
+        {
+          "name": "card",
+          "t": 6707,
+          "detail": ""
+        },
+        {
+          "name": "target",
+          "t": 6708,
+          "detail": ""
+        },
+        {
+          "name": "pointerdown",
+          "t": 7220,
+          "detail": "div.venue-line"
+        },
+        {
+          "name": "pointerup",
+          "t": 7220,
+          "detail": "div.venue-line"
+        },
+        {
+          "name": "click",
+          "t": 7221,
+          "detail": "div.venue-line"
+        },
+        {
+          "name": "sheet",
+          "t": 7224,
+          "detail": ""
+        },
+        {
+          "name": "teams",
+          "t": 7224,
+          "detail": "45"
+        }
+      ],
+      "badMarks": 0,
+      "trace": null
+    },
+    {
+      "id": "new/W1",
+      "file": "new",
+      "mutant": "W1",
+      "declared": "passed",
+      "verdict": "as-declared",
+      "detail": "passed, W1 announced 1x, collapsed the dialog timer 0x",
+      "observed": {
+        "status": "passed",
+        "durationMs": 5285,
+        "announced": 1,
+        "collapsed": 0,
+        "errorCount": 0
+      },
+      "message": "",
+      "errors": [],
+      "marks": [
+        {
+          "name": "card",
+          "t": 2896,
+          "detail": ""
+        },
+        {
+          "name": "target",
+          "t": 2896,
+          "detail": ""
+        },
+        {
+          "name": "pointerdown",
+          "t": 4381,
+          "detail": "div.ganalytics"
+        },
+        {
+          "name": "pointerup",
+          "t": 4382,
+          "detail": "div.ganalytics"
+        },
+        {
+          "name": "click",
+          "t": 4382,
+          "detail": "div.ganalytics"
+        },
+        {
+          "name": "sheet",
+          "t": 4386,
+          "detail": ""
+        },
+        {
+          "name": "teams",
+          "t": 4387,
+          "detail": "27"
+        }
+      ],
+      "badMarks": 0,
+      "trace": {
+        "actions": [
+          {
+            "title": "Navigate",
+            "subtitle": "jubilant-bassoon.jeffunglesbee.workers.dev/?wpt",
+            "ms": 468,
+            "pending": false,
+            "error": null
+          },
+          {
+            "title": "Wait for selector",
+            "subtitle": "locator('.game-card')",
+            "ms": 2867,
+            "pending": false,
+            "error": null
+          },
+          {
+            "title": "Evaluate",
+            "subtitle": "",
+            "ms": 13,
+            "pending": false,
+            "error": null
+          },
+          {
+            "title": "First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card",
+            "subtitle": "",
+            "ms": 0,
+            "pending": false,
+            "error": null
+          },
+          {
+            "title": "Click",
+            "subtitle": "locator('.card-body[data-open]').first()",
+            "ms": 1070,
+            "pending": false,
+            "error": null
+          },
+          {
+            "title": "Bottom sheet did not open after card tap — card-body[data-open] pointer events may not be wired",
+            "subtitle": "locator('#bottom-sheet')",
+            "ms": 128,
+            "pending": false,
+            "error": null
+          },
+          {
+            "title": "Get text content",
+            "subtitle": "locator('.bs-teams').first()",
+            "ms": 61,
+            "pending": false,
+            "error": null
+          },
+          {
+            "title": "Bottom sheet .bs-teams is empty — sheet opened but not populated",
+            "subtitle": "",
+            "ms": 0,
+            "pending": false,
+            "error": null
+          }
+        ],
+        "pending": [],
+        "failed": [],
+        "interceptors": {},
+        "logLines": 0,
+        "retries": 0,
+        "lastLog": [],
+        "badLines": 0
+      }
+    },
+    {
+      "id": "nowpt/control",
+      "file": "nowpt",
+      "mutant": null,
+      "declared": "red",
+      "verdict": "as-declared",
+      "detail": "red",
+      "observed": {
+        "status": "red",
+        "durationMs": 3782,
+        "announced": 0,
+        "collapsed": 0,
+        "errorCount": 1
+      },
+      "message": "Error: First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card | expect(received).toBe(expected) // Object.is equality | Expected: \"1\" | Received: null | Error: First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card | expect(received).toBe(expected) // Object.is equality | Expected: \"1\" | Received: null | 649 |     expect(await page.evaluate(() => localStorage.getItem('field_setup_done')), | 650 |       'First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card' | > 651 |     ).toBe('1'); | |       ^ | 652 | | 653 |     // Click .card-body[data-open] — the actual event listener target. | 654 |     // Previously onclick was on .card-body; now it's a touchend/click listener | at /home/runner/work/jubilant-bassoon/jubilant-bassoon/field_browser.test.js:651:7",
+      "errors": [
+        "Error: First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card"
+      ],
+      "marks": [
+        {
+          "name": "card",
+          "t": 2434,
+          "detail": ""
+        },
+        {
+          "name": "target",
+          "t": 2434,
+          "detail": ""
+        }
+      ],
+      "badMarks": 0,
+      "trace": null
+    }
+  ],
+  "coverage": "coverage: 5 of 5 arms as declared; F16 only, one run per arm (retries 0), the real test file against the deployed page. When old/W1 and new/W1 are both as declared it shows that the dialog is sufficient to make the old F16 fail with the recorded signature and that the new F16 does not use it. It does NOT show that F16 cannot fail for another reason.",
+  "ok": true
+}
