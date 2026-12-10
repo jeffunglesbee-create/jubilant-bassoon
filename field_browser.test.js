@@ -623,7 +623,15 @@ test.describe('Data-dependent — skip if no games', () => {
   });
 
   test('F16 — Game card tap opens bottom sheet', async ({ page }) => {
-    await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    // ?wpt is the page's own test-mode bypass (field.js, PM-26-A / Rule 54): it sets field_setup_done before anything renders.
+    // A fresh browser context is always a first visit, and on a first visit the page opens the My Services dialog (#setup-overlay,
+    // aria-modal) 2.5 s after it first renders. The dialog then takes every pointer event, so a click still retrying at that moment
+    // never lands: it retried against the dialog until the 60 s test timeout (run 48601038101 attempt 1, on the first try and on its
+    // retry; run 47715035878, 2026-12-06, on its first try). F16 is the only test in this file that clicks, so it is the only one the
+    // dialog can reach; the others load the bare URL and keep the first-visit path under test.
+    // Ruling: docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, the D3 toggle probe ("must load ?wpt or close the dialog first").
+    // Proof: outbox/f16-dialog-proof-2026-12-10.mjs.
+    await page.goto(LIVE_URL + '?wpt', { waitUntil: 'domcontentloaded', timeout: 30000 });
 
     let hasCards = false;
     try {
@@ -635,6 +643,12 @@ test.describe('Data-dependent — skip if no games', () => {
       test.skip(true, 'No game cards rendered — off-season or load failure');
       return;
     }
+
+    // The precondition, asserted: if the bypass stops working this fails here, at once and saying why, instead of as a 60 s click
+    // timeout against a dialog.
+    expect(await page.evaluate(() => localStorage.getItem('field_setup_done')),
+      'First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card'
+    ).toBe('1');
 
     // Click .card-body[data-open] — the actual event listener target.
     // Previously onclick was on .card-body; now it's a touchend/click listener
