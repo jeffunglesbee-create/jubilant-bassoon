@@ -1,0 +1,23 @@
+PASS  tests: 17 under mutation, F16 among them — 17: F02 F03 F04 F05 F06 F10 F13 F14 F16 P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03
+PASS  rows: 30 mutants and a control — 31 rows
+PASS  control: F16 passed (not red, not skipped) — F16 passed; control red: none
+PASS  N0: as-declared, F16 passed — as-declared; F16 passed
+PASS  V14: verdict as-declared — red F16 (declared F16)
+PASS  V14: declared exactly ['F16'] — ["F16"]
+PASS  V14: F16 is red, and the only red test — red: F16
+PASS  V14: F16's recorded reason starts with the message built for V14 — Bottom sheet did not open after card tap — card-body[data-open] pointer events may not be wired | expect(locator).toHaveClass(expected) fail
+PASS  V14: F16's reason is not the other mutant's
+PASS  V14: F16 announced V14 — ["V14"]
+PASS  V15: verdict as-declared — red F16 (declared F16)
+PASS  V15: declared exactly ['F16'] — ["F16"]
+PASS  V15: F16 is red, and the only red test — red: F16
+PASS  V15: F16's recorded reason starts with the message built for V15 — Bottom sheet .bs-teams is empty — sheet opened but not populated | expect(received).toBeGreaterThan(expected) | Expected: > 0 | Received:   
+PASS  V15: F16's reason is not the other mutant's
+PASS  V15: F16 announced V15 — ["V15"]
+PASS  the other 28 rows (N0 included): F16 is never red — 28 rows; F16 statuses: passed
+
+ALL 17 F16 CHECKS PASS
+coverage of this reading: 31 rows read; F16's status read in all of them; reasons read for 2 (V14, V15)
+rows not as-declared (printed, not judged here): G mismatch
+the file's own coverage line: coverage: 29 of 30 mutants as declared (0 not judged, 0 not applied); control red: none; control skipped: F14; tests shown red by at least one as-declared mutant: F02 F03 F04 F05 F06 F10 F13 F14 F16 P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03 of F02 F03 F04 F05 F06 F10 F13 F14 F16 P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03
+the file's own ok: false

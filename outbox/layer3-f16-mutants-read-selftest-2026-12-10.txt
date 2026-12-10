@@ -1,0 +1,20 @@
+PASS  real file: all 17 checks pass (none failing)
+PASS  variant swap-reasons: failed 4 (exactly the declared)
+PASS  variant v14-reason-missing: failed 2 (exactly the declared)
+PASS  variant stray-f16-red-in-A: failed 1 (exactly the declared)
+PASS  variant n0-f16-red: failed 2 (exactly the declared)
+PASS  variant control-f16-red: failed 1 (exactly the declared)
+PASS  variant v15-f16-skipped: failed 1 (exactly the declared)
+PASS  variant v15-second-red-test: failed 1 (exactly the declared)
+PASS  variant v14-second-red-test: failed 1 (exactly the declared)
+PASS  variant v14-not-announced: failed 1 (exactly the declared)
+PASS  variant v15-not-announced: failed 1 (exactly the declared)
+PASS  variant v14-declared-wider: failed 1 (exactly the declared)
+PASS  variant v15-declared-wider: failed 1 (exactly the declared)
+PASS  variant v14-verdict-mismatch: failed 1 (exactly the declared)
+PASS  variant v15-verdict-mismatch: failed 1 (exactly the declared)
+PASS  variant f16-not-under-test: failed 1 (exactly the declared)
+PASS  variant row-K-missing: failed 1 (exactly the declared)
+PASS  every named check seen failing at least once: 17 of 17
+
+self-test: all checks passed
