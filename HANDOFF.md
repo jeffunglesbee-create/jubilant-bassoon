@@ -1,5 +1,16 @@
 # FIELD HANDOFF
 
+## 2026-12-10 (ET, part 12) — the Slash Golf key is revoked at the vendor (owner: "Revoked today")
+
+Session doc: outbox/cc-session-2026-12-10-slash-golf-out-client.md (Part 3, appended). CC-CMD: `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` (section 18, appended). No code changed; `SW_VERSION` stays `2026-12-10a`.
+
+- **Result:** the owner reported the key revoked at the vendor on 2026-12-10, which closes owner decision (1) of part 11, the one step that part left. The source is the owner's one-line report; nothing in this repository shows the vendor's side.
+- **Why that step mattered:** the client repository is public (`private: false`, read from the GitHub API on 2026-12-10) and the literal stays in its git history (2 files at `ed8203c4`, the parent of the removal), so taking it out of the tree retired nothing.
+- **Read around the report (read-only; Part 3 has each check's coverage):** the literal is in 0 tracked files at `origin/main` of the client, relay, laboratory and playground and in 0 files of the local Tonight checkout; no workflow in the five local checkouts references a golf- or RapidAPI-named secret; outside the client, no non-record file in the other four repositories names the vendor.
+- **Not measured (Rule 91):** whether the vendor now refuses the old key. The session tried at 16:59Z with the engine's own request (`GET /schedule?orgId=1&year=2026`, with and without the key header): this session's network refuses `live-golf-data.p.rapidapi.com` (agent proxy 403, twice), so no request went out and the key was not sent. How to measure it from a network that reaches the host, and how to read the answer, is in Part 3. Still not measured from part 11: how many visitors hold the previous page through the service worker, and for how long; the orphan `localStorage` keys `sg_req` and `field_sg_*`.
+- **Owner decisions still waiting (part 9's numbering):** (2) whether `deploy-gate.yml`'s path list should include `CONTRACTS.md`, which the Worker serves; (4) the journalism prompt's example tag stays until the prompt is next edited.
+- **Not added:** no standing ban, guard or registry entry for Slash Golf was ordered, so none was added (the smoke assertion `A-SLASHGOLF-GONE` from `8fa46fd1` stays); `NO-BDL-A` names one provider and is not extended.
+
 ## 2026-12-10 (ET, part 11) — the client stops using Slash Golf and its key literal leaves the served page (owner: "Remove it, push to main")
 
 Session doc: outbox/cc-session-2026-12-10-slash-golf-out-client.md. CC-CMDs: `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` (section 17), `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` (status addendum, part 13) and `docs/CC-CMD-2026-07-15-golf-rankings.md` (status note). `SW_VERSION` is `2026-12-10a` (was `2026-12-09f`).
