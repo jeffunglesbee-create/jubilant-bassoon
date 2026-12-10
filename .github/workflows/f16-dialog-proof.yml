@@ -1,0 +1,100 @@
+name: F16 Dialog Proof
+# Layer 3's F16 clicked a game card in a fresh browser context, where the page opens its first-visit dialog 2.5 s after it first renders; a click still retrying then retried against the
+# dialog until the 60 s test timeout (run 48601038101 attempt 1; run 47715035878). F16 now loads ?wpt, the page's own bypass, and asserts the flag. This workflow runs outbox/f16-dialog-proof-2026-12-10.mjs:
+# five arms on the REAL test file against the deployed page (the file at the last bare-URL commit, and the checked-out file, each with and without a script that makes the dialog open at once, and the
+# checked-out file with ?wpt removed), then a sample of the natural race at 1 and 4 parallel loads. Declared outcomes are in that file's header. A runner, because a sandbox cannot reach the deployed page.
+# The result is committed to outbox/ so it can be re-read without re-running. The exit status of the arms step is the verdict: an arm that did not go as declared fails the run (the result is still committed).
+# The Commit results step is layer3-mutation.yml's, copied by text, with its own git add line.
+# Trigger: push to outbox/.trigger-f16-dialog-proof OR workflow_dispatch
+
+on:
+  push:
+    paths: ['outbox/.trigger-f16-dialog-proof']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: f16-dialog-proof
+  cancel-in-progress: false
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    # Measured on the layer3-mutation run of 2026-12-07: setup about 2 minutes. The arms are five Playwright runs of one test (one waits out the 60 s test timeout by design), the sample 24 page loads.
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the old test file is read from git history, and the commit step below is the layer-suites-probe one, proven against a full clone
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install @playwright/test
+          npx playwright install chromium --with-deps
+
+      - name: Self-test (the proof's engine is not trusted until its own checks pass)
+        run: node outbox/f16-dialog-proof-2026-12-10.mjs --self-test
+
+      - name: Self-test mutations (the self-test is not trusted until it has failed on purpose)
+        run: node outbox/f16-dialog-proof-selftest-mutations-2026-12-10.mjs
+
+      - name: Artifact stamp
+        # Date, run id and attempt: a name that two runs can share is a name two runs overwrite, and a run queued behind another (the concurrency group above) is checked out
+        # BEFORE the earlier run's artifact commit, so its commit then collides with it on the same path and cannot be rebased (run 47243030377, 2026-12-04: success, artifacts
+        # lost). A re-run of one run is the same run id with a new attempt, and checks out the same commit, so the attempt is in the name too.
+        run: echo "STAMP=$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+      - name: The five arms - old and new F16, with and without the dialog opening at once, and the new F16 without ?wpt
+        run: node outbox/f16-dialog-proof-2026-12-10.mjs --run --json-out "outbox/f16-dialog-proof-result-${STAMP}.json" --txt-out "outbox/f16-dialog-proof-result-${STAMP}.txt"
+
+      - name: The natural race - 8 loads one at a time, 16 loads four at a time
+        if: always()
+        run: node outbox/f16-dialog-proof-2026-12-10.mjs --timing --json-out "outbox/f16-dialog-timing-result-${STAMP}.json" --txt-out "outbox/f16-dialog-timing-result-${STAMP}.txt"
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.email "probe@field"
+          git config user.name "Layer Suites Probe"
+          git add outbox/f16-dialog-proof-result-*.json outbox/f16-dialog-proof-result-*.txt outbox/f16-dialog-timing-result-*.json outbox/f16-dialog-timing-result-*.txt
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          # The files this run is about to commit, by name: what "landed" is judged against below.
+          git diff --cached --name-only > "$RUNNER_TEMP/probe-artifacts.txt"
+          git commit -m "layer suites probe result [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin main && break
+            sleep $((i * 5))
+          done
+          # The loop above exits 0 when EVERY attempt fails (its last command is `sleep`), so a lost artifact would read as a green step.
+          # The check that stood here asked `git merge-base --is-ancestor HEAD origin/main`. Another bot pushing after us is routine and must not read as our failure, which is why
+          # it was ancestry and not HEAD equality, but it is VACUOUS after a conflicted rebase: the rebase stops with HEAD at the upstream tip, which is an ancestor of origin/main by
+          # definition, so run 47243030377 passed it with nothing pushed. What landed is read from the files: each one this run wrote must be on origin/main, byte for byte.
+          git fetch -q origin main
+          total=0; landed=0
+          while IFS= read -r f; do
+            total=$((total + 1))
+            if git cat-file -e "origin/main:$f" 2>/dev/null && git show "origin/main:$f" | cmp -s - "$f"; then
+              landed=$((landed + 1))
+            else
+              echo "FAIL: $f is not on origin/main as this run wrote it"
+            fi
+          done < "$RUNNER_TEMP/probe-artifacts.txt"
+          echo "coverage: ${landed} of ${total} artifact files are on origin/main byte for byte"
+          [ "$total" -gt 0 ] && [ "$landed" -eq "$total" ] \
+            || { echo "FAIL: the artifacts of this run did not land"; exit 1; }
