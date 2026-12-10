@@ -1,0 +1,134 @@
+{
+  "_ppubs_guid": "US-12824398-B2",
+  "_ppubs_type": "USPAT",
+  "_source": "ppubs",
+  "assignees": [
+    {
+      "assignee_organization": "Cisco Technology, Inc."
+    }
+  ],
+  "claims": [
+    {
+      "claim_dependent": null,
+      "claim_sequence": 1,
+      "claim_text": "A method comprising: identifying, by a device, an application programming interface (API) call within code for an application; identifying, by the device, a plurality of endpoint hosts associated with a same API endpoint associated with the application programming interface call based at least in part on performing multiple Domain Name System resolutions for the same API endpoint; conducting, by the device, testing of the plurality of endpoint hosts; generating, by the device and based on the testing, a cached listing indicative of performance and reliability of endpoint hosts of the plurality of endpoint hosts; selecting, by the device and based on the cached listing, a particular endpoint host from among the plurality of endpoint hosts; and steering, by the device, the application programming interface call made by the application towards the particular endpoint host."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 2,
+      "claim_text": "The method of claim 1, wherein the device identifies the application programming interface call in response to the code being checked into a code repository."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 3,
+      "claim_text": "The method of claim 1, wherein conducting testing of the plurality of endpoint hosts comprises: requesting that one or more probing agents send probe packets via a network towards the plurality of endpoint hosts."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 4,
+      "claim_text": "The method of claim 1, further comprising: selecting, by the device, a different endpoint host from among the plurality of endpoint hosts, based on additional test results."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 5,
+      "claim_text": "The method of claim 1, wherein steering the application programming interface call comprises: intercepting a Domain Name System request from the application associated with the application programming interface call; and returning a Domain Name System response to the application with an address of the particular endpoint host."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 6,
+      "claim_text": "The method of claim 1, wherein the testing of the plurality of endpoint hosts is performed by a sidecar proxy associated with a microservice of the application."
+    },
+    {
+      "claim_dependent": 6,
+      "claim_sequence": 7,
+      "claim_text": "The method of claim 6, wherein the sidecar proxy performs application response time testing based on the application making the application programming interface call."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 8,
+      "claim_text": "The method of claim 1, wherein the device identifies the application programming interface call based on an indication sent to the device via a plugin to a development platform."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 9,
+      "claim_text": "The method of claim 1, wherein results of the testing are indicative of response times associated with the plurality of endpoint hosts."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 10,
+      "claim_text": "An apparatus, comprising: one or more network interfaces to communicate with a network; a processor coupled to the one or more network interfaces and configured to execute one or more processes; and a memory configured to store a process that is executable by the processor, the process, when executed, configured to: identify an application programming interface (API) call within code for an application; identify a plurality of endpoint hosts associated with a same API endpoint associated with the application programming interface call based at last in part on performing multiple Domain Name System resolutions for the same API endpoint; conduct performance and reliability testing of the plurality of endpoint hosts associated with the same API endpoint associated with the application programming interface call; generate, based on the performance and reliability testing, a cached listing indicative of performance and reliability of endpoint hosts of the plurality of endpoint hosts; select, based on the cached listing, a particular endpoint host from among the plurality of endpoint hosts; and steer the application programming interface call made by the application towards the particular endpoint host."
+    },
+    {
+      "claim_dependent": 10,
+      "claim_sequence": 11,
+      "claim_text": "The apparatus of claim 10, wherein the apparatus identifies the application programming interface call in response to the code being checked into a code repository."
+    },
+    {
+      "claim_dependent": 10,
+      "claim_sequence": 12,
+      "claim_text": "The apparatus of claim 10, wherein the apparatus conducts performance and reliability testing of the plurality of endpoint hosts by: requesting that one or more probing agents send probe packets via a network towards the plurality of endpoint hosts."
+    },
+    {
+      "claim_dependent": 10,
+      "claim_sequence": 13,
+      "claim_text": "The apparatus of claim 10, wherein the process when executed is further configured to: select a different endpoint host from among the plurality of endpoint hosts, based on additional test results."
+    },
+    {
+      "claim_dependent": 10,
+      "claim_sequence": 14,
+      "claim_text": "The apparatus of claim 10, wherein the apparatus steers the application programming interface call by: intercepting a Domain Name System request from the application associated with the application programming interface call; and returning a Domain Name System response to the application with an address of the particular endpoint host."
+    },
+    {
+      "claim_dependent": 10,
+      "claim_sequence": 15,
+      "claim_text": "The apparatus of claim 10, wherein the performance and reliability testing of the plurality of endpoint hosts is performed by a sidecar proxy associated with a microservice of the application."
+    },
+    {
+      "claim_dependent": 15,
+      "claim_sequence": 16,
+      "claim_text": "The apparatus of claim 15, wherein the sidecar proxy performs application response time testing based on the application making the application programming interface call."
+    },
+    {
+      "claim_dependent": 10,
+      "claim_sequence": 17,
+      "claim_text": "The apparatus of claim 10, wherein the apparatus identifies the application programming interface call based on an indication sent to the apparatus via a plugin to a development platform."
+    },
+    {
+      "claim_dependent": 10,
+      "claim_sequence": 18,
+      "claim_text": "The apparatus of claim 10, wherein the results of the performance and reliability testing are indicative of response times associated with the plurality of endpoint hosts."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 19,
+      "claim_text": "A tangible, non-transitory, computer-readable medium storing program instructions that cause a device to execute a process comprising: identifying, by the device, an application programming interface (API) call within code for an application; identifying, by the device, a plurality of endpoint hosts associated with a same API endpoint associated with the application programming interface call based at least in part on performing multiple Domain Name System resolutions for the same API endpoint; conducting, by the device, performance and reliability testing of the plurality of endpoint hosts; generating, by the device and based on the performance and reliability testing, a cached listing indicative of performance and reliability of endpoint hosts of the plurality of endpoint hosts; selecting, by the device and based on the cached listing, a particular endpoint host from among the plurality of endpoint hosts; and steering, by the device, the application programming interface call made by the application towards the particular endpoint host."
+    }
+  ],
+  "examiners": [
+    {
+      "examiner_name_first": "Insun",
+      "examiner_name_last": "Kang"
+    }
+  ],
+  "inventors": [
+    {
+      "inventor_name_first": "Thomas",
+      "inventor_name_last": "Szigeti"
+    },
+    {
+      "inventor_name_first": "David John",
+      "inventor_name_last": "Zacks"
+    },
+    {
+      "inventor_name_first": "Barry Qi",
+      "inventor_name_last": "Yuan"
+    },
+    {
+      "inventor_name_first": "Robert E.",
+      "inventor_name_last": "Barton"
+    }
+  ],
+  "patent_date": "2026-12-08",
+  "patent_id": "12824398",
+  "patent_title": "Proactive detection of API performance and reliability in CI/CD pipelines"
+}

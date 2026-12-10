@@ -1,0 +1,65 @@
+US12824636
+Title: Document management for cloud-based 5G networks
+Grant date: 2026-12-08
+Assignee: Boost SubscriberCO L.L.C.
+Inventors: Steven Wilson
+Source: ppubs
+PPUBS GUID: US-12824636-B2
+
+======================================================================
+CLAIMS
+======================================================================
+
+Claim 1 [independent]:
+An automated process for securing executables in a cloud-based environment, comprising: receiving a first pull request to create an executable document for execution by an instance running in the cloud-based environment; receiving a manual approval for the executable document in response to the executable document comprising a sensitive access command, and in response to the executable document passing an automated check for malicious code; storing the executable document in a document repository in response to the first pull request and the manual approval of the executable document; generating a command for a system manager in the cloud-based environment to create the executable document using an interface comprising a console, a command line, or an application programming interface, wherein the command is generated in response to the manual approval of the executable document; receiving a second pull request to create a script in response to the executable document including a call to execute the script; storing the script in a script repository in response to the second pull request and an automatic approval of the script, wherein the automatic approval issues in response to the script comprising a read command; running the executable document in response to a run command from the instance running in the cloud-based environment; and running the script from the script repository in response to the call from the executable document in the document repository.
+
+Claim 2 [dep on 1]:
+The automated process of claim 1, wherein the instance comprises a distributed unit or a central unit.
+
+Claim 3 [dep on 1]:
+The automated process of claim 1, wherein the instance comprises a network function of a 5G data and telephone network.
+
+Claim 4 [dep on 3]:
+The automated process of claim 3, wherein the instance runs on a computing resource of the cloud-based environment, wherein the instance executes the executable document on the computing resource of the cloud-based environment.
+
+Claim 5 [dep on 1]:
+The automated process of claim 1, further comprising issuing a send command to propagate the executable document to the instance.
+
+Claim 6 [dep on 1]:
+The automated process of claim 1, wherein the first pull request is triggered in response to new code in the executable document.
+
+Claim 7 [dep on 1]:
+The automated process of claim 1, wherein the script is stored in the script repository of the cloud-based environment in response to the automatic approval of the script.
+
+Claim 8 [independent]:
+An automated process for securing executables in a cloud-based environment, comprising: receiving a first pull request to create an executable document for execution by an instance running in the cloud-based environment; receiving a manual approval for the executable document in response to the executable document comprising a sensitive access command, and in response to the executable document passing an automated check for malicious code; storing the executable document in a document repository in response to the first pull request and the manual approval of the executable document; generating a command for a system manager in the cloud-based environment to create the executable document using an interface comprising a console, a command line, or an application programming interface, wherein the command is generated in response to the manual approval of the executable document; receiving a second pull request to create a script in response to the executable document including a call to execute the script; storing the script in a script repository in response to the second pull request and an automatic approval of the script, wherein the automatic approval issues in response to the script comprising a read command; running the executable document in response to a run command from the instance running in the cloud-based environment; and running the script from the script repository in response to the call from the executable document in the document repository.
+
+Claim 9 [dep on 8]:
+The automated process of claim 8, wherein the instance comprises a distributed unit or a central unit.
+
+Claim 10 [dep on 8]:
+The automated process of claim 8, wherein the instance comprises a network function of a 5G data and telephone network.
+
+Claim 11 [dep on 8]:
+The automated process of claim 8, further comprising issuing a send command to propagate the executable document to the instance.
+
+Claim 12 [dep on 8]:
+The automated process of claim 8, wherein the script is stored in the script repository of the cloud-based environment in response to an approval of the script.
+
+Claim 13 [dep on 8]:
+The automated process of claim 8, wherein the automatic approval of the script is issued in response to the script passing an automated check for malicious code.
+
+Claim 14 [independent]:
+An automated process for securing executables in a cloud-based environment, comprising: propagating an executable document from a document repository to an instance in response to a manual approval of the executable document including a sensitive access command, wherein the instance comprises a distributed unit, a central unit, or a network function of a 5G telephone network; storing a script in a script repository in response to an automatic approval of the script in response to the script passing an automated scan for malicious code, wherein the executable document includes a command to execute the script; running the executable document on the instance in response to a run command on the instance; and running the script from the script repository in response to the command in the executable document.
+
+Claim 15 [dep on 14]:
+The automated process of claim 14, wherein the automatic approval of the script is issued in response to the script passing an automated scan for malicious code.
+
+Claim 16 [dep on 14]:
+The automated process of claim 14, further comprising storing the executable document in a document repository in response to a pull request to create the executable document.
+
+Claim 17 [dep on 16]:
+The automated process of claim 16, further comprising generating a command for a system manager in the cloud-based environment to create the executable document stored in the document repository.
+
+Claim 18 [dep on 14]:
+The automated process of claim 14, further comprising approving the executable document in response to the executable document passing an automatic scan for malicious code.

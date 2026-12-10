@@ -1,0 +1,71 @@
+US12824499
+Title: Computing system for blueprint-driven field mapping and conditional record updating
+Grant date: 2026-12-08
+Assignee: Insycle, Inc.
+Inventors: Yonatan Lee
+Source: ppubs
+PPUBS GUID: US-12824499-B1
+
+======================================================================
+CLAIMS
+======================================================================
+
+Claim 1 [independent]:
+A computing platform comprising: at least one processor; a communication interface communicatively coupled to the at least one processor; and memory storing computer-readable instructions that, when executed by the at least one processor, cause the computing platform to: receive, in a first format, blueprint generation information; generate, by converting the blueprint generation information from the first format to a second format, a blueprint corresponding to the blueprint generation information, wherein the second format is consistent with a blueprint structure of the computing platform; store the blueprint in a blueprint repository; receive input mapping information and output mapping information associated with the blueprint, wherein: the input mapping information binds one or more input columns of the blueprint to one or more first fields of a stored record set, and includes matching criteria about the one or more input columns, and the output mapping information binds one or more output columns of the blueprint to one or more second fields of the stored record set, includes update conditions about the one or more output columns and one or more field values of a corresponding matched stored record, and includes one or more fallback values, wherein the one or more fallback values are applied when no row of the blueprint satisfies the matching criteria about the one or more input columns;  evaluate the stored record set against rows of the blueprint based on the input mapping information, wherein the evaluation includes: identifying a matching row when a corresponding value of the stored record set satisfies the matching criteria for a particular row of the one or more input columns, generating one or more output values based on values included in both the particular row and the one or more output columns, wherein each output mapping independently controls whether it updates, and generating fallback updates based on the one or more fallback values when no matching row is identified;  validate the one or more output values, the one or more field values of the corresponding matched stored record, and the one or more fallback values; update, based on the update conditions and successful validation of the one or more output values and the one or more fallback values, the stored record set to include the one or more output values and the one or more fallback values; and store the updated record set for subsequent execution.
+
+Claim 2 [dep on 1]:
+The computing platform of claim 1, wherein: the first format comprises one of: a comma-separated values (CSV) format, a spreadsheet, a relational table, or generated dataset, and the second format comprises a tabular data structure having rows and columns, different than the first format.
+
+Claim 3 [dep on 1]:
+The computing platform of claim 1, wherein the blueprint is associated with a version identifier, and each row of the blueprint includes a row identifier.
+
+Claim 4 [dep on 1]:
+The computing platform of claim 1, wherein at least one column of the blueprint includes one of the following data types: text, number, date, Boolean, range, function, regular expression, or enumeration.
+
+Claim 5 [dep on 1]:
+The computing platform of claim 1, wherein the matching criteria about the one or more input columns include one or more of the following criteria: exact match, contains, contains word, starts with, ends with, matching function, or regular expression.
+
+Claim 6 [dep on 1]:
+The computing platform of claim 1, wherein the matching criteria about the one or more input columns include one or more of numeric comparison criteria or date comparison criteria.
+
+Claim 7 [dep on 1]:
+The computing platform of claim 1, wherein evaluating the stored record set against the rows of the blueprint comprises evaluating a value of the stored record set against a column value of the blueprint.
+
+Claim 8 [dep on 1]:
+The computing platform of claim 1, wherein the matching row is identified only when a value of the particular row satisfies the matching criteria.
+
+Claim 9 [dep on 1]:
+The computing platform of claim 1, wherein updating the stored record set comprises one of: updating the stored record set only where a corresponding value of the stored record set is empty, updating the stored record set only when the corresponding value of the stored record set is non-empty, updating the stored record set only when a corresponding output value from the blueprint is non-empty, always updating the stored record set, or updating the stored record set when other conditions are satisfied.
+
+Claim 10 [dep on 1]:
+The computing platform of claim 1, wherein the one or more fallback values are defined per each of the one or more output values, and are applied only when no row of the blueprint satisfies the matching criteria of the one or more input columns.
+
+Claim 11 [dep on 1]:
+The computing platform of claim 1, wherein the evaluation is automatically executed.
+
+Claim 12 [dep on 1]:
+The computing platform of claim 1, wherein the input mapping information and the output mapping information are reusable across multiple evaluations.
+
+Claim 13 [dep on 1]:
+The computing platform of claim 1, wherein the stored record set is associated with one or more of: contacts, companies, deals, tickets, or custom objects.
+
+Claim 14 [dep on 1]:
+The computing platform of claim 1, wherein the blueprint maps one or more of the following: postal code values to city, state, or time zone values, job title values to standardized role, persona, department, or seniority values, geographic and company attribute values to territory, routing, or ownership values, or industry, employee count, or revenue to segmentation or ideal customer profile (ICP) classification values.
+
+Claim 15 [dep on 1]:
+The computing platform of claim 1, wherein the memory stores additional computer-readable instructions that, when executed by the at least one processor, cause the computing platform to: train, using historical blueprint and record information, a blueprint generation model, wherein the blueprint generation model comprises an artificial intelligence (AI) model, wherein training the blueprint generation model configures the blueprint generation model to output, for a given task, corresponding blueprint generation information, and wherein one of the blueprint generation information or the blueprint is generated by the blueprint generation model; receive feedback associated with the blueprint generation information; and update, via a dynamic feedback loop and based on the received feedback, the blueprint generation information and the blueprint generation model.
+
+Claim 16 [dep on 1]:
+The computing platform of claim 1, wherein one of the blueprint generation information or the blueprint is generated by a pre-trained foundational artificial intelligence (AI) model.
+
+Claim 17 [dep on 1]:
+The computing platform of claim 1, wherein updating the stored record set includes performing a plurality of cascading updates across records, of the stored record set, based on inclusion of the one or more output values.
+
+Claim 18 [dep on 1]:
+The computing platform of claim 1, wherein updating the stored record set includes updating a subset of values for a field of the stored record set, without updating remaining values for the field of the stored record set.
+
+Claim 19 [independent]:
+A method comprising: at a computing platform comprising at least one processor, a communication interface, and memory: receiving, in a first format, blueprint generation information; generating, by converting the blueprint generation information from the first format to a second format, a blueprint corresponding to the blueprint generation information, wherein the second format is consistent with a blueprint structure of the computing platform; storing the blueprint in a blueprint repository; receiving input mapping information and output mapping information associated with the blueprint, wherein: the input mapping information binds one or more input columns of the blueprint to one or more first fields of a stored record set, and includes matching criteria about the one or more input columns, and the output mapping information binds one or more output columns of the blueprint to one or more second fields of the stored record set, includes update conditions about the one or more output columns and one or more field values of a corresponding matched stored record, and includes one or more fallback values, wherein the one or more fallback values are applied when no row of the blueprint satisfies the matching criteria about the one or more input columns;  evaluating the stored record set against rows of the blueprint based on the input mapping information, wherein the evaluation includes: identifying a matching row when a corresponding value of the stored record set satisfies the matching criteria for a particular row of the one or more input columns, generating one or more output values based on values included in both the particular row and the one or more output columns, wherein each output mapping independently controls whether it updates, and generating fallback updates based on the one or more fallback values when no matching row is identified;  validating the one or more output values, the one or more field values of the corresponding matched stored record, and the one or more fallback values; updating, based on the update conditions and successful validation of the one or more output values and the one or more fallback values, the stored record set to include the one or more output values and the one or more fallback values; and storing the updated record set for subsequent execution.
+
+Claim 20 [independent]:
+One or more non-transitory computer-readable media storing instructions that, when executed by a computing platform comprising at least one processor, a communication interface, and memory, cause the computing platform to: receive, in a first format, blueprint generation information; generate, by converting the blueprint generation information from the first format to a second format, a blueprint corresponding to the blueprint generation information, wherein the second format is consistent with a blueprint structure of the computing platform; store the blueprint in a blueprint repository; receive input mapping information and output mapping information associated with the blueprint, wherein: the input mapping information binds one or more input columns of the blueprint to one or more first fields of a stored record set, and includes matching criteria about the one or more input columns, and the output mapping information binds one or more output columns of the blueprint to one or more second fields of the stored record set, includes update conditions about the one or more output columns and one or more field values of a corresponding matched stored record, and includes one or more fallback values, wherein the one or more fallback values are applied when no row of the blueprint satisfies the matching criteria about the one or more input columns;  evaluate the stored record set against rows of the blueprint based on the input mapping information, wherein the evaluation includes: identifying a matching row when a corresponding value of the stored record set satisfies the matching criteria for a particular row of the one or more input columns, generating one or more output values based on values included in both the particular row and the one or more output columns, wherein each output mapping independently controls whether it updates, and generating fallback updates based on the one or more fallback values when no matching row is identified;  validate the one or more output values, the one or more field values of the corresponding matched stored record, and the one or more fallback values; update, based on the update conditions and successful validation of the one or more output values and the one or more fallback values, the stored record set to include the one or more output values and the one or more fallback values; and store the updated record set for subsequent execution.

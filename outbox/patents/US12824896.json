@@ -1,0 +1,140 @@
+{
+  "_ppubs_guid": "US-12824896-B2",
+  "_ppubs_type": "USPAT",
+  "_source": "ppubs",
+  "assignees": [
+    {
+      "assignee_organization": "Adeia Media Holdings Inc."
+    }
+  ],
+  "claims": [
+    {
+      "claim_dependent": null,
+      "claim_sequence": 1,
+      "claim_text": "A computer-implemented method, comprising: instantiating, at a first endpoint compute device, a user interface configured to present a base media content and a shopping cart configured to mediate e-commerce transactions, the base media content including a video; presenting, at the first endpoint compute device, a first instance of the base media content including a presentation that includes at least one product or service; receiving instructions indicating a selection, at the first endpoint compute device, of at least one of a product or a service from the at least one product or service; displaying a first instance of the shopping cart including an indication of the at least one of the product or the service that was selected; sending, from the first endpoint compute device and without interrupting the presentation of the first instance of the video, a first signal to cause the shopping cart to be updated to include the indication of the at least one of the product or the service, the shopping cart being configured to be retrieved such that a second endpoint compute device different from the first endpoint compute device can present a second instance of the video and display a second instance of the shopping cart, the second instance of the shopping cart synchronously reflecting an indication of the at least one of the product or the service that was selected at the first endpoint compute device without interrupting the presentation of the second instance of the video at the second endpoint compute device; receiving, in response to a user selection via the user interface of a peer-assisted shopping option, an indication of an initiation of a peer connection; determining, in response to receiving the indication of the initiation of the peer connection, a set of communication parameters of the first endpoint compute device, the set of communication parameters comprising at least one of: a method of communication available to the first endpoint compute device, a bandwidth of a network connection available to the first endpoint compute device, or a type of the network connection available to the first endpoint compute device; and sending a second signal to the second endpoint compute device to cause the second endpoint compute device to negotiate with the first endpoint compute device, based on the set of communication parameters, (1) a direct, peer-to-peer network communication channel between the first endpoint compute device and the second endpoint compute device, and (2) a mode of communication for the direct, peer-to-peer network communication channel based on a communication capability of the first endpoint compute device and a communication capability of the second endpoint compute device."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 2,
+      "claim_text": "The computer-implemented method of claim 1, wherein the user interface is a first user interface that includes a first communication interface, the method further comprising: retrieving data associated with the shopping cart; setting a permission associated with the shopping cart to a shared state; and transmitting to the second endpoint compute device, via the direct network communication channel and based on the permission associated with the shopping cart being at the shared state, data that is configured, upon instantiation at the second endpoint compute device, to present a second user interface configured to present the base media content and initiate communication with peer users, the second user interface further including the second instance of the shopping cart, which is configured to mediate e-commerce transactions."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 3,
+      "claim_text": "The computer-implemented method of claim 1, wherein the at least one of the product or the service includes at least one of a first product or a first service being offered for purchase from a first merchant, the method further comprising: receiving instructions indicating a selection, at the first endpoint compute device, of at least one of a second product or a second service different from the at least one of the first product or the first service, the at least one of the second product or the second service being offered for purchase from a second merchant different from the first merchant; and updating the first instance of the shopping cart and the second instance of the shopping cart with information associated with the at least one of the second product or the second service that was selected."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 4,
+      "claim_text": "The computer-implemented method of claim 1, wherein the at least one of the product or the service includes at least one of a first product or a first service being selected for purchase by a first user, the method further comprising: receiving, at the first endpoint compute device, information indicating a selection of at least one of a second product or a second service from the at least one product or service, the at least one of the second product or the second service being selected for purchase by a second user different from the first user; sending, from the first endpoint compute device, a signal to cause the shopping cart to be updated such that the first instance of the shopping cart and the second instance of the shopping cart are each synchronously updated to include an indication of the at least one of the second product or the second service, the first instance of the shopping cart and the second instance of the shopping cart configured to mediate completion of at least one of a first transaction to purchase the at least one of the first product or the first service or a second transaction by the second user to purchase the at least one of the second product or the second service."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 5,
+      "claim_text": "The computer-implemented method of claim 1, the method further comprising: receiving, at the first endpoint compute device, supplemental information associated with the at least one of the product or the service; binding the supplemental information with an indication of the at least one of the product or the service in the base media content; and sending the supplemental information bound with the indication of the at least one of the product or the service in the base media content to the second endpoint compute device."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 6,
+      "claim_text": "The computer-implemented method of claim 1, wherein the user selection via the user interface of the peer-assisted shopping option includes sensor data, a movement of a computer mouse, an interaction of a finger of a user with the user interface, or an interaction of a stylus with the user interface."
+    },
+    {
+      "claim_dependent": 6,
+      "claim_sequence": 7,
+      "claim_text": "The computer-implemented method of claim 6, wherein the user selection via the user interface of the peer-assisted shopping option includes the sensor data, and the sensor data includes at least one of eye-tracker data or voice detection data."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 8,
+      "claim_text": "An apparatus comprising: a memory, and a processor, operatively coupled to the memory and configured to execute instructions stored in the memory, the processor configured to: send a base media content to a first endpoint compute device such that a first instance of the base media content, including a video, is presented via the first endpoint compute device; receive a first signal from the first endpoint compute device indicating a selection of at least one of a product or a service included in the base media content; update a shopping cart associated with a user of the first endpoint compute device such that a first instance of the shopping cart includes an indication of the at least one of the product or the service that was selected at the first endpoint compute device; receive instructions from the first endpoint compute device to share the shopping cart with a second user associated with a second endpoint compute device; transmit, based on the instructions, a second signal to the second endpoint compute device such that the second endpoint compute device displays a second instance of the shopping cart including an indication of the at least one of the product or the service synchronously with the first endpoint compute device, without interrupting the presentation of the first instance of the base media content at the first endpoint compute device and without interrupting presentation of a second instance of the base media content at the second endpoint compute device; receive, in response to a user selection via the user interface of a peer-assisted shopping option, an indication of an initiation of a peer connection; determine, in response to receiving the indication of the initiation of the peer connection, a set of communication parameters between the first endpoint compute device and the second endpoint compute device, the set of communication parameters comprising at least one of: a method of communication available to the first endpoint compute device, a bandwidth of a network connection available to the first endpoint compute device, or a type of the network connection available to the first endpoint compute device; and send a third signal to the first endpoint compute device, the third signal causing the first endpoint compute device to negotiate, based on the set of communication parameters, and initiate, locally at the first endpoint compute device, a direct network communication channel that is peer-to-peer between the first endpoint compute device and the second endpoint compute device, and to negotiate a mode of communication for the direct network communication channel based on a communication capability of the first endpoint compute device and a communication capability of the second endpoint compute device."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 9,
+      "claim_text": "The apparatus of claim 8, wherein the processor is further configured to: execute a media container to instantiate the first instance of the shopping cart via a user interface configured to present the base media content and mediate e-commerce transactions associated with the at least one of the product or the service included in the base media content, by executing a media container."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 10,
+      "claim_text": "The apparatus of claim 8, wherein the at least one of the product or the service includes at least one of a first product or a first service being offered for purchase by a first retailer, the processor further configured to: receive a fourth signal at the first endpoint compute device indicating a selection of at least one of a second product or a second service included in the base media content, the at least one of the second product or the second service being offered for purchase by a second retailer different from the first retailer; update, in response to the fourth signal, the shopping cart with information associated with the at least one of the second product or the second service."
+    },
+    {
+      "claim_dependent": 10,
+      "claim_sequence": 11,
+      "claim_text": "The apparatus of claim 10, the processor further configured to: retrieve the data associated with the first instance of the shopping cart; set a permission associated with at least one of (1) the at least one of the first product or the first service, or (2) the at least one of the second product or the second service included in the shopping cart to a shared state; and transmit to the second endpoint compute device, data associated with a media container configured to update the second instance of the shopping cart to include information related to the at least one of the first product or the first service and the at least one of the second product or the second service that were selected at the first endpoint compute device based on the permission being set to the shared state."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 12,
+      "claim_text": "The apparatus of claim 8, wherein the processor is further configured to: transmit a fourth signal from the first endpoint compute device and to the second endpoint compute device, the fourth signal configured to present, at the second endpoint compute device, a graphical marker associated with the at least one of the product or the service included in the second instance of the shopping cart, the graphical marker indicating a completed transaction related to the indication of the at least one of the product or the service."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 13,
+      "claim_text": "The apparatus of claim 8, wherein the at least one of the product or the service includes at least one of a first product or a first service being offered for purchase by a first retailer, the processor further configured to: receive a fourth signal indicating a selection of at least one of a second product or a second service included in the base media content; update the first instance of the shopping cart to include an indication of the at least one of the second product or the second service; initiate and complete, at the first endpoint compute device, a transaction related to at least one of (1) the at least one of the first product or the first service or (2) the at least one of the second product or the second service."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 14,
+      "claim_text": "The apparatus of claim 8, wherein the processor is configured to determine the set of communication parameters between the first endpoint compute device and the second endpoint compute device based on determining methods of communication available to the first endpoint compute device, and properties associated with one or more network communication channels available under each methods from the methods of communication available on the first endpoint compute device."
+    },
+    {
+      "claim_dependent": 14,
+      "claim_sequence": 15,
+      "claim_text": "The apparatus of claim 14, wherein the properties include the bandwidth of the network connection and the type of the network connection."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 16,
+      "claim_text": "The apparatus of claim 8, wherein the processor configured to determine the set of communication parameters between the first endpoint compute device and the second endpoint compute device based on receiving a list of networks that the first endpoint compute device may be connected to at a first time."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 17,
+      "claim_text": "The apparatus of claim 8, wherein the processor is further configured to determine the communication capability of the first endpoint compute device and the communication capability of the second endpoint compute device, the direct network communication channel initiated in the mode of communication."
+    },
+    {
+      "claim_dependent": 17,
+      "claim_sequence": 18,
+      "claim_text": "The apparatus of claim 17, wherein the mode of communication is a first mode of communication between the first endpoint compute device and a second endpoint compute device, the processor further configured to: determine, a set of communication parameters between the first endpoint compute device and a third endpoint compute device different than the second endpoint compute device; and send a fourth signal to the first endpoint compute device, the fourth signal causing the first endpoint compute device to negotiate, based on the set of communication parameters between the first endpoint compute device and a third endpoint compute device, a second mode of communication and to initiate, locally at the first endpoint compute device, a direct network communication channel that is peer-to-peer between the first endpoint compute device and the third endpoint compute device, the second mode of communication different than the first mode of communication."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 19,
+      "claim_text": "A non-transitory processor-readable medium storing code representing instructions to be executed by a processor, the code comprising code to cause the processor to: instantiate, at a first endpoint compute device, a user interface configured to present a base media content and a first instance of a shopping cart associated with a user, the shopping cart configured to mediate e-commerce transactions; present a first instance of the base media content via the user interface, the base media content including a video; receive a first signal at the first endpoint compute device indicating a selection of at least one of a product or a service included in a base media content; update the shopping cart to include an indication of the at least one of the product or the service that was selected; transmit, to a second endpoint compute device and without interrupting the presentation of a first instance of the video at the first endpoint compute device, a second signal to cause the second endpoint compute device to display a second instance of the shopping cart while presenting a second instance of the video, the second instance of the shopping cart synchronously including an indication of the at least one of the product or the service that was selected at the first endpoint compute device, without interrupting the presentation of the second instance of the video at the second endpoint compute device; receive, in response to a user selection via the user interface of a peer-assisted shopping option, an indication of an initiation of a peer connection; determine, in response to receiving the indication of the initiation of the peer connection, a set of communication parameters between the first endpoint compute device and the second endpoint compute device, the set of communication parameters comprising at least one of: a method of communication available to the first endpoint compute device, a bandwidth of a network connection available to the first endpoint compute device, or a type of the network connection available to the first endpoint compute device; and send a third signal to the first endpoint compute device, the third signal causing the first endpoint compute device to negotiate, based on the set of communication parameters between the first endpoint compute device and the second endpoint compute device, and initiate, locally at the first endpoint compute device, a direct network communication channel that is peer-to-peer between the first endpoint compute device and the second endpoint compute device, and to negotiate a mode of communication for the direct network communication channel based on a communication capability of the first endpoint compute device and a communication capability of the second endpoint compute device."
+    },
+    {
+      "claim_dependent": 19,
+      "claim_sequence": 20,
+      "claim_text": "The non-transitory processor-readable medium of claim 19, the code further comprising code to cause the processor to: set a permission associated with the first instance of the shopping cart to a shared state; and transmit, to the second endpoint compute device via the direct network communication channel, and based on the permission associated with the first instance of the shopping cart being at the shared state, data associated with the shopping cart that is configured, upon instantiation at the second endpoint compute device, to present a second user interface presenting the second instance of the base media content and the second instance of the shopping cart configured to mediate e-commerce transactions."
+    },
+    {
+      "claim_dependent": 19,
+      "claim_sequence": 21,
+      "claim_text": "The non-transitory processor-readable medium of claim 19, wherein the at least one of the product or the service includes at least one of a first product or a first service being offered for purchase from a first merchant, the code further comprising code to cause the processor to: receive instructions indicating a selection, at the first endpoint compute device, of at least one of a second product or a second service different from the at least one of the first product or the first service, the at least one of the second product or the second service being offered for purchase from a second merchant different from the first merchant; populate the shopping cart with information associated with the second product or service that was selected, to generate an updated first instance of the shopping cart; and store data associated with the shopping cart including information associated with the first merchant and the second merchant."
+    }
+  ],
+  "examiners": [
+    {
+      "examiner_name_first": "Kelly S.",
+      "examiner_name_last": "Campen"
+    }
+  ],
+  "inventors": [
+    {
+      "inventor_name_first": "Robert K.",
+      "inventor_name_last": "Spitz"
+    },
+    {
+      "inventor_name_first": "Todd",
+      "inventor_name_last": "Downing"
+    },
+    {
+      "inventor_name_first": "Christian",
+      "inventor_name_last": "Briggs"
+    }
+  ],
+  "patent_date": "2026-12-08",
+  "patent_id": "12824896",
+  "patent_title": "Method, apparatus, and medium for peer-assisted e-commerce shopping"
+}
