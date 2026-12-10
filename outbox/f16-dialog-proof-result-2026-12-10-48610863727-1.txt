@@ -1,0 +1,8 @@
+page: https://jubilant-bassoon.jeffunglesbee.workers.dev/ 2100330 bytes sha256 182126a05c92b13f (one read, at the start); Version 1.65.2; checked-out commit a27671551b150a8957f5ac9689869517a1360c14; old file 7e26e0e03cf38cfa2764bbc69e19fb55390e58f1
+F16 blocks: old 86bc7f19401f8e4a, new f7ea04543be48364; W1 = the page's 2500 ms wait for the first-visit dialog becomes 0 (only the timer whose callback names field_setup_done)
+old/control   as declared declared passed; passed; 3782 ms
+old/W1        MISMATCH     declared red; red, but not for the declared reason /id="setup-overlay"[^\n]*intercepts pointer events/: Test timeout of 60000ms exceeded.; 60222 ms
+new/control   as declared declared passed; passed; 3879 ms
+new/W1        as declared declared passed; passed, W1 announced 1x, collapsed the dialog timer 0x; 3144 ms
+nowpt/control as declared declared red; red; 2823 ms; reason: Error: First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card | expect(received).toBe(expected) // Object.is equality | Expected: "1" | Received: null | Err…
+coverage: 4 of 5 arms as declared; F16 only, one run per arm (retries 0), the real test file against the deployed page. It shows the dialog is sufficient to make the old F16 fail with the recorded signature and that the new F16 does not use it. It does NOT show that F16 cannot fail for another reason.

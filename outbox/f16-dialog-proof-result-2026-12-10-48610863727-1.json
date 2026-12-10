@@ -1,0 +1,94 @@
+{
+  "tag": "f16-dialog-proof",
+  "page": {
+    "origin": "https://jubilant-bassoon.jeffunglesbee.workers.dev",
+    "bytes": 2100330,
+    "sha256_16": "182126a05c92b13f"
+  },
+  "playwright": "Version 1.65.2",
+  "checkedOut": "a27671551b150a8957f5ac9689869517a1360c14",
+  "oldSha": "7e26e0e03cf38cfa2764bbc69e19fb55390e58f1",
+  "blocks": {
+    "old": "86bc7f19401f8e4a",
+    "new": "f7ea04543be48364"
+  },
+  "rows": [
+    {
+      "id": "old/control",
+      "file": "old",
+      "mutant": null,
+      "declared": "passed",
+      "verdict": "as-declared",
+      "detail": "passed",
+      "observed": {
+        "status": "passed",
+        "durationMs": 3782,
+        "announced": 0,
+        "collapsed": 0
+      },
+      "message": ""
+    },
+    {
+      "id": "old/W1",
+      "file": "old",
+      "mutant": "W1",
+      "declared": "red",
+      "verdict": "mismatch",
+      "detail": "red, but not for the declared reason /id=\"setup-overlay\"[^\\n]*intercepts pointer events/: Test timeout of 60000ms exceeded.",
+      "observed": {
+        "status": "red",
+        "durationMs": 60222,
+        "announced": 1,
+        "collapsed": 0
+      },
+      "message": "Test timeout of 60000ms exceeded."
+    },
+    {
+      "id": "new/control",
+      "file": "new",
+      "mutant": null,
+      "declared": "passed",
+      "verdict": "as-declared",
+      "detail": "passed",
+      "observed": {
+        "status": "passed",
+        "durationMs": 3879,
+        "announced": 0,
+        "collapsed": 0
+      },
+      "message": ""
+    },
+    {
+      "id": "new/W1",
+      "file": "new",
+      "mutant": "W1",
+      "declared": "passed",
+      "verdict": "as-declared",
+      "detail": "passed, W1 announced 1x, collapsed the dialog timer 0x",
+      "observed": {
+        "status": "passed",
+        "durationMs": 3144,
+        "announced": 1,
+        "collapsed": 0
+      },
+      "message": ""
+    },
+    {
+      "id": "nowpt/control",
+      "file": "nowpt",
+      "mutant": null,
+      "declared": "red",
+      "verdict": "as-declared",
+      "detail": "red",
+      "observed": {
+        "status": "red",
+        "durationMs": 2823,
+        "announced": 0,
+        "collapsed": 0
+      },
+      "message": "Error: First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card | expect(received).toBe(expected) // Object.is equality | Expected: \"1\" | Received: null | Error: First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card | expect(received).toBe(expected) // Object.is equality | Expected: \"1\" | Received: null | 649 |     expect(await page.evaluate(() => localStorage.getItem('field_setup_done')), | 650 |       'First-visit dialog bypass not in effect — ?wpt did not set field_setup_done, so #setup-overlay will open over the card' | > 651 |     ).toBe('1'); | |       ^ | 652 | | 653 |     // Click .card-body[data-open] — the actual event listener target. | 654 |     // Previously onclick was on .card-body; now it's a touchend/click listener | at /home/runner/work/jubilant-bassoon/jubilant-bassoon/field_browser.test.js:651:7"
+    }
+  ],
+  "coverage": "coverage: 4 of 5 arms as declared; F16 only, one run per arm (retries 0), the real test file against the deployed page. It shows the dialog is sufficient to make the old F16 fail with the recorded signature and that the new F16 does not use it. It does NOT show that F16 cannot fail for another reason.",
+  "ok": false
+}

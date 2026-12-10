@@ -1,0 +1,11 @@
+page: https://jubilant-bassoon.jeffunglesbee.workers.dev/ 2100330 bytes sha256 182126a05c92b13f; one browser, one runner, fresh context per load, bare URL, F16's own wait and click (click timeout 8 s)
+1 at a time: 8 loads; no card 0; click ok 8; lost to #setup-overlay 0; failed otherwise 0; dialog seen in-page 8 of 8
+1 at a time: dialog opened after the first card: 1667 ms (min 1387, max 1771, n 8)
+1 at a time: click started after the first card: 27 ms (min 13, max 257, n 8); click ended: 960 ms (min 437, max 1191, n 8)
+1 at a time: click started with the dialog already open 0 of 8; click ended after the dialog opened 0 of 8
+4 at a time: 16 loads; no card 0; click ok 14; lost to #setup-overlay 2; failed otherwise 0; dialog seen in-page 16 of 16
+4 at a time: dialog opened after the first card: 1521 ms (min 791, max 1966, n 16)
+4 at a time: click started after the first card: 108 ms (min 50, max 261, n 16); click ended: 1292 ms (min 582, max 8093, n 16)
+4 at a time: click started with the dialog already open 0 of 16; click ended after the dialog opened 2 of 16
+instrument: the dialog was seen in-page in 24 of 24 loads (at least 90%, the timeline is readable)
+coverage: 24 loads in 2 passes, one runner at one time. The real job runs four WORKERS (four browsers) with the other tests loading the same page; this is four contexts in one browser, an approximation. A rate here is a sample, not the job's rate.
