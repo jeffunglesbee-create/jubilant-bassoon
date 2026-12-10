@@ -17,6 +17,7 @@
 | `a117283f` | 20:50Z | bot ("Layer Suites Probe"): the runner run's result files, `outbox/layer3-mutation-result-2026-12-10-48640514657-1.{txt,json}` |
 | `e30efb38` | 21:08Z | **test:** the probe for row G (script, model-page rig, workflow); no harness or served file touched |
 | `0f698a2b` | 21:17Z | bot ("Layer Suites Probe"): the probe's result files, `outbox/layer3-arb-race-probe-result-2026-12-10-48648182317-1.{txt,json}` |
+| `8b09433b` | 21:20Z | bot: `FIELD-CURRENT-STATE.md` refreshed from `0f698a2` |
 | (this commit) | | **docs:** this document, the result reader with its two outputs, `HANDOFF.md` part 15, the CC-CMD's part 16 |
 
 ## What was built, per commit
@@ -43,7 +44,7 @@
 | the harness registers its hook for F16 | the test file's `beforeEach` under `LAYER3_MUTANT` registers for every test, and F16 is selected by the `--grep` the engine builds from `TESTS` | held by construction, and shown by the self-test's coupling check, by the rig (the announcement printed once per arm) and by the runner (`announced.F16` names the mutant in V14 and V15, and every one of the 17 tests announced it) |
 | a microtask rewrite hides a value from `toHaveClass`'s polling read | shown, not read | the rig (V14: red at the first assertion with the real `expect`); the runner (Part 3) |
 | F16 skips on a page with no `.game-card` | the test body | yes: `test.skip(true, …)`. On a no-card day both mutants would read MISMATCH and the coverage line would name F16. It did not skip in any row of the run |
-| every other mutant leaves F16 green | not known until run | answered by the run: F16 `passed` in all 28 other rows (Part 3) |
+| every other mutant leaves F16 green | not known until run | answered by the run: F16 `passed` in the control, in N0 and in the 27 other mutant rows (Part 3) |
 
 **Declared before the first run** (and committed with it, in the harness header): V14 red `['F16']` at assertion 1; V15 red `['F16']` at assertion 2; every other run leaves F16 green; the control and N0 leave F16 green.
 
@@ -90,7 +91,7 @@ Also run: the harness self-test (`node outbox/layer3-mutation-2026-12-03.mjs --s
 | N0 | passed | none | |
 | **V14** | **red**, as declared | none | `Error: Bottom sheet did not open after card tap — card-body[data-open] pointer events may not be wired`, then `expect(locator).toHaveClass(expected) failed`, `Locator: locator('#bottom-sheet')`, `Expected pattern: /open/`, `Received string:  "bottom-sheet"`, `Timeout: 4000ms` |
 | **V15** | **red**, as declared | none | `Error: Bottom sheet .bs-teams is empty — sheet opened but not populated`, then `expect(received).toBeGreaterThan(expected)`, `Expected: > 0`, `Received:   0` |
-| the other 28 rows | `passed` in 28 of 28 | | |
+| the other 27 rows | `passed` in 27 of 27 | | |
 
 V14 failed at F16's first assertion and V15 at its second, each with the message the mutant was built for. V14's `Received string: "bottom-sheet"` is the sheet's class attribute with no `open` after the page added it: the removal in the next microtask, read from the deployed page. Both announced themselves in all 17 tests (`announced.F16` names the mutant). The harness cannot tell V14 from V15 by its own judgment (both declare `['F16']`); the two reasons above are what separates them, and they were read by hand and by the reader script (Part 4, first row).
 
@@ -150,10 +151,11 @@ The first row of Part 5 of the F16 dialog session's document (F16 has no mutant)
 
 ## Part 5 — state at the end of this session
 
-- **origin/main before this commit:** `0f698a2b`; branch `main`; the working tree held only this commit's files.
-- **Verified, and how far.** V14 and V15 on a runner, as declared (run 48640514657: one run, one runner, one evening); F16 `passed` in the control, in N0 and in 28 other rows. On a model page: 4 of 4 arms and five sabotages as declared. The engine proof: 65 of 65 mutants, 45 of 45 checks seen failing. The result reader: 17 of 17 checks on the real file, and its self-test (sixteen edited copies, 17 of 17 checks seen failing). The push runs of `e410d965` and `e30efb38` ran Layer 3 with F16 unmutated and passing.
+- **origin/main before this commit:** `8b09433b` (the bot's refresh of `FIELD-CURRENT-STATE.md` from `0f698a2`, which landed while this document was being written; `0f698a2b` was the last commit of this session's own line of work); branch `main`; the working tree held only this commit's files.
+- **Verified, and how far.** V14 and V15 on a runner, as declared (run 48640514657: one run, one runner, one evening); F16 `passed` in the control, in N0 and in 27 other rows (29 of the 31 rows; the other two are V14 and V15). On a model page: 4 of 4 arms and five sabotages as declared. The engine proof: 65 of 65 mutants, 45 of 45 checks seen failing. The result reader: 17 of 17 checks on the real file, and its self-test (sixteen edited copies, 17 of 17 checks seen failing). The push runs of `e410d965` and `e30efb38` ran Layer 3 with F16 unmutated and passing.
 - **Not established.** Row G's cause (Part 3b, Part 4). Nothing is STAGED: no feature waits on a deploy, and no client or relay consumer is involved.
 - **CI of this session's pushes.** `e410d965`: Smoke Test + Live Verify 48640485619 `success` (Layer 3 `38 pass · 0 fail · 4 skip · 0 flaky`), Desktop Chrome 48640485628 `success`, Desktop Safari 48640485671 `success`. `e30efb38`: Smoke Test + Live Verify 48648171931 `success` (job 149520594506: Layer 3 `38 pass · 0 fail · 4 skip · 0 flaky`, Playwright's own totals `38 expected · 0 unexpected · 4 skipped · 0 flaky`, F16 passing in 4.5 s), Desktop Chrome 48648171985 `success`, Desktop Safari 48648171906 `success` (both legs and the summary job, read 21:22Z). The probe's result commit `0f698a2b` carries the skip directive and has 0 workflow runs for its SHA, read from the API.
 - **Estimates against measurement.** The workflow comment's 15 to 30 minutes for the engine against 17 min 52 s for its step. My estimate for the probe's measuring step was 11 to 16 minutes and it took 5 min 9 s.
 - **No follow-up armed.** A second engine run, or a repeat of the probe, would leave the cause open in either outcome (n = 2), so neither is a done condition for it; Part 4 lists the events that would settle it. The next dispatch of `layer3-mutation.yml` for any reason reads G at no extra cost: run the reader on its result.
+- **Corrections after the first push (`6e1c1e2c`), found by re-checking this document's numbers against git, the API and the result file.** (1) The Spec line's search coverage (commit `dd0edd70`). (2) "The other 28 rows" counted N0 twice: F16 `passed` in 29 of the 31 rows, which is the control, N0 and 27 others (the other two rows are V14 and V15); corrected here (Part 1, Part 3's table, this part), in `HANDOFF.md` part 15 and in part 16 of the CC-CMD. (3) "origin/main before this commit" named `0f698a2b`; the parent is the bot's `8b09433b` (a refresh of `FIELD-CURRENT-STATE.md`), now a row of the progression table too. Drive's copy of this document, created from `6e1c1e2c`, keeps the first wording of all three.
 - **Next, if the owner wants it:** nothing is owed on the order. The one open build is the candidate fix for G, H, J and K, which waits for its trigger in Part 4.
