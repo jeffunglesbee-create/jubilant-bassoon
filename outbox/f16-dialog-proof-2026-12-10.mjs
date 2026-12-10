@@ -4,7 +4,7 @@
 //
 //   node outbox/f16-dialog-proof-2026-12-10.mjs --self-test                          no network, no browser
 //   node outbox/f16-dialog-proof-2026-12-10.mjs --run    [--json-out f] [--txt-out f]  the five arms; needs the network and Chromium: a RUNNER (f16-dialog-proof.yml)
-//   node outbox/f16-dialog-proof-2026-12-10.mjs --timing [--json-out f] [--txt-out f]  the natural race, 1 and 4 parallel loads; a RUNNER
+//   node outbox/f16-dialog-proof-2026-12-10.mjs --timing [--json-out f] [--txt-out f]  the natural race on the bare URL (1 and 4 parallel loads), render churn, and F16's own flow with ?wpt (4 parallel loads); a RUNNER
 //
 // WHAT HAPPENED. Layer 3's F16 clicked a game card in a fresh browser context. A fresh context is a first visit, and on a first visit the page opens its "My Services" dialog (#setup-overlay,
 // aria-modal) 2.5 s after it first renders (renderAll's tail: setTimeout(maybeShowSetup, 2500), unless field_setup_done is set). The dialog takes every pointer event, so a click that is
@@ -27,6 +27,15 @@
 //   nowpt/control  the file as checked out with `+ '?wpt'` removed      RED at the precondition, naming it. This is the mutation of the new assertion.
 // W1 = the page's own 2500 ms wait for the dialog becomes 0, so the dialog opens as soon as the page asks for it: the limiting case of the race. It does not touch the bypass, so a test that
 // uses the bypass is unaffected. It prints one console line each time it collapses the timer, which is how a green new/W1 is told apart from a W1 that never fired.
+//
+// SECOND DIAGNOSIS (pasted by the owner, 2026-12-10, from another model), tested by --timing. Its claim: a re-render swaps the cards, or a view transition blocks hit-testing, around the click, so the tap is
+// delayed or lost, and F16 should wait for the page to settle. Read first, in field.js as of the commit that added this: window._fieldDataReady is set right after the first renderAll; scheduleRenderAll
+// debounces 150 ms, skips a render whose visible-render signature is unchanged, and otherwise runs document.startViewTransition(doRender) unless the visitor prefers reduced motion (the Playwright config does
+// not set reducedMotion); the card tap listeners are attached inside renderAll, in the call that writes the cards, so a swap cannot leave a card unwired. What reading cannot answer is whether the click's
+// window overlaps a swap or a transition on the live page, so --timing records both (TIMELINE_SCRIPT) and runs F16's own flow with ?wpt, four contexts at a time.
+// DECLARED BEFORE THE FIRST RUN OF THIS PART (from the mechanism, not from output): in the ?wpt pass the click lands and the sheet opens in every load, and .bs-teams has text. A load where it does not is a
+// finding about the new F16, not noise, and its row carries the batches and transitions the page had at that point. The churn counts are READ, not judged: they say whether the second diagnosis describes
+// the live page. They do not decide whether F16 changes; a failed ?wpt load does.
 //
 // COVERAGE (Rule 91), printed again in every result: F16 only; five arms, one run each; the real test file against the deployed page at the moment of the run. It shows that the dialog is
 // sufficient to make the old F16 fail with the recorded signature, and that the new F16 does not use it. It does NOT show that F16 can never fail for another reason, and it does not
@@ -200,14 +209,26 @@ export async function runArms({ repoDir, liveOrigin = LIVE_ORIGIN, extraArgs = [
 // ── the natural race (informational) ─────────────────────────────────────────────────────────────────
 // In-page clock: when the first .game-card was in the DOM and when #setup-overlay was shown (style.display = 'flex', which is how openSetup shows it), as epoch ms, so the Node side's click times
 // are on the same clock. A MutationObserver callback runs right after the task that made the change, so each time is the task's end, not a poll's.
-export const TIMELINE_SCRIPT = `(function(){if(window.top!==window)return;var P=window.__f16={card:null,overlay:null};function now(){return performance.timeOrigin+performance.now();}
-var mo=new MutationObserver(function(){if(P.card===null&&document.querySelector('.game-card'))P.card=now();
+// Also recorded, for the second diagnosis (see the header): P.target = the first .card-body[data-open], which is what F16 clicks; P.swaps = one time per later batch of DOM changes that added a game card or a node
+// holding one (a re-render); P.vt = every document.startViewTransition call with its start, ready and finished times (-1 = that promise rejected). Batches are recorded until the dialog opens, transitions
+// throughout. The wrapper returns the page's own transition object, so the page's handlers are untouched, and its handler on finished rethrows, so a rejection stays as unhandled as it would be without it.
+export const TIMELINE_SCRIPT = `(function(){if(window.top!==window)return;var P=window.__f16={card:null,target:null,overlay:null,swaps:[],vt:[]};function now(){return performance.timeOrigin+performance.now();}
+function hasCard(n){return n.nodeType===1&&(n.matches('.game-card')||n.querySelector('.game-card')!==null);}
+var mo=new MutationObserver(function(ms){var had=P.card!==null;if(P.card===null&&document.querySelector('.game-card'))P.card=now();
+if(P.target===null&&document.querySelector('.card-body[data-open]'))P.target=now();
+if(had){for(var i=0,hit=false;i<ms.length&&!hit;i++){for(var j=0;j<ms[i].addedNodes.length&&!hit;j++){if(hasCard(ms[i].addedNodes[j]))hit=true;}}if(hit)P.swaps.push(now());}
 if(P.overlay===null){var o=document.getElementById('setup-overlay');if(o&&o.style.display==='flex')P.overlay=now();}
 if(P.card!==null&&P.overlay!==null)mo.disconnect();});
-mo.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});})();`;
+mo.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
+if(typeof document.startViewTransition==='function'){var st=document.startViewTransition;document.startViewTransition=function(){var r={start:now(),ready:null,finished:null};P.vt.push(r);var v=st.apply(document,arguments);
+v.ready.then(function(){r.ready=now();},function(){r.ready=-1;});
+v.finished.then(function(){r.finished=now();},function(e){r.finished=-1;throw e;});return v;};}})();`;
 export const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const n = s.length; return n === 0 ? null : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 const fmt = (n) => (n === null || n === undefined ? 'n/a' : `${Math.round(n)}`);
 const range = (xs) => (xs.length ? `${fmt(median(xs))} ms (min ${fmt(Math.min(...xs))}, max ${fmt(Math.max(...xs))}, n ${xs.length})` : 'n/a (n 0)');
+const nums = (xs) => (xs.length ? `${fmt(median(xs))} (min ${fmt(Math.min(...xs))}, max ${fmt(Math.max(...xs))}, n ${xs.length})` : 'n/a (n 0)');
+// A transition's end: when it finished, else when it was ready, else its start (a promise that rejected is -1 and gives no time).
+const vtEnd = (v) => (v.finished != null && v.finished > 0 ? v.finished : v.ready != null && v.ready > 0 ? v.ready : v.start);
 export function summarizeTiming(rows) {
   const loads = rows.length;
   const withCard = rows.filter((r) => r.card != null && r.clickStart != null);
@@ -221,36 +242,58 @@ export function summarizeTiming(rows) {
   const other = rows.filter((r) => r.ok === false && r.sig !== 'setup-overlay').length;
   const noCard = rows.filter((r) => r.card == null).length;
   const overlaySeen = rows.filter((r) => r.overlay != null).length;
-  return { loads, noCard, ok, lost, other, overlaySeen, underDialog, endedUnder, dialogAfter, startAfter, endAfter };
+  // The second diagnosis: did a card batch or a view transition fall inside the window the click was running in? (clickStart and clickEnd are this process's Date.now(), the in-page times are epoch ms on the same machine.)
+  const clicked = rows.filter((r) => r.clickStart != null && r.clickEnd != null);
+  const clickInSwap = clicked.filter((r) => (r.swaps || []).some((t) => t >= r.clickStart && t <= r.clickEnd)).length;
+  const clickInVt = clicked.filter((r) => (r.vt || []).some((v) => v.start <= r.clickEnd && vtEnd(v) >= r.clickStart)).length;
+  const swapCounts = rows.filter((r) => r.card != null).map((r) => (r.swaps || []).length);
+  const vtCounts = rows.filter((r) => r.card != null).map((r) => (r.vt || []).length);
+  const firstSwapAfter = rows.filter((r) => r.card != null && (r.swaps || []).length > 0).map((r) => r.swaps[0] - r.card);
+  // F16's remaining steps, only in rows that ran them (the ?wpt pass): what the page gave, never what the click implied.
+  const sheetRows = rows.filter((r) => r.sheetOpen !== undefined);
+  const sheetOpen = sheetRows.filter((r) => r.sheetOpen === true).length;
+  const teamsOk = sheetRows.filter((r) => r.teamsLen > 0).length;
+  const bypassOk = sheetRows.filter((r) => r.bypass === '1').length;
+  return { loads, noCard, ok, lost, other, overlaySeen, underDialog, endedUnder, dialogAfter, startAfter, endAfter, clickedN: clicked.length, clickInSwap, clickInVt, swapCounts, vtCounts, firstSwapAfter, sheetRows: sheetRows.length, sheetOpen, teamsOk, bypassOk };
 }
 export const timingLines = (label, s) => [
   `${label}: ${s.loads} loads; no card ${s.noCard}; click ok ${s.ok}; lost to #setup-overlay ${s.lost}; failed otherwise ${s.other}; dialog seen in-page ${s.overlaySeen} of ${s.loads}`,
   `${label}: dialog opened after the first card: ${range(s.dialogAfter)}`,
   `${label}: click started after the first card: ${range(s.startAfter)}; click ended: ${range(s.endAfter)}`,
   `${label}: click started with the dialog already open ${s.underDialog} of ${s.startAfter.length}; click ended after the dialog opened ${s.endedUnder} of ${s.startAfter.length}`,
+  `${label}: card batches after the first (recorded until the dialog opened), per load: ${nums(s.swapCounts)}; the first came ${range(s.firstSwapAfter)} after the first card; view transitions started per load: ${nums(s.vtCounts)}`,
+  `${label}: the click window overlapped a card batch in ${s.clickInSwap} of ${s.clickedN} loads and a view transition in ${s.clickInVt} of ${s.clickedN}`,
+  ...(s.sheetRows > 0 ? [`${label}: F16's own steps: the bypass held in ${s.bypassOk} of ${s.sheetRows}; click ok ${s.ok}; sheet class open within 4 s in ${s.sheetOpen} of ${s.sheetRows}; .bs-teams text in ${s.teamsOk} of ${s.sheetRows}`] : []),
 ];
 
-export async function timingSample({ origin = LIVE_ORIGIN, passes = [{ parallel: 1, loads: 8 }, { parallel: 4, loads: 16 }], identity = true, launchOptions = {} }) {
+export async function timingSample({ origin = LIVE_ORIGIN, passes = [{ parallel: 1, loads: 8 }, { parallel: 4, loads: 16 }, { parallel: 4, loads: 32, wpt: true }], identity = true, launchOptions = {} }) {
   const { chromium } = await import('@playwright/test');
   const page0 = identity ? await pageIdentity(origin) : { origin, bytes: null, sha256_16: null };
   const browser = await chromium.launch(launchOptions);
-  const out = []; const lines = [`page: ${page0.origin}/ ${page0.bytes === null ? '(identity not checked)' : `${page0.bytes} bytes sha256 ${page0.sha256_16}`}; one browser, one runner, fresh context per load, bare URL, F16's own wait and click (click timeout 8 s)`];
-  const one = async () => {
+  const out = []; const lines = [`page: ${page0.origin}/ ${page0.bytes === null ? '(identity not checked)' : `${page0.bytes} bytes sha256 ${page0.sha256_16}`}; one browser, one runner, fresh context per load, F16's own wait and click (click timeout 8 s); the bare URL, and in a ?wpt pass F16's remaining steps too`];
+  const one = async (ps) => {
     const ctx = await browser.newContext();
     await ctx.addInitScript({ content: TIMELINE_SCRIPT });
     const p = await ctx.newPage();
-    const row = { ok: null, sig: null, card: null, overlay: null, clickStart: null, clickEnd: null };
+    const row = { ok: null, sig: null, card: null, target: null, overlay: null, swaps: [], vt: [], clickStart: null, clickEnd: null };
     try {
-      await p.goto(origin, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await p.goto(ps.wpt ? `${origin}?wpt` : origin, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await p.waitForSelector('.game-card', { timeout: 15000 });
       row.clickStart = Date.now();
       try { await p.locator('.card-body[data-open]').first().click({ timeout: 8000 }); row.ok = true; }
       catch (e) { row.ok = false; row.sig = OVERLAY_SIG.test(String(e.message)) ? 'setup-overlay' : 'other'; }
       row.clickEnd = Date.now();
-      // A load whose dialog never opened in 6 s is a result, not an error: it is recorded here and counted by the instrument check below.
-      row.overlayWait = await p.waitForFunction(() => window.__f16 && window.__f16.overlay !== null, null, { timeout: 6000 }).then(() => 'seen', () => 'timeout');
+      if (ps.wpt) {
+        // F16's own steps after the click, with its own 4 s: the sheet's class matches /open/, then .bs-teams has text. A value the page did not give is recorded as such (-1), never as an empty string.
+        row.bypass = await p.evaluate(() => localStorage.getItem('field_setup_done'));
+        row.sheetOpen = await p.waitForFunction(() => /open/.test((document.getElementById('bottom-sheet') || {}).className || ''), null, { timeout: 4000 }).then(() => true, () => false);
+        row.teamsLen = await p.locator('.bs-teams').first().textContent({ timeout: 2000 }).then((t) => t.length, () => -1);
+      } else {
+        // A load whose dialog never opened in 6 s is a result, not an error: it is recorded here and counted by the instrument check below.
+        row.overlayWait = await p.waitForFunction(() => window.__f16 && window.__f16.overlay !== null, null, { timeout: 6000 }).then(() => 'seen', () => 'timeout');
+      }
       const tl = await p.evaluate(() => window.__f16);
-      row.card = tl.card; row.overlay = tl.overlay;
+      row.card = tl.card; row.target = tl.target; row.overlay = tl.overlay; row.swaps = tl.swaps; row.vt = tl.vt;
     } catch (e) { row.error = String(e.message).split('\n')[0]; }
     await ctx.close();
     return row;
@@ -258,16 +301,18 @@ export async function timingSample({ origin = LIVE_ORIGIN, passes = [{ parallel:
   try {
     for (const ps of passes) {
       const rows = [];
-      for (let i = 0; i < ps.loads; i += ps.parallel) rows.push(...await Promise.all(Array.from({ length: Math.min(ps.parallel, ps.loads - i) }, one)));
+      for (let i = 0; i < ps.loads; i += ps.parallel) rows.push(...await Promise.all(Array.from({ length: Math.min(ps.parallel, ps.loads - i) }, () => one(ps))));
       const s = summarizeTiming(rows);
-      out.push({ parallel: ps.parallel, loads: ps.loads, summary: s, rows });
-      lines.push(...timingLines(`${ps.parallel} at a time`, s));
+      out.push({ parallel: ps.parallel, loads: ps.loads, wpt: ps.wpt === true, summary: s, rows });
+      lines.push(...timingLines(`${ps.parallel} at a time${ps.wpt ? ', ?wpt' : ''}`, s));
     }
   } finally { await browser.close(); }
-  const seen = out.reduce((a, o) => a + o.summary.overlaySeen, 0); const total = out.reduce((a, o) => a + o.summary.loads, 0);
+  const bare = out.filter((o) => !o.wpt);
+  const seen = bare.reduce((a, o) => a + o.summary.overlaySeen, 0); const total = bare.reduce((a, o) => a + o.summary.loads, 0);
+  const wptLoads = out.filter((o) => o.wpt).reduce((a, o) => a + o.summary.loads, 0);
   const instrumentOk = total > 0 && seen / total >= 0.9;
-  lines.push(`instrument: the dialog was seen in-page in ${seen} of ${total} loads (${instrumentOk ? 'at least 90%, the timeline is readable' : 'BELOW 90%, the timeline is not trustworthy and nothing above may be cited'})`);
-  lines.push(`coverage: ${total} loads in ${out.length} passes, one runner at one time. The real job runs four WORKERS (four browsers) with the other tests loading the same page; this is four contexts in one browser, an approximation. A rate here is a sample, not the job's rate.`);
+  lines.push(`instrument: the dialog was seen in-page in ${seen} of ${total} bare-URL loads (${instrumentOk ? 'at least 90%, the timeline is readable' : 'BELOW 90%, the timeline is not trustworthy and nothing above may be cited'})`);
+  lines.push(`coverage: ${total} bare-URL loads and ${wptLoads} ?wpt loads in ${out.length} passes, one runner at one time. The real job runs four WORKERS (four browsers) with the other tests loading the same page; this is four contexts in one browser, an approximation. A rate here is a sample, not the job's rate. The batch and transition counts are read, not judged; the instrument only gates on the dialog.`);
   return { ok: instrumentOk, lines, json: { page: page0, passes: out, instrumentOk, coverage: lines[lines.length - 1] } };
 }
 
@@ -350,6 +395,68 @@ async function selfTest() {
   check('summarizeTiming: a click that started with the dialog open, and one that ended after it opened', s.underDialog === 1 && s.endedUnder === 2, JSON.stringify([s.underDialog, s.endedUnder]));
   check('summarizeTiming: the dialog opens after the first card by the recorded gap', s.dialogAfter.join(',') === '2500,2400,2500' && median(s.dialogAfter) === 2500);
   check('median: odd, even, empty', median([3, 1, 2]) === 2 && median([1, 2, 3, 4]) === 2.5 && median([]) === null);
+
+  // the churn counts, constructed: each row places its batches and transitions against its own click window (1100 to 1300) on purpose
+  {
+    const tr = (o) => ({ card: 1000, target: 1050, overlay: 3500, clickStart: 1100, clickEnd: 1300, ok: true, swaps: [], vt: [], ...o });
+    const churn = summarizeTiming([
+      tr({ swaps: [1200], vt: [{ start: 1150, ready: 1160, finished: 1400 }] }), // a batch and a transition inside the click
+      tr({ swaps: [1400], vt: [{ start: 1350, ready: 1360, finished: 1500 }] }), // both begin after the click has ended
+      tr({ swaps: [900], vt: [{ start: 900, ready: 910, finished: 1000 }] }), // both are over before the click begins
+      tr({ vt: [{ start: 1000, ready: -1, finished: -1 }] }), // rejected promises give no time: its end is its start, before the click
+      tr({ vt: [{ start: 1000, ready: 1250, finished: null }] }), // never finished: its end is when it was ready, inside the click
+      tr({ clickStart: null, clickEnd: null, ok: null }), // no click: not counted
+    ]);
+    check('summarizeTiming: the click window overlaps a card batch only when the batch time lies inside it', churn.clickedN === 5 && churn.clickInSwap === 1, JSON.stringify([churn.clickedN, churn.clickInSwap]));
+    check('summarizeTiming: the click window overlaps a transition when it began before the click ended and ended after the click began', churn.clickInVt === 2, String(churn.clickInVt));
+    check('summarizeTiming: batch and transition counts per load, and when the first batch came after the first card', churn.swapCounts.join(',') === '1,1,1,0,0,0' && churn.vtCounts.join(',') === '1,1,1,1,1,0' && churn.firstSwapAfter.join(',') === '200,400,-100', JSON.stringify([churn.swapCounts, churn.vtCounts, churn.firstSwapAfter]));
+    const sh = summarizeTiming([{ card: 1, clickStart: 2, clickEnd: 3, ok: true, bypass: '1', sheetOpen: true, teamsLen: 5 }, { card: 1, clickStart: 2, clickEnd: 3, ok: true, bypass: '1', sheetOpen: false, teamsLen: -1 }, { card: 1, clickStart: 2, clickEnd: 3, ok: false, bypass: null, sheetOpen: false, teamsLen: -1 }]);
+    check('summarizeTiming: the sheet counts read the sheet, not the click (a click that succeeded and opened nothing is not an open sheet)', sh.sheetRows === 3 && sh.sheetOpen === 1 && sh.teamsOk === 1 && sh.bypassOk === 2 && sh.ok === 2, JSON.stringify([sh.sheetRows, sh.sheetOpen, sh.teamsOk, sh.bypassOk, sh.ok]));
+    check('timingLines: the overlap line says what it counted, and the F16 line appears only for rows that ran those steps', () => {
+      const a = timingLines('x', churn).join('\n'); const b = timingLines('x', sh).join('\n');
+      return a.includes('overlapped a card batch in 1 of 5 loads and a view transition in 2 of 5') && !a.includes("F16's own steps") && b.includes('sheet class open within 4 s in 1 of 3');
+    });
+  }
+
+  // the in-page timeline, run against a fake document: what it records, and that it leaves the page's own transition object alone
+  {
+    let t = 1000; const mos = [];
+    const doc = {
+      card: false, target: false, ov: null, vtRet: null, vtArgs: null,
+      querySelector: (sel) => (sel === '.game-card' ? (doc.card ? {} : null) : sel === '.card-body[data-open]' ? (doc.target ? {} : null) : null),
+      getElementById: (id) => (id === 'setup-overlay' ? doc.ov : null),
+      startViewTransition: (...a) => { doc.vtArgs = a; return doc.vtRet; },
+    };
+    const tctx = { document: doc, performance: { timeOrigin: 0, now: () => t }, MutationObserver: class { constructor(cb) { this.cb = cb; this.off = false; mos.push(this); } observe() {} disconnect() { this.off = true; } } };
+    tctx.window = tctx; tctx.top = tctx;
+    vm.createContext(tctx);
+    new vm.Script(TIMELINE_SCRIPT).runInContext(tctx);
+    const P = tctx.__f16;
+    const fire = (at, ms) => { t = at; mos[0].cb(ms); };
+    const node = (isCard, holdsCard) => ({ nodeType: 1, matches: (s) => isCard && s === '.game-card', querySelector: (s) => (holdsCard && s === '.game-card' ? {} : null) });
+    doc.card = true; fire(1100, [{ addedNodes: [node(true, false)] }]);
+    check('timeline: the first card batch is timed and is not a swap', P.card === 1100 && P.swaps.length === 0 && P.target === null, JSON.stringify(P));
+    doc.target = true; fire(1200, [{ addedNodes: [] }]);
+    check('timeline: the click target is timed when it first exists', P.target === 1200 && P.swaps.length === 0, JSON.stringify(P));
+    fire(1300, [{ addedNodes: [node(true, false)] }]); fire(1400, [{ addedNodes: [{ nodeType: 3 }] }]); fire(1500, [{ addedNodes: [node(false, true)] }]); fire(1600, [{ addedNodes: [node(false, false)] }]);
+    check('timeline: a later batch that adds a card, or a node that holds one, is a swap; a text node and a node without a card are not', P.swaps.join(',') === '1300,1500', JSON.stringify(P.swaps));
+    fire(1650, [{ addedNodes: [node(true, false), node(false, true)] }, { addedNodes: [node(true, false)] }]);
+    check('timeline: one batch with several cards is one swap', P.swaps.join(',') === '1300,1500,1650', JSON.stringify(P.swaps));
+    doc.ov = { style: { display: 'none' } }; fire(1700, []);
+    const hidden = P.overlay === null && mos[0].off === false;
+    doc.ov = { style: { display: 'flex' } }; fire(1750, []);
+    check('timeline: the dialog is timed when it is shown (display flex), not while hidden, and the observer stops once card and dialog are both seen', hidden && P.overlay === 1750 && mos[0].off === true, JSON.stringify(P));
+    const args = ['cb', { x: 1 }];
+    doc.vtRet = { ready: Promise.resolve(), finished: Promise.resolve() }; t = 1800;
+    const ret = tctx.document.startViewTransition(...args); t = 1850; await Promise.resolve(); await Promise.resolve();
+    check('timeline: the view-transition wrapper returns the page\'s own object and passes every argument through', ret === doc.vtRet && doc.vtArgs.length === 2 && doc.vtArgs[0] === 'cb' && doc.vtArgs[1] === args[1]);
+    check('timeline: a transition is timed at its start, its ready and its finished', P.vt.length === 1 && P.vt[0].start === 1800 && P.vt[0].ready === 1850 && P.vt[0].finished === 1850, JSON.stringify(P.vt));
+    doc.vtRet = { ready: Promise.reject(new Error('AbortError')), finished: Promise.resolve() }; t = 1900; tctx.document.startViewTransition(); t = 1950; await Promise.resolve(); await Promise.resolve();
+    check('timeline: a transition whose ready rejects is recorded as -1, and the rejection is handled', P.vt[1].ready === -1 && P.vt[1].finished === 1950, JSON.stringify(P.vt[1]));
+    const fin = { rethrown: null, then(ok, err) { try { err(new Error('boom')); } catch (e) { this.rethrown = e; } return {}; } };
+    doc.vtRet = { ready: Promise.resolve(), finished: fin }; t = 2000; tctx.document.startViewTransition();
+    check('timeline: a rejected finished is recorded as -1 and rethrown, so it stays as unhandled as it would be without the instrument', P.vt[2].finished === -1 && fin.rethrown !== null && fin.rethrown.message === 'boom', JSON.stringify(P.vt[2]));
+  }
 
   // the files this one is coupled to
   if (fs.existsSync(TEST_FILE)) {
