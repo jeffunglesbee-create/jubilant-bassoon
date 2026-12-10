@@ -1,0 +1,41 @@
+mutation proof for the 2026-12-10 Slash Golf removal: smoke.js A-SLASHGOLF-GONE and the retargeted A647
+removal commit                     8fa46fd188a4d2a201359ebdd131a8cfb8c0e0cb
+parent commit (the page before)    ed8203c40c2f48cebfbdc75de82d55ad35a29f6e
+index.html sha256 (proved, new)    fcb8c245bc53eb13cbc4435541695621bcba3bb26102d49a4ff48b4afb6c9029
+index.html sha256 (before)         d3eba50cb805cca7c5ecc1d085e3460f637c37d9df38fe96a8e07db41fd4acc3
+smoke.js sha256 (proved)           c3138a414877603e2e5e39023e5cf88f8c60458f7e7b5d6e32d81871f5555bca
+sw.js sha256 (proved)              7c0baec16fb5037a1f3c047762c9dd56a2e113905455784571258964dd6c4f7d
+
+C0  AS-DECLARED [control] the page as committed (nothing changed)
+      declared red: []
+      observed red: []   smoke: 1324 passed, 0 failed, exit 0
+M1  AS-DECLARED [A-SLASHGOLF-GONE clause 1] the vendor host name put back (a comment holding "live-golf-data")
+      declared red: [A-SLASHGOLF-GONE]
+      observed red: [A-SLASHGOLF-GONE]   smoke: 1323 passed, 1 failed, exit 1
+M2  AS-DECLARED [A-SLASHGOLF-GONE clause 2] a SLASH_GOLF_ constant name put back
+      declared red: [A-SLASHGOLF-GONE]
+      observed red: [A-SLASHGOLF-GONE]   smoke: 1323 passed, 1 failed, exit 1
+M3  AS-DECLARED [A-SLASHGOLF-GONE clause 3] a RapidAPI header name put back (x-rapidapi-host)
+      declared red: [A-SLASHGOLF-GONE]
+      observed red: [A-SLASHGOLF-GONE]   smoke: 1323 passed, 1 failed, exit 1
+M4  AS-DECLARED [A-SLASHGOLF-GONE clause 4] an engine function declaration put back (function slashGolfProbe)
+      declared red: [A-SLASHGOLF-GONE]
+      observed red: [A-SLASHGOLF-GONE]   smoke: 1323 passed, 1 failed, exit 1
+M5  AS-DECLARED [A-SLASHGOLF-GONE clause 5] the prefetch timer put back
+      declared red: [A-SLASHGOLF-GONE]
+      observed red: [A-SLASHGOLF-GONE]   smoke: 1323 passed, 1 failed, exit 1
+M6a AS-DECLARED [A-SLASHGOLF-GONE clause 6] the strip class put back (.golf-leaderboard)
+      declared red: [A-SLASHGOLF-GONE]
+      observed red: [A-SLASHGOLF-GONE]   smoke: 1323 passed, 1 failed, exit 1
+M6b AS-DECLARED [A-SLASHGOLF-GONE clause 6] a row class put back (.golf-lb-score)
+      declared red: [A-SLASHGOLF-GONE]
+      observed red: [A-SLASHGOLF-GONE]   smoke: 1323 passed, 1 failed, exit 1
+M7  AS-DECLARED [A647] the block placed before .stream-row instead of after it (sr.after -> sr.before)
+      declared red: [A647]
+      observed red: [A647]   smoke: 1323 passed, 1 failed, exit 1
+P0  AS-DECLARED [positive control] the page before the removal, judged by the new smoke.js (A190 is red for a known reason: that page names SW 2026-12-09f and sw.js on disk names the new one)
+      declared red: [A190, A-SLASHGOLF-GONE]
+      observed red: [A190, A-SLASHGOLF-GONE]   smoke: 1322 passed, 2 failed, exit 1
+
+coverage: 10 smoke runs (1 control, 8 mutants of the new page, 1 positive control on the page before); 10 of 10 as declared
+verdict: PASS

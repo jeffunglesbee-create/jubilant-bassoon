@@ -34,3 +34,7 @@ Golf rankings data is genuinely surfaced somewhere real, using the existing week
 - TASK 2 (30 pts): real live verification, cache behavior confirmed
 
 Do not commit unless confidence >= 95. If score < 95, report verbatim and stop. Automate follow-ups. No fallbacks, only fixes.
+
+## Status 2026-12-10 (appended; nothing above this heading is edited): superseded, the engine this wired was removed on the owner's order
+
+`fetchSlashGolfRankings` and the rest of the Slash Golf engine were removed from `src/legacy/field.js` in `8fa46fd1` (SW `2026-12-10a`) on the owner's order "Remove it, push to main", which answered a question that followed "slash golf is not live". Smoke assertions `A-GOLFRANK-1` and `A-GOLFRANK-2`, which pinned the wiring this CC-CMD built, went with it, and `A-SLASHGOLF-GONE` fails if the engine, its vendor host or its key returns. The DONE CONDITION above ("Golf rankings data is genuinely surfaced somewhere real") no longer applies, and nothing here may be rebuilt from this document: a golf rankings surface would need a new CC-CMD, none is filed and the owner has not asked for one. Record: `outbox/cc-session-2026-12-10-slash-golf-out-client.md`.
