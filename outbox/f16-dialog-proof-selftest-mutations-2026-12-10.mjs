@@ -7,7 +7,7 @@
 // Every anchor must occur exactly once, or nothing was mutated and the line says ANCHOR, which fails the run (a NOT CAUGHT with nothing applied is worse than no test).
 // FIRST RUN, 2026-12-10, in the session that wrote it: 10 of 12 caught. M12 (the block reader ends at the first closer of any indent) was NOT CAUGHT, because the self-test's synthetic F16 had
 // no nested closer, so the check could not tell the two readers apart; the synthetic body now has one. M10's anchor occurred twice (the self-test repeats the expression), so it mutated nothing;
-// it now names the line in readF16. Second run: 12 of 12. M13 to M21 cover the render-churn part and were added with it.
+// it now names the line in readF16. Second run: 12 of 12. M13 to M21 cover the render-churn part and were added with it; M22 to M32 cover the arms' evidence (first run of the proof, run 48610863727).
 // COVERAGE (Rule 91): the judge's clauses, W1's two properties (it collapses the dialog's timer and only that one), stripWpt's anchor, readF16's exact-line counting, f16Block's end. It does NOT
 // cover runArms or timingSample (their plumbing was rehearsed against a model page offline and is proven by the runner run), and it does not show W1 collapses the real page's timer: the old/W1 arm does.
 import fs from 'node:fs';
@@ -45,6 +45,18 @@ export const MUTATIONS = [
   ['M19', 'the wrapper swallows a rejected finished instead of rethrowing it', 'r.finished=-1;throw e;', 'r.finished=-1;'],
   ['M20', 'a node that only holds a card is not a swap', "||n.querySelector('.game-card')!==null", ''],
   ['M21', 'the click target is never timed', "if(P.target===null&&document.querySelector('.card-body[data-open]'))P.target=now();", ''],
+  // The arms' evidence (first run, 2026-12-10): W1's log line, the recorder, the report's errors and marks, the trace reader, the judge's evidence.
+  ['M22', 'W1 prints its collapse line through the live console.log, which the page has replaced with a no-op', "cl('${MARK} W1 timer-collapsed')", "console.log('${MARK} W1 timer-collapsed')"],
+  ['M23', 'the recorder marks every occurrence, not the first', 'if(seen[n])return;seen[n]=1;', ''],
+  ['M24', 'the recorder takes any class that contains the letters open for an open sheet', '(^|\\\\s)open(\\\\s|$)', 'open'],
+  ['M25', 'the judge reads the reason from the report\'s message only, not from the pending call\'s trace log', 'const evidence = `${obs.message}\\n${obs.pendingLog || \'\'}`;', 'const evidence = obs.message;'],
+  ['M26', 'the trace reader counts hooks and fixtures as pending calls', "const STEP_SKIP = new Set(['hook', 'fixture']);", 'const STEP_SKIP = new Set([]);'],
+  ['M27', 'the trace reader gives the pending call every call\'s log lines', 'pending.some((p) => p.callId === e.callId)', 'pending.length > 0'],
+  ['M28', 'the report reader counts one error whenever there is any', 'errorCount: first.length,', 'errorCount: first.length > 0 ? 1 : 0,'],
+  ['M29', 'the report reader takes a mark whose time is not a number', 'Number.isFinite(Number(p[3]))', 'true'],
+  ['M30', 'a control gets W1 as well', "(mutant === 'W1' ? W1_SNIPPET : '')", 'W1_SNIPPET'],
+  ['M31', 'the trace reader ignores a step that closed with an error', "const failed = steps.filter((st) => closed.has(st.callId) && st.errorFull !== '');", 'const failed = [];'],
+  ['M32', 'the trace reader keeps the bullet in front of an interceptor line, so no interceptor is named', ".map((l) => l.trim().replace(/^-\\s+/, ''))", '.map((l) => l.trim())'],
 ];
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'f16-selftest-mut-'));
@@ -62,5 +74,5 @@ for (const [id, what, from, to] of MUTATIONS) {
 }
 fs.rmSync(dir, { recursive: true, force: true });
 console.log(rows.join('\n'));
-console.log(`\ncoverage: ${caught} of ${MUTATIONS.length} mutations caught (${anchorFailures} anchor failures). Covers the judge's clauses, W1's two properties, stripWpt's anchor, readF16's counting, f16Block's end, the churn overlap rules, the sheet reading and the in-page timeline; not runArms or timingSample.`);
+console.log(`\ncoverage: ${caught} of ${MUTATIONS.length} mutations caught (${anchorFailures} anchor failures). Covers the judge's clauses, W1's two properties, stripWpt's anchor, readF16's counting, f16Block's end, the churn overlap rules, the sheet reading and the in-page timeline, W1's log path, the recorder, the report's errors and marks, the trace reader and the judge's evidence; not runArms or timingSample.`);
 process.exit(caught === MUTATIONS.length && anchorFailures === 0 ? 0 : 1);

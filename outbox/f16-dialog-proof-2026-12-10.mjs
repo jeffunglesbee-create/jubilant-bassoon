@@ -28,6 +28,19 @@
 // W1 = the page's own 2500 ms wait for the dialog becomes 0, so the dialog opens as soon as the page asks for it: the limiting case of the race. It does not touch the bypass, so a test that
 // uses the bypass is unaffected. It prints one console line each time it collapses the timer, which is how a green new/W1 is told apart from a W1 that never fired.
 //
+// FIRST RUN, 2026-12-10, run 48610863727 (recorded, not re-declared): 4 of 5 arms as declared. old/W1 went red at 60.2 s with the message "Test timeout of 60000ms exceeded." and nothing else: no call log, no
+// #setup-overlay. Investigated before anything was changed (Rule 77):
+//   1. W1's collapse line never reached the report (collapsed 0 in old/W1, so that arm was in any case NOT APPLIED, and new/W1's "collapsed 0" could not have failed). The page replaces console.log with a
+//      no-op once it has booted (field.js, when FIELD_DEBUG is off); W1 prints when the page schedules the dialog, after that, through the live console.log. Measured locally on a deploy-style bundle: the
+//      timer is collapsed (the dialog was shown at +800 ms in that probe), the line is swallowed. A line printed later must go through the function captured at install: W1 now does (M22).
+//   2. Playwright 1.65.2 delivers the error of a call that is still pending at the test timeout late, when the browser is closed during worker cleanup (measured: test.trace shows "Test timeout ..."
+//      first and "Error: locator.click: Test timeout ..." only after "Worker Cleanup" began). A report can therefore carry the timeout and not the call log. The trace is written when the context
+//      closes, before that, and holds every call with its log: each arm that can hang (W1) now runs with --trace on and the pending call and its call log are read from the trace.
+//   3. Where the 60 s went on the runner is NOT established. Locally, on the bundle with the collapse, the click was pending and its log named <html ...> (a transient interceptor), then "element is
+//      not stable", then #setup-overlay followed by six retries: the declared signature was there. So every arm now carries a recorder (marks, below) and reports the number of errors the report held,
+//      so a repeat explains itself.
+// The expected outcomes above stand. The recorder changes what a control is: control = the page with the recorder and no mutation (it logs, it changes nothing the page reads).
+//
 // SECOND DIAGNOSIS (pasted by the owner, 2026-12-10, from another model), tested by --timing. Its claim: a re-render swaps the cards, or a view transition blocks hit-testing, around the click, so the tap is
 // delayed or lost, and F16 should wait for the page to settle. Read first, in field.js as of the commit that added this: window._fieldDataReady is set right after the first renderAll; scheduleRenderAll
 // debounces 150 ms, skips a render whose visible-render signature is unchanged, and otherwise runs document.startViewTransition(doRender) unless the visitor prefers reduced motion (the Playwright config does
@@ -59,13 +72,34 @@ const ANSI = /\u001b\[[0-9;]*m/g;
 
 // ── the mutant ───────────────────────────────────────────────────────────────────────────────────
 // Collapses setTimeout(fn, 2500) to 0 only when fn's source names field_setup_done (maybeShowSetup's does: it reads that key). The other four 2500 ms timers in field.js are left alone.
+// A line printed after the page has booted must go through the function captured here: the page replaces console.log with a no-op (field.js, when FIELD_DEBUG is off) and a line sent through the
+// live one is swallowed (the first run's finding 1). Everything this file puts into a page and later prints uses cl.
+export const CL_SNIPPET = 'var cl=console.log.bind(console);';
 export const W1_SNIPPET = [
   'var st=window.setTimeout;',
   'window.setTimeout=function(f,d){',
   'var a=Array.prototype.slice.call(arguments);',
-  `if(d===2500&&typeof f==='function'&&String(f).indexOf('field_setup_done')!==-1){a[1]=0;console.log('${MARK} W1 timer-collapsed');}`,
+  `if(d===2500&&typeof f==='function'&&String(f).indexOf('field_setup_done')!==-1){a[1]=0;cl('${MARK} W1 timer-collapsed');}`,
   'return st.apply(window,a);};',
 ].join('');
+// The recorder: what the page did, as it happened, in the page's own clock (performance.now(), ms since navigation start), one line per mark and each mark once: the first game card, the first
+// click target, the dialog shown (style.display 'flex', which is how openSetup shows it), the first pointerdown / pointerup / click that reached the window (with the element it reached), the bottom
+// sheet getting its open class, .bs-teams getting text. It changes nothing the page reads. Lines: `${MARK} mark <name> <ms>[ <detail>]`.
+export const MARK_NAMES = ['card', 'target', 'overlay', 'pointerdown', 'pointerup', 'click', 'sheet', 'teams'];
+export const RECORDER_SNIPPET = [
+  'var seen={};function once(n,x){if(seen[n])return;seen[n]=1;cl(\'' + MARK + ' mark \'+n+\' \'+Math.round(performance.now())+(x?\' \'+x:\'\'));}',
+  'function desc(e){if(!e||!e.tagName)return String(e&&e.nodeName);var c=typeof e.className===\'string\'&&e.className?\'.\'+e.className.split(/\\s+/)[0]:\'\';return e.tagName.toLowerCase()+(e.id?\'#\'+e.id:\'\')+c;}',
+  'var evs=[\'pointerdown\',\'pointerup\',\'click\'];for(var i=0;i<evs.length;i++){(function(ev){window.addEventListener(ev,function(e){once(ev,desc(e.target));},true);})(evs[i]);}',
+  'var mo=new MutationObserver(function(){',
+  'if(!seen.card&&document.querySelector(\'.game-card\'))once(\'card\');',
+  'if(!seen.target&&document.querySelector(\'.card-body[data-open]\'))once(\'target\');',
+  'var o=document.getElementById(\'setup-overlay\');if(!seen.overlay&&o&&o.style.display===\'flex\')once(\'overlay\');',
+  'var b=document.getElementById(\'bottom-sheet\');if(!seen.sheet&&b&&/(^|\\s)open(\\s|$)/.test(b.className))once(\'sheet\');',
+  'var m=document.querySelector(\'.bs-teams\');if(!seen.teams&&m&&m.textContent.length>0)once(\'teams\',String(m.textContent.length));});',
+  'mo.observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:[\'style\',\'class\']});',
+].join('');
+// The script an arm hands to the page: the recorder in every arm (controls included), W1 on top of it in the W1 arms. wrapSnippet adds the announcement line.
+export const scriptFor = (mutant) => wrapSnippet(mutant || 'control', CL_SNIPPET + (mutant === 'W1' ? W1_SNIPPET : '') + RECORDER_SNIPPET);
 
 // ── the test file's F16 ──────────────────────────────────────────────────────────────────────────
 export function f16Block(src) {
@@ -107,21 +141,97 @@ export function readF16(report) {
   const msgs = results.flatMap((r) => [r.error && r.error.message, ...((r.errors || []).map((e) => e.message))]).filter((m) => typeof m === 'string');
   const message = [...new Set(msgs)].join('\n').replace(ANSI, '');
   const lines = results.flatMap((r) => (r.stdout || []).map((o) => (typeof o.text === 'string' ? o.text : ''))).join('').split('\n').map((l) => l.trim()).filter(Boolean);
+  // How many errors the first try's report held, each by its first line: a report that carries only the timeout, and not the call log of the call that was pending, says so here (finding 2).
+  const first = results.length ? (Array.isArray(results[0].errors) ? results[0].errors : results[0].error ? [results[0].error] : []) : [];
+  const markLines = lines.filter((l) => l.startsWith(`${MARK} mark `)).map((l) => l.split(' '));
+  const marks = markLines.filter((p) => p.length >= 4 && Number.isFinite(Number(p[3]))).map((p) => ({ name: p[2], t: Number(p[3]), detail: p.slice(4).join(' ') }));
   return {
     status: STATUS[t.status] || `unknown:${t.status}`,
     message,
     durationMs: results.length ? results[0].duration : null,
     announced: lines.filter((l) => l === `${MARK} W1 applied`).length,
     collapsed: lines.filter((l) => l === `${MARK} W1 timer-collapsed`).length,
+    errorCount: first.length,
+    errors: first.map((e) => String((e && e.message) || '').replace(ANSI, '').split('\n')[0].slice(0, 200)),
+    marks,
+    badMarks: markLines.length - marks.length,
   };
 }
 
+// ── the trace ─────────────────────────────────────────────────────────────────────────────────────────
+// Playwright 1.65.2, measured 2026-12-10 on a click that was pending at the test timeout: test.trace holds the test runner's steps (a before and an after per call, with a title and a subtitle), and
+// each N-trace.trace holds the library's calls (before, log lines and after per callId; the callId is the same). A step still open at the end of the test has a before and no after. The error of
+// that call reaches the report late, when the browser is closed during worker cleanup; the trace is written when the context closes, before that. The log lines of the pending call are the
+// call log: they name the element that intercepts pointer events. The reader is pure (text in, summary out) so it can be tested without a browser.
+const STEP_SKIP = new Set(['hook', 'fixture']);
+export function readTrace(files) {
+  let bad = 0;
+  const parse = (txt) => String(txt).split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { bad += 1; return null; } }).filter((e) => e !== null);
+  const names = Object.keys(files);
+  const testEvents = names.filter((n) => /(^|\/)test\.trace$/.test(n)).flatMap((n) => parse(files[n]));
+  const libEvents = names.filter((n) => /(^|\/)\d+-trace\.trace$/.test(n)).flatMap((n) => parse(files[n]));
+  const open = new Map(); const closed = new Set();
+  for (const e of testEvents) {
+    if (e.type === 'before' && !STEP_SKIP.has(e.method)) open.set(e.callId, { callId: e.callId, title: String(e.title || e.method || ''), subtitle: String(e.subtitle || ''), start: e.startTime, parentId: e.parentId || null, end: null, error: null, errorFull: '' });
+    if (e.type === 'after' && open.has(e.callId)) {
+      const st = open.get(e.callId); st.end = e.endTime; closed.add(e.callId);
+      // Playwright 1.61.1 (measured on the same click) closes the step with the error and its call log inside it; 1.65.2 leaves the step open. Both are read.
+      if (e.error && e.error.message) { st.errorFull = String(e.error.message).replace(ANSI, ''); st.error = st.errorFull.split('\n')[0].slice(0, 160); }
+    }
+  }
+  const steps = [...open.values()];
+  const pending = steps.filter((st) => !closed.has(st.callId));
+  const failed = steps.filter((st) => closed.has(st.callId) && st.errorFull !== '');
+  const logs = new Map();
+  for (const e of libEvents) if (e.type === 'log' && pending.some((p) => p.callId === e.callId)) { if (!logs.has(e.callId)) logs.set(e.callId, []); logs.get(e.callId).push(String(e.message || '').replace(ANSI, '')); }
+  // The call log of the calls that did not finish well: the pending ones' log lines, and the failed ones' error text (it carries the call log), each line trimmed of its "- " bullet.
+  const lines = [...[...logs.values()].flat(), ...failed.flatMap((st) => st.errorFull.split('\n'))].map((l) => l.trim().replace(/^-\s+/, '')).filter(Boolean);
+  const interceptors = {};
+  for (const m of lines) {
+    if (!/intercepts pointer events/.test(m)) continue;
+    const tag = /^<([a-zA-Z][a-zA-Z0-9-]*)((?:\s[^>]*)?)>/.exec(m);
+    const id = tag ? /\sid="([^"]*)"/.exec(tag[2]) : null;
+    const label = tag ? `${tag[1]}${id ? `#${id[1]}` : ''}` : 'unparsed';
+    interceptors[label] = (interceptors[label] || 0) + 1;
+  }
+  const compact = (st) => ({ title: st.title, subtitle: st.subtitle.slice(0, 90), ms: st.end != null ? Math.round(st.end - st.start) : null, pending: !closed.has(st.callId), error: st.error });
+  return {
+    actions: steps.filter((st) => st.parentId === null || !closed.has(st.callId) || st.errorFull !== '').map(compact),
+    pending: pending.map((st) => ({ title: st.title, subtitle: st.subtitle.slice(0, 90), sinceMs: Math.round(st.start) })),
+    failed: failed.map((st) => ({ title: st.title, subtitle: st.subtitle.slice(0, 90), error: st.error })),
+    interceptors,
+    // Every line of the call log of those calls, in order, with the retries and waits kept: the text the call log would have had.
+    pendingLog: lines.join('\n'),
+    logLines: lines.length,
+    retries: lines.filter((m) => /^retrying /.test(m)).length,
+    lastLog: lines.slice(-6),
+    badLines: bad,
+  };
+}
+// The zip as Playwright writes it; `unzip` is on the runner image. A trace that cannot be read is recorded as such, with the reason, never as an empty one.
+export function readTraceZip(zipPath) {
+  try {
+    const names = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' }).split('\n').filter((n) => /(^|\/)(test|\d+-trace)\.trace$/.test(n));
+    if (names.length === 0) return { error: 'the trace holds no test.trace or N-trace.trace' };
+    const files = {};
+    for (const n of names) files[n] = execFileSync('unzip', ['-p', zipPath, n], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    return readTrace(files);
+  } catch (e) { return { error: String((e && e.message) || e).split('\n')[0].slice(0, 200) }; }
+}
+function findTraceZip(dir) {
+  const out = [];
+  const walk = (d) => { for (const ent of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, ent.name); if (ent.isDirectory()) walk(p); else if (ent.name === 'trace.zip') out.push(p); } };
+  if (fs.existsSync(dir)) walk(dir);
+  return out;
+}
+
 // ── the arms (declared) and the judge ────────────────────────────────────────────────────────────────
+// trace: the arm runs with --trace on (W1 arms only: controls are left as light as they were).
 export const ARMS = [
   { id: 'old/control', file: 'old', mutant: null, declare: 'passed' },
-  { id: 'old/W1', file: 'old', mutant: 'W1', declare: 'red', needs: ['old/control'], reason: OVERLAY_SIG, collapsed: 'some' },
+  { id: 'old/W1', file: 'old', mutant: 'W1', declare: 'red', needs: ['old/control'], reason: OVERLAY_SIG, collapsed: 'some', trace: true },
   { id: 'new/control', file: 'new', mutant: null, declare: 'passed' },
-  { id: 'new/W1', file: 'new', mutant: 'W1', declare: 'passed', needs: ['new/control'], collapsed: 'none' },
+  { id: 'new/W1', file: 'new', mutant: 'W1', declare: 'passed', needs: ['new/control'], collapsed: 'none', trace: true },
   { id: 'nowpt/control', file: 'nowpt', mutant: null, declare: 'red', needs: ['new/control'], reason: PRECONDITION_SIG },
 ];
 const short = (s, n = 300) => { const one = String(s).split('\n').map((l) => l.trim()).filter(Boolean).join(' | '); return one.length > n ? `${one.slice(0, n)}…` : one; };
@@ -135,7 +245,9 @@ export function judgeArm(arm, obs, observed) {
   }
   if (arm.mutant && obs.announced < 1) return v('not-applied', 'the mutant script never announced itself, so the page never ran it');
   if (obs.status !== arm.declare) return v('mismatch', `observed ${obs.status}${obs.status === 'red' ? `: ${short(obs.message)}` : ''}`);
-  if (arm.reason && !(arm.reason instanceof RegExp ? arm.reason.test(obs.message) : obs.message.includes(arm.reason))) {
+  // The failure's reason is read where the call log is: the report's message, and the pending call's log from the trace (the report can lack it, finding 2). A reason found in neither is a mismatch.
+  const evidence = `${obs.message}\n${obs.pendingLog || ''}`;
+  if (arm.reason && !(arm.reason instanceof RegExp ? arm.reason.test(evidence) : evidence.includes(arm.reason))) {
     return v('mismatch', `red, but not for the declared reason ${String(arm.reason)}: ${short(obs.message)}`);
   }
   if (arm.collapsed === 'some' && obs.collapsed < 1) return v('not-applied', 'W1 never collapsed the dialog timer, so the page never opened the dialog early');
@@ -143,12 +255,31 @@ export function judgeArm(arm, obs, observed) {
   return v('as-declared', `${obs.status}${arm.mutant ? `, W1 announced ${obs.announced}x, collapsed the dialog timer ${obs.collapsed}x` : ''}`);
 }
 
+// What one arm reported besides its verdict, as indented text lines: the recorder's marks, how many errors the report held, and what the trace says was pending. Pure, so it is tested.
+export function armDetailLines(r) {
+  const m = r.marks || [];
+  const at = (n) => { const x = m.find((k) => k.name === n); return x ? `${Math.round(x.t)}${x.detail ? ` ${x.detail}` : ''}` : '-'; };
+  const out = [`    marks (ms since navigation, the page's clock): ${MARK_NAMES.map((n) => `${n} ${at(n)}`).join(' · ')}${r.badMarks ? ` · ${r.badMarks} malformed` : ''}`];
+  const errs = r.errors || [];
+  out.push(`    report: ${r.observed.errorCount} error(s)${errs.length ? `: ${errs.map((e) => short(e, 90)).join(' | ')}` : ''}`);
+  if (r.trace) {
+    if (r.trace.error) out.push(`    trace: not read: ${r.trace.error}`);
+    else {
+      const names = Object.entries(r.trace.interceptors).map(([k, n]) => `${k} x${n}`).join(', ') || 'none';
+      const ended = r.trace.failed && r.trace.failed.length ? `; ${r.trace.failed.length} call(s) ended with an error (${r.trace.failed.map((f) => `${f.title}: ${short(f.error || '', 70)}`).join('; ')})` : '';
+      out.push(`    trace: ${r.trace.pending.length} call(s) pending at the end${r.trace.pending.length ? ` (${r.trace.pending.map((p) => `${p.title} ${p.subtitle}`).join('; ')})` : ''}${ended}; call log: ${r.trace.logLines} lines, ${r.trace.retries} retries; interceptors named: ${names}; calls: ${r.trace.actions.map((a) => `${a.title}${a.ms !== null ? ` ${a.ms} ms` : ' PENDING'}`).join(', ')}`);
+    }
+  }
+  return out;
+}
+
 // ── running ───────────────────────────────────────────────────────────────────────────────────────
 const gitShow = (repoDir, sha, file) => execFileSync('git', ['-C', repoDir, 'show', `${sha}:${file}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-function runPlaywright({ repoDir, arm, reportFile, extraArgs }) {
+function runPlaywright({ repoDir, arm, reportFile, outDir, extraArgs }) {
   return new Promise((resolve) => {
-    const script = arm.mutant ? wrapSnippet(arm.mutant, W1_SNIPPET) : '';
-    const child = spawn('npx', ['playwright', 'test', TEST_FILE, '--grep', F16_GREP, '--reporter=json', '--retries=0', ...extraArgs], {
+    const script = scriptFor(arm.mutant);
+    const traceArgs = arm.trace ? ['--trace=on', `--output=${outDir}`] : [];
+    const child = spawn('npx', ['playwright', 'test', TEST_FILE, '--grep', F16_GREP, '--reporter=json', '--retries=0', ...traceArgs, ...extraArgs], {
       cwd: repoDir,
       env: { ...process.env, [ENV_MUTANT]: arm.mutant || 'control', [ENV_SCRIPT]: script, PLAYWRIGHT_JSON_OUTPUT_NAME: reportFile },
       stdio: ['ignore', 'ignore', 'pipe'],
@@ -183,12 +314,20 @@ export async function runArms({ repoDir, liveOrigin = LIVE_ORIGIN, extraArgs = [
     for (const arm of ARMS) {
       fs.writeFileSync(testPath, rewrite(sources[arm.file]));
       const reportFile = path.join(dir, `${arm.id.replace('/', '-')}.json`);
-      const r = await runPlaywright({ repoDir, arm, reportFile, extraArgs });
+      const outDir = path.join(dir, `${arm.id.replace('/', '-')}-output`);
+      const r = await runPlaywright({ repoDir, arm, reportFile, outDir, extraArgs });
       if (!fs.existsSync(reportFile)) throw new Error(`${arm.id}: Playwright wrote no report (exit ${r.code}): ${r.err}`);
       const obs = readF16(JSON.parse(fs.readFileSync(reportFile, 'utf8')));
+      let trace = null;
+      if (arm.trace) {
+        const zips = findTraceZip(outDir);
+        trace = zips.length === 1 ? readTraceZip(zips[0]) : { error: `${zips.length} trace.zip files under the arm's output folder, not one` };
+        obs.pendingLog = trace.pendingLog || '';
+      }
       observed.set(arm.id, obs);
       const j = judgeArm(arm, obs, observed);
-      rows.push({ id: arm.id, file: arm.file, mutant: arm.mutant, declared: arm.declare, verdict: j.verdict, detail: j.detail, observed: { status: obs.status, durationMs: obs.durationMs, announced: obs.announced, collapsed: obs.collapsed }, message: short(obs.message, 1200) });
+      const { pendingLog, ...traceKept } = trace || {};
+      rows.push({ id: arm.id, file: arm.file, mutant: arm.mutant, declared: arm.declare, verdict: j.verdict, detail: j.detail, observed: { status: obs.status, durationMs: obs.durationMs, announced: obs.announced, collapsed: obs.collapsed, errorCount: obs.errorCount }, message: short(obs.message, 1200), errors: obs.errors, marks: obs.marks, badMarks: obs.badMarks, trace: trace ? traceKept : null });
     }
   } finally {
     fs.writeFileSync(testPath, headSrc); // the checked-out file, whatever happened
@@ -200,8 +339,8 @@ export async function runArms({ repoDir, liveOrigin = LIVE_ORIGIN, extraArgs = [
   const lines = [
     `page: ${page.origin}/ ${page.bytes === null ? '(identity not checked)' : `${page.bytes} bytes sha256 ${page.sha256_16} (one read, at the start)`}; ${pw}; checked-out commit ${head}; old file ${OLD_SHA}`,
     `F16 blocks: old ${sha16(oldBlock)}, new ${sha16(newBlock)}; W1 = the page's 2500 ms wait for the first-visit dialog becomes 0 (only the timer whose callback names field_setup_done)`,
-    ...rows.map((r) => `${r.id.padEnd(13)} ${{ 'as-declared': 'as declared', 'not-judged': 'NOT JUDGED ', 'not-applied': 'NOT APPLIED', mismatch: 'MISMATCH    ', skipped: 'SKIPPED     ' }[r.verdict]} declared ${r.declared}; ${r.detail}; ${r.observed.durationMs} ms${r.verdict === 'as-declared' && r.declared === 'red' ? `; reason: ${short(r.message, 220)}` : ''}`),
-    `coverage: ${as} of ${rows.length} arms as declared; F16 only, one run per arm (retries 0), the real test file against the deployed page. It shows the dialog is sufficient to make the old F16 fail with the recorded signature and that the new F16 does not use it. It does NOT show that F16 cannot fail for another reason.`,
+    ...rows.flatMap((r) => [`${r.id.padEnd(13)} ${{ 'as-declared': 'as declared', 'not-judged': 'NOT JUDGED ', 'not-applied': 'NOT APPLIED', mismatch: 'MISMATCH    ', skipped: 'SKIPPED     ' }[r.verdict]} declared ${r.declared}; ${r.detail}; ${r.observed.durationMs} ms${r.verdict === 'as-declared' && r.declared === 'red' ? `; reason: ${short(r.message, 220)}` : ''}`, ...armDetailLines(r)]),
+    `coverage: ${as} of ${rows.length} arms as declared; F16 only, one run per arm (retries 0), the real test file against the deployed page. When old/W1 and new/W1 are both as declared it shows that the dialog is sufficient to make the old F16 fail with the recorded signature and that the new F16 does not use it. It does NOT show that F16 cannot fail for another reason.`,
   ];
   return { ok: as === rows.length, lines, json: { page, playwright: pw, checkedOut: head, oldSha: OLD_SHA, blocks: { old: sha16(oldBlock), new: sha16(newBlock) }, rows, coverage: lines[lines.length - 1], ok: as === rows.length } };
 }
@@ -378,15 +517,135 @@ async function selfTest() {
   ctx.window = ctx; ctx.top = ctx; // wrapSnippet returns at once in a frame that is not the top one
   ctx.setTimeout = (f, d, ...rest) => { calls.push({ f, d, rest }); return calls.length; };
   vm.createContext(ctx);
-  new vm.Script(wrapSnippet('W1', W1_SNIPPET)).runInContext(ctx);
+  new vm.Script(wrapSnippet('W1', CL_SNIPPET + W1_SNIPPET)).runInContext(ctx);
+  // The page replaces console.log with a no-op once it has booted (field.js, FIELD_DEBUG off) and schedules the dialog after that: from here on the live console.log prints nothing.
+  ctx.console.log = () => {};
   const maybeShowSetup = function maybeShowSetup() { if (!localStorage.getItem('field_setup_done')) openSetup(); }; // eslint-disable-line no-undef
   const other = function squigglePrefetchAll() { return 1; };
   const rv = ctx.setTimeout(maybeShowSetup, 2500, 'arg');
   ctx.setTimeout(other, 2500); ctx.setTimeout(maybeShowSetup, 1000); ctx.setTimeout('code', 2500);
   check('W1: the dialog\'s 2500 ms wait becomes 0, extra arguments and the return value pass through', calls[0].d === 0 && calls[0].f === maybeShowSetup && calls[0].rest[0] === 'arg' && rv === 1, JSON.stringify(calls[0].d));
   check('W1: another 2500 ms timer, another delay and a string callback are untouched', calls[1].d === 2500 && calls[2].d === 1000 && calls[3].d === 2500);
-  check('W1: prints its collapse line once, only for the dialog\'s timer', logs.filter((l) => l === `${MARK} W1 timer-collapsed`).length === 1 && logs.filter((l) => l === `${MARK} W1 applied`).length === 1, JSON.stringify(logs));
-  check('W1: the wrapped script parses and ends with its announcement', () => new vm.Script(wrapSnippet('W1', W1_SNIPPET)) && wrapSnippet('W1', W1_SNIPPET).includes(`${MARK} W1 applied`));
+  check('W1: prints its collapse line once, only for the dialog\'s timer, and still prints it after the page replaced console.log with a no-op (first run, finding 1)', logs.filter((l) => l === `${MARK} W1 timer-collapsed`).length === 1 && logs.filter((l) => l === `${MARK} W1 applied`).length === 1, JSON.stringify(logs));
+  check('W1: the wrapped script parses and ends with its announcement', () => new vm.Script(scriptFor('W1')) && scriptFor('W1').includes(`${MARK} W1 applied`));
+  check('scriptFor: a control carries the recorder and no collapse, a W1 arm carries both, and each ends with its own announcement', () => {
+    const c = scriptFor(null); const w = scriptFor('W1');
+    return new vm.Script(c) && c.includes(CL_SNIPPET) && c.includes('MutationObserver') && !c.includes('W1 timer-collapsed') && c.endsWith(`console.log('${MARK} control applied');})();`)
+      && w.includes('W1 timer-collapsed') && w.includes('MutationObserver') && w.includes(CL_SNIPPET) && w.endsWith(`console.log('${MARK} W1 applied');})();`);
+  });
+
+  // the recorder, run against a fake page: what it marks, that each mark is made once, and that it prints through the console.log captured at install (the page's own is a no-op by then)
+  {
+    const out = []; const L = {}; let now = 100; let mo = null;
+    const doc = { game: false, tgt: false, ov: null, sheet: null, teams: null,
+      querySelector: (sel) => (sel === '.game-card' ? (doc.game ? {} : null) : sel === '.card-body[data-open]' ? (doc.tgt ? {} : null) : sel === '.bs-teams' ? doc.teams : null),
+      getElementById: (id) => (id === 'setup-overlay' ? doc.ov : id === 'bottom-sheet' ? doc.sheet : null) };
+    const rc = { document: doc, performance: { now: () => now }, String, MutationObserver: class { constructor(cb) { this.cb = cb; mo = this; } observe(node, opts) { this.opts = opts; } }, console: { log: (m) => out.push(m) } };
+    rc.window = rc; rc.top = rc; rc.addEventListener = (ev, fn, cap) => { L[ev] = { fn, cap }; };
+    vm.createContext(rc);
+    new vm.Script(scriptFor(null)).runInContext(rc);
+    rc.console.log = () => {}; // the page's no-op
+    const marks = () => out.filter((l) => l.startsWith(`${MARK} mark `)).map((l) => l.slice(`${MARK} mark `.length));
+    check('recorder: it watches the document\'s subtree for child, text, style and class changes, and listens in the capture phase for the three pointer events', mo !== null && mo.opts.subtree === true && mo.opts.childList === true && mo.opts.characterData === true && mo.opts.attributes === true && mo.opts.attributeFilter.join() === 'style,class' && ['pointerdown', 'pointerup', 'click'].every((e) => L[e] && L[e].cap === true), JSON.stringify([mo && mo.opts, Object.keys(L)]));
+    doc.game = true; now = 1500.4; mo.cb();
+    check('recorder: the first card is marked in the page clock, rounded, through the original console.log', marks().join('|') === 'card 1500', JSON.stringify(marks()));
+    now = 1600; mo.cb();
+    check('recorder: a mark is made once, however many batches follow', marks().length === 1, JSON.stringify(marks()));
+    doc.tgt = true; now = 1510; mo.cb();
+    doc.ov = { style: { display: 'none' } }; now = 1520; mo.cb();
+    const hiddenMarks = marks().join('|');
+    doc.ov = { style: { display: 'flex' } }; now = 1620; mo.cb();
+    check('recorder: the click target is marked when it first exists; the dialog only when it is shown (display flex), not while hidden', hiddenMarks === 'card 1500|target 1510' && marks().join('|') === 'card 1500|target 1510|overlay 1620', hiddenMarks + ' / ' + marks().join('|'));
+    now = 1700; L.pointerdown.fn({ target: { tagName: 'DIV', id: '', className: 'card-body x' } });
+    now = 1710; L.pointerup.fn({ target: { tagName: 'DIV', id: '', className: 'card-body x' } });
+    now = 1720; L.click.fn({ target: { tagName: 'DIV', id: 'setup-overlay', className: 'setup-overlay' } });
+    L.click.fn({ target: { tagName: 'DIV', id: 'later', className: '' } });
+    check('recorder: the first pointerdown, pointerup and click are marked with the element they reached (tag, id, first class); a later click is not', marks().slice(3).join('|') === 'pointerdown 1700 div.card-body|pointerup 1710 div.card-body|click 1720 div#setup-overlay.setup-overlay', JSON.stringify(marks().slice(3)));
+    doc.sheet = { className: 'sheet opening' }; now = 1800; mo.cb();
+    const notYet = marks().length;
+    doc.sheet = { className: 'sheet open' }; now = 1810; mo.cb();
+    check('recorder: the sheet is marked when it has the class open, not for a class that merely contains the letters', notYet === 6 && marks()[6] === 'sheet 1810', JSON.stringify(marks()));
+    doc.teams = { textContent: '' }; now = 1820; mo.cb();
+    const emptyTeams = marks().length;
+    doc.teams = { textContent: 'A at B' }; now = 1830; mo.cb();
+    check('recorder: .bs-teams is marked when it has text, with the text\'s length, not while it is empty', emptyTeams === 7 && marks()[7] === 'teams 1830 6', JSON.stringify(marks()));
+  }
+
+  // the report's own errors and marks
+  {
+    const res = (errors, outLines) => ({ errors: [], suites: [{ title: 'f', specs: [{ title: 'F16 — Game card tap opens bottom sheet', tests: [{ status: 'unexpected', results: [{ duration: 60222, error: errors[0], errors, stdout: outLines.map(ln) }] }] }] }] });
+    const rr = readF16(res([{ message: '\u001b[31mTest timeout of 60000ms exceeded.\u001b[39m' }, { message: 'Error: locator.click: Test timeout of 60000ms exceeded.\nCall log:\n  - waiting' }], [`${MARK} control applied`, `${MARK} mark card 1500`, `${MARK} mark pointerdown 1700 div.card-body`, `${MARK} mark overlay 1620`, `${MARK} mark teams 1830 6`, `${MARK} mark card x`, `x ${MARK} mark sheet 1`, 'noise']));
+    check('readF16: the report\'s errors are counted and kept by their first line, without colour codes', rr.errorCount === 2 && rr.errors.join('|') === 'Test timeout of 60000ms exceeded.|Error: locator.click: Test timeout of 60000ms exceeded.', JSON.stringify([rr.errorCount, rr.errors]));
+    check('readF16: marks are read from lines that start with the marker, in order, with their detail; a malformed one is counted, a line that merely contains the text is not a mark', rr.marks.map((m) => `${m.name}:${m.t}:${m.detail}`).join('|') === 'card:1500:|pointerdown:1700:div.card-body|overlay:1620:|teams:1830:6' && rr.badMarks === 1, JSON.stringify([rr.marks, rr.badMarks]));
+    const one = readF16(res([{ message: 'Test timeout of 60000ms exceeded.' }], []));
+    check('readF16: a report that holds only the timeout says one error and no marks (the shape the first run\'s old/W1 had)', one.errorCount === 1 && one.marks.length === 0 && one.badMarks === 0, JSON.stringify([one.errorCount, one.marks]));
+  }
+
+  // the trace, read from text. The first sample is the shape Playwright 1.65.2 wrote for a click that was pending at the test timeout (measured 2026-12-10), the rest constructed.
+  {
+    const nd = (...evs) => evs.map((e) => JSON.stringify(e)).join('\n');
+    const testTrace = nd(
+      { type: 'before', callId: 'c@1', startTime: 10, class: 'Test', method: 'hook', title: 'Before Hooks', params: {}, stack: [] },
+      { type: 'before', callId: 'c@2', parentId: 'c@1', startTime: 11, class: 'Test', method: 'pw:api', title: 'Create page', params: {}, stack: [] },
+      { type: 'after', callId: 'c@2', endTime: 20, annotations: [] },
+      { type: 'after', callId: 'c@1', endTime: 21, annotations: [] },
+      { type: 'before', callId: 'c@3', startTime: 30, class: 'Test', method: 'pw:api', title: 'Navigate', subtitle: 'https://x/', params: {}, stack: [] },
+      { type: 'after', callId: 'c@3', endTime: 70, annotations: [] },
+      { type: 'before', callId: 'c@4', startTime: 80, class: 'Test', method: 'pw:api', title: 'Click', subtitle: "locator('.card-body[data-open]').first()", params: {}, stack: [] },
+      { type: 'error', message: 'Test timeout of 60000ms exceeded.', stack: [] },
+      { type: 'before', callId: 'c@5', startTime: 60100, class: 'Test', method: 'hook', title: 'After Hooks', params: {}, stack: [] });
+    const lib = nd(
+      { type: 'before', callId: 'c@4', startTime: 81, class: 'Frame', method: 'click', params: {} },
+      { type: 'log', callId: 'c@3', time: 40, message: 'navigating to "https://x/", waiting until "load"' },
+      { type: 'log', callId: 'c@4', time: 82, message: "waiting for locator('.card-body[data-open]').first()" },
+      { type: 'log', callId: 'c@4', time: 90, message: '  <html lang="en" data-circadian="PRIME">…</html> intercepts pointer events' },
+      { type: 'log', callId: 'c@4', time: 91, message: 'retrying click action' },
+      { type: 'log', callId: 'c@4', time: 100, message: '  <div role="dialog" aria-modal="true" id="setup-overlay" class="setup-overlay" aria-label="My Services setup">My Services</div> intercepts pointer events' },
+      { type: 'log', callId: 'c@4', time: 101, message: 'retrying click action' });
+    const t1 = readTrace({ 'test.trace': testTrace, '1-trace.trace': lib, '0-trace.trace': nd({ type: 'context-options' }) });
+    check('readTrace: the one call still open at the end is the click, and hooks are never pending', t1.pending.length === 1 && t1.pending[0].title === 'Click' && t1.pending[0].subtitle.startsWith("locator('.card-body[data-open]')"), JSON.stringify(t1.pending));
+    check('readTrace: the calls are the test\'s own (navigate done with its duration, click pending), not a hook\'s child that already finished', t1.actions.map((a) => `${a.title}:${a.ms}:${a.pending}`).join('|') === 'Navigate:40:false|Click:null:true', JSON.stringify(t1.actions));
+    check('readTrace: the interceptors of the pending call are named by tag and id and counted', JSON.stringify(t1.interceptors) === JSON.stringify({ html: 1, 'div#setup-overlay': 1 }), JSON.stringify(t1.interceptors));
+    check('readTrace: the pending call\'s log holds its own lines only, with the dialog\'s signature, and counts its retries', t1.logLines === 5 && t1.retries === 2 && OVERLAY_SIG.test(t1.pendingLog) && !t1.pendingLog.includes('navigating'), JSON.stringify([t1.logLines, t1.retries, t1.pendingLog.slice(0, 80)]));
+    const doneClick = testTrace.replace('{"type":"error"', '{"type":"after","callId":"c@4","endTime":90}\n{"type":"error"');
+    const t2 = readTrace({ 'test.trace': doneClick, '1-trace.trace': lib });
+    check('readTrace: a click that finished is not pending and leaves no log behind', t2.pending.length === 0 && t2.pendingLog === '' && JSON.stringify(t2.interceptors) === '{}', JSON.stringify([t2.pending, t2.pendingLog]));
+    const t3 = readTrace({ 'test.trace': `${testTrace}\n{not json`, '1-trace.trace': lib });
+    check('readTrace: a line that is not JSON is counted, not dropped silently', t3.badLines === 1 && t3.pending.length === 1, JSON.stringify([t3.badLines, t3.pending.length]));
+    check('readTrace: no trace files is an empty summary, never a throw', () => readTrace({}).pending.length === 0);
+    // Playwright 1.61.1 closes the failed step with the error, which carries the call log (ANSI-coloured, bulleted)
+    const failedTrace = nd(
+      { type: 'before', callId: 'pw:api@38', startTime: 10, class: 'Test', method: 'pw:api', title: 'Navigate to "/"', params: {}, stack: [] },
+      { type: 'after', callId: 'pw:api@38', endTime: 40, annotations: [] },
+      { type: 'before', callId: 'pw:api@40', stepId: 'pw:api@40', startTime: 100, class: 'Test', method: 'pw:api', title: "Click locator('.card-body[data-open]').first()", params: {}, stack: [] },
+      { type: 'error', message: '\u001b[31mTest timeout of 12000ms exceeded.\u001b[39m', stack: [] },
+      { type: 'after', callId: 'pw:api@40', endTime: 12100, annotations: [], error: { name: '', message: 'Error: locator.click: Test timeout of 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator(\'.card-body[data-open]\').first()\u001b[22m\n\u001b[2m    - <html lang="en">…</html> intercepts pointer events\u001b[22m\n\u001b[2m  - <div role="dialog" aria-modal="true" id="setup-overlay" class="setup-overlay">…</div> intercepts pointer events\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m' } });
+    const t4 = readTrace({ 'test.trace': failedTrace });
+    check('readTrace: a step that closed with an error (the 1.61.1 shape) is read: not pending, listed as failed, its call log and interceptors taken from the error text', t4.pending.length === 0 && t4.failed.length === 1 && t4.failed[0].title.startsWith('Click') && JSON.stringify(t4.interceptors) === JSON.stringify({ html: 1, 'div#setup-overlay': 1 }) && OVERLAY_SIG.test(t4.pendingLog) && t4.retries === 1, JSON.stringify([t4.pending, t4.failed, t4.interceptors, t4.retries]));
+    check('readTrace: a finished, healthy step is neither pending nor failed', () => { const t5 = readTrace({ 'test.trace': failedTrace.split('\n').slice(0, 2).join('\n') }); return t5.pending.length === 0 && t5.failed.length === 0 && t5.pendingLog === ''; });
+  }
+
+  // the judge reads the reason where the call log is
+  {
+    const msg = 'Test timeout of 60000ms exceeded.';
+    const inTrace = '  <div role="dialog" aria-modal="true" id="setup-overlay" class="setup-overlay" aria-label="My Services setup">My Services</div> intercepts pointer events';
+    const jj = (o) => judgeArm(ARMS.find((a) => a.id === 'old/W1'), { ...G, status: 'red', announced: 1, collapsed: 2, ...o }, new Map([['old/control', G]])).verdict;
+    check('judge old/W1: a report that holds only the timeout, with the signature in the pending call\'s trace log -> as declared', jj({ message: msg, pendingLog: inTrace }) === 'as-declared');
+    check('judge old/W1: only the timeout and nothing in the trace is a mismatch (the first run\'s reading)', jj({ message: msg, pendingLog: '' }) === 'mismatch' && jj({ message: msg }) === 'mismatch');
+    check('judge old/W1: a trace that names another interceptor is a mismatch', jj({ message: msg, pendingLog: '  <html lang="en">…</html> intercepts pointer events' }) === 'mismatch');
+  }
+
+  // the per-arm detail lines
+  {
+    const row = { id: 'old/W1', observed: { errorCount: 1 }, errors: ['Test timeout of 60000ms exceeded.'], badMarks: 0,
+      marks: [{ name: 'card', t: 1500.2, detail: '' }, { name: 'overlay', t: 1620, detail: '' }, { name: 'pointerdown', t: 1700, detail: 'div.card-body' }],
+      trace: { pending: [{ title: 'Click', subtitle: 'locator(x)', sinceMs: 80 }], logLines: 5, retries: 2, interceptors: { html: 1, 'div#setup-overlay': 4 }, actions: [{ title: 'Navigate', ms: 40 }, { title: 'Click', ms: null }] } };
+    const text = armDetailLines(row).join('\n');
+    check('armDetailLines: marks in the fixed order with a dash for the ones that did not happen, the error count, and the trace\'s pending call and interceptors', text.includes('card 1500 · target - · overlay 1620 · pointerdown 1700 div.card-body · pointerup - · click - · sheet - · teams -') && text.includes('report: 1 error(s): Test timeout of 60000ms exceeded.') && text.includes('1 call(s) pending at the end (Click locator(x)); call log: 5 lines, 2 retries') && text.includes('interceptors named: html x1, div#setup-overlay x4') && text.includes('calls: Navigate 40 ms, Click PENDING'), text);
+    check('armDetailLines: a call that ended with an error is listed with its error', armDetailLines({ ...row, trace: { ...row.trace, pending: [], failed: [{ title: 'Click', error: 'Error: locator.click: Test timeout of 12000ms exceeded.' }] } }).join('\n').includes('1 call(s) ended with an error (Click: Error: locator.click: Test timeout of 12000ms exceeded.)'));
+    check('armDetailLines: a trace that could not be read says so and why', armDetailLines({ ...row, trace: { error: 'unzip: not found' } }).join('\n').includes('trace: not read: unzip: not found'));
+    check('armDetailLines: an arm without a trace prints no trace line', !armDetailLines({ ...row, trace: null }).join('\n').includes('trace:'));
+  }
 
   // timing summary
   const row = (card, overlay, clickStart, clickEnd, ok, sig2) => ({ card, overlay, clickStart, clickEnd, ok, sig: sig2 });
