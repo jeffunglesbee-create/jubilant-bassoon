@@ -20,18 +20,3 @@ export function inferSport(league){
   if(l.includes("nfl")) return "NFL";
   return league;
 }
-
-/**
- * Human-readable round label for a golf tournament object.
- * Reads: status, currentRound, roundId, firstPlace.lastName.
- */
-export function golfRoundLabel(tourn){
-  const status = tourn.status || "";
-  const round = tourn.currentRound || tourn.roundId || "";
-  if(status.toLowerCase().includes("official") || status.toLowerCase().includes("final"))
-    return `Final · Won by ${tourn.firstPlace?.lastName||""}`;
-  if(status.toLowerCase().includes("progress") || status.toLowerCase().includes("active"))
-    return `R${round} · Live`;
-  if(round) return `R${round}`;
-  return "";
-}

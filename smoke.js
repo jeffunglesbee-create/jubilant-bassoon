@@ -4907,7 +4907,7 @@ assert('A646 — buildGolfPromptContext defined and does NOT reference strokes-g
 
 // ── A649 / Golf section creation: ESPN enriched is PRIMARY source ──
 assert('A649 — ESPN enriched loadPGASlate callback creates Golf section in allData.sports when missing',
-  // ESPN creates the Golf section at T+4000ms — not SlashGolf.
+  // ESPN creates the Golf section at T+4000ms.
   /ESPN enriched is the PRIMARY Golf section creator/.test(html) &&
   // Section creation guard: hasGolfSection check before push
   /hasGolfSection = \(allData\?\.sports \|\| \[\]\)\.some/.test(html) &&
@@ -4915,7 +4915,7 @@ assert('A649 — ESPN enriched loadPGASlate callback creates Golf section in all
   /allData\.sports\.push\(\{ sport: 'Golf'/.test(html) &&
   // Calls scheduleRenderAll after creation
   /scheduleRenderAll\(\)/.test(html),
-  'ESPN enriched is the primary PGA Tour Golf section creator. SlashGolf is supplemental for LIV/DP World/LPGA only. The loadPGASlate callback (T+4000ms) creates the Golf section from relay data and calls scheduleRenderAll, then injectPGALeaderboard attaches the leaderboard table.');
+  'ESPN enriched is the primary PGA Tour Golf section creator. The loadPGASlate callback (T+4000ms) creates the Golf section from relay data and calls scheduleRenderAll, then injectPGALeaderboard attaches the leaderboard table.');
 
 // ── A651 / CC-CMD-2026-06-18 Night Owl narrative inversion fix ──
 assert('A651 — buildLinescoreContext emits explicit team-labelled output; buildScoreNarrativeContext flags wire-to-wire',
@@ -5327,9 +5327,9 @@ assert('A650 — loadPGASlate consumes canonical /v2/golf/enriched shape with no
   !/data\.eventName && !data\.name/.test(html) &&
   // Band-aid gone: no pos → position fallback (relay returns canonical `position`).
   !/!p\.position && p\.pos/.test(html) &&
-  // Band-aid gone: ESPN PGA auto-create Golf section block (slashGolfPrefetchAll 2b owns this).
+  // Band-aid gone: ESPN PGA auto-create Golf section block (the loadPGASlate callback owns this).
   !/created Golf section from ESPN/.test(html),
-  'CC-CMD-2026-06-18 Client Golf Proper Fix: relay commit a2df1e4 migrated /v2/golf/enriched to canonical shape (top-level `name`, row `position`, nested `stats` with drivingDistance/drivingAccuracy/puttsPerGir/sandSaves) and accepts both YYYY-MM-DD and YYYYMMDD. The client-side compensating layers in loadPGASlate (field name mapping, date conversion, eventName fallback, pos fallback) are now dead weight per Rule 64. Auto-create Golf section in the T+4000ms boot block is also dead — superseded by slashGolfPrefetchAll step 2b (A649). The estimated-SG engine survives as standalone computeGolfDerivedMetrics, called once per fetch on canonical data. Verified end-to-end via outbox/golf-contract-result-20260618T144721Z.txt (CI-as-proxy probe ALL PASSED, US Open active).');
+  'CC-CMD-2026-06-18 Client Golf Proper Fix: relay commit a2df1e4 migrated /v2/golf/enriched to canonical shape (top-level `name`, row `position`, nested `stats` with drivingDistance/drivingAccuracy/puttsPerGir/sandSaves) and accepts both YYYY-MM-DD and YYYYMMDD. The client-side compensating layers in loadPGASlate (field name mapping, date conversion, eventName fallback, pos fallback) are now dead weight per Rule 64. Auto-create Golf section in the T+4000ms boot block is also dead — superseded by the loadPGASlate callback (A649). The estimated-SG engine survives as standalone computeGolfDerivedMetrics, called once per fetch on canonical data. Verified end-to-end via outbox/golf-contract-result-20260618T144721Z.txt (CI-as-proxy probe ALL PASSED, US Open active).');
 
 // ── A648 / CC-CMD-2026-06-17 Client Golf Wiring: fetchGameBriefOnDemand reads buildGolfPromptContext for PGA ──
 assert('A648 — fetchGameBriefOnDemand golf path reads window._pgaDataCache through buildGolfPromptContext',
@@ -5342,16 +5342,16 @@ assert('A648 — fetchGameBriefOnDemand golf path reads window._pgaDataCache thr
   'CC-CMD-2026-06-17 Client Golf Wiring Commit 4: the generic else-branch of fetchGameBriefOnDemand now splices buildGolfPromptContext(window._pgaDataCache) into the prompt array between champBlock and the word-rule footer. Sport gate is sp.includes("golf") || sp.includes("pga") so the read is byte-for-byte a no-op on non-golf briefs (buildGolfPromptContext returns "" when _pgaDataCache is null, and .filter(Boolean) drops the empty line). Strokes gained is still never referenced — A646 continues to enforce that on the helper body.');
 
 // ── A647 / CC-CMD-2026-06-17 Client Golf Wiring: injectPGALeaderboard wired into golf cards ──
-assert('A647 — injectPGALeaderboard(pgaData) defined and emits .pga-leaderboard-block alongside .golf-leaderboard',
+assert('A647 — injectPGALeaderboard(pgaData) defined and emits .pga-leaderboard-block after .stream-row, else into .card-body',
   // Inject function defined.
   /function injectPGALeaderboard\(pgaData\)/.test(html) &&
   // Renders by calling the renderer.
   /injectPGALeaderboard[\s\S]{0,400}renderPGALeaderboard\(pgaData\)/.test(html) &&
-  // Uses a dedicated wrapper class so it does not collide with SlashGolf .golf-leaderboard.
+  // Uses a dedicated wrapper class so a re-inject replaces it cleanly.
   /pga-leaderboard-block/.test(html) &&
-  // Places the block AFTER SlashGolf's .golf-leaderboard when present.
-  /\.golf-leaderboard'\)[\s\S]{0,80}sg\.after\(block\)/.test(html),
-  'CC-CMD-2026-06-17 Client Golf Wiring Commit 2: ESPN PGA leaderboard DOM injection. Modeled on injectSlashGolfLeaderNotes — finds a golf card in allData.sports (matched by event name or venue, with first-golf-card fallback for between-tournament path), then injects renderPGALeaderboard(pgaData) HTML into a dedicated .pga-leaderboard-block wrapper. Coexists with SlashGolf — ESPN strip sits below the SlashGolf strip so the two read as one stacked unit. SlashGolf .golf-leaderboard selector logic stays untouched; both cards can render side by side per the spec.');
+  // Places the block after .stream-row, else appends it to .card-body.
+  /function injectPGALeaderboard\(pgaData\)[\s\S]{0,3500}const sr = card\.querySelector\('\.stream-row'\);\s*if \(sr\) sr\.after\(block\);\s*else card\.querySelector\('\.card-body'\)\?\.appendChild\(block\);/.test(html),
+  'CC-CMD-2026-06-17 Client Golf Wiring Commit 2: ESPN PGA leaderboard DOM injection. Finds a golf card in allData.sports (matched by event name or venue, with first-golf-card fallback for between-tournament path), then injects renderPGALeaderboard(pgaData) HTML into a dedicated .pga-leaderboard-block wrapper, placed after .stream-row (else appended to .card-body). The Slash Golf strip this block once sat below was removed 2026-12-10.');
 
 // ── A645 / CC-CMD-2026-06-17 ESPN Golf: renderPGALeaderboard + loadPGASlate defined ──
 assert('A645 — renderPGALeaderboard(data) and async loadPGASlate() defined; both branches present',
@@ -5365,7 +5365,7 @@ assert('A645 — renderPGALeaderboard(data) and async loadPGASlate() defined; bo
   // Loader hits /v2/golf/enriched and uses TODAY_ISO with sessionStorage cache.
   /\/v2\/golf\/enriched\?date=/.test(html) &&
   /sessionStorage\.setItem\(cacheKey/.test(html),
-  'CC-CMD-2026-06-17 Commit B: ESPN PGA leaderboard card. renderPGALeaderboard consumes the enriched response and renders one of two cards — active tournament (header + top-10 with toPar / today / thru / GIR% / drive yd) or upcoming event from nextEvent metadata. Per-player stats degrade gracefully (empty cell when missing). loadPGASlate fetches /v2/golf/enriched?date=TODAY_ISO with sessionStorage 10-min cache. Does not call SlashGolf endpoints; SLASH_GOLF_DAILY_LIMIT is unaffected.');
+  'CC-CMD-2026-06-17 Commit B: ESPN PGA leaderboard card. renderPGALeaderboard consumes the enriched response and renders one of two cards — active tournament (header + top-10 with toPar / today / thru / GIR% / drive yd) or upcoming event from nextEvent metadata. Per-player stats degrade gracefully (empty cell when missing). loadPGASlate fetches /v2/golf/enriched?date=TODAY_ISO with sessionStorage 10-min cache.');
 
 // ── A644 / CC-CMD-2026-06-17 ESPN Golf: V2_LEAGUES registry + PGA entry ──
 assert('A644 — V2_LEAGUES registers pga with { sport:"golf", league:"pga", label:"PGA TOUR", espnSource:true }',
@@ -5376,7 +5376,7 @@ assert('A644 — V2_LEAGUES registers pga with { sport:"golf", league:"pga", lab
   // "PGA Tour" remains in INDIVIDUAL_SPORTS so the leaderboard render path
   // continues to skip the away@home matchup template for PGA games.
   /INDIVIDUAL_SPORTS = new Set\([^)]*"PGA Tour"/.test(html),
-  'CC-CMD-2026-06-17 Commit A: client-side V2 leagues registry. The pga entry names the relay route key (league:"pga"), the display label, and the espnSource flag so the journalism prompt context and the leaderboard card share a single source of truth. SlashGolf is unaffected — V2_LEAGUES.pga is additive coverage for the tours ESPN provides, not a replacement for SlashGolf coverage of LIV / DP World / LPGA / Champions Tour.');
+  'CC-CMD-2026-06-17 Commit A: client-side V2 leagues registry. The pga entry names the relay route key (league:"pga"), the display label, and the espnSource flag so the journalism prompt context and the leaderboard card share a single source of truth.');
 
 // ── A641 / CC-CMD-2026-06-17 Viewport flake escalation: chrome D1/D3 continue-on-error ──
 assert('A641 — desktop-chrome-audit.yml D1+D3 matrix job has continue-on-error:true (viewport flake mitigation)',
@@ -7312,16 +7312,15 @@ assert('A-LASTMEETING-2 — no-prior-meeting and null-score cases correctly omit
   /if \(!anchor \|\| !g2 \|\| g2\.home_score == null \|\| g2\.away_score == null\) return;/.test(html),
   'the fill-in callback must bail out (leaving the section empty/omitted) for game:null, and for a row whose scores are genuinely null -- never render "undefined – undefined"');
 
-// ── Golf rankings (A-GOLFRANK — 2026-07-15) ───────────────────────────────────
-assert('A-GOLFRANK-1 — fetchSlashGolfRankings wired into the real prefetch flow, reuses its own existing 7-day cache (no duplicate fetch/cache logic)',
-  /const rankings = inProgress\.length \? await fetchSlashGolfRankings\(\) : null;/.test(html) &&
-  html.includes('injectSlashGolfLeaderNotes(active, leaderboards, rankings)'),
-  'slashGolfPrefetchAll must call the existing fetchSlashGolfRankings() as-is and thread the result into injectSlashGolfLeaderNotes');
-
-assert('A-GOLFRANK-2 — findLeaderWorldRank only annotates a top-50 OWGR leader, field-name-tolerant, never crashes on missing data',
-  html.includes('function findLeaderWorldRank(leaderboard, rankings)') &&
-  html.includes('if(!rank || rank > 50) return "";'),
-  'findLeaderWorldRank must gate on a real top-50 rank (avoiding clutter for a non-notable ranking) and degrade gracefully when leaderboard/rankings data is missing or the leader isn\'t found in the rankings list');
+// ── Slash Golf engine removed (A-SLASHGOLF-GONE — 2026-12-10) ────────────────
+assert('A-SLASHGOLF-GONE — the Slash Golf engine is out of the page: no vendor host, no key constant, no RapidAPI header, no engine function, no prefetch timer, no strip markup or styles',
+  !/live-golf-data/.test(html) &&
+  !/SLASH_GOLF_/.test(html) &&
+  !/rapidapi/i.test(html) &&
+  !/function\s+(?:slashGolf|fetchSlashGolf|injectSlashGolf)\w*\s*\(/.test(html) &&
+  !/setTimeout\(\s*slashGolfPrefetchAll/.test(html) &&
+  !/\.golf-leaderboard|golf-lb-/.test(html),
+  'Owner order 2026-12-10 ("Remove it", after "slash golf is not live"): the browser no longer calls the Slash Golf provider, and the key literal the engine carried is gone from the served page. A-GOLFRANK-1 and A-GOLFRANK-2 pinned the engine\'s rankings wiring (fetchSlashGolfRankings, findLeaderWorldRank) and were removed with it.');
 
 // ── Drop game socket (A-DROPSOCKET — 2026-07-15) ──────────────────────────────
 assert('A-DROPSOCKET-1 — dropGameSocket wired at the real teardown point (the same per-card loop that opens sockets via ensureGameSocket, on isFinal)',

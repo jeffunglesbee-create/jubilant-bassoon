@@ -2,7 +2,7 @@
 import { fieldChart, destroyChart, sweepDetachedCharts } from '../utils/chart.js';
 import { fmtGolfToPar } from '../utils/golf-format.js';
 import { fieldTierRank, fieldTierLabel } from '../utils/tier.js';
-import { inferSport, golfRoundLabel } from '../utils/sport-format.js';
+import { inferSport } from '../utils/sport-format.js';
 import { fmtESPNClock } from '../utils/espn-clock.js';
 import { _normWCName } from '../utils/wc-name.js';
 import { isNationalGame } from '../utils/national-game.js';
@@ -6386,14 +6386,9 @@ const INDIVIDUAL_SPORTS = new Set(["Golf","PGA Tour","Formula 1","F1","Tennis","
 
 // V2_LEAGUES — client-side registry for V2 (relay-backed) league sources.
 // Each entry names the underlying sport, the league key the relay routes use,
-// the display label, and whether the data flows from ESPN (vs SlashGolf /
-// odds-API / other providers). Single source of truth for `golf:pga` so the
-// PGA card and the golf journalism prompt agree on the data shape.
-//
-// SlashGolf coexists as the source for LIV / DP World / LPGA / Champions Tour
-// — tours ESPN does not cover. ESPN PGA does NOT replace SlashGolf; both
-// cards can render side-by-side. The SLASH_GOLF_DAILY_LIMIT budget governs
-// SlashGolf calls only.
+// the display label, and whether the data flows from ESPN (vs odds-API /
+// other providers). Single source of truth for `golf:pga` so the PGA card
+// and the golf journalism prompt agree on the data shape.
 const V2_LEAGUES = {
   pga: { sport: 'golf', league: 'pga', label: 'PGA TOUR', espnSource: true },
 };
@@ -9546,8 +9541,6 @@ function buildTodaySchedule(){
       (new Date(g.start_time) > new Date() && new Date(g.start_time) < new Date(Date.now()+7*24*3600*1000));
   });
   if(golfGames.length) sections.push({sport:"Golf", games:golfGames});
-  // Slash Golf enrichment fires async after init (T+3500ms)
-  // slashGolfPrefetchAll() will inject leaderNote into golf cards via injectSlashGolfLeaderNotes()
 
   // ── WNBA — Season started May 8, 2026 (30th season, 15 teams) ─────────────
   // Broadcast: ABC(12) ESPN(18) CBS(8) ION(50/Fri) NBC(7) NBCSN/Peacock(15) USA(48) Prime(30) NBATV(15)
@@ -12516,13 +12509,6 @@ function injectJ1J4Badges() {
 
 
 // ═══════════════════════════════════════════════════════════════
-const SLASH_GOLF_KEY  = "1d6ac6f06bmshf789a26fcf28816p135cdbjsn2eedede3efec";
-const SLASH_GOLF_HOST = "live-golf-data.p.rapidapi.com";
-const SLASH_GOLF_BASE = "https://live-golf-data.p.rapidapi.com";
-const SLASH_GOLF_ORG  = "1";  // 1 = PGA Tour, 2 = LPGA
-const slashGolfCache  = {}; // key → {data, ts}
-const SLASH_GOLF_TTL  = 3600000; // 60-min cache — optimal for 20 req/day free tier
-
 const FD_KEY   = ""; // Auth token moved to relay worker (server-side) — no longer needed in browser
 const FD_BASE  = "https://api.football-data.org/v4";
 const FD_RELAY = "https://field-relay-nba.jeffunglesbee.workers.dev/fd"; // CORS bypass + auth
@@ -12949,393 +12935,11 @@ async function renderMajorPreviewCard(container){
       <div class="major-preview-meta">${major.broadcastNote}</div>
       ${displayNote?`<div class="major-preview-note">${displayNote}</div>`:""}    </div>`;
 }
-// ══════════════════════════════════════════════════════════════════════════════
-// Slash Golf Engine (live-golf-data.p.rapidapi.com)
-// Provides: PGA Tour schedule, live leaderboard, round scores
-// orgId=1 = PGA Tour · orgId=2 = LPGA · No strict rate limit on free tier
-// Cache: schedule 24hr · leaderboard 15min · round scores 15min
-// ══════════════════════════════════════════════════════════════════════════════
-
-function slashGolfHeaders(){
-  return {
-    "x-rapidapi-host": SLASH_GOLF_HOST,
-    "x-rapidapi-key":  SLASH_GOLF_KEY,
-    "Content-Type":    "application/json",
-  };
-}
-
-// ── Daily request counter — hard ceiling of 18 req/day ──────────────────────
-// Free tier: 20 req/day. We cap at 18 to leave 2 as buffer.
-// Counter resets at midnight UTC. Stored in localStorage.
-const SLASH_GOLF_DAILY_LIMIT = 60;
-let _slashGolf429Until = 0; // backoff timestamp — set on RapidAPI 429, clears after 60min
-function slashGolfReqCount(){
-  const today = TODAY_ISO;
-  const stored = JSON.parse(localStorage.getItem("sg_req")||"{}");
-  if(stored.date !== today) return 0;
-  return stored.count || 0;
-}
-function slashGolfBumpCount(){
-  const today = TODAY_ISO;
-  const stored = JSON.parse(localStorage.getItem("sg_req")||"{}");
-  const count = (stored.date === today ? (stored.count||0) : 0) + 1;
-  localStorage.setItem("sg_req", JSON.stringify({date:today, count}));
-  if(FIELD_DEBUG) console.debug(`[SlashGolf] req ${count}/${SLASH_GOLF_DAILY_LIMIT} today`);
-  return count;
-}
-function slashGolfBudgetOk(){
-  if(Date.now() < _slashGolf429Until) return false; // in 429 backoff window
-  return slashGolfReqCount() < SLASH_GOLF_DAILY_LIMIT;
-}
-
-// Generic fetch with cache + daily budget guard
-// Layer 1: in-memory (instant, reset on reload)
-// Layer 2: localStorage (survives reloads, respects TTL — fixes per-reload budget burn)
-async function slashGolfFetch(path, cacheKey, ttl){
-  const memCached = slashGolfCache[cacheKey];
-  if(memCached && Date.now() - memCached.ts < ttl) return memCached.data;
-  // localStorage layer — survives page reloads
-  try{
-    const lsRaw = localStorage.getItem('field_sg_'+cacheKey);
-    if(lsRaw){
-      const lsParsed = JSON.parse(lsRaw);
-      if(Date.now() - lsParsed.ts < ttl){
-        slashGolfCache[cacheKey] = lsParsed; // warm in-memory
-        return lsParsed.data;
-      }
-    }
-  }catch(e){}
-  if(!slashGolfBudgetOk()){
-    if(FIELD_DEBUG) console.warn('[SlashGolf] daily budget exhausted — using stale cache');
-    return memCached?.data || null;
-  }
-  try{
-    const r = await fetch(`${SLASH_GOLF_BASE}${path}`,
-      {headers: slashGolfHeaders(), signal: AbortSignal.timeout(8000)});
-    if(r.status === 429){
-      _slashGolf429Until = Date.now() + 3600000; // back off 60min on RapidAPI rate limit
-      if(FIELD_DEBUG) console.warn('[SlashGolf] 429 — backing off 60min');
-      return memCached?.data || null;
-    }
-    if(!r.ok) throw new Error(`SlashGolf HTTP ${r.status}`);
-    const data = await r.json();
-    const entry = {data, ts: Date.now()};
-    slashGolfCache[cacheKey] = entry;
-    try{ localStorage.setItem('field_sg_'+cacheKey, JSON.stringify(entry)); }catch(e){}
-    slashGolfBumpCount();
-    return data;
-  }catch(e){
-    if(FIELD_DEBUG) console.warn('[SlashGolf]', e.message);
-    return memCached?.data || null;
-  }
-}
-
-// Fetch full PGA Tour season schedule
-// Response: { schedule: [{tournId, name, date:{start,end}, course:{name,location},
-//              purse, status, currentRound, firstPlace:{firstName,lastName,total}}] }
-async function fetchSlashGolfSchedule(){
-  const year = new Date().getFullYear();
-  return slashGolfFetch(
-    `/schedule?orgId=${SLASH_GOLF_ORG}&year=${year}`,
-    `schedule_${year}`,
-    86400000 // 24-hour cache for schedule
-  );
-}
-
-// Fetch live leaderboard for a specific tournament
-// Response: { leaderboard: [{position, firstName, lastName, total, today, thru, status}] }
-async function fetchSlashGolfLeaderboard(tournId){
-  const year = new Date().getFullYear();
-  return slashGolfFetch(
-    `/leaderboard?orgId=${SLASH_GOLF_ORG}&tournId=${tournId}&year=${year}`,
-    `leaderboard_${tournId}`,
-    3600000 // 60-min cache — optimal for 20 req/day free tier (see budget analysis)
-  );
-}
-
-// Fetch OWGR world rankings — weekly cache, ~1 req/week
-async function fetchSlashGolfRankings(){
-  return slashGolfFetch(
-    `/rankings?orgId=${SLASH_GOLF_ORG}`,
-    "rankings",
-    604800000 // 7-day cache — rankings update weekly
-  );
-}
-
-// Build a compact leaderNote string from the leaderboard response
-// Returns: "Reitan -15 · Im -14 · Fowler -13" (top 3 or fewer)
-function buildGolfLeaderNote(leaderboard){
-  if(!leaderboard) return "";
-  const leaders = (leaderboard.leaderboard || leaderboard.players || [])
-    .filter(p => p.position && p.lastName)
-    .sort((a,b) => (parseInt(a.position)||99) - (parseInt(b.position)||99))
-    .slice(0, 3);
-  if(!leaders.length) return "";
-  return leaders.map(p => {
-    const name = p.lastName || p.playerName || "";
-    const score = p.total || p.totalScore || "E";
-    const pos = p.position === "1" ? "" : `T${p.position} `;
-    return `${name} ${score}`;
-  }).join(" · ");
-}
-
-// Build top-10 leaderboard HTML block for golf card
-// Built: May 14, 2026 — shows when tournament is active/ongoing
-// Returns: HTML string for .golf-leaderboard div, or "" if no data
-function buildGolfTop10HTML(leaderboard, roundLabel){
-  if(!leaderboard) return "";
-  const players = (leaderboard.leaderboard || leaderboard.players || [])
-    .filter(p => p.position && (p.lastName || p.playerName))
-    .sort((a,b) => (parseInt(a.position)||99) - (parseInt(b.position)||99))
-    .slice(0, 10);
-  if(!players.length) return "";
-
-  const titleHTML = roundLabel
-    ? `<div class="golf-lb-title">${roundLabel}</div>`
-    : `<div class="golf-lb-title">Leaderboard</div>`;
-
-  const rows = players.map(p => {
-    const pos    = String(p.position || "");
-    const posNum = parseInt(pos) || 99;
-    const posStr = posNum <= 1 ? "1" : `T${pos}`;
-    const name   = p.lastName || p.playerName || "";
-    const country= p.country || p.countryCode || "";
-    const total  = String(p.total || p.totalScore || "E");
-    const today  = p.today || p.todayScore || "";
-
-    // Score colour class
-    const sc = total.startsWith("-") ? "lb-under" : total === "E" ? "lb-even" : "lb-over";
-    // Today's round score in parens if available and different from total
-    const todayStr = today && today !== total ? ` (${today})` : "";
-    const nameStr  = country ? `${name} <span style="opacity:.5">${country}</span>` : name;
-    const isTop3   = posNum <= 3;
-
-    return `<div class="golf-lb-row${isTop3 ? " lb-top3" : ""}">` +
-      `<span class="golf-lb-pos">${posStr}</span>` +
-      `<span class="golf-lb-name">${nameStr}</span>` +
-      `<span class="golf-lb-score ${sc}">${total}${todayStr}</span>` +
-    `</div>`;
-  }).join("");
-
-  return `<div class="golf-leaderboard">${titleHTML}${rows}</div>`;
-}
-
-// Find today's and upcoming active tournaments in the schedule
-function getActiveTournaments(schedule){
-  if(!schedule) return [];
-  const tournaments = schedule.schedule || schedule.tournaments || schedule || [];
-  const today = TODAY_ISO;
-  const nowMs = Date.now();
-  const sevenDays = 7 * 24 * 3600 * 1000;
-
-  return tournaments.filter(t => {
-    if(!t.date) return false;
-    const start = t.date.start || t.startDate || "";
-    const end = t.date.end || t.endDate || "";
-    const startMs = new Date(start).getTime();
-    const endMs = new Date(end + "T23:59:59Z").getTime();
-    const isActive = startMs <= nowMs && nowMs <= endMs;
-    const isUpcoming = startMs > nowMs && startMs - nowMs <= sevenDays;
-    return isActive || isUpcoming;
-  });
-}
-
-// Map Slash Golf tournament status to FIELD round info
-// golfRoundLabel extracted to src/utils/sport-format.js (Phase 3c).
-
-// Look up the current tournament leader's OWGR world rank, if notable
-// (top 50 -- a real, well-known golf convention, e.g. major eligibility
-// cutoffs) and rankings data is available. Real value-add beyond
-// leaderboard alone: notes when the leader is a genuinely elite player,
-// context leaderboard (this week's standing) alone doesn't carry.
-// Field-name-tolerant (rankings/players/rank list; lastName/name;
-// rank/position/owgr) matching buildGolfLeaderNote's own established
-// defensive-tolerance style, since this session made zero real live
-// calls against SlashGolf's rate-limited API to confirm the exact
-// rankings response shape (CC-CMD-2026-07-15-golf-rankings TASK 0/2 --
-// see outbox for why: Rule 78, do not burn a scarce shared daily budget
-// for verification alone).
-function findLeaderWorldRank(leaderboard, rankings){
-  if(!leaderboard || !rankings) return "";
-  const leaders = (leaderboard.leaderboard || leaderboard.players || [])
-    .filter(p => p.position && p.lastName)
-    .sort((a,b) => (parseInt(a.position)||99) - (parseInt(b.position)||99));
-  const top = leaders[0];
-  if(!top || !top.lastName) return "";
-  const rankList = rankings.rankings || rankings.players || rankings.rank || [];
-  if(!Array.isArray(rankList)) return "";
-  const match = rankList.find(r => (r.lastName||r.name||"").toLowerCase().includes(top.lastName.toLowerCase()));
-  if(!match) return "";
-  const rank = parseInt(match.rank ?? match.position ?? match.owgr);
-  if(!rank || rank > 50) return "";
-  return `World #${rank}`;
-}
-
-// Inject Slash Golf leaderboard data into matching Golf game cards in the DOM
-// Called after schedule + leaderboard fetch completes
-function injectSlashGolfLeaderNotes(activeTournaments, leaderboards, rankings){
-  if(!allData||!allData.sports) return;
-  allData.sports.forEach(sec => {
-    if(sec.sport !== "Golf") return;
-    (sec.games || []).forEach(game => {
-      if(!game._id) return;
-      // Match game to a tournament by name (fuzzy: event name includes tourn name key words)
-      const tourn = activeTournaments.find(t => {
-        const tName = (t.name||"").toLowerCase();
-        const gName = (game.home||"").toLowerCase();
-        // Match if first significant word of tournament name appears in game home
-        const tWords = tName.replace(/[^a-z0-9\s]/g,"").split(/\s+/).filter(w=>w.length>3);
-        return tWords.some(w => gName.includes(w));
-      });
-      if(!tourn) return;
-
-      // Get leaderboard for this tournament
-      const lb = leaderboards[tourn.tournId];
-      if(!lb && !tourn.firstPlace) return;
-
-      // Build leaderNote from leaderboard data or firstPlace fallback
-      let leaderNote = "";
-      if(lb){
-        leaderNote = buildGolfLeaderNote(lb);
-        const wr = findLeaderWorldRank(lb, rankings);
-        if(wr && leaderNote) leaderNote = `${leaderNote} (${wr})`;
-      } else if(tourn.firstPlace){
-        const fp = tourn.firstPlace;
-        leaderNote = `${fp.lastName||""} ${fp.total||""}`;
-        // Try to get T2 from schedule data if available
-      }
-
-      // Add round info
-      const roundLabel = golfRoundLabel(tourn);
-      if(roundLabel && leaderNote) leaderNote = `${roundLabel} · ${leaderNote}`;
-      else if(roundLabel) leaderNote = roundLabel;
-
-      // Update the game object
-      game.leaderNote = leaderNote;
-      game.slashGolfTournId = tourn.tournId;
-
-      // Update the DOM chip directly (instant, no re-render)
-      const card = document.querySelector(`.game-card[data-gameid="${game._id}"]`);
-      if(!card) return;
-      let chip = card.querySelector(".leader-chip");
-      if(!chip){
-        const matchupDiv = card.querySelector(".matchup");
-        if(matchupDiv){
-          chip = document.createElement("span");
-          chip.className = "leader-chip";
-          matchupDiv.appendChild(chip);
-        }
-      }
-      if(chip && leaderNote) chip.textContent = leaderNote;
-
-      // Round badge
-      if(roundLabel){
-        let badge = card.querySelector(".round-badge");
-        if(!badge){
-          const lb2 = card.querySelector(".league-badge");
-          if(lb2){
-            badge = document.createElement("span");
-            badge.className = "round-badge";
-            lb2.parentNode.insertBefore(badge, lb2.nextSibling);
-          }
-        }
-        if(badge) badge.textContent = roundLabel;
-      }
-
-      // ── TOP 10 LEADERBOARD — inject when tournament is active ───────────
-      // Only show when lb data is available and tournament is ongoing (not upcoming)
-      // isActive: if we have lb data and this tourn passed getActiveTournaments date check,
-      // it's active. Empty/null status (common from Slash Golf API) should not block display.
-      // Only explicitly skip if status says "upcoming", "scheduled", or "pre".
-      const statusStr = (tourn.status || "").toLowerCase();
-      const isActive = !statusStr.includes("upcoming") &&
-                       !statusStr.includes("scheduled") &&
-                       !statusStr.includes("pre-tournament");
-      const lbHTML = lb && isActive ? buildGolfTop10HTML(lb, roundLabel) : "";
-      let lbEl = card.querySelector(".golf-leaderboard");
-      if(lbHTML){
-        if(!lbEl){
-          lbEl = document.createElement("div");
-          // Insert after stream-row if present, else append to card-body
-          const streamRow = card.querySelector(".stream-row");
-          if(streamRow) streamRow.after(lbEl);
-          else card.querySelector(".card-body")?.appendChild(lbEl);
-        }
-        if(lbEl) lbEl.outerHTML = lbHTML; // replace with fresh HTML
-      } else if(lbEl){
-        lbEl.remove(); // hide leaderboard when tournament not active
-      }
-      // ────────────────────────────────────────────────────────────────────
-    });
-  });
-}
-
-// Main prefetch — fires at T+3500ms
-// Budget: 20 req/day free tier. Hard ceiling: 18/day (see slashGolfBudgetOk()).
-// Strategy: 1 schedule/day + 1 leaderboard/event/hour = ~17 req/day max
-// Mon-Wed (no active events): only schedule fetch if cache cold = 0-1 req
-// Thu-Sun (tournament days): schedule + leaderboards within budget
-async function slashGolfPrefetchAll(){
-  try{
-    if(FIELD_DEBUG) console.debug("[SlashGolf] starting prefetch, budget:", slashGolfReqCount()+"/"+SLASH_GOLF_DAILY_LIMIT);
-
-    // 1. Schedule (24hr cache — essentially free after first load)
-    const schedule = await fetchSlashGolfSchedule();
-    if(!schedule){ if(FIELD_DEBUG) console.warn("[SlashGolf] no schedule"); return; }
-
-    // 2. Active / upcoming events
-    const active = getActiveTournaments(schedule);
-    if(FIELD_DEBUG) console.debug(`[SlashGolf] ${active.length} active/upcoming events`);
-    if(!active.length) return;
-
-    // 2b. SlashGolf does NOT create PGA Tour Golf sections. ESPN enriched
-    // (/v2/golf/enriched) is the primary PGA Tour source; golf section
-    // creation happens in the loadPGASlate callback (T+4000ms). SlashGolf
-    // remains active for LIV Golf, DP World Tour, LPGA, Champions Tour,
-    // annotating whatever cards already exist via injectSlashGolfLeaderNotes
-    // (step 4) below -- it does not build game entries itself.
-    // buildSlashGolfGamesForToday (an earlier, superseded approach to
-    // building game entries directly from this schedule) removed
-    // (CC-CMD-2026-07-15-never-adopted-utilities-disposal) -- zero real
-    // callers, confirmed genuinely obsolete architecture, not a gap.
-
-    // 3. Leaderboards ONLY for in-progress events (not upcoming)
-    // On Mon-Wed there are no in-progress events → 0 leaderboard requests
-    const inProgress = active.filter(t => {
-      const s = (t.status||"").toLowerCase();
-      // Broad: catches "In Progress", "in_progress", "active", "live", round labels, empty
-      return s.includes("progress") || s.includes("active") || s.includes("live") ||
-             s.includes("round") || /^r[1-4]$/.test(s) || !s;
-    });
-    const leaderboards = {};
-    await Promise.allSettled(inProgress.map(async t => {
-      const lb = await fetchSlashGolfLeaderboard(t.tournId);
-      if(lb) leaderboards[t.tournId] = lb;
-    }));
-
-    // 3b. OWGR world rankings (CC-CMD-2026-07-15-golf-rankings): weekly
-    // cache (fetchSlashGolfRankings's own 7-day TTL, already inside
-    // slashGolfFetch) -- calling this on every prefetch is safe, it only
-    // hits the real API when that cache is actually stale. Conceptually
-    // separate from leaderboard (this tournament's current standing) --
-    // rankings is season-long career standing, independent of any one
-    // event. Real value: notes when a leaderboard leader is a genuinely
-    // elite (top-50 OWGR) player, context leaderboard alone doesn't carry.
-    const rankings = inProgress.length ? await fetchSlashGolfRankings() : null;
-
-    // 4. Inject into golf cards
-    injectSlashGolfLeaderNotes(active, leaderboards, rankings);
-
-    if(FIELD_DEBUG) console.debug("[SlashGolf] prefetch complete", leaderboards);
-  }catch(e){
-    if(FIELD_DEBUG) console.warn("[SlashGolf] prefetch error", e.message);
-  }
-}
 
 // ══════════════════════════════════════════════════════════════════════════════
 // ESPN PGA engine (V2 enriched relay)
 // Source: relay /v2/golf/enriched — leaderboard + per-player stats in one call.
-// Coverage: PGA Tour only. SlashGolf retains LIV / DP World / LPGA / Champions.
+// Coverage: PGA Tour only.
 // Stats available from ESPN: GIR%, driving distance, driving accuracy, putts/GIR,
 // sand saves, round scores, position, toPar. Strokes gained is NOT in the ESPN
 // payload — never reference it in cards or journalism prompts.
@@ -13499,14 +13103,10 @@ function computeGolfPackDensity(pgaData) {
   return { count, leaderToPar, tier: count >= 8 ? 'dense' : 'moderate' };
 }
 
-// Inject the rendered PGA leaderboard HTML into the live DOM. Modeled on
-// injectSlashGolfLeaderNotes — finds golf game cards in allData.sports and
-// inserts the ESPN PGA block. Coexists with SlashGolf's .golf-leaderboard
-// strip: ESPN PGA carries the rich GIR / drive / accuracy stats SlashGolf
-// does not surface, so when both data sources are available for the same
-// event the ESPN card renders alongside (not in place of) the SlashGolf
-// strip. Identification uses a dedicated .pga-leaderboard-block container
-// so the SlashGolf .golf-leaderboard injection logic stays untouched.
+// Inject the rendered PGA leaderboard HTML into the live DOM. Finds golf game
+// cards in allData.sports and inserts the ESPN PGA block. Identification uses
+// a dedicated .pga-leaderboard-block container so a re-inject replaces it
+// cleanly.
 function injectPGALeaderboard(pgaData) {
   if (!pgaData) return;
   const html = renderPGALeaderboard(pgaData);
@@ -13540,21 +13140,15 @@ function injectPGALeaderboard(pgaData) {
   const card = document.querySelector(`.game-card[data-gameid="${target._id}"]`);
   if (!card) return;
   // Use a dedicated wrapper class so re-injects on subsequent loads replace
-  // cleanly, and so SlashGolf's .golf-leaderboard selector still works.
+  // cleanly.
   let block = card.querySelector('.pga-leaderboard-block');
   if (!block) {
     block = document.createElement('div');
     block.className = 'pga-leaderboard-block';
-    // Place AFTER SlashGolf's .golf-leaderboard when present so the two
-    // strips read as one stacked unit (SlashGolf summary above, ESPN detail
-    // below). Otherwise sit immediately after .stream-row, then card-body.
-    const sg = card.querySelector('.golf-leaderboard');
-    if (sg) sg.after(block);
-    else {
-      const sr = card.querySelector('.stream-row');
-      if (sr) sr.after(block);
-      else card.querySelector('.card-body')?.appendChild(block);
-    }
+    // Sit immediately after .stream-row, then card-body.
+    const sr = card.querySelector('.stream-row');
+    if (sr) sr.after(block);
+    else card.querySelector('.card-body')?.appendChild(block);
   }
   block.innerHTML = html;
   // Append pack-density chip below the leaderboard (skipped when null —
@@ -13591,8 +13185,6 @@ function injectPGALeaderboard(pgaData) {
 // Load PGA enriched slate from the V2 relay.
 // Cache: sessionStorage 10-minute TTL, keyed by TODAY_ISO.
 // Returns the parsed response (active:true|false branch), or null on failure.
-// Independent of SlashGolf — does not call SlashGolf endpoints or consume its
-// SLASH_GOLF_DAILY_LIMIT budget.
 // FIELD estimated Strokes Gained engine — derived metrics from canonical
 // /v2/golf/enriched data. Computes field averages and per-player SG proxies
 // using Broadie methodology. Called after loadPGASlate fetch; reads canonical
@@ -22157,11 +21749,8 @@ async function fetchSchedule(){
   // OpenF1 — dormant: startOpenF1Engine() returns at once while OPENF1_ENGINE_ENABLED is false (STAGED, at its definition)
   startOpenF1Engine().catch(()=>{});
   setTimeout(fdPrefetchSoccerLive, 3000)
-  setTimeout(slashGolfPrefetchAll, 3500); // Slash Golf: schedule + live leaderboard
-  // ESPN PGA enriched (loadPGASlate) fires 500ms after SlashGolf so the
-  // SlashGolf .golf-leaderboard strip is in place when injectPGALeaderboard
-  // tries to attach below it. _pgaDataCache is exposed on window for the
-  // golf journalism prompt context (buildGolfPromptContext) at brief time.
+  // ESPN PGA enriched (loadPGASlate). _pgaDataCache is exposed on window for
+  // the golf journalism prompt context (buildGolfPromptContext) at brief time.
   setTimeout(() => {
     if (typeof loadPGASlate !== 'function') return;
     loadPGASlate().then(d => {
@@ -22172,7 +21761,6 @@ async function fetchSchedule(){
         try { computeGolfDerivedMetrics(d); } catch (_e) { captureFieldError('schedule:golf-derived-metrics', _e, true); }
       }
       // ESPN enriched is the PRIMARY Golf section creator.
-      // SlashGolf is supplemental (LIV/DP World/LPGA only, not PGA Tour).
       // If no Golf section exists, create one from ESPN data. If one already
       // exists (e.g. from a previous render cycle), update its game object.
       const hasGolfSection = (allData?.sports || []).some(s => s.sport === 'Golf');
@@ -23343,7 +22931,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-09f';
+  const SW_VERSION = '2026-12-10a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -27247,10 +26835,8 @@ async function fetchCompoundEditorial(sections) {
       // far enough in the future to disable compound editorial calls for
       // the rest of the session, or effectively permanently (the value is
       // also persisted to localStorage below, surviving reloads). 30
-      // minutes is a generous ceiling for a legitimate rate-limit window --
-      // in the same range as slashGolfFetch's own flat 60min 429 backoff
-      // elsewhere in this file, not an arbitrary new constant. A garbage/
-      // non-numeric header (NaN) or a negative value falls back to the
+      // minutes is a generous ceiling for a legitimate rate-limit window. A
+      // garbage/non-numeric header (NaN) or a negative value falls back to the
       // existing 60s default rather than silently disabling the backoff
       // (Date.now() < NaN is always false, which would fail open).
       const rawRetryAfter = parseInt(r.headers.get('Retry-After') || '60');
