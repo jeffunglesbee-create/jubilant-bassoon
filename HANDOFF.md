@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-10 (ET, part 16) — the vendor still accepts the old Slash Golf key (HTTP 200), which contradicts part 12 (owner: "yes" to the one-shot measurement)
+
+Session doc: outbox/cc-session-2026-12-10-slash-golf-out-client.md (Part 4, appended). CC-CMD: `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` (section 19, appended). The laboratory's record: `outbox/cc-session-2026-12-10-slash-golf-key-check-lab.md`. No code changed in this repository; `SW_VERSION` stays `2026-12-10a`.
+
+- **Result, read on a runner:** laboratory run 48671484561 (`success`, about 23:22Z), the engine's own `GET https://live-golf-data.p.rapidapi.com/schedule?orgId=1&year=2026`. No key header: 401, `Invalid API key`. The old key: **200**, a 16,089-byte JSON schedule, `x-ratelimit-requests-remaining` 249 of 250. By Part 3's rule the vendor still accepts the key.
+- **It contradicts part 12 ("Revoked today").** That entry took the revocation on the owner's word and is not edited; this entry supersedes its claim that the step is closed. Why the vendor serves the key is not established (a revocation not yet applied, a different key revoked, or another account are the candidates; none was probed).
+- **What it means:** the key in this repository's public history (`ed8203c4:src/legacy/field.js`) is a working credential today. The served page cannot call the vendor (part 11's proof stands). **Owner step, the only one:** revoke or regenerate that key at the vendor and say so; the measurement is rerunnable in minutes (the laboratory's record says how, and what each answer would mean).
+- **Not measured (Rule 91):** two requests, one runner, one endpoint, one key, one reading each; other endpoints, a later reading, and the account that holds the key were not read. The key was never printed or written; the run masked it and aborted if it reached the artifact, and after the run its text was in none of the files the work added.
+- **Cleanup:** the one-shot workflow and its trigger file were deleted after the run; the script, its mutation harness (13 of 13 as declared) and the artifact stay in the laboratory's `outbox/`.
+
 ## 2026-12-10 (ET, part 15) — F16 has two mutants and the engine read both as declared; row G read MISMATCH once and its cause is not established (owner: "build the F16 mutants")
 
 Session doc: outbox/cc-session-2026-12-10-f16-mutants.md. CC-CMD: `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` (part 16, appended). Changed: `e410d965` (the harness `outbox/layer3-mutation-2026-12-03.mjs`, revision 6, its engine proof, the comments and one step name of `.github/workflows/layer3-mutation.yml`, one comment line in `field_browser.test.js`, a model-page rig with its results), `e30efb38` (the row-G probe and its workflow) and this commit (the result reader and the records). No served file changed, no deploy; `SW_VERSION` stays `2026-12-10a`.
