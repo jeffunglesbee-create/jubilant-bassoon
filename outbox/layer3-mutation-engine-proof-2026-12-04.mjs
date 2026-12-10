@@ -55,6 +55,12 @@
 // the tests under mutation', as E72 does for T2-03); E77 breaks the helper that I and S1 to S3 are built from, as E74 does for the stylesheet helper ('every snippet wraps into a script that parses').
 // The chips' snippets themselves are run on a model page by outbox/layer3-chip-mutants-rig-2026-12-07.mjs, which is not this proof and not the deployed page.
 //
+// REVISION 6 (2026-12-10): the engine gained F16 (TESTS 16 to 17) and the mutants V14 and V15 (outbox/layer3-mutation-2026-12-03.mjs, REVISION 6). The engine's own self-test gained no check and this proof
+// gains no entry: the two guards F16's declarations depend on are the ones E75 and E72 already break ('every test under mutation is declared red by at least one mutant', 'ids are unique and every declared
+// red test is one of the tests under mutation'), and both iterate TESTS, so a per-test entry for F16 would prove nothing the existing two do not. E75 and E76 only MOVE THEIR ANCHORS: they sit on the TESTS
+// line F16 was inserted into, and their declared sets are unchanged. The snippets of V14 and V15 are run on a model page by outbox/layer3-f16-mutants-rig-2026-12-10.mjs, which is not this proof and not the
+// deployed page.
+//
 // NOT covered, stated so the gap is not inferred away (Rule 91): runAll (the control, the eleven mutants and the Playwright runs; it needs a runner, and the runner's result is its proof),
 // including how runAll prints and stores what these functions return (reasonLines and strayReds lines, the `reasons` and `announced` fields of each row, the NOT APPLIED label): the next runner run
 // shows it, runPlaywright and the environment it hands the test file, and the literal text of the mutants' snippets (what each snippet makes the page do is what a runner run shows, not this; since revision 4 the viewport mutants' snippets are also run on a model page by
@@ -162,8 +168,9 @@ const MUTANTS = [
   { id: 'E73', what: 'no mutant declares L2-01 red (V2 declared it alone)', from: "snippet: retier('phone-landscape-wide', 'phone-standard'), red: ['L2-01'] }", to: "snippet: retier('phone-landscape-wide', 'phone-standard'), red: [] }", fails: ['every test under mutation is declared red by at least one mutant'] },
   { id: 'E74', what: 'the stylesheet helper builds a script that does not parse (every V4 to V13 snippet is built from it)', from: 'document.adoptedStyleSheets=document.adoptedStyleSheets.concat([s]);`;', to: 'document.adoptedStyleSheets=document.adoptedStyleSheets.concat([s]);{`;', fails: ['every snippet wraps into a script that parses'] },
   // REVISION 5 (2026-12-07): E64 deleted (see the header), E75 to E77 declared before the first run of the revision.
-  { id: 'E75', what: 'TESTS gains F99, which no mutant declares red', from: "'F10', 'F13', 'F14', 'P3-01',", to: "'F10', 'F13', 'F14', 'F99', 'P3-01',", fails: ['every test under mutation is declared red by at least one mutant'] },
-  { id: 'E76', what: 'TESTS: F13 is no longer under mutation (S1, S2 and S3 still declare it red)', from: "'F10', 'F13', 'F14', 'P3-01',", to: "'F10', 'F14', 'P3-01',", fails: ['ids are unique and every declared red test is one of the tests under mutation'] },
+  // REVISION 6 (2026-12-10): E75 and E76 move their anchors with the TESTS line (F16 now follows F14); nothing else about them changes.
+  { id: 'E75', what: 'TESTS gains F99, which no mutant declares red', from: "'F10', 'F13', 'F14', 'F16', 'P3-01',", to: "'F10', 'F13', 'F14', 'F16', 'F99', 'P3-01',", fails: ['every test under mutation is declared red by at least one mutant'] },
+  { id: 'E76', what: 'TESTS: F13 is no longer under mutation (S1, S2 and S3 still declare it red)', from: "'F10', 'F13', 'F14', 'F16', 'P3-01',", to: "'F10', 'F14', 'F16', 'P3-01',", fails: ['ids are unique and every declared red test is one of the tests under mutation'] },
   { id: 'E77', what: 'the per-card observer helper builds a script that does not parse (I and S1 to S3 are built from it)', from: "}).observe(document,{subtree:true,childList:true});`;\n// A broadcast chip as chipHTML writes one", to: "}).observe(document,{subtree:true,childList:true});{`;\n// A broadcast chip as chipHTML writes one", fails: ['every snippet wraps into a script that parses'] },
 ];
 

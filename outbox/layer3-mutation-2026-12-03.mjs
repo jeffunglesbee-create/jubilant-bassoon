@@ -56,6 +56,21 @@
 // A page with no `.game-card` skips F05 and F13 under all five, and the run fails with the coverage line naming them (Rule 91): re-run on a day that has one. None of the five depends on a card given a bundle:
 // each writes the marker itself. NOT covered: that the TEST reads a real day's marker correctly is S05b (a real DOM, offline) and the real job's own F05 and F13, not this table.
 //
+// REVISION 6 (2026-12-10): F16 joins the table (TESTS 16 to 17) with two mutants, V14 and V15 (docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, status addendum 2026-12-10, part 14, item 6;
+// outbox/cc-session-2026-12-10-f16-dialog-race.md, Part 5, first row). F16 clicks the first `.card-body[data-open]` and then asserts two things: #bottom-sheet takes the class `open` within 4 s
+// ('Bottom sheet did not open after card tap'), and `.bs-teams` has text ('Bottom sheet .bs-teams is empty'). Declared BEFORE the first run of the revision, from what the page does (src/legacy/field.js,
+// read 2026-12-10: openBottomSheet adds `open` to #bottom-sheet with classList.add and writes `.bs-teams` once, inside the `content.innerHTML` it assigns; nothing else in field.js writes either, and
+// the sheet's markup in index.html gives #bottom-sheet no class but `bottom-sheet`), not from output:
+//   V14  every `open` the page adds to #bottom-sheet is taken off again in the microtask that follows (a MutationObserver on class attributes; the test's read is a separate task, so it never sees the
+//        page's value, the way V1 and V2 hide the page's tier)  -> F16 red at its FIRST assertion; no other test opens the sheet, so no other is red.
+//   V15  every `.bs-teams` is emptied in the microtask after the page writes it (an observer on childList and text)  -> F16 red at its SECOND assertion: the sheet opens, so the first one passes.
+// The two share one declared set (['F16']) because the engine judges WHICH tests are red, not which assertion of a test failed. What tells them apart is the reason a red test records (the first line of its
+// error message, kept in the row's `reasons`): outbox/layer3-f16-mutants-rig-2026-12-10.mjs runs both snippets on a model page built from the page's OWN openBottomSheet, tap delegation and sheet markup
+// and requires each reason, and the runner's row for each must carry the same one. NOT covered (Rule 91): the engine does not enforce the reason (a row reads as declared whichever assertion failed), so that
+// comparison is read from the committed result, not run by it; and the rig's model page is not the deployed page (its cards, its other scripts and its first-visit dialog are not in it).
+// F16 SKIPS on a page with no `.game-card` (as F05 and F14 do): skipped is not red, so on a day with no card both mutants read MISMATCH and the coverage line names F16: re-run on a day that has one.
+// With F16 in TESTS every one of the other 28 runs also runs it, and each of their `red` sets says F16 stays green under it: a mutant that turns it red anywhere else is a stray red, named in its row.
+//
 // Every injected script is classic JavaScript that runs in the top frame before the page's module script. NOT covered, stated so the gap is not inferred away (Rule 91): these are edits to the
 // page's BEHAVIOUR as a test sees it (a request, a console line, an error record, what is drawn in #field-arb and in the chips), not edits to field.js's source, so they show that each
 // assertion goes red when its subject is wrong, not that a particular line of field.js produces it; F14 and F05 are data-dependent (no card, no verdict: a skip), and F14's mutants
@@ -69,7 +84,7 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 
 export const LIVE_ORIGIN = 'https://jubilant-bassoon.jeffunglesbee.workers.dev';
-export const TESTS = ['F02', 'F03', 'F04', 'F05', 'F06', 'F10', 'F13', 'F14', 'P3-01', 'P3-02', 'P3-04', 'L1-02', 'L2-01', 'L2-03', 'L2-04', 'T2-03'];
+export const TESTS = ['F02', 'F03', 'F04', 'F05', 'F06', 'F10', 'F13', 'F14', 'F16', 'P3-01', 'P3-02', 'P3-04', 'L1-02', 'L2-01', 'L2-03', 'L2-04', 'T2-03'];
 // The id at the start of a spec's title: F02 or S02b (a letter, two digits, an optional suffix) or P3-01 (the viewport tests: a letter, a digit, a hyphen, two digits). One pattern for every reader.
 export const SPEC_ID = /^([FS]\d\d\w?|[PLT]\d-\d\d)\b/;
 const TEST_FILE = 'field_browser.test.js';
@@ -126,6 +141,9 @@ export const MUTANTS = [
   { id: 'V11', what: 'T2-03: every .card-drama-line is display:none from 1100px to 1200px wide (T2, 1180)', snippet: hide('.card-drama-line', WIDTH.t2), red: ['T2-03'] },
   { id: 'V12', what: 'the six line tests: both lines are visibility:hidden at every viewport', snippet: sheet(`${LINES}{visibility:hidden !important}`), red: ['P3-02', 'P3-04', 'L1-02', 'L2-03', 'L2-04', 'T2-03'] },
   { id: 'V13', what: 'the six line tests: both lines have no height at every viewport', snippet: sheet(`${LINES}{height:0 !important;min-height:0 !important;max-height:0 !important;padding:0 !important;margin:0 !important;border:0 !important;overflow:hidden !important}`), red: ['P3-02', 'P3-04', 'L1-02', 'L2-03', 'L2-04', 'T2-03'] },
+  // REVISION 6 (2026-12-10): F16. `red` is declared from the mechanism in the header, before the first run. Each observer undoes the page's own write in the microtask after it; a test's read is a separate task.
+  { id: 'V14', what: "F16: the page adds `open` to #bottom-sheet and it is taken off again in the next microtask (the test's read never sees it)", snippet: "new MutationObserver(function(){var b=document.getElementById('bottom-sheet');if(b&&b.classList.contains('open'))b.classList.remove('open');}).observe(document,{subtree:true,attributes:true,attributeFilter:['class']});", red: ['F16'] },
+  { id: 'V15', what: 'F16: the sheet opens and every `.bs-teams` the page writes is emptied in the next microtask', snippet: "new MutationObserver(function(){document.querySelectorAll('.bs-teams').forEach(function(e){if(e.textContent!=='')e.textContent='';});}).observe(document,{subtree:true,childList:true,characterData:true});", red: ['F16'] },
 ];
 
 // ── the mutant's script (revision 3) ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────

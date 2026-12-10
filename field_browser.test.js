@@ -631,6 +631,7 @@ test.describe('Data-dependent — skip if no games', () => {
     // dialog can reach; the others load the bare URL and keep the first-visit path under test.
     // Ruling: docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md, the D3 toggle probe ("must load ?wpt or close the dialog first").
     // Proof: outbox/f16-dialog-proof-2026-12-10.mjs.
+    // Each of its two assertions is broken on purpose in outbox/layer3-mutation-2026-12-03.mjs (Rule 90): V14 keeps the sheet from ever reading as open, V15 leaves .bs-teams empty.
     await page.goto(LIVE_URL + '?wpt', { waitUntil: 'domcontentloaded', timeout: 30000 });
 
     let hasCards = false;

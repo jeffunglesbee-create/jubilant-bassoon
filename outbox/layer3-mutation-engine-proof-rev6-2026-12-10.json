@@ -1,0 +1,907 @@
+{
+  "target": "outbox/layer3-mutation-2026-12-03.mjs",
+  "control": {
+    "passed": 45
+  },
+  "rows": [
+    {
+      "id": "E1",
+      "what": "judge: a declared test that is red in the control is no longer blocked",
+      "declared": [
+        "judge: a declared test red in the control is NOT JUDGED"
+      ],
+      "observed": [
+        "judge: a declared test red in the control is NOT JUDGED"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E2",
+      "what": "judge: a skipped test counts as red",
+      "declared": [
+        "judge: a declared test that SKIPPED caught nothing (mismatch)",
+        "judge: a skipped test that announced nothing is not counted as unapplied"
+      ],
+      "observed": [
+        "judge: a declared test that SKIPPED caught nothing (mismatch)",
+        "judge: a skipped test that announced nothing is not counted as unapplied"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E3",
+      "what": "judge: an extra red test is no longer a mismatch",
+      "declared": [
+        "judge: an extra red test is a mismatch"
+      ],
+      "observed": [
+        "judge: an extra red test is a mismatch"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E4",
+      "what": "judge: a test that did not run is no longer a mismatch",
+      "declared": [
+        "judge: a test that did not run is a mismatch"
+      ],
+      "observed": [
+        "judge: a test that did not run is a mismatch"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E5",
+      "what": "redTests: does not descend into nested suites",
+      "declared": [
+        "redTests reads specs at every depth",
+        "viewport ids: redTests reads P3-01 to T2-03 at every depth, one status each"
+      ],
+      "observed": [
+        "redTests reads specs at every depth",
+        "viewport ids: redTests reads P3-01 to T2-03 at every depth, one status each"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E6",
+      "what": "redTests: 'unexpected' reads as passed",
+      "declared": [
+        "readReport: every red test has a reason (statuses and reasons agree)",
+        "redTests reads specs at every depth",
+        "viewport ids: redTests reads P3-01 to T2-03 at every depth, one status each"
+      ],
+      "observed": [
+        "readReport: every red test has a reason (statuses and reasons agree)",
+        "redTests reads specs at every depth",
+        "viewport ids: redTests reads P3-01 to T2-03 at every depth, one status each"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E7",
+      "what": "redTests: a global error in the report is ignored",
+      "declared": [
+        "redTests refuses a report with a global error"
+      ],
+      "observed": [
+        "redTests refuses a report with a global error"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E15",
+      "what": "commitStepDrift: the git add line is not set aside before comparing",
+      "declared": [
+        "workflow: a copy whose git add line names other files is reported",
+        "workflow: an identical step with the right git add line is clean",
+        "workflow: the commit step is the proven one with its own git add line"
+      ],
+      "observed": [
+        "workflow: a copy whose git add line names other files is reported",
+        "workflow: an identical step with the right git add line is clean",
+        "workflow: the commit step is the proven one with its own git add line"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E16",
+      "what": "commitStepDrift: a differing step is no longer reported",
+      "declared": [
+        "workflow: a copy that differs from the proven step is reported"
+      ],
+      "observed": [
+        "workflow: a copy that differs from the proven step is reported"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E17",
+      "what": "commitStepDrift: the git add line's file names are no longer checked",
+      "declared": [
+        "workflow: a copy whose git add line names other files is reported"
+      ],
+      "observed": [
+        "workflow: a copy whose git add line names other files is reported"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E18",
+      "what": "judge: nothing is ever as declared",
+      "declared": [
+        "judge: a skipped test that announced nothing is not counted as unapplied",
+        "judge: a test red in the control is not counted against a mutant that does not target it",
+        "judge: exactly the declared tests red is as-declared",
+        "judge: the no-op mutant (declared nothing) with nothing red is as-declared"
+      ],
+      "observed": [
+        "judge: a skipped test that announced nothing is not counted as unapplied",
+        "judge: a test red in the control is not counted against a mutant that does not target it",
+        "judge: exactly the declared tests red is as-declared",
+        "judge: the no-op mutant (declared nothing) with nothing red is as-declared"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E23",
+      "what": "judge: the same number of red tests is enough (the set is not compared)",
+      "declared": [
+        "judge: a different test red instead of the declared one is a mismatch (same count, different set)"
+      ],
+      "observed": [
+        "judge: a different test red instead of the declared one is a mismatch (same count, different set)"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E24",
+      "what": "reasonOf: terminal colour codes are not stripped",
+      "declared": [
+        "reason: ANSI colour codes are stripped"
+      ],
+      "observed": [
+        "reason: ANSI colour codes are stripped"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E25",
+      "what": "reasonOf: the lines are joined without the separator",
+      "declared": [
+        "reason: lines are joined with \" | \" and blank lines dropped"
+      ],
+      "observed": [
+        "reason: lines are joined with \" | \" and blank lines dropped"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E26",
+      "what": "reasonOf: blank lines are kept",
+      "declared": [
+        "reason: lines are joined with \" | \" and blank lines dropped"
+      ],
+      "observed": [
+        "reason: lines are joined with \" | \" and blank lines dropped"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E27",
+      "what": "reasonOf: a long message is not cut",
+      "declared": [
+        "reason: a long message is cut at REASON_MAX and says so"
+      ],
+      "observed": [
+        "reason: a long message is cut at REASON_MAX and says so"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E28",
+      "what": "reasonOf: the cut is not marked",
+      "declared": [
+        "reason: a long message is cut at REASON_MAX and says so"
+      ],
+      "observed": [
+        "reason: a long message is cut at REASON_MAX and says so"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E29",
+      "what": "reasonOf: no error message reads as an empty reason",
+      "declared": [
+        "reason: a red test whose report carries no error message says so, never an empty reason"
+      ],
+      "observed": [
+        "reason: a red test whose report carries no error message says so, never an empty reason"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E30",
+      "what": "redReasons: every test has one, not only the red ones",
+      "declared": [
+        "reasons: only red tests have one, at every depth",
+        "viewport ids: redReasons reads them, and only the red ones have a reason"
+      ],
+      "observed": [
+        "reasons: only red tests have one, at every depth",
+        "viewport ids: redReasons reads them, and only the red ones have a reason"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E31",
+      "what": "redReasons: does not descend into nested suites",
+      "declared": [
+        "readReport: every red test has a reason (statuses and reasons agree)",
+        "reasons: only red tests have one, at every depth",
+        "viewport ids: redReasons reads them, and only the red ones have a reason"
+      ],
+      "observed": [
+        "readReport: every red test has a reason (statuses and reasons agree)",
+        "reasons: only red tests have one, at every depth",
+        "viewport ids: redReasons reads them, and only the red ones have a reason"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E32",
+      "what": "strayReds: a test that is red in the control still counts",
+      "declared": [
+        "stray: red, not declared and not red in the control"
+      ],
+      "observed": [
+        "stray: red, not declared and not red in the control"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E33",
+      "what": "strayReds: a declared test still counts",
+      "declared": [
+        "stray: red, not declared and not red in the control"
+      ],
+      "observed": [
+        "stray: red, not declared and not red in the control"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E34",
+      "what": "reasonLines: the control's lines come in the Set's order, not TESTS order",
+      "declared": [
+        "control lines: one per red control test in TESTS order, and a red test with no reason is an error"
+      ],
+      "observed": [
+        "control lines: one per red control test in TESTS order, and a red test with no reason is an error"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E35",
+      "what": "reasonLines: a red test with no reason is no longer an error",
+      "declared": [
+        "control lines: one per red control test in TESTS order, and a red test with no reason is an error"
+      ],
+      "observed": [
+        "control lines: one per red control test in TESTS order, and a red test with no reason is an error"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E36",
+      "what": "readReport: the reasons are dropped",
+      "declared": [
+        "readReport: every red test has a reason (statuses and reasons agree)"
+      ],
+      "observed": [
+        "readReport: every red test has a reason (statuses and reasons agree)"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E37",
+      "what": "judge: a declared test that stayed green (or skipped) is no longer a mismatch",
+      "declared": [
+        "judge: a declared test that SKIPPED caught nothing (mismatch)",
+        "judge: a declared test that stayed green is a mismatch"
+      ],
+      "observed": [
+        "judge: a declared test that SKIPPED caught nothing (mismatch)",
+        "judge: a declared test that stayed green is a mismatch"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E38",
+      "what": "judge: a mutant the page never ran is no longer reported",
+      "declared": [
+        "judge: a passed test that announced nothing means the mutant was not applied",
+        "judge: a red test that announced nothing means the mutant was not applied",
+        "judge: another mutant's announcement does not apply this one"
+      ],
+      "observed": [
+        "judge: a passed test that announced nothing means the mutant was not applied",
+        "judge: a red test that announced nothing means the mutant was not applied",
+        "judge: another mutant's announcement does not apply this one"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E39",
+      "what": "notApplied: a skipped test is required to announce",
+      "declared": [
+        "judge: a skipped test that announced nothing is not counted as unapplied"
+      ],
+      "observed": [
+        "judge: a skipped test that announced nothing is not counted as unapplied"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E40",
+      "what": "notApplied: the announced id is not compared (any announcement will do)",
+      "declared": [
+        "judge: another mutant's announcement does not apply this one"
+      ],
+      "observed": [
+        "judge: another mutant's announcement does not apply this one"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E41",
+      "what": "notApplied: a passed test is not required to announce",
+      "declared": [
+        "judge: a passed test that announced nothing means the mutant was not applied",
+        "judge: another mutant's announcement does not apply this one"
+      ],
+      "observed": [
+        "judge: a passed test that announced nothing means the mutant was not applied",
+        "judge: another mutant's announcement does not apply this one"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E42",
+      "what": "notApplied: a red test is not required to announce",
+      "declared": [
+        "judge: a red test that announced nothing means the mutant was not applied"
+      ],
+      "observed": [
+        "judge: a red test that announced nothing means the mutant was not applied"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E43",
+      "what": "appliedIds: does not descend into nested suites",
+      "declared": [
+        "announcements: read from each test's output at every depth",
+        "viewport ids: appliedIds reads what each announced"
+      ],
+      "observed": [
+        "announcements: read from each test's output at every depth",
+        "viewport ids: appliedIds reads what each announced"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E44",
+      "what": "announcements: a line may have anything before the marker",
+      "declared": [
+        "announcements: only a line that is exactly the announcement counts"
+      ],
+      "observed": [
+        "announcements: only a line that is exactly the announcement counts"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E45",
+      "what": "appliedIds: an output entry with no text (a buffer) is not skipped",
+      "declared": [
+        "announcements: only a line that is exactly the announcement counts"
+      ],
+      "observed": [
+        "announcements: only a line that is exactly the announcement counts"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E62",
+      "what": "announcements: the marker (it holds [ and ]) is not escaped for the regular expression",
+      "declared": [
+        "announcements: only a line that is exactly the announcement counts",
+        "announcements: read from each test's output at every depth",
+        "readReport: carries what each test announced",
+        "viewport ids: appliedIds reads what each announced"
+      ],
+      "observed": [
+        "announcements: only a line that is exactly the announcement counts",
+        "announcements: read from each test's output at every depth",
+        "readReport: carries what each test announced",
+        "viewport ids: appliedIds reads what each announced"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E46",
+      "what": "wrapSnippet: the top-frame guard is gone",
+      "declared": [
+        "wrapSnippet: a frame that is not the top runs nothing and announces nothing"
+      ],
+      "observed": [
+        "wrapSnippet: a frame that is not the top runs nothing and announces nothing"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E47",
+      "what": "wrapSnippet: announces before the snippet runs",
+      "declared": [
+        "wrapSnippet: a snippet that throws announces nothing"
+      ],
+      "observed": [
+        "wrapSnippet: a snippet that throws announces nothing"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E48",
+      "what": "wrapSnippet: the announcement does not name the mutant",
+      "declared": [
+        "wrapSnippet: runs the snippet, then announces the mutant exactly once"
+      ],
+      "observed": [
+        "wrapSnippet: runs the snippet, then announces the mutant exactly once"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E49",
+      "what": "wrapSnippet: the id is not checked",
+      "declared": [
+        "wrapSnippet: refuses an id that is not alphanumeric"
+      ],
+      "observed": [
+        "wrapSnippet: refuses an id that is not alphanumeric"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E50",
+      "what": "wrapSnippet: the snippet is not part of the script",
+      "declared": [
+        "wrapSnippet: a snippet that throws announces nothing",
+        "wrapSnippet: runs the snippet, then announces the mutant exactly once"
+      ],
+      "observed": [
+        "wrapSnippet: a snippet that throws announces nothing",
+        "wrapSnippet: runs the snippet, then announces the mutant exactly once"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E51",
+      "what": "readReport: what each test announced is dropped",
+      "declared": [
+        "readReport: carries what each test announced"
+      ],
+      "observed": [
+        "readReport: carries what each test announced"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E52",
+      "what": "testFileProblems: the two variables are not checked",
+      "declared": [
+        "test file: a file with none of it is reported once per missing part"
+      ],
+      "observed": [
+        "test file: a file with none of it is reported once per missing part"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E53",
+      "what": "testFileProblems: the forwarded announcement is not checked",
+      "declared": [
+        "test file: a file with none of it is reported once per missing part"
+      ],
+      "observed": [
+        "test file: a file with none of it is reported once per missing part"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E54",
+      "what": "testFileProblems: the answered paths are not checked",
+      "declared": [
+        "test file: a file with none of it is reported once per missing part"
+      ],
+      "observed": [
+        "test file: a file with none of it is reported once per missing part"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E55",
+      "what": "testFileProblems: the /__mutant path pattern finds nothing (the vacuity guard then fires)",
+      "declared": [
+        "test file: a file with none of it is reported once per missing part",
+        "test file: carries what the harness needs (reads both variables, forwards the announcement, answers the paths the mutants request)"
+      ],
+      "observed": [
+        "test file: a file with none of it is reported once per missing part",
+        "test file: carries what the harness needs (reads both variables, forwards the announcement, answers the paths the mutants request)"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E56",
+      "what": "the variable the script travels in is renamed on this side only",
+      "declared": [
+        "test file: carries what the harness needs (reads both variables, forwards the announcement, answers the paths the mutants request)"
+      ],
+      "observed": [
+        "test file: carries what the harness needs (reads both variables, forwards the announcement, answers the paths the mutants request)"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E57",
+      "what": "the announcement marker is renamed on this side only",
+      "declared": [
+        "test file: carries what the harness needs (reads both variables, forwards the announcement, answers the paths the mutants request)"
+      ],
+      "observed": [
+        "test file: carries what the harness needs (reads both variables, forwards the announcement, answers the paths the mutants request)"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E58",
+      "what": "the 503 mutant requests a path the test file does not answer",
+      "declared": [
+        "test file: carries what the harness needs (reads both variables, forwards the announcement, answers the paths the mutants request)"
+      ],
+      "observed": [
+        "test file: carries what the harness needs (reads both variables, forwards the announcement, answers the paths the mutants request)"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E59",
+      "what": "the origin this harness records is another host",
+      "declared": [
+        "test file: LIVE_URL is the origin this harness records"
+      ],
+      "observed": [
+        "test file: LIVE_URL is the origin this harness records"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E60",
+      "what": "liveUrlOf reads another constant",
+      "declared": [
+        "test file: LIVE_URL is read from its constant and from nothing else",
+        "test file: LIVE_URL is the origin this harness records"
+      ],
+      "observed": [
+        "test file: LIVE_URL is read from its constant and from nothing else",
+        "test file: LIVE_URL is the origin this harness records"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E61",
+      "what": "a snippet that does not parse",
+      "declared": [
+        "mutants: every snippet wraps into a script that parses"
+      ],
+      "observed": [
+        "mutants: every snippet wraps into a script that parses"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E63",
+      "what": "two mutants share an id",
+      "declared": [
+        "mutants: ids are unique and every declared red test is one of the tests under mutation"
+      ],
+      "observed": [
+        "mutants: ids are unique and every declared red test is one of the tests under mutation"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E65",
+      "what": "SPEC_ID: the viewport alternative is gone (the old pattern)",
+      "declared": [
+        "viewport ids: SPEC_ID takes the id at the start of a title, and nothing that is not one",
+        "viewport ids: appliedIds reads what each announced",
+        "viewport ids: redReasons reads them, and only the red ones have a reason",
+        "viewport ids: redTests reads P3-01 to T2-03 at every depth, one status each"
+      ],
+      "observed": [
+        "viewport ids: SPEC_ID takes the id at the start of a title, and nothing that is not one",
+        "viewport ids: appliedIds reads what each announced",
+        "viewport ids: redReasons reads them, and only the red ones have a reason",
+        "viewport ids: redTests reads P3-01 to T2-03 at every depth, one status each"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E66",
+      "what": "SPEC_ID: no word boundary (P3-001 is taken as P3-00)",
+      "declared": [
+        "viewport ids: SPEC_ID takes the id at the start of a title, and nothing that is not one"
+      ],
+      "observed": [
+        "viewport ids: SPEC_ID takes the id at the start of a title, and nothing that is not one"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E67",
+      "what": "SPEC_ID: the hyphen is optional (P301 is taken)",
+      "declared": [
+        "viewport ids: SPEC_ID takes the id at the start of a title, and nothing that is not one"
+      ],
+      "observed": [
+        "viewport ids: SPEC_ID takes the id at the start of a title, and nothing that is not one"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E68",
+      "what": "SPEC_ID: any capital letter may start a viewport id (X3-01 is taken)",
+      "declared": [
+        "viewport ids: SPEC_ID takes the id at the start of a title, and nothing that is not one"
+      ],
+      "observed": [
+        "viewport ids: SPEC_ID takes the id at the start of a title, and nothing that is not one"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E69",
+      "what": "redTests: reads its ids with the old pattern",
+      "declared": [
+        "viewport ids: redTests reads P3-01 to T2-03 at every depth, one status each"
+      ],
+      "observed": [
+        "viewport ids: redTests reads P3-01 to T2-03 at every depth, one status each"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E70",
+      "what": "redReasons: reads its ids with the old pattern",
+      "declared": [
+        "viewport ids: redReasons reads them, and only the red ones have a reason"
+      ],
+      "observed": [
+        "viewport ids: redReasons reads them, and only the red ones have a reason"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E71",
+      "what": "appliedIds: reads its ids with the old pattern",
+      "declared": [
+        "viewport ids: appliedIds reads what each announced"
+      ],
+      "observed": [
+        "viewport ids: appliedIds reads what each announced"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E72",
+      "what": "TESTS: T2-03 is no longer under mutation (V7 and V11 still declare it red)",
+      "declared": [
+        "mutants: ids are unique and every declared red test is one of the tests under mutation"
+      ],
+      "observed": [
+        "mutants: ids are unique and every declared red test is one of the tests under mutation"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E73",
+      "what": "no mutant declares L2-01 red (V2 declared it alone)",
+      "declared": [
+        "mutants: every test under mutation is declared red by at least one mutant"
+      ],
+      "observed": [
+        "mutants: every test under mutation is declared red by at least one mutant"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E74",
+      "what": "the stylesheet helper builds a script that does not parse (every V4 to V13 snippet is built from it)",
+      "declared": [
+        "mutants: every snippet wraps into a script that parses"
+      ],
+      "observed": [
+        "mutants: every snippet wraps into a script that parses"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E75",
+      "what": "TESTS gains F99, which no mutant declares red",
+      "declared": [
+        "mutants: every test under mutation is declared red by at least one mutant"
+      ],
+      "observed": [
+        "mutants: every test under mutation is declared red by at least one mutant"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E76",
+      "what": "TESTS: F13 is no longer under mutation (S1, S2 and S3 still declare it red)",
+      "declared": [
+        "mutants: ids are unique and every declared red test is one of the tests under mutation"
+      ],
+      "observed": [
+        "mutants: ids are unique and every declared red test is one of the tests under mutation"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    },
+    {
+      "id": "E77",
+      "what": "the per-card observer helper builds a script that does not parse (I and S1 to S3 are built from it)",
+      "declared": [
+        "mutants: every snippet wraps into a script that parses"
+      ],
+      "observed": [
+        "mutants: every snippet wraps into a script that parses"
+      ],
+      "exit": 1,
+      "crashed": false,
+      "asDeclared": true
+    }
+  ],
+  "neverSeenFailing": [],
+  "coverage": "coverage: 65 of 65 engine mutants failed exactly the declared checks; 45 of 45 self-test checks were seen failing at least once"
+}

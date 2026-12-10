@@ -1,0 +1,103 @@
+{
+ "verified": "2026-12-10",
+ "method": "playwright over a model page, F16 body and the page sheet code cut by anchors, snippets from the engine",
+ "coverage": "coverage: 4 of 4 arms as declared (control, N0, V14, V15 on one model page, F16 only); F16's body is the test file's own, cut by anchors and run with the real expect; the page's own ?wpt bypass, getEl, isAmnestyState, _bsFocusFirst, openBottomSheet and card tap delegation are cut from src/legacy/field.js, the sheet markup from index.html; stubbed (12): allData espnScores _gameBriefCache AMERICAN_SPORTS recordWatchOpen buildDramaSparklineSVG buildStoryTape getSmoothedDrama fmtTime _threadRelease fetchGameBriefOnDemand fetchLastMeeting; referenced by the cut code and undefined here, on branches this data does not take (read from the code, not measured; a reached one would be a page error): teamNick espnPeriodLabel getDramaPeak getDramaSustained getDramaTrend captureFieldError buildScoreNarrativeContext buildDramaArcDescription buildThreadSectionHTML _wireThreadSection _threadSection scheduleRenderAll fetchPLMatch recordSeriesGame; not shown: the deployed page, the sheet's stylesheet, the other 16 tests, the other 28 mutants, the engine's judging",
+ "rows": [
+  {
+   "arm": "control",
+   "declaredRed": false,
+   "observedRed": false,
+   "reason": null,
+   "announced": 0,
+   "afterF16": {
+    "open": true,
+    "teams": [
+     "Away @ Home"
+    ]
+   },
+   "afterSecondOpen": {
+    "open": true,
+    "teams": [
+     "Second Away @ Second Home"
+    ]
+   },
+   "pageErrors": 0,
+   "pageRequestsServed": 1,
+   "pageRequestsAborted": [],
+   "failedChecks": [],
+   "ok": true
+  },
+  {
+   "arm": "N0",
+   "declaredRed": false,
+   "observedRed": false,
+   "reason": null,
+   "announced": 1,
+   "afterF16": {
+    "open": true,
+    "teams": [
+     "Away @ Home"
+    ]
+   },
+   "afterSecondOpen": {
+    "open": true,
+    "teams": [
+     "Second Away @ Second Home"
+    ]
+   },
+   "pageErrors": 0,
+   "pageRequestsServed": 1,
+   "pageRequestsAborted": [],
+   "failedChecks": [],
+   "ok": true
+  },
+  {
+   "arm": "V14",
+   "declaredRed": true,
+   "observedRed": true,
+   "reason": "Bottom sheet did not open after card tap — card-body[data-open] pointer events may not be wired",
+   "announced": 1,
+   "afterF16": {
+    "open": false,
+    "teams": [
+     "Away @ Home"
+    ]
+   },
+   "afterSecondOpen": {
+    "open": false,
+    "teams": [
+     "Second Away @ Second Home"
+    ]
+   },
+   "pageErrors": 0,
+   "pageRequestsServed": 1,
+   "pageRequestsAborted": [],
+   "failedChecks": [],
+   "ok": true
+  },
+  {
+   "arm": "V15",
+   "declaredRed": true,
+   "observedRed": true,
+   "reason": "Bottom sheet .bs-teams is empty — sheet opened but not populated",
+   "announced": 1,
+   "afterF16": {
+    "open": true,
+    "teams": [
+     ""
+    ]
+   },
+   "afterSecondOpen": {
+    "open": true,
+    "teams": [
+     ""
+    ]
+   },
+   "pageErrors": 0,
+   "pageRequestsServed": 1,
+   "pageRequestsAborted": [],
+   "failedChecks": [],
+   "ok": true
+  }
+ ]
+}

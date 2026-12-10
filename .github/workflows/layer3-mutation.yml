@@ -1,5 +1,5 @@
 name: Layer 3 Mutation
-# The Layer 3 assertions changed by docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md (F02, F03, F04, F05, F06, F10, F14, and the eight live viewport tests P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03), each run against the DEPLOYED page with ONE script added to it (an init script)
+# The Layer 3 assertions changed by docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md (F02, F03, F04, F05, F06, F10, F13, F14, F16, and the eight live viewport tests P3-01 P3-02 P3-04 L1-02 L2-01 L2-03 L2-04 T2-03), each run against the DEPLOYED page with ONE script added to it (an init script)
 # and required to go red on exactly the edit that breaks what it asserts (Rule 90). outbox/layer3-mutation-2026-12-03.mjs does it; field_browser.test.js reads LAYER3_MUTANT and LAYER3_MUTANT_SCRIPT to
 # register the script. (Revisions 1 and 2 served a COPY of the page from http://127.0.0.1, and the browser blocked the page's calls to its API hosts from that origin for CORS: the control was red, runs 47284449997 and 47286122151.)
 # A runner, because a sandbox cannot reach the deployed page. The result is committed to outbox/ so the table can be re-read without re-running. The step's exit status is the verdict:
@@ -21,8 +21,9 @@ concurrency:
 jobs:
   mutate:
     runs-on: ubuntu-latest
-    # 29 Playwright runs of 16 tests each (the control, the no-op, 27 mutants). Measured: the 2026-12-07 run of revision 5 (run 47845145291, job 146718847303) took 13 min 35 s including setup, about 28 s a run. F05 and F13
-    # now wait up to 15 s for a card given a bundle, so a run whose page draws none adds up to 15 s: 7 minutes more at the worst, 21 in all. The result files are written only at the end of the run, so a timeout would lose all of it: 45, not 30.
+    # 31 Playwright runs of 17 tests each (the control, the no-op, 29 mutants). Measured: the 2026-12-07 run of revision 5 (run 47845145291, job 146718847303, 29 runs of 16 tests) took 13 min 35 s including setup, about 28 s
+    # a run; 31 runs at that rate are 14 min 30 s, before F16's own page load, which no run has measured yet. F05 and F13 wait up to 15 s for a card given a bundle and F16 up to 15 s for any card, so a run whose page draws
+    # none adds up to 30 s: 15 minutes more at the worst, 30 in all (an extrapolation, not a measurement). The result files are written only at the end of the run, so a timeout would lose all of it: 45, not 30.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +54,7 @@ jobs:
         # lost). A re-run of one run is the same run id with a new attempt, and checks out the same commit, so the attempt is in the name too.
         run: echo "STAMP=$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
 
-      - name: Mutation run - the control, a no-op, and twenty-seven one-script runs against the deployed page
+      - name: Mutation run - the control, a no-op, and twenty-nine one-script runs against the deployed page
         run: node outbox/layer3-mutation-2026-12-03.mjs --run --json-out "outbox/layer3-mutation-result-${STAMP}.json" --txt-out "outbox/layer3-mutation-result-${STAMP}.txt"
 
       - name: Commit results
