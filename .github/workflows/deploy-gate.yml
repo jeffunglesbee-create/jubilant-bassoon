@@ -203,6 +203,12 @@ jobs:
             --baseline=docs/absence-collapse-baseline.json \
             --baseline="$RUNNER_TEMP/field-relay-nba/docs/absence-collapse-baseline.json"
 
+      # NO-BDL-A (owner order 2026-12-09, standing, all repositories). A deploy puts index.html in front of readers, and this refuses the one that carries a token of the provider the
+      # owner banned before it goes out, where smoke-and-verify.yml would report it after the page is live. The laboratory's check, byte-identical; it reads tracked files only and
+      # prints what it did not read (docs/, outbox/, CLAUDE.md, HANDOFF.md by name). Same command as the step of the same name in smoke-and-verify.yml.
+      - name: No tracked file uses the provider the owner banned (NO-BDL-A)
+        run: node scripts/check-no-bdl.mjs --self-test && node scripts/check-no-bdl.mjs
+
       # Two wiring attempts on one feature shipped green in a single session:
       # updateCard (0 callers) and renderCard (2, both NightOwl). Structural
       # smoke could not catch either, because the text was present both times.

@@ -80,6 +80,13 @@ jobs:
       - name: No known-exposed credential appears more often than declared
         run: node scripts/check-exposed-secrets.mjs --self-test && node scripts/check-exposed-secrets.mjs
 
+      # NO-BDL-A (owner order 2026-12-09, standing, all repositories; "Delete it, commit the guard"). The laboratory's check, byte-identical (the sha256 is in
+      # docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md, section 14; the laboratory proves it with 66 of 66 mutations). It reads tracked files only, skips
+      # docs/, outbox/, CLAUDE.md and HANDOFF.md by name, and prints what it did not read. Every push runs it here; a push that deploys runs it in deploy-gate.yml
+      # as well, and scripts/pre-push runs it before the push leaves the machine.
+      - name: No tracked file uses the provider the owner banned (NO-BDL-A)
+        run: node scripts/check-no-bdl.mjs --self-test && node scripts/check-no-bdl.mjs
+
       # `.github/workflows/update-odds-key.yml`, deleted 2026-08-25, was named
       # "Set ODDS_API_KEY to 20K plan key" and piped the EXHAUSTED free-tier key
       # into `wrangler secret put`. One dispatch would have replaced the working

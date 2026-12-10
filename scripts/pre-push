@@ -7,6 +7,9 @@
 # failed (the citation walk takes about 35 s, so it does not run behind a ratchet that has already refused). Bypass on purpose with `git push --no-verify`, as `git commit --no-verify` bypasses the pre-commit hook.
 # The citation check was added 2026-12-09 (docs/CC-CMD-2026-12-07-ratchet-before-push.md, Finding 2026-12-09 and Task 6): a records commit of mine made the 27th bare citation against a budget of 26, and the
 # client's Smoke Test + Live Verify was red for 59 minutes on a check that ran only after the push.
+# The NO-BDL-A guard was added 2026-12-10 (owner order "Delete it, commit the guard"; docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md, sections 13 and 14): scripts/check-no-bdl.mjs, the laboratory's
+# check copied byte-identical, run as the CI steps run it (its `--self-test`, then the tracked files). It takes about a second, so it runs behind the ratchet and before the citation walk, and like the
+# ratchet it reads the working-tree content of the files git tracks.
 #
 # WHAT IS CHECKED: the WORKING TREE of this repo and of the sibling relay checkout, not the commit being pushed. Where those differ (a dirty tree, or a pushed ref that is not the checked-out HEAD) the hook
 # says so before it runs, because a check whose subject is not what leaves the machine must not read as a clean pass. A relay checkout at another commit than its origin/main is compared against its OWN
@@ -47,6 +50,20 @@ status=$?
 if [ "$status" -ne 0 ]; then
   echo "pre-push: BLOCKED, the ratchet exited $status (see the lines above). Bypass on purpose: git push --no-verify" >&2
   exit "$status"
+fi
+
+echo "pre-push: NO-BDL-A guard, the CI steps' own two commands (about a second)"
+node scripts/check-no-bdl.mjs --self-test
+bstatus=$?
+if [ "$bstatus" -ne 0 ]; then
+  echo "pre-push: BLOCKED, the NO-BDL-A guard's self-test exited $bstatus (node scripts/check-no-bdl.mjs --self-test; see the lines above). Bypass on purpose: git push --no-verify" >&2
+  exit "$bstatus"
+fi
+node scripts/check-no-bdl.mjs
+bstatus=$?
+if [ "$bstatus" -ne 0 ]; then
+  echo "pre-push: BLOCKED, the NO-BDL-A guard exited $bstatus (node scripts/check-no-bdl.mjs; the CI step \"No tracked file uses the provider the owner banned (NO-BDL-A)\" fails on the same run; see the lines above). Bypass on purpose: git push --no-verify" >&2
+  exit "$bstatus"
 fi
 
 echo "pre-push: document citations, the CI step's own two commands (the walk of the whole tree took 34 s on 2026-12-09)"
