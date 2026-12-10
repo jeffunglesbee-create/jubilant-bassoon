@@ -1,0 +1,23 @@
+real runs (Playwright 1.61.1): A {"expected":3,"unexpected":2,"skipped":3,"flaky":1} exit 1; B {"expected":2,"unexpected":0,"skipped":1,"flaky":0} exit 0
+baseline (the committed workflow and state file): 17 of 17 assertions hold
+MATCH    S1 the append never runs: red = [T1 T2]
+MATCH    S2 no guard on a count mismatch: red = [T3 T4 T5 T6 T7]
+MATCH    S3 no guard on GITHUB_OUTPUT being set: red = [T8]
+MATCH    S4 no commit stamp: red = [T1 T2]
+MATCH    S5 no flaky count: red = [T1 T2]
+MATCH    S6 fail and skip swapped: red = [T1 T2]
+MATCH    S9 stamp is 40 characters: red = [T1 T2]
+MATCH    Y1 no job output block: red = [W1]
+MATCH    Y2 the Surface step has no id: red = [W1]
+MATCH    Y3 the update step has no env for the token: red = [W2]
+MATCH    Y4 no guard on an empty token: red = [W4b]
+MATCH    Y5 the sed pattern does not match the field: red = [W4a W4c]
+MATCH    Y6a no set_l3 after the first regeneration: red = [W5]
+MATCH    Y6b no set_l3 after the retry regeneration: red = [W5]
+MATCH    Y8 update-current-state does not need browser-test: red = [W2]
+MATCH    F1 the stale gap row is back: red = [D2]
+MATCH    F2 a hand-typed count on the Testing line: red = [D3]
+MATCH    F3 a field follows L3: red = [D1]
+MATCH    F4 the L3 field is gone: red = [D1 W4a W4c]
+coverage: 19 mutants applied (each anchor unique, each result different from the source, each script parses with node --check, each workflow parses as YAML); 17 of 17 assertions are turned red by at least one mutant; 8 step cases from 2 real Playwright runs plus 4 edited copies and 1 empty report, the update step's shell function run in bash on a copy of the real state file; GitHub's own handling of $GITHUB_OUTPUT is not exercised here
+layer3-state-token-mutation: 19 of 19 mutants matched their declared failing set exactly

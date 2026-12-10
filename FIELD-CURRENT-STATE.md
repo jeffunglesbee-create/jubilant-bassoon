@@ -1,7 +1,7 @@
 # FIELD Current State
 > Auto-updated by CI on each successful deploy and by Claude at session end. Commit history = changelog.
 
-**HEAD:** 947d6ed · **Deployed:** 2026-12-10 · **File:** ~2658KB · **Smoke:** 1324/0 · **L3:** 15/15
+**HEAD:** 947d6ed · **Deployed:** 2026-12-10 · **File:** ~2658KB · **Smoke:** 1324/0 · **L3:** not yet measured by CI
 
 Drive doc (full narrative): https://docs.google.com/document/d/1ahx6cS_Z5sfjb9sMS2Uqjypgy37xbI3M08PjZOh4G74
 
@@ -15,7 +15,7 @@ Drive doc (full narrative): https://docs.google.com/document/d/1ahx6cS_Z5sfjb9sM
 **Ambient mode:** 820px two-pane — `ap-card-owl` (purple) / `ap-card-brief` (gold) / `ap-card-arb` (teal)  
 **Arbitrage:** `buildArbitrageReport()` — free games tonight + best service to add  
 **PWA:** manifest + SW v4 + install prompt + iOS prompt ✅ SW_VERSION current  
-**Testing:** L0 smoke (144) · L1 viewport (33) · L2 AI review (4) · L3 browser (15)  
+**Testing:** L0 smoke · L1 viewport · L2 AI review · L3 browser (the header carries CI's Smoke and L3 counts)  
 **Betting:** real odds only via relay — probability bars, competitive badges, FIELD vs market  
 **OTW:** 5-state banner — FIRE/LIVE/SOON/TONIGHT/QUIET + Watch button (Pipeline B)  
 **Section identity:** Surface identifiers at viewport-correct sizes (.88→.80→.75rem). "Coming Up" on Watch Window, "Watch Free Tonight" on arb bar, "Season Context" on context pill.
@@ -36,7 +36,6 @@ Rule 31 (two-tier enforcement) · Rule 32 (bypass pressure / enforcement layer a
 
 | Gap | Tracked as | Est |
 |-----|-----------|-----|
-| F16–F20 behavioral tests not built | [LAYER3-EXT] | ~45 min |
 | Mobile intelligence layer absent | [MOBILE-INTEL-A] | TBD |
 | Architecture Index stale cross-refs | Corrections doc: 1bL8se7cPNmFM9TrdLfZSZzZjq8Nnne2WeAAXiWq0u3w | ~20 min TYPE D |
 | Drama line not built | [DRAMA-LINE-A] | ~45 min |

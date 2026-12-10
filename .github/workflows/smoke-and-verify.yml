@@ -285,6 +285,8 @@ jobs:
     runs-on: ubuntu-latest
     name: Browser runtime tests (Playwright)
     needs: [smoke-static, smoke-live, viewport-smoke]
+    outputs:
+      l3: ${{ steps.surface.outputs.l3 }}
     if: >
       needs.smoke-static.result == 'success' &&
       needs.smoke-static.outputs.skip_visual != 'true' &&
@@ -322,6 +324,7 @@ jobs:
         continue-on-error: true  # restored while blind — remove once annotations confirm green
 
       - name: Surface test failures to Step Summary
+        id: surface
         if: always()
         run: |
           node << 'JSEOF'
@@ -373,6 +376,10 @@ jobs:
           const sumPath = process.env.GITHUB_STEP_SUMMARY;
           if (sumPath) fs.writeFileSync(sumPath, md);
           else console.log(md);
+          // FIELD-CURRENT-STATE.md's L3 token (the update-current-state job reads this job output): the counts checked above against
+          // Playwright's own totals, and the commit of the run that measured them. Written only when the two agree.
+          const outPath = process.env.GITHUB_OUTPUT;
+          if (!mismatch && outPath) fs.appendFileSync(outPath, `l3=${got.pass} pass · ${got.fail} fail · ${got.skip} skip · ${got.flaky} flaky (at ${String(process.env.GITHUB_SHA).slice(0, 7)})\n`);
           console.log(`::notice title=Layer 3 summary step::${got.pass} pass · ${got.fail} fail · ${got.skip} skip · ${got.flaky} flaky; Playwright's own totals ${own.pass} expected · ${own.fail} unexpected · ${own.skip} skipped · ${own.flaky} flaky`);
           flaky.forEach(x => console.log(`::warning title=Layer 3 flaky test::${x.title} failed, then passed on retry: ${clean(x.err)}`));
           if (fail.length > 0) {
@@ -449,9 +456,14 @@ jobs:
           echo "HEAD=${HEAD} DATE=${DATE} SIZE=${SIZE}KB SMOKE=${SMOKE}"
 
       - name: Commit if changed
+        env:
+          L3_TOKEN: ${{ needs.browser-test.outputs.l3 }}
         run: |
           git config user.name  "FIELD Deploy"
           git config user.email "field-deploy@users.noreply.github.com"
+          # The L3 token is the browser-test job's own checked counts (its Surface step writes them as a job output). No output means that
+          # job did not run, nothing was measured, and the token stays as the last run wrote it.
+          set_l3() { if [ -n "$L3_TOKEN" ]; then sed -i "s/\*\*L3:\*\* .*/\*\*L3:\*\* ${L3_TOKEN}/" FIELD-CURRENT-STATE.md; fi; }
           # Reset to latest remote HEAD first — no stash/pop, no silent conflict swallowing.
           # Values are always regenerated fresh from scratch, so nothing is lost by resetting.
           git fetch origin main
@@ -466,6 +478,7 @@ jobs:
           sed -i "s/\*\*Deployed:\*\* [0-9-]*/\*\*Deployed:\*\* ${DATE}/" FIELD-CURRENT-STATE.md
           sed -i "s/\*\*File:\*\* ~[0-9]*KB/\*\*File:\*\* ~${SIZE}KB/" FIELD-CURRENT-STATE.md
           sed -i "s/\*\*Smoke:\*\* [0-9]*\/0/\*\*Smoke:\*\* ${SMOKE}\/0/" FIELD-CURRENT-STATE.md
+          set_l3
 
           python3 -c "
           import json
@@ -491,6 +504,7 @@ jobs:
               sed -i "s/\*\*Deployed:\*\* [0-9-]*/\*\*Deployed:\*\* ${DATE}/" FIELD-CURRENT-STATE.md
               sed -i "s/\*\*File:\*\* ~[0-9]*KB/\*\*File:\*\* ~${SIZE}KB/" FIELD-CURRENT-STATE.md
               sed -i "s/\*\*Smoke:\*\* [0-9]*\/0/\*\*Smoke:\*\* ${SMOKE}\/0/" FIELD-CURRENT-STATE.md
+              set_l3
               python3 -c "
               import json
               with open('GOVERNANCE.json') as f: g = json.load(f)

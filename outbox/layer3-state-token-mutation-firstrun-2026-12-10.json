@@ -1,0 +1,259 @@
+{
+  "playwright": "1.61.1",
+  "baselineFailing": [],
+  "assertions": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "W1",
+    "W2",
+    "W4a",
+    "W4b",
+    "W4c",
+    "W5",
+    "D1",
+    "D2",
+    "D3"
+  ],
+  "rows": [
+    {
+      "id": "S1",
+      "what": "the append never runs",
+      "failed": [
+        "T1",
+        "T2"
+      ],
+      "declared": [
+        "T1",
+        "T2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "S2",
+      "what": "no guard on a count mismatch",
+      "failed": [
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7"
+      ],
+      "declared": [
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7"
+      ],
+      "matched": true
+    },
+    {
+      "id": "S3",
+      "what": "no guard on GITHUB_OUTPUT being set",
+      "failed": [
+        "T8"
+      ],
+      "declared": [
+        "T8"
+      ],
+      "matched": true
+    },
+    {
+      "id": "S4",
+      "what": "no commit stamp",
+      "failed": [
+        "T1",
+        "T2"
+      ],
+      "declared": [
+        "T1",
+        "T2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "S5",
+      "what": "no flaky count",
+      "failed": [
+        "T1",
+        "T2"
+      ],
+      "declared": [
+        "T1",
+        "T2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "S6",
+      "what": "fail and skip swapped",
+      "failed": [
+        "T1",
+        "T2"
+      ],
+      "declared": [
+        "T1",
+        "T2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "S9",
+      "what": "stamp is 40 characters",
+      "failed": [
+        "T1",
+        "T2"
+      ],
+      "declared": [
+        "T1",
+        "T2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "Y1",
+      "what": "no job output block",
+      "failed": [
+        "W1"
+      ],
+      "declared": [
+        "W1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "Y2",
+      "what": "the Surface step has no id",
+      "failed": [
+        "W1"
+      ],
+      "declared": [
+        "W1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "Y3",
+      "what": "the update step has no env for the token",
+      "failed": [
+        "W2"
+      ],
+      "declared": [
+        "W2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "Y4",
+      "what": "no guard on an empty token",
+      "failed": [
+        "W4b"
+      ],
+      "declared": [
+        "W4b"
+      ],
+      "matched": true
+    },
+    {
+      "id": "Y5",
+      "what": "the sed pattern does not match the field",
+      "failed": [
+        "W4a",
+        "W4c"
+      ],
+      "declared": [
+        "W4a",
+        "W4c"
+      ],
+      "matched": true
+    },
+    {
+      "id": "Y6a",
+      "what": "no set_l3 after the first regeneration",
+      "failed": [
+        "W5"
+      ],
+      "declared": [
+        "W5"
+      ],
+      "matched": true
+    },
+    {
+      "id": "Y6b",
+      "what": "no set_l3 after the retry regeneration",
+      "failed": [
+        "W5"
+      ],
+      "declared": [
+        "W5"
+      ],
+      "matched": true
+    },
+    {
+      "id": "Y8",
+      "what": "update-current-state does not need browser-test",
+      "failed": [
+        "W2"
+      ],
+      "declared": [
+        "W2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F1",
+      "what": "the stale gap row is back",
+      "failed": [
+        "D2"
+      ],
+      "declared": [
+        "D2"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F2",
+      "what": "a hand-typed count on the Testing line",
+      "failed": [
+        "D3"
+      ],
+      "declared": [
+        "D3"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F3",
+      "what": "a field follows L3",
+      "failed": [
+        "D1"
+      ],
+      "declared": [
+        "D1"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F4",
+      "what": "the L3 field is gone",
+      "failed": [
+        "W4a",
+        "W4c",
+        "D1"
+      ],
+      "declared": [
+        "D1"
+      ],
+      "matched": false
+    }
+  ],
+  "matched": 18,
+  "total": 19,
+  "neverRed": []
+}
