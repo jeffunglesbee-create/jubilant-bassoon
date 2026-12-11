@@ -1,0 +1,35 @@
+name: Venue Prints Experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Optional single venue slug (--only=<slug>)"
+        required: false
+        default: ""
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install @google/genai
+        run: npm install --no-save @google/genai
+      - name: Generate venue prints
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_KEY }}
+          ONLY_SLUG: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY_SLUG" ]; then
+            node scripts/generate-venue-prints.mjs --only="$ONLY_SLUG"
+          else
+            node scripts/generate-venue-prints.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: venue-prints
+          path: out/prints/
+          retention-days: 7
