@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-11T07:05:03.649Z",
+  "ts": "2026-12-11T12:00:31.948Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-12-10a",
@@ -44,18 +44,8 @@
     }
   ],
   "consoleErrors": [
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()",
-    "error: Failed to load resource: the server responded with a status of 502 ()"
+    "error: Failed to load resource: the server responded with a status of 400 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()"
   ],
   "failedRequests": [],
   "relayCallsFromPage": [
@@ -67,7 +57,7 @@
   ],
   "missingTournaments": [],
   "diagRan": true,
-  "feedLiveOutcome": "ok:10",
+  "feedLiveOutcome": "ok:11",
   "feedByDateOutcome": "ok:137",
   "rowsBeforeTier": 137,
   "rowsAfterTier": 4,
@@ -82,26 +72,26 @@
   },
   "tennisSectionCount": 1,
   "tennisSectionParent": "main#main.main",
-  "tennisSectionHtmlLength": 24685,
+  "tennisSectionHtmlLength": 24810,
   "sectionsInModel": [
     "Bundesliga",
-    "EFL League One",
+    "EFL Championship",
+    "La Liga",
+    "Ligue 1",
     "NBA",
-    "NFL",
     "NHL",
-    "Tennis",
-    "UEFA Conference League",
-    "UEFA Europa League"
+    "Serie A",
+    "Tennis"
   ],
   "sectionsInDom": [
     "Bundesliga",
-    "EFL League One",
+    "EFL Championship",
+    "La Liga",
+    "Ligue 1",
     "NBA",
-    "NFL",
     "NHL",
-    "Tennis",
-    "UEFA Conference League",
-    "UEFA Europa League"
+    "Serie A",
+    "Tennis"
   ],
   "tennisGamesInModel": 4,
   "tennisSectionAnatomy": {
@@ -117,39 +107,39 @@
   },
   "domSectionCardCounts": [
     {
-      "sport": "NFL",
-      "cards": 1
-    },
-    {
       "sport": "NHL",
-      "cards": 11
+      "cards": 4
     },
     {
       "sport": "NBA",
-      "cards": 13
+      "cards": 1
+    },
+    {
+      "sport": "La Liga",
+      "cards": 1
+    },
+    {
+      "sport": "Serie A",
+      "cards": 1
     },
     {
       "sport": "Bundesliga",
       "cards": 1
     },
     {
-      "sport": "EFL League One",
+      "sport": "Ligue 1",
       "cards": 1
     },
     {
-      "sport": "UEFA Europa League",
-      "cards": 18
-    },
-    {
-      "sport": "UEFA Conference League",
-      "cards": 18
+      "sport": "EFL Championship",
+      "cards": 1
     },
     {
       "sport": "Tennis",
       "cards": 4
     }
   ],
-  "sampleCardText": "📌★ J. Kumstát v P. Basile Next Gen Finals · hard + Multiview Next Gen Finals ALONE ON SCREEN Scout's Pick $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 8:00 AM Tennis ChannelTV logi",
+  "sampleCardText": "📌★ J. Kumstát v P. Basile Next Gen Finals · hard + Multiview Tip-off in 59 min · Tennis Channel Next Gen Finals ALONE ON SCREEN Scout's Pick $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for in",
   "verdict": "PASS",
   "reason": "relay 4 live, page 4 card(s), 0 of 0 STARTED with a set score (4 not yet under way, correctly chipless), 4 with an opponent; tournaments proven on the page: Next Gen Finals"
 }
