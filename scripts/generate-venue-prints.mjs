@@ -108,7 +108,7 @@ const VENUES = [
     roofType: "OpenAir",
     coordKey: "42.347_-71.097",
     prompt:
-      "Editorial sports art print, 3:2 landscape, inside Fenway Park Boston on a clear late afternoon, iconic deep-green left-field wall and classic steel light towers against warm sky, crisp architectural linework, no text, no words, no logos.",
+      "Editorial sports art print, 3:2 landscape, asymmetric view from behind first base inside Fenway Park Boston at late afternoon, the deep-green left-field wall angled in the left third of the frame with steel light towers above, opening to deep centerfield bleachers and distant city skyline on the right, crisp architectural linework, no text, no words, no logos.",
   },
   {
     slug: "wrigley_field_exterior",
