@@ -1,0 +1,144 @@
+{
+ "probe": "featured-line-probe",
+ "ranAt": "2026-12-11T16:39:01.526Z",
+ "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev",
+ "browser": "160.0.8195.19",
+ "expectSw": "2026-12-10a",
+ "deployedSw": "2026-12-10a",
+ "deployStale": false,
+ "ok": true,
+ "doneConditionMet": false,
+ "featuredLineShown": {
+  "P3": null,
+  "L1": true,
+  "L2": null,
+  "T2": true
+ },
+ "notAllRules": {
+  "P3": 0,
+  "L1": 0,
+  "L2": 0,
+  "T2": 0
+ },
+ "rows": [
+  {
+   "id": "P3",
+   "width": 414,
+   "height": 896,
+   "dpr": 3,
+   "loaded": true,
+   "loadError": null,
+   "reading": {
+    "cards": 14,
+    "featuredCards": 1,
+    "featuredWithLine": 0,
+    "featuredLinesShown": 0,
+    "otherLines": 4,
+    "otherLinesShown": 4,
+    "rightNowShown": true,
+    "bodyModes": [],
+    "featuredOpacity": "1",
+    "notAllRules": 0,
+    "notAllSelectors": [],
+    "mediaRules": 110,
+    "unreadableSheets": 1,
+    "swVersion": "2026-12-10a",
+    "phoneTier": "phone-large"
+   },
+   "judged": {
+    "verdict": "no-featured-line",
+    "notAll": "ok"
+   }
+  },
+  {
+   "id": "L1",
+   "width": 667,
+   "height": 375,
+   "dpr": 1,
+   "loaded": true,
+   "loadError": null,
+   "reading": {
+    "cards": 14,
+    "featuredCards": 1,
+    "featuredWithLine": 1,
+    "featuredLinesShown": 1,
+    "otherLines": 3,
+    "otherLinesShown": 3,
+    "rightNowShown": false,
+    "bodyModes": [],
+    "featuredOpacity": "1",
+    "notAllRules": 0,
+    "notAllSelectors": [],
+    "mediaRules": 110,
+    "unreadableSheets": 1,
+    "swVersion": "2026-12-10a",
+    "phoneTier": "phone-standard"
+   },
+   "judged": {
+    "verdict": "as-designed",
+    "state": "all",
+    "notAll": "ok"
+   }
+  },
+  {
+   "id": "L2",
+   "width": 932,
+   "height": 430,
+   "dpr": 1,
+   "loaded": true,
+   "loadError": null,
+   "reading": {
+    "cards": 14,
+    "featuredCards": 1,
+    "featuredWithLine": 0,
+    "featuredLinesShown": 0,
+    "otherLines": 4,
+    "otherLinesShown": 4,
+    "rightNowShown": false,
+    "bodyModes": [],
+    "featuredOpacity": "1",
+    "notAllRules": 0,
+    "notAllSelectors": [],
+    "mediaRules": 110,
+    "unreadableSheets": 1,
+    "swVersion": "2026-12-10a",
+    "phoneTier": "phone-landscape-wide"
+   },
+   "judged": {
+    "verdict": "no-featured-line",
+    "notAll": "ok"
+   }
+  },
+  {
+   "id": "T2",
+   "width": 1180,
+   "height": 820,
+   "dpr": 1,
+   "loaded": true,
+   "loadError": null,
+   "reading": {
+    "cards": 14,
+    "featuredCards": 1,
+    "featuredWithLine": 1,
+    "featuredLinesShown": 1,
+    "otherLines": 3,
+    "otherLinesShown": 3,
+    "rightNowShown": false,
+    "bodyModes": [],
+    "featuredOpacity": "1",
+    "notAllRules": 0,
+    "notAllSelectors": [],
+    "mediaRules": 110,
+    "unreadableSheets": 1,
+    "swVersion": "2026-12-10a",
+    "phoneTier": "phone-standard"
+   },
+   "judged": {
+    "verdict": "as-designed",
+    "state": "all",
+    "notAll": "ok"
+   }
+  }
+ ],
+ "note": "featuredLineShown is null where no featured card carried a line (or no card was drawn): that viewport was not judged and the probe is run again on a slate that has one"
+}
