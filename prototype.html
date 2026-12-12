@@ -518,23 +518,34 @@
       const [r1, g1, b1] = hexRgb(a), [r2, g2, b2] = hexRgb(b);
       return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
     }
+    function lightenHex(hex, amt = 0.38) {
+      const [r, g, b] = hexRgb(hex);
+      const mix = v => Math.min(255, Math.round(v + (255 - v) * amt));
+      return '#' + [mix(r), mix(g), mix(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
     function pickReadableTeamColors(sum) {
       const comps = sum?.header?.competitions?.[0]?.competitors || [];
       const awayC = comps.find(c => c.homeAway === 'away')?.team;
       const homeC = comps.find(c => c.homeAway === 'home')?.team;
+      const MIN_LUM = 0.14;
       const pickBright = (t, fallback) => {
         const c1 = normHex(t?.color);
         const c2 = normHex(t?.alternateColor);
-        if (c1 && hexLum(c1) >= 0.06) return c1;
-        if (c2 && hexLum(c2) >= 0.08) return c2;
-        return c1 || c2 || fallback;
+        if (c1 && hexLum(c1) >= MIN_LUM) return c1;
+        if (c2 && hexLum(c2) >= MIN_LUM) return c2;
+        if (c1) return lightenHex(c1, 0.4);
+        if (c2) return lightenHex(c2, 0.4);
+        return fallback;
       };
-      const awayColor = pickBright(awayC, '#4a9eff');
+      let awayColor = pickBright(awayC, '#4a9eff');
       let homeColor = pickBright(homeC, '#c9a84c');
-      if (colorDist(awayColor, homeColor) < 75) {
-        const alt = normHex(homeC?.alternateColor);
-        if (alt && hexLum(alt) >= 0.08 && colorDist(awayColor, alt) >= 75) homeColor = alt;
-        else if (colorDist(awayColor, '#c9a84c') >= 75) homeColor = '#c9a84c';
+      if (colorDist(awayColor, homeColor) < 90) {
+        const hAlt = normHex(homeC?.alternateColor);
+        const aAlt = normHex(awayC?.alternateColor);
+        if (hAlt && hexLum(hAlt) >= MIN_LUM && colorDist(awayColor, hAlt) >= 90) homeColor = hAlt;
+        else if (aAlt && hexLum(aAlt) >= MIN_LUM && colorDist(aAlt, homeColor) >= 90) awayColor = aAlt;
+        else if (colorDist(awayColor, '#c9a84c') >= 90) homeColor = '#c9a84c';
+        else homeColor = '#2dd4bf';
       }
       return { awayColor, homeColor };
     }
