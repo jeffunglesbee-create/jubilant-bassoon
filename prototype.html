@@ -1465,14 +1465,30 @@
             if (!sum) return;
             const { awayColor, homeColor } = pickReadableTeamColors(sum);
             if (Array.isArray(sum.winprobability) && sum.winprobability.length > 1) {
-              const pts = sum.winprobability.map((p, i) => {
-                const x = (i / (sum.winprobability.length - 1)) * 320;
-                const y = 64 - (Number(p.homeWinPercentage ?? 0.5) * 58);
-                return `${x.toFixed(1)},${y.toFixed(1)}`;
-              }).join(' ');
+              const yMid = 35;
+              const coords = sum.winprobability.map((p, i) => ({
+                x: (i / (sum.winprobability.length - 1)) * 320,
+                y: 64 - (Number(p.homeWinPercentage ?? 0.5) * 58)
+              }));
+              const segs = [];
+              for (let i = 0; i < coords.length - 1; i++) {
+                const a = coords[i], b = coords[i + 1];
+                const cA = a.y <= yMid ? homeColor : awayColor;
+                const cB = b.y <= yMid ? homeColor : awayColor;
+                if (cA === cB) {
+                  segs.push(`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${cA}" stroke-width="2.5" stroke-linecap="round"/>`);
+                } else {
+                  const t = (yMid - a.y) / (b.y - a.y);
+                  const xm = a.x + t * (b.x - a.x);
+                  segs.push(`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${xm.toFixed(1)}" y2="${yMid}" stroke="${cA}" stroke-width="2.5" stroke-linecap="round"/>`);
+                  segs.push(`<line x1="${xm.toFixed(1)}" y1="${yMid}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${cB}" stroke-width="2.5" stroke-linecap="round"/>`);
+                }
+              }
+              const lastPt = coords[coords.length - 1];
+              const lastColor = lastPt.y <= yMid ? homeColor : awayColor;
               const lastPct = Math.max(1, Math.min(99, Math.round((sum.winprobability[sum.winprobability.length - 1].homeWinPercentage ?? 0.5) * 100)));
               document.getElementById('portalWpText').innerHTML = `<span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${awayColor}"></span>${escapeHtml(g.away?.abbr)} ${100 - lastPct}%</span> · <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${homeColor}"></span>${escapeHtml(g.home?.abbr)} ${lastPct}%</span>`;
-              document.getElementById('portalWpChart').innerHTML = `<line x1="0" y1="35" x2="320" y2="35" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4"/><polyline fill="none" stroke="${homeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
+              document.getElementById('portalWpChart').innerHTML = `<line x1="0" y1="${yMid}" x2="320" y2="${yMid}" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>${segs.join('')}<circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="3.5" fill="${lastColor}"/>`;
               document.getElementById('portalWpChart').classList.remove('hidden');
               wpBox.classList.remove('hidden');
             } else if (Array.isArray(sum.pickcenter) && sum.pickcenter[0]) {
