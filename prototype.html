@@ -73,6 +73,7 @@
             <span id="pollLabel" class="tabular-nums">Loading live slate…</span>
           </button>
           <button id="pickemStatsPill" type="button" onclick="switchTab('picks')" class="inline-flex items-center rounded-full border border-[#8b5cf6]/35 bg-[#8b5cf6]/10 px-2.5 py-1 text-xs text-[#c4b5fd] hover:bg-[#8b5cf6]/20 transition tabular-nums" title="Open Picks surface">Picks: 0</button>
+          <button id="pushBtn" type="button" onclick="enablePushAlerts(this)" class="inline-flex items-center rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa] transition" title="Enable Web Push alerts (/push/subscribe)">Alerts</button>
         </div>
 
         <div class="flex items-center gap-2">
@@ -254,6 +255,7 @@
             <option value="hockey/nhl">NHL Stanley Cup Bracket</option>
             <option value="football/nfl">NFL Playoff &amp; Wild Card</option>
             <option value="soccer/uefa.champions">UCL Knockout &amp; Playoff Seeds</option>
+            <option value="bracketdo">BracketDO Archive (/wc/bracket)</option>
           </select>
         </div>
         <div id="projectedBracketContainer" class="space-y-4 text-xs text-[#7e7ea0]">
@@ -1087,6 +1089,22 @@
       const box = document.getElementById('projectedBracketContainer');
       box.textContent = 'Computing live bracket from standings…';
       try {
+        if (leaguePath === 'bracketdo') {
+          const r = await fetch(`${RELAY_BASE}/wc/bracket`);
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const d = await r.json();
+          const slots = Object.entries(d.bracketSlots || {}).sort((a, b) => (b[1]?.prob || 0) - (a[1]?.prob || 0));
+          box.innerHTML = slots.length
+            ? `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">${slots.map(([slot, info]) => `
+                <div class="rounded-xl border border-[#c9a84c]/30 bg-[#121224] p-3 text-xs space-y-1">
+                  <div class="text-[10px] font-bold uppercase text-[#7e7ea0]">${escapeHtml(slot)}</div>
+                  <div class="font-semibold text-[#f2f2fa]">${escapeHtml(info.team || info.fifaCode)}</div>
+                  <div class="tabular-nums text-[#2dd4bf] font-semibold">${Math.round((info.prob || 0) * 100)}% prob</div>
+                </div>
+              `).join('')}</div>`
+            : '<div class="text-xs text-[#7e7ea0]">No BracketDO slots available.</div>';
+          return;
+        }
         const r = await fetch(`https://site.api.espn.com/apis/v2/sports/${leaguePath}/standings`);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const d = await r.json();
@@ -1459,13 +1477,44 @@
             leadersBox.classList.remove('hidden');
           }
         }).catch(() => {});
-      } else if (g.sport === 'epl') {
-        fetch(`${RELAY_BASE}/fpl/bootstrap-static`).then(r => r.ok ? r.json() : null).then(fpl => {
-          if (!fpl?.teams || !fpl?.elements) return;
-          const teamIds = fpl.teams.filter(t => t.short_name === g.home?.abbr || t.short_name === g.away?.abbr).map(t => t.id);
-          const hot = fpl.elements.filter(el => teamIds.includes(el.team)).sort((a, b) => parseFloat(b.form) - parseFloat(a.form)).slice(0, 3);
-          if (hot.length) {
-            leadersBox.innerHTML += `<div class="font-semibold text-[#2dd4bf] mt-1">FPL Top Form</div><div class="text-[#a8a8c0]">${hot.map(p => `${escapeHtml(p.web_name)} (Form ${escapeHtml(p.form)})`).join(' · ')}</div>`;
+      } else if (g.sport === 'epl' || g.sport === 'mls') {
+        if (g.sport === 'epl') {
+          fetch(`${RELAY_BASE}/fpl/bootstrap-static`).then(r => r.ok ? r.json() : null).then(fpl => {
+            if (!fpl?.teams || !fpl?.elements) return;
+            const teamIds = fpl.teams.filter(t => t.short_name === g.home?.abbr || t.short_name === g.away?.abbr).map(t => t.id);
+            const hot = fpl.elements.filter(el => teamIds.includes(el.team)).sort((a, b) => parseFloat(b.form) - parseFloat(a.form)).slice(0, 3);
+            if (hot.length) {
+              leadersBox.innerHTML += `<div class="font-semibold text-[#2dd4bf] mt-1">FPL Top Form</div><div class="text-[#a8a8c0]">${hot.map(p => `${escapeHtml(p.web_name)} (Form ${escapeHtml(p.form)})`).join(' · ')}</div>`;
+              leadersBox.classList.remove('hidden');
+            }
+          }).catch(() => {});
+        }
+        fetch(`${RELAY_BASE}/soccer-fbref/${g.sport}.json`).then(r => r.ok ? r.json() : null).then(fb => {
+          if (!fb?.teams) return;
+          const findSquad = (n) => {
+            const lw = (n || '').split(' ').pop().toLowerCase();
+            return Object.entries(fb.teams).find(([k]) => k.toLowerCase().includes(lw))?.[1];
+          };
+          const aFb = findSquad(g.away?.name);
+          const hFb = findSquad(g.home?.name);
+          if (aFb || hFb) {
+            leadersBox.innerHTML += `<div class="font-semibold text-[#e8c97a] mt-1">FBref xG Profile</div><div class="text-[#a8a8c0]">${[aFb && `${escapeHtml(g.away?.abbr)} xGF ${aFb.xGFor ?? '—'} / xGA ${aFb.xGAgainst ?? '—'}`, hFb && `${escapeHtml(g.home?.abbr)} xGF ${hFb.xGFor ?? '—'} / xGA ${hFb.xGAgainst ?? '—'}`].filter(Boolean).join(' · ')}</div>`;
+            leadersBox.classList.remove('hidden');
+          }
+        }).catch(() => {});
+      } else if (g.sport === 'nfl') {
+        fetch(`${RELAY_BASE}/nflverse/ngs-passing.json`).then(r => r.ok ? r.json() : null).then(ngs => {
+          const qbs = Object.values(ngs?.data || {}).filter(p => p.attempts >= 100 && (p.team === g.home?.abbr || p.team === g.away?.abbr));
+          if (qbs.length) {
+            leadersBox.innerHTML += `<div class="font-semibold text-[#2dd4bf] mt-1">NFL Next Gen Passing</div><div class="text-[#a8a8c0]">${qbs.slice(0, 2).map(q => `${escapeHtml(q.name)} (${escapeHtml(q.team)}: CPOE ${q.cpoe?.toFixed?.(1) ?? q.cpoe}%, TTT ${q.avgTimeToThrow?.toFixed?.(2) ?? q.avgTimeToThrow}s)`).join(' · ')}</div>`;
+            leadersBox.classList.remove('hidden');
+          }
+        }).catch(() => {});
+      } else if (g.sport === 'mlb') {
+        fetch(`${RELAY_BASE}/mlb-stats/expected_stats.json`).then(r => r.ok ? r.json() : null).then(mlb => {
+          const top = Object.entries(mlb?.data || {}).sort((a, b) => (b[1]?.xwoba || 0) - (a[1]?.xwoba || 0)).slice(0, 3);
+          if (top.length) {
+            leadersBox.innerHTML += `<div class="font-semibold text-[#2dd4bf] mt-1">MLB Statcast Leaders</div><div class="text-[#a8a8c0]">${top.map(([k, v]) => `${escapeHtml(k)} (xwOBA ${v.xwoba})`).join(' · ')}</div>`;
             leadersBox.classList.remove('hidden');
           }
         }).catch(() => {});
@@ -1622,6 +1671,37 @@
         es.onerror = () => { stamp.textContent = 'SSE: Reconnecting…'; stamp.className = 'text-xs text-[#e8a020] tabular-nums'; };
       } catch {}
     }
+
+    const VAPID_PUBLIC_KEY = 'BA94Jhq_0-6Hm07vN40MkakAdW4EMqMbiQh3ZkoWlvOnoes4Ds-IhKoLSe39BhL6vR8HAE2KLClmHyaLaldqFXg';
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
+    }
+    window.enablePushAlerts = async (btn) => {
+      try {
+        if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+          btn.textContent = 'Alerts: N/A'; return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { btn.textContent = 'Alerts: Blocked'; return; }
+        await navigator.serviceWorker.register('/sw.js');
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
+        }
+        const res = await fetch(`${RELAY_BASE}/push/subscribe`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub, prefs: {} })
+        });
+        if (res.ok) {
+          btn.textContent = 'Alerts: On';
+          btn.className = 'inline-flex items-center rounded-full border border-[#2dd4bf]/40 bg-[#2dd4bf]/15 px-2.5 py-1 text-xs font-semibold text-[#2dd4bf] transition';
+        } else { btn.textContent = 'Alerts: Retry'; }
+      } catch { btn.textContent = 'Alerts: Retry'; }
+    };
 
     setDial(state.dial);
     updatePickemPill();
