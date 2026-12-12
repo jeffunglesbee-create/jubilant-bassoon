@@ -1,5 +1,20 @@
 # FIELD HANDOFF
 
+## 2026-12-12 (ET, part 19) — Standalone live-data UI prototype (`prototype.html`) + CBBD/CFBD ratings integration
+
+Session docs:
+- `outbox/cc-session-2026-12-12-prototype-shell-and-live-feeds.md`
+- `outbox/cc-session-2026-12-12-prototype-realtime-and-sport-telemetry.md`
+- `outbox/cc-session-2026-12-12-prototype-picks-and-mobile-layout.md`
+- `outbox/cc-session-2026-12-12-prototype-cards-wp-and-sort.md`
+- `outbox/cc-session-2026-12-12-prototype-standings-and-projections.md`
+- `outbox/cc-session-2026-12-12-prototype-push-bracketdo-stats.md`
+- `outbox/cc-session-2026-12-12-prototype-wp-team-colors.md`
+- `outbox/cc-session-2026-12-12-prototype-cbbd-cfbd-ratings.md`
+
+- **What:** Built and deployed standalone `prototype.html` (`/prototype`, `index.html` and `sw.js` untouched) wired to live relay feeds (`/v2/games`, `/circadian/preview`, `/journalism/tonight`, `/wiki/trending`, `/espn-summary`, `/context/game`, `AmbientDO` SSE, `GameDO` WS, `UserDO` Pick'em, `BracketDO`, `/push/subscribe`, NHL/FPL/Clutch/GSAx/nflverse/FBref/MLB stats, CBBD adjusted & CFBD 6-file ratings, Open-Meteo Forecast + AQI, team-colored live-action WP shift charts, Conference/Division standings, and Playoff Bracket Projections).
+- **Verified:** `node scripts/check-session-docs-indexed.mjs` green locally; live page verified at `https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype`.
+
 ## 2026-12-12 (ET, part 18) — the exposed-secrets checker finds KEY=V, a URL credential, token:V and V. (owner: "yes" to task 6b in field-relay-nba)
 
 Session doc: outbox/cc-session-2026-12-12-exposed-secrets-blind-forms-client.md. CC-CMD: `docs/CC-CMD-2026-12-12-pat-regenerated-install.md` in `field-relay-nba` (task 6b).
