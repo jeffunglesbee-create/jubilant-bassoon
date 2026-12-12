@@ -72,7 +72,7 @@
             <span id="pollDot" class="h-1.5 w-1.5 rounded-full bg-[#2dd4bf]"></span>
             <span id="pollLabel" class="tabular-nums">Loading live slate…</span>
           </button>
-          <span id="pickemStatsPill" class="hidden sm:inline-flex items-center rounded-full border border-[#8b5cf6]/35 bg-[#8b5cf6]/10 px-2.5 py-1 text-xs text-[#c4b5fd] tabular-nums" title="UserDO Pick'em record">Picks: 0</span>
+          <button id="pickemStatsPill" type="button" onclick="switchTab('picks')" class="inline-flex items-center rounded-full border border-[#8b5cf6]/35 bg-[#8b5cf6]/10 px-2.5 py-1 text-xs text-[#c4b5fd] hover:bg-[#8b5cf6]/20 transition tabular-nums" title="Open Picks surface">Picks: 0</button>
         </div>
 
         <div class="flex items-center gap-2">
@@ -87,9 +87,10 @@
         </div>
       </div>
 
-      <!-- 5 Surfaces Tablist -->
+      <!-- 6 Surfaces Tablist -->
       <nav class="mt-2.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="FIELD Surfaces">
         <button role="tab" aria-selected="true" data-tab="desk" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold bg-[#c9a84c]/15 text-[#e8c97a] border border-[#c9a84c]/40">Desk</button>
+        <button role="tab" aria-selected="false" data-tab="picks" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Picks</button>
         <button role="tab" aria-selected="false" data-tab="journal" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Journal</button>
         <button role="tab" aria-selected="false" data-tab="groups" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Groups</button>
         <button role="tab" aria-selected="false" data-tab="projections" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Projections</button>
@@ -143,6 +144,7 @@
             <button data-filter="live" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Live (0)</button>
             <button data-filter="ota" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Free OTA (0)</button>
             <button data-filter="my" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">My Teams (0)</button>
+            <button data-filter="picks" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">My Picks (0)</button>
             <button data-filter="final" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Final / Amnesty (0)</button>
             <label class="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-[#7e7ea0] cursor-pointer">
               <input id="contrastToggle" type="checkbox" class="accent-[#c9a84c]" />
@@ -253,6 +255,26 @@
         <div id="myServicesBar" class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3.5 flex flex-wrap items-center gap-2 text-xs"></div>
         <div id="streamingSummaryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
         <div id="otaGamesList" class="space-y-2"></div>
+      </section>
+
+      <!-- ==================== SURFACE 6: PICKS (UserDO) ==================== -->
+      <section id="surface-picks" class="surface-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#e8c97a]">Pick’em &amp; UserDO Tracker</h2>
+            <p class="text-xs text-[#7e7ea0]">Your pre-game winner picks synced via <code class="text-[#a8a8c0]">UserDO</code> (<code class="text-[#a8a8c0]">/user/event</code> + <code class="text-[#a8a8c0]">/user/state</code>)</p>
+          </div>
+          <span id="picksUserIdTag" class="text-xs text-[#7e7ea0] tabular-nums"></span>
+        </div>
+        <div id="picksSummaryGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#c4b5fd]">Your Picks (Active &amp; Settled)</h3>
+          <div id="myPicksList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#7e7ea0]">Upcoming Pickable Slate</h3>
+          <div id="pickableSlateList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
       </section>
     </main>
 
@@ -453,7 +475,17 @@
       try { localStorage.setItem('field_picks', JSON.stringify(state.picks)); } catch {}
       userDoRelay('/user/event', 'POST', { type: 'pick_made', gameId, sport: sport || '', predictedWinner });
       updatePickemPill();
+      renderFilterCounts();
       renderCards();
+      renderPicksSurface();
+    };
+    window.clearPick = (gameId) => {
+      delete state.picks[gameId];
+      try { localStorage.setItem('field_picks', JSON.stringify(state.picks)); } catch {}
+      updatePickemPill();
+      renderFilterCounts();
+      renderCards();
+      renderPicksSurface();
     };
     function updatePickemPill() {
       const pill = document.getElementById('pickemStatsPill');
@@ -463,7 +495,7 @@
     }
     async function fetchUserState() {
       const st = await userDoRelay('/user/state', 'GET');
-      if (st?.stats) { state.userStats = st.stats; updatePickemPill(); }
+      if (st?.stats) { state.userStats = st.stats; updatePickemPill(); renderPicksSurface(); }
     }
 
     function classifyGame(g) {
@@ -604,6 +636,7 @@
       renderJournalAmnesty();
       renderTournamentMatches();
       renderStreamingDiscovery();
+      renderPicksSurface();
     }
 
     function renderFilterCounts() {
@@ -612,13 +645,88 @@
         live: state.games.filter(g => g.isLive).length,
         ota: state.games.filter(g => g.ota).length,
         my: state.games.filter(g => state.myTeams.has(g.home?.abbr) || state.myTeams.has(g.away?.abbr)).length,
+        picks: state.games.filter(g => Boolean(state.picks[g.id])).length,
         final: state.games.filter(g => g.isFinal).length
       };
-      const labels = { all: 'All', live: 'Live', ota: 'Free OTA', my: 'My Teams', final: 'Final / Amnesty' };
+      const labels = { all: 'All', live: 'Live', ota: 'Free OTA', my: 'My Teams', picks: 'My Picks', final: 'Final / Amnesty' };
       document.querySelectorAll('.filter-chip').forEach(btn => {
         const f = btn.dataset.filter;
-        btn.textContent = `${labels[f]} (${counts[f]})`;
+        btn.textContent = `${labels[f]} (${counts[f] ?? 0})`;
       });
+    }
+
+    function renderPicksSurface() {
+      const uidTag = document.getElementById('picksUserIdTag');
+      if (uidTag) uidTag.textContent = `UserDO ID: ${(getFieldUserId() || '').slice(0, 8)}…`;
+      const pickedGames = state.games.filter(g => Boolean(state.picks[g.id]));
+      let won = 0, lost = 0, pending = 0;
+      pickedGames.forEach(g => {
+        const p = state.picks[g.id];
+        if (g.isFinal) {
+          const winner = Number(g.home?.score) > Number(g.away?.score) ? g.home?.abbr : Number(g.away?.score) > Number(g.home?.score) ? g.away?.abbr : 'DRAW';
+          if (p === winner) won++; else lost++;
+        } else pending++;
+      });
+
+      const summary = document.getElementById('picksSummaryGrid');
+      if (summary) {
+        summary.innerHTML = `
+          <div class="rounded-xl border border-[#8b5cf6]/40 bg-[#121224] p-4 space-y-1"><span class="text-xs font-bold uppercase text-[#c4b5fd]">Today’s Picks</span><div class="text-2xl font-bold tabular-nums">${Object.keys(state.picks).length}</div></div>
+          <div class="rounded-xl border border-[#2dd4bf]/40 bg-[#121224] p-4 space-y-1"><span class="text-xs font-bold uppercase text-[#2dd4bf]">Settled Today</span><div class="text-2xl font-bold tabular-nums">${won}–${lost}</div></div>
+          <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-4 space-y-1"><span class="text-xs font-bold uppercase text-[#e8c97a]">UserDO Lifetime</span><div class="text-2xl font-bold tabular-nums">${state.userStats ? `${state.userStats.correct ?? 0}–${state.userStats.wrong ?? 0}` : `${pending} pending`}</div></div>
+        `;
+      }
+
+      const myList = document.getElementById('myPicksList');
+      if (myList) {
+        myList.innerHTML = pickedGames.length
+          ? pickedGames.map(g => {
+              const p = state.picks[g.id];
+              let badge = `<span class="rounded bg-[#c9a84c]/15 px-2 py-0.5 text-[#e8c97a]">${g.isLive ? 'LIVE' : 'PENDING'}</span>`;
+              if (g.isFinal) {
+                const winner = Number(g.home?.score) > Number(g.away?.score) ? g.home?.abbr : g.away?.abbr;
+                badge = p === winner
+                  ? `<span class="rounded bg-[#2dd4bf]/15 px-2 py-0.5 text-[#2dd4bf] font-semibold">WON</span>`
+                  : `<span class="rounded bg-[#ff3b3b]/15 px-2 py-0.5 text-[#ff6b6b] font-semibold">LOST</span>`;
+              }
+              return `
+                <div class="rounded-xl border border-[#8b5cf6]/35 bg-[#121224] p-3.5 space-y-2 text-xs">
+                  <div class="flex items-center justify-between"><span class="font-bold text-[#7e7ea0]">${escapeHtml(g.league)} · ${escapeHtml(g.clockText)}</span>${badge}</div>
+                  <div class="text-sm font-semibold text-[#f2f2fa]">${escapeHtml(g.away?.name)} ${(g.isLive || g.isFinal) ? `${g.away?.score}–${g.home?.score}` : '@'} ${escapeHtml(g.home?.name)}</div>
+                  <div class="flex items-center justify-between pt-1">
+                    <span class="text-[#c4b5fd]">Picked: <strong>${escapeHtml(p)}</strong></span>
+                    <div class="flex gap-2">
+                      <button type="button" onclick="openStoryPortal('${escapeHtml(g.id)}')" class="text-[#e8c97a] hover:underline">Portal</button>
+                      <button type="button" onclick="clearPick('${escapeHtml(g.id)}')" class="text-[#7e7ea0] hover:text-[#ff6b6b]">Clear</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="col-span-full rounded-xl border border-[var(--f-edge)] bg-[#121224] p-4 text-xs text-[#7e7ea0]">No picks made for today yet. Pick any upcoming matchup below.</div>';
+      }
+
+      const pickable = state.games.filter(g => g.isPre).slice(0, 30);
+      const pickList = document.getElementById('pickableSlateList');
+      if (pickList) {
+        pickList.innerHTML = pickable.length
+          ? pickable.map(g => {
+              const p = state.picks[g.id];
+              return `
+                <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="text-[#7e7ea0]">${escapeHtml(g.league)} · ${escapeHtml(g.clockText)}</div>
+                    <div class="font-semibold text-[#f2f2fa] truncate">${escapeHtml(g.away?.name)} @ ${escapeHtml(g.home?.name)}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="makePick('${escapeHtml(g.id)}','${escapeHtml(g.sport)}','${escapeHtml(g.away?.abbr)}')" class="rounded px-2.5 py-1 border ${p === g.away?.abbr ? 'border-[#8b5cf6] bg-[#8b5cf6]/25 text-[#f2f2fa] font-semibold' : 'border-[var(--f-edge2)] bg-[#181830] text-[#a8a8c0]'}">${escapeHtml(g.away?.abbr)}</button>
+                    <button type="button" onclick="makePick('${escapeHtml(g.id)}','${escapeHtml(g.sport)}','${escapeHtml(g.home?.abbr)}')" class="rounded px-2.5 py-1 border ${p === g.home?.abbr ? 'border-[#8b5cf6] bg-[#8b5cf6]/25 text-[#f2f2fa] font-semibold' : 'border-[var(--f-edge2)] bg-[#181830] text-[#a8a8c0]'}">${escapeHtml(g.home?.abbr)}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<div class="col-span-full text-xs text-[#7e7ea0]">No upcoming pre-game matchups left on this date.</div>';
+      }
     }
 
     function renderSportPills() {
@@ -687,6 +795,7 @@
         if (state.filter === 'live' && !g.isLive) return false;
         if (state.filter === 'ota' && !g.ota) return false;
         if (state.filter === 'my' && !(state.myTeams.has(g.home?.abbr) || state.myTeams.has(g.away?.abbr))) return false;
+        if (state.filter === 'picks' && !state.picks[g.id]) return false;
         if (state.filter === 'final' && !g.isFinal) return false;
         if (state.sportFilter !== 'all' && g.sport !== state.sportFilter) return false;
         if (q && !`${g.home?.name} ${g.away?.name} ${g.home?.abbr} ${g.away?.abbr} ${g.league} ${g.round || ''}`.toLowerCase().includes(q)) return false;
@@ -1093,20 +1202,22 @@
     dateInput.value = state.date;
     dateInput.addEventListener('change', (e) => { if (e.target.value) { state.date = e.target.value; fetchLiveSlate(); } });
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.tab = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          const active = b.dataset.tab === state.tab;
-          b.setAttribute('aria-selected', active);
-          b.className = active
-            ? 'tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold bg-[#c9a84c]/15 text-[#e8c97a] border border-[#c9a84c]/40'
-            : 'tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent';
-        });
-        document.querySelectorAll('.surface-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById(`surface-${state.tab}`).classList.remove('hidden');
-        if (state.tab === 'groups') loadStandings(document.getElementById('standingsLeagueSelect').value);
+    window.switchTab = (tab) => {
+      state.tab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === state.tab;
+        b.setAttribute('aria-selected', active);
+        b.className = active
+          ? 'tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold bg-[#c9a84c]/15 text-[#e8c97a] border border-[#c9a84c]/40'
+          : 'tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent';
       });
+      document.querySelectorAll('.surface-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`surface-${state.tab}`).classList.remove('hidden');
+      if (state.tab === 'groups') loadStandings(document.getElementById('standingsLeagueSelect').value);
+      if (state.tab === 'picks') renderPicksSurface();
+    };
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     document.getElementById('standingsLeagueSelect').addEventListener('change', (e) => loadStandings(e.target.value));
