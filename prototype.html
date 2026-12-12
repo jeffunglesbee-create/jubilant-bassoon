@@ -259,7 +259,7 @@
     <aside class="field-ambient-panel px-3.5 py-4 space-y-3 border-t lg:border-t-0 border-[var(--f-edge)]" aria-label="Ambient Intelligence Panel">
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold uppercase tracking-wider text-[#c9a84c]">Ambient Panel</span>
-        <span id="ambientSyncStamp" class="text-xs text-[#7e7ea0] tabular-nums">Live · 20s poll</span>
+        <span id="ambientSyncStamp" class="text-xs text-[#2dd4bf] tabular-nums">SSE: Connecting…</span>
       </div>
 
       <div class="rounded-xl border border-[#8b5cf6]/35 bg-[#121224] p-3 space-y-1.5">
@@ -308,7 +308,10 @@
       <div class="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-[var(--f-edge2)] bg-[#121224] p-4 sm:p-5 space-y-3 max-h-[85vh] overflow-y-auto">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <span id="portalStatePill" class="inline-block rounded px-2 py-0.5 text-xs font-bold uppercase bg-[#c9a84c]/20 text-[#e8c97a]">LIVE</span>
+            <div class="flex items-center gap-2">
+              <span id="portalStatePill" class="inline-block rounded px-2 py-0.5 text-xs font-bold uppercase bg-[#c9a84c]/20 text-[#e8c97a]">LIVE</span>
+              <span id="portalWsBadge" class="hidden rounded px-2 py-0.5 text-[11px] font-semibold bg-[#2dd4bf]/15 text-[#2dd4bf]">WS: Live</span>
+            </div>
             <h3 id="portalTitle" class="mt-1 text-base font-bold text-[#f2f2fa]">Game Story Portal</h3>
             <p id="portalSubtitle" class="text-xs text-[#7e7ea0]"></p>
           </div>
@@ -463,18 +466,34 @@
             .then(r => r.ok ? r.json() : { games: [] }).catch(() => ({ games: [] }))
         );
         const pgaPromise = fetch(`${RELAY_BASE}/v2/games?sport=pga&date=${date}`, { signal }).then(r => r.ok ? r.json() : null).catch(() => null);
+        const nhlPromise = fetch(`${RELAY_BASE}/nhl/v1/score/now`, { signal }).then(r => r.ok ? r.json() : null).catch(() => null);
         const briefPromise = fetch(`${RELAY_BASE}/circadian/preview/${date}`, { signal }).then(r => r.ok ? r.json() : null).catch(() => null);
         const tonightPromise = fetch(`${RELAY_BASE}/journalism/tonight`, { signal }).then(r => r.ok ? r.json() : null).catch(() => null);
         const wikiPromise = fetch(`${RELAY_BASE}/wiki/trending`, { signal }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 
-        const [pgaData, briefData, tonightData, wikiData, ...sportResults] = await Promise.all([
-          pgaPromise, briefPromise, tonightPromise, wikiPromise, ...gamePromises
+        const [pgaData, nhlNow, briefData, tonightData, wikiData, ...sportResults] = await Promise.all([
+          pgaPromise, nhlPromise, briefPromise, tonightPromise, wikiPromise, ...gamePromises
         ]);
+
+        const nhlSogMap = {};
+        (nhlNow?.games || []).forEach(ng => {
+          const key = `${ng.awayTeam?.abbrev}@${ng.homeTeam?.abbrev}`;
+          if (ng.awayTeam?.sog != null && ng.homeTeam?.sog != null) {
+            nhlSogMap[key] = `SOG ${ng.awayTeam.sog}–${ng.homeTeam.sog}`;
+          }
+        });
 
         state.pga = pgaData?.active ? pgaData : null;
         state.wiki = wikiData || {};
         const rawGames = sportResults.flatMap(d => Array.isArray(d.games) ? d.games : []);
-        state.games = rawGames.map(classifyGame);
+        state.games = rawGames.map(g => {
+          const cg = classifyGame(g);
+          if (cg.sport === 'nhl') {
+            const sog = nhlSogMap[`${cg.away?.abbr}@${cg.home?.abbr}`];
+            if (sog) cg.microText = cg.microText ? `${sog} · ${cg.microText}` : sog;
+          }
+          return cg;
+        });
         state.games.sort((a, b) => {
           const rank = (x) => x.isLive ? 0 : x.isPre ? 1 : 2;
           if (rank(a) !== rank(b)) return rank(a) - rank(b);
@@ -752,6 +771,14 @@
       const box = document.getElementById('standingsContainer');
       box.textContent = 'Loading live standings…';
       try {
+        if (leaguePath === 'soccer/esp.1') {
+          const apim = await fetch(`${RELAY_BASE}/laliga-apim/clasificacion`).then(r => r.ok ? r.json() : null).catch(() => null);
+          const rows = apim?.available && Array.isArray(apim.data) ? apim.data : null;
+          if (rows && rows.length) {
+            box.innerHTML = `<table class="w-full text-left text-xs tabular-nums"><thead class="border-b border-[var(--f-edge)] text-[#7e7ea0]"><tr><th class="px-3 py-2">#</th><th class="px-3 py-2">Team</th><th class="px-3 py-2">Pts</th></tr></thead><tbody class="divide-y divide-[var(--f-edge)]">${rows.slice(0, 20).map((e, i) => `<tr><td class="px-3 py-2 text-[#e8c97a] font-bold">${i + 1}</td><td class="px-3 py-2 font-medium text-[#f2f2fa]">${escapeHtml(e.team || e.name)}</td><td class="px-3 py-2">${escapeHtml(e.points ?? e.pts ?? '—')}</td></tr>`).join('')}</tbody></table>`;
+            return;
+          }
+        }
         const r = await fetch(`https://site.api.espn.com/apis/v2/sports/${leaguePath}/standings`);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const d = await r.json();
@@ -767,6 +794,13 @@
       }
     }
 
+    let _activeGameWs = null;
+    function closeGameWs() {
+      if (_activeGameWs) { try { _activeGameWs.close(); } catch {} _activeGameWs = null; }
+      const b = document.getElementById('portalWsBadge');
+      if (b) b.classList.add('hidden');
+    }
+
     window.setSportFilter = (s) => { state.sportFilter = s; renderSportPills(); renderPGA(); renderCards(); };
     window.toggleExpand = (id) => { state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id); renderCards(); };
     window.toggleMyTeam = (abbr) => { if (!abbr) return; state.myTeams.has(abbr) ? state.myTeams.delete(abbr) : state.myTeams.add(abbr); saveSet('field_my_teams', state.myTeams); renderAll(); };
@@ -775,6 +809,7 @@
     window.openStoryPortal = async (id) => {
       const g = state.games.find(x => x.id === id);
       if (!g) return;
+      closeGameWs();
       document.getElementById('portalStatePill').textContent = g.vibe;
       document.getElementById('portalTitle').textContent = `${g.away?.name} @ ${g.home?.name}`;
       document.getElementById('portalSubtitle').textContent = `${g.league} · ${g.clockText} · ${g.vibeRule}`;
@@ -783,7 +818,7 @@
 
       const wxBox = document.getElementById('portalWeather'); wxBox.classList.add('hidden');
       const wpBox = document.getElementById('portalWpBox'); wpBox.classList.add('hidden');
-      const oddsBox = document.getElementById('portalOddsBox'); oddsBox.classList.add('hidden');
+      const oddsBox = document.getElementById('portalOddsBox'); oddsBox.classList.add('hidden'); oddsBox.innerHTML = '';
       const leadersBox = document.getElementById('portalLeadersBox'); leadersBox.classList.add('hidden');
 
       const ls = g.linescores || { away: [], home: [] };
@@ -802,16 +837,40 @@
 
       document.getElementById('storyPortal').classList.remove('hidden');
 
-      // Lazy-fetch Open-Meteo Weather + /espn-summary + /context/game in parallel
+      // Connect GameDO WebSocket for live games
+      if (g.isLive && typeof WebSocket !== 'undefined') {
+        try {
+          const wsUrl = `wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/${encodeURIComponent(g.sport)}/${encodeURIComponent(g.id)}`;
+          _activeGameWs = new WebSocket(wsUrl);
+          const wsBadge = document.getElementById('portalWsBadge');
+          _activeGameWs.onopen = () => { wsBadge.textContent = 'GameDO WS: Connected'; wsBadge.classList.remove('hidden'); };
+          _activeGameWs.onmessage = (evt) => {
+            try {
+              const msg = JSON.parse(evt.data);
+              if (msg.homeScore != null && msg.awayScore != null) {
+                document.getElementById('portalSubtitle').textContent = `${g.league} · ${msg.clock || g.clockText} · ${msg.awayScore}–${msg.homeScore}`;
+              }
+            } catch {}
+          };
+          _activeGameWs.onerror = () => wsBadge.classList.add('hidden');
+        } catch {}
+      }
+
+      // Lazy-fetch Open-Meteo Weather + Air Quality
       const coords = OUTDOOR_VENUES[g.venue];
       if (coords) {
-        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`)
-          .then(r => r.ok ? r.json() : null).then(w => {
-            if (w?.current) {
-              wxBox.textContent = `Outdoor Weather (${g.venue}): ${Math.round(w.current.temperature_2m)}°F · Wind ${Math.round(w.current.wind_speed_10m)} mph`;
-              wxBox.classList.remove('hidden');
-            }
-          }).catch(() => {});
+        Promise.all([
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${coords[0]}&longitude=${coords[1]}&current=us_aqi,pm2_5`).then(r => r.ok ? r.json() : null).catch(() => null)
+        ]).then(([w, aq]) => {
+          const parts = [];
+          if (w?.current) parts.push(`${Math.round(w.current.temperature_2m)}°F · Wind ${Math.round(w.current.wind_speed_10m)} mph`);
+          if (aq?.current?.us_aqi != null) parts.push(`AQI ${Math.round(aq.current.us_aqi)}`);
+          if (parts.length) {
+            wxBox.textContent = `Outdoor (${g.venue}): ${parts.join(' · ')}`;
+            wxBox.classList.remove('hidden');
+          }
+        });
       }
 
       const espnPath = ESPN_PATH_MAP[g.sport];
@@ -832,7 +891,7 @@
             }
             if (Array.isArray(sum.pickcenter) && sum.pickcenter[0]) {
               const pc = sum.pickcenter[0];
-              oddsBox.innerHTML = `<div class="font-semibold text-[#e8c97a]">Market Odds (${escapeHtml(pc.provider?.name || 'Consensus')})</div><div class="text-[#a8a8c0]">Line: ${escapeHtml(pc.details || 'N/A')} · O/U: ${escapeHtml(pc.overUnder ?? 'N/A')}</div>`;
+              oddsBox.innerHTML += `<div class="font-semibold text-[#e8c97a]">Market Odds (${escapeHtml(pc.provider?.name || 'Consensus')})</div><div class="text-[#a8a8c0]">Line: ${escapeHtml(pc.details || 'N/A')} · O/U: ${escapeHtml(pc.overUnder ?? 'N/A')}</div>`;
               oddsBox.classList.remove('hidden');
             }
             if (Array.isArray(sum.leaders) && sum.leaders.length) {
@@ -850,14 +909,20 @@
 
       fetch(`${RELAY_BASE}/context/game/${encodeURIComponent(g.id)}`)
         .then(r => r.ok ? r.json() : null).then(ctx => {
-          if (ctx?.ok && ctx.game?.opening_odds) {
+          if (!ctx?.ok || !ctx.game) return;
+          const cg = ctx.game;
+          if (cg.opening_odds) {
             try {
-              const op = typeof ctx.game.opening_odds === 'string' ? JSON.parse(ctx.game.opening_odds) : ctx.game.opening_odds;
+              const op = typeof cg.opening_odds === 'string' ? JSON.parse(cg.opening_odds) : cg.opening_odds;
               if (op.source) {
-                oddsBox.innerHTML += `<div class="text-[#7e7ea0] mt-1">Debrief Opening Capture (${escapeHtml(op.source)}): ${escapeHtml(op.captured_at?.slice(0, 16) || '')}</div>`;
+                oddsBox.innerHTML += `<div class="text-[#7e7ea0] mt-1">Debrief Opening (${escapeHtml(op.source)}): ${escapeHtml(op.captured_at?.slice(0, 16) || '')}</div>`;
                 oddsBox.classList.remove('hidden');
               }
             } catch {}
+          }
+          if (cg.note || cg.crew) {
+            oddsBox.innerHTML += `<div class="text-[#a8a8c0] mt-1">${cg.note ? escapeHtml(cg.note) : ''} ${cg.crew ? `· Crew: ${escapeHtml(cg.crew)}` : ''}</div>`;
+            oddsBox.classList.remove('hidden');
           }
         }).catch(() => {});
     };
@@ -958,9 +1023,28 @@
     document.getElementById('teamSearch').addEventListener('input', (e) => { state.search = e.target.value; renderCards(); });
     document.getElementById('refreshBtn').addEventListener('click', fetchLiveSlate);
 
-    const closePortal = () => document.getElementById('storyPortal').classList.add('hidden');
+    const closePortal = () => {
+      closeGameWs();
+      document.getElementById('storyPortal').classList.add('hidden');
+    };
     document.getElementById('closePortalBtn').addEventListener('click', closePortal);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePortal(); });
+
+    // AmbientDO SSE live stream
+    if (typeof EventSource !== 'undefined') {
+      try {
+        const es = new EventSource(`${RELAY_BASE}/live/ambient`);
+        const stamp = document.getElementById('ambientSyncStamp');
+        let sseEvents = 0;
+        es.onopen = () => { stamp.textContent = 'SSE: Connected'; stamp.className = 'text-xs text-[#2dd4bf] tabular-nums'; };
+        es.onmessage = () => {
+          sseEvents++;
+          stamp.textContent = `SSE: Live (${sseEvents})`;
+          if (state.date === getTodayET() && !document.hidden) fetchLiveSlate();
+        };
+        es.onerror = () => { stamp.textContent = 'SSE: Reconnecting…'; stamp.className = 'text-xs text-[#e8a020] tabular-nums'; };
+      } catch {}
+    }
 
     setDial(state.dial);
     fetchLiveSlate();
