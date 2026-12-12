@@ -1042,22 +1042,43 @@
         : '<div class="col-span-full rounded-xl border border-[var(--f-edge)] bg-[#121224] p-4 text-xs text-[#7e7ea0]">No cup/knockout round games on today’s slate.</div>';
     }
 
-    function bracketMatchCard(label, sA, eA, sB, eB) {
+    function bracketTeamTodayChip(sportKey, abbr) {
+      if (!abbr) return '';
+      const g = state.games.find(x => x.sport === sportKey && (x.home?.abbr === abbr || x.away?.abbr === abbr));
+      if (!g) return '';
+      const opp = g.home?.abbr === abbr ? `@ ${g.away?.abbr}` : `@ ${g.home?.abbr}`;
+      const label = g.isLive
+        ? `LIVE ${g.away?.score}–${g.home?.score}`
+        : g.isFinal
+          ? `Final ${g.away?.score}–${g.home?.score}`
+          : `Today ${opp} · ${g.clockText}`;
+      return `<button type="button" onclick="openStoryPortal('${escapeHtml(g.id)}')" class="ml-1.5 inline-flex items-center rounded bg-[#2dd4bf]/15 border border-[#2dd4bf]/30 px-1.5 py-0.5 text-[10px] font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25 shrink-0">${escapeHtml(label)} ↗</button>`;
+    }
+
+    function bracketMatchCard(sportKey, label, sA, eA, sB, eB) {
       const nameA = eA ? (eA.team?.shortDisplayName || eA.team?.displayName) : 'TBD';
       const recA = eA ? getStat(eA, 'overall', 'total', 'points') : '';
       const nameB = eB ? (eB.team?.shortDisplayName || eB.team?.displayName) : 'TBD';
       const recB = eB ? getStat(eB, 'overall', 'total', 'points') : '';
-      const abbrA = eA?.team?.abbreviation;
-      const abbrB = eB?.team?.abbreviation;
-      const liveToday = state.games.find(g => (abbrA && (g.home?.abbr === abbrA || g.away?.abbr === abbrA)) || (abbrB && (g.home?.abbr === abbrB || g.away?.abbr === abbrB)));
+      const chipA = bracketTeamTodayChip(sportKey, eA?.team?.abbreviation);
+      const chipB = bracketTeamTodayChip(sportKey, eB?.team?.abbreviation);
       return `
         <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3 space-y-1.5 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#e8c97a]">${escapeHtml(label)}</span>
-            ${liveToday ? `<button type="button" onclick="openStoryPortal('${escapeHtml(liveToday.id)}')" class="rounded bg-[#2dd4bf]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25">Playing Today ↗</button>` : ''}
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#e8c97a]">${escapeHtml(label)}</div>
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center min-w-0">
+              <span class="font-semibold text-[#f2f2fa] break-words">#${sA} ${escapeHtml(nameA)}</span>${chipA}
+            </div>
+            <span class="text-[#7e7ea0] tabular-nums shrink-0">${escapeHtml(recA)}</span>
           </div>
-          <div class="flex items-center justify-between gap-2"><span class="font-semibold text-[#f2f2fa] break-words">#${sA} ${escapeHtml(nameA)}</span><span class="text-[#7e7ea0] tabular-nums shrink-0">${escapeHtml(recA)}</span></div>
-          ${eB ? `<div class="flex items-center justify-between gap-2"><span class="font-semibold text-[#f2f2fa] break-words">#${sB} ${escapeHtml(nameB)}</span><span class="text-[#7e7ea0] tabular-nums shrink-0">${escapeHtml(recB)}</span></div>` : `<div class="text-[#2dd4bf] text-[11px]">First-Round Bye</div>`}
+          ${eB ? `
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center min-w-0">
+                <span class="font-semibold text-[#f2f2fa] break-words">#${sB} ${escapeHtml(nameB)}</span>${chipB}
+              </div>
+              <span class="text-[#7e7ea0] tabular-nums shrink-0">${escapeHtml(recB)}</span>
+            </div>
+          ` : `<div class="text-[#2dd4bf] text-[11px]">First-Round Bye</div>`}
         </div>
       `;
     }
@@ -1076,7 +1097,7 @@
           const top8 = entries.slice(0, 8);
           const playoffPairs = [];
           for (let i = 0; i < 8; i++) {
-            playoffPairs.push(bracketMatchCard(`Playoff Pair ${i + 1}`, 9 + i, entries[8 + i], 24 - i, entries[23 - i]));
+            playoffPairs.push(bracketMatchCard('ucl', `Playoff Pair ${i + 1}`, 9 + i, entries[8 + i], 24 - i, entries[23 - i]));
           }
           box.innerHTML = `
             <div class="space-y-2">
@@ -1091,6 +1112,7 @@
           return;
         }
 
+        const sportKey = leaguePath.split('/')[1];
         const confBlocks = children.map(conf => {
           const entries = [...(conf.standings?.entries || [])].sort((a, b) => {
             const sa = Number(getStat(a, 'playoffSeed'));
@@ -1100,26 +1122,26 @@
           let cards = [];
           if (leaguePath === 'basketball/nba') {
             cards = [
-              bracketMatchCard('Round 1 · 1 vs 8', 1, entries[0], 8, entries[7]),
-              bracketMatchCard('Round 1 · 4 vs 5', 4, entries[3], 5, entries[4]),
-              bracketMatchCard('Round 1 · 3 vs 6', 3, entries[2], 6, entries[5]),
-              bracketMatchCard('Round 1 · 2 vs 7', 2, entries[1], 7, entries[6]),
-              bracketMatchCard('Play-In · 7 vs 8', 7, entries[6], 8, entries[7]),
-              bracketMatchCard('Play-In · 9 vs 10', 9, entries[8], 10, entries[9])
+              bracketMatchCard(sportKey, 'Round 1 · 1 vs 8', 1, entries[0], 8, entries[7]),
+              bracketMatchCard(sportKey, 'Round 1 · 4 vs 5', 4, entries[3], 5, entries[4]),
+              bracketMatchCard(sportKey, 'Round 1 · 3 vs 6', 3, entries[2], 6, entries[5]),
+              bracketMatchCard(sportKey, 'Round 1 · 2 vs 7', 2, entries[1], 7, entries[6]),
+              bracketMatchCard(sportKey, 'Play-In · 7 vs 8', 7, entries[6], 8, entries[7]),
+              bracketMatchCard(sportKey, 'Play-In · 9 vs 10', 9, entries[8], 10, entries[9])
             ];
           } else if (leaguePath === 'hockey/nhl') {
             cards = [
-              bracketMatchCard('Round 1 · 1 vs 8', 1, entries[0], 8, entries[7]),
-              bracketMatchCard('Round 1 · 4 vs 5', 4, entries[3], 5, entries[4]),
-              bracketMatchCard('Round 1 · 3 vs 6', 3, entries[2], 6, entries[5]),
-              bracketMatchCard('Round 1 · 2 vs 7', 2, entries[1], 7, entries[6])
+              bracketMatchCard(sportKey, 'Round 1 · 1 vs 8', 1, entries[0], 8, entries[7]),
+              bracketMatchCard(sportKey, 'Round 1 · 4 vs 5', 4, entries[3], 5, entries[4]),
+              bracketMatchCard(sportKey, 'Round 1 · 3 vs 6', 3, entries[2], 6, entries[5]),
+              bracketMatchCard(sportKey, 'Round 1 · 2 vs 7', 2, entries[1], 7, entries[6])
             ];
           } else if (leaguePath === 'football/nfl') {
             cards = [
-              bracketMatchCard('Top Seed', 1, entries[0], null, null),
-              bracketMatchCard('Wild Card · 2 vs 7', 2, entries[1], 7, entries[6]),
-              bracketMatchCard('Wild Card · 3 vs 6', 3, entries[2], 6, entries[5]),
-              bracketMatchCard('Wild Card · 4 vs 5', 4, entries[3], 5, entries[4])
+              bracketMatchCard(sportKey, 'Top Seed', 1, entries[0], null, null),
+              bracketMatchCard(sportKey, 'Wild Card · 2 vs 7', 2, entries[1], 7, entries[6]),
+              bracketMatchCard(sportKey, 'Wild Card · 3 vs 6', 3, entries[2], 6, entries[5]),
+              bracketMatchCard(sportKey, 'Wild Card · 4 vs 5', 4, entries[3], 5, entries[4])
             ];
           }
           return `
