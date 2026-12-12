@@ -244,11 +244,25 @@
 
       <!-- ==================== SURFACE 4: PROJECTIONS / BRACKET ==================== -->
       <section id="surface-projections" class="surface-panel hidden space-y-4">
-        <div>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-[#e8c97a]">Tournament &amp; Playoff Slate</h2>
-          <p class="text-xs text-[#7e7ea0]">Live cup/knockout matchups detected across today’s relay feeds</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#e8c97a]">Live Playoff Bracket &amp; Projections</h2>
+            <p class="text-xs text-[#7e7ea0]">Projected matchups computed live from current standings seeds</p>
+          </div>
+          <select id="projLeagueSelect" aria-label="Select projection league" class="rounded-lg border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#f2f2fa]">
+            <option value="basketball/nba">NBA Playoff &amp; Play-In Picture</option>
+            <option value="hockey/nhl">NHL Stanley Cup Bracket</option>
+            <option value="football/nfl">NFL Playoff &amp; Wild Card</option>
+            <option value="soccer/uefa.champions">UCL Knockout &amp; Playoff Seeds</option>
+          </select>
         </div>
-        <div id="tournamentMatchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="projectedBracketContainer" class="space-y-4 text-xs text-[#7e7ea0]">
+          Open tab to load live bracket projections…
+        </div>
+        <div class="space-y-2 pt-2 border-t border-[var(--f-edge)]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#7e7ea0]">Today’s Cup / Knockout / Bowl Matchups</h3>
+          <div id="tournamentMatchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
       </section>
 
       <!-- ==================== SURFACE 5: STREAMING DISCOVERY ==================== -->
@@ -1024,8 +1038,101 @@
     function renderTournamentMatches() {
       const tourney = state.games.filter(g => g.round && /cup|playoff|quarter|semi|final|bowl|champions|europa/i.test(g.round));
       document.getElementById('tournamentMatchesGrid').innerHTML = tourney.length
-        ? tourney.map(g => `<div class="rounded-xl border border-[#c9a84c]/30 bg-[#121224] p-3.5 space-y-1.5 text-xs"><div class="font-bold text-[#e8c97a]">${escapeHtml(g.league)} · ${escapeHtml(g.round)}</div><div class="text-sm font-semibold text-[#f2f2fa]">${escapeHtml(g.away?.name)} @ ${escapeHtml(g.home?.name)}</div><div class="text-[#7e7ea0]">${escapeHtml(g.clockText)} · ${escapeHtml(g.primaryStream)}</div></div>`).join('')
-        : '<div class="col-span-full rounded-xl border border-[var(--f-edge)] bg-[#121224] p-5 text-xs text-[#7e7ea0]">No cup/knockout round games on this date.</div>';
+        ? tourney.map(g => `<div class="rounded-xl border border-[#c9a84c]/30 bg-[#121224] p-3.5 space-y-1.5 text-xs"><div class="font-bold text-[#e8c97a]">${escapeHtml(g.league)} · ${escapeHtml(g.round)}</div><div class="text-sm font-semibold text-[#f2f2fa] break-words">${escapeHtml(g.away?.name)} @ ${escapeHtml(g.home?.name)}</div><div class="text-[#7e7ea0]">${escapeHtml(g.clockText)} · ${escapeHtml(g.primaryStream)}</div></div>`).join('')
+        : '<div class="col-span-full rounded-xl border border-[var(--f-edge)] bg-[#121224] p-4 text-xs text-[#7e7ea0]">No cup/knockout round games on today’s slate.</div>';
+    }
+
+    function bracketMatchCard(label, sA, eA, sB, eB) {
+      const nameA = eA ? (eA.team?.shortDisplayName || eA.team?.displayName) : 'TBD';
+      const recA = eA ? getStat(eA, 'overall', 'total', 'points') : '';
+      const nameB = eB ? (eB.team?.shortDisplayName || eB.team?.displayName) : 'TBD';
+      const recB = eB ? getStat(eB, 'overall', 'total', 'points') : '';
+      const abbrA = eA?.team?.abbreviation;
+      const abbrB = eB?.team?.abbreviation;
+      const liveToday = state.games.find(g => (abbrA && (g.home?.abbr === abbrA || g.away?.abbr === abbrA)) || (abbrB && (g.home?.abbr === abbrB || g.away?.abbr === abbrB)));
+      return `
+        <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#e8c97a]">${escapeHtml(label)}</span>
+            ${liveToday ? `<button type="button" onclick="openStoryPortal('${escapeHtml(liveToday.id)}')" class="rounded bg-[#2dd4bf]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25">Playing Today ↗</button>` : ''}
+          </div>
+          <div class="flex items-center justify-between gap-2"><span class="font-semibold text-[#f2f2fa] break-words">#${sA} ${escapeHtml(nameA)}</span><span class="text-[#7e7ea0] tabular-nums shrink-0">${escapeHtml(recA)}</span></div>
+          ${eB ? `<div class="flex items-center justify-between gap-2"><span class="font-semibold text-[#f2f2fa] break-words">#${sB} ${escapeHtml(nameB)}</span><span class="text-[#7e7ea0] tabular-nums shrink-0">${escapeHtml(recB)}</span></div>` : `<div class="text-[#2dd4bf] text-[11px]">First-Round Bye</div>`}
+        </div>
+      `;
+    }
+
+    async function loadProjections(leaguePath) {
+      const box = document.getElementById('projectedBracketContainer');
+      box.textContent = 'Computing live bracket from standings…';
+      try {
+        const r = await fetch(`https://site.api.espn.com/apis/v2/sports/${leaguePath}/standings`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        const children = Array.isArray(d.children) && d.children.length ? d.children : [d];
+
+        if (leaguePath === 'soccer/uefa.champions') {
+          const entries = children[0].standings?.entries || [];
+          const top8 = entries.slice(0, 8);
+          const playoffPairs = [];
+          for (let i = 0; i < 8; i++) {
+            playoffPairs.push(bracketMatchCard(`Playoff Pair ${i + 1}`, 9 + i, entries[8 + i], 24 - i, entries[23 - i]));
+          }
+          box.innerHTML = `
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf]">R16 Direct Qualifiers (Seeds 1–8)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${top8.map((e, i) => `<div class="rounded-lg border border-[#2dd4bf]/30 bg-[#121224] px-2.5 py-2 text-xs"><span class="text-[#2dd4bf] font-bold">#${i + 1}</span> <span class="font-semibold text-[#f2f2fa]">${escapeHtml(e.team?.shortDisplayName || e.team?.displayName)}</span></div>`).join('')}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#e8c97a]">Knockout Playoff Seeded Matchups (9–24)</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${playoffPairs.join('')}</div>
+            </div>
+          `;
+          return;
+        }
+
+        const confBlocks = children.map(conf => {
+          const entries = [...(conf.standings?.entries || [])].sort((a, b) => {
+            const sa = Number(getStat(a, 'playoffSeed'));
+            const sb = Number(getStat(b, 'playoffSeed'));
+            return (Number.isFinite(sa) && sa > 0 ? sa : 99) - (Number.isFinite(sb) && sb > 0 ? sb : 99);
+          });
+          let cards = [];
+          if (leaguePath === 'basketball/nba') {
+            cards = [
+              bracketMatchCard('Round 1 · 1 vs 8', 1, entries[0], 8, entries[7]),
+              bracketMatchCard('Round 1 · 4 vs 5', 4, entries[3], 5, entries[4]),
+              bracketMatchCard('Round 1 · 3 vs 6', 3, entries[2], 6, entries[5]),
+              bracketMatchCard('Round 1 · 2 vs 7', 2, entries[1], 7, entries[6]),
+              bracketMatchCard('Play-In · 7 vs 8', 7, entries[6], 8, entries[7]),
+              bracketMatchCard('Play-In · 9 vs 10', 9, entries[8], 10, entries[9])
+            ];
+          } else if (leaguePath === 'hockey/nhl') {
+            cards = [
+              bracketMatchCard('Round 1 · 1 vs 8', 1, entries[0], 8, entries[7]),
+              bracketMatchCard('Round 1 · 4 vs 5', 4, entries[3], 5, entries[4]),
+              bracketMatchCard('Round 1 · 3 vs 6', 3, entries[2], 6, entries[5]),
+              bracketMatchCard('Round 1 · 2 vs 7', 2, entries[1], 7, entries[6])
+            ];
+          } else if (leaguePath === 'football/nfl') {
+            cards = [
+              bracketMatchCard('Top Seed', 1, entries[0], null, null),
+              bracketMatchCard('Wild Card · 2 vs 7', 2, entries[1], 7, entries[6]),
+              bracketMatchCard('Wild Card · 3 vs 6', 3, entries[2], 6, entries[5]),
+              bracketMatchCard('Wild Card · 4 vs 5', 4, entries[3], 5, entries[4])
+            ];
+          }
+          return `
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf]">${escapeHtml(conf.name)}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cards.join('')}</div>
+            </div>
+          `;
+        });
+        box.innerHTML = `<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">${confBlocks.join('')}</div>`;
+      } catch (err) {
+        box.textContent = `Projections unavailable (${err.message}).`;
+      }
     }
 
     function renderStreamingDiscovery() {
@@ -1405,12 +1512,14 @@
       document.querySelectorAll('.surface-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`surface-${state.tab}`).classList.remove('hidden');
       if (state.tab === 'groups') loadStandings(document.getElementById('standingsLeagueSelect').value);
+      if (state.tab === 'projections') loadProjections(document.getElementById('projLeagueSelect').value);
       if (state.tab === 'picks') renderPicksSurface();
     };
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
+    document.getElementById('projLeagueSelect').addEventListener('change', (e) => loadProjections(e.target.value));
     document.getElementById('standingsLeagueSelect').addEventListener('change', (e) => loadStandings(e.target.value));
     document.querySelectorAll('.sview-btn').forEach(btn => {
       btn.addEventListener('click', () => {
