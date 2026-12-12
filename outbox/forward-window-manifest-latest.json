@@ -1,8 +1,8 @@
 {
   "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?pl-verify",
-  "runId": "48713586137",
-  "commit": "3647abe125dbfaa3a1d40cf238af3c4127b8743b",
-  "timestamp": "2026-12-11T04:32:34.395Z",
+  "runId": "48930033517",
+  "commit": "30b2bedfa28b01af938aa0d6250030abb353216f",
+  "timestamp": "2026-12-12T04:22:02.847Z",
   "cacheAccepted": false,
   "testApi": "pl-verify",
   "schema": null,
@@ -11,25 +11,13 @@
   "games_found_by_date": null,
   "days": [
     {
-      "iso": "2026-12-12",
-      "windowHasDay": false,
-      "windowMlbCount": 0,
-      "windowBySport": null,
-      "navigated": true,
-      "cardCount": 0,
-      "sectionCount": 0,
-      "mlbEnrichMatched": 0,
-      "mlbEnrichAvailable": 0,
-      "error": null
-    },
-    {
       "iso": "2026-12-13",
       "windowHasDay": false,
       "windowMlbCount": 0,
       "windowBySport": null,
-      "navigated": false,
-      "cardCount": 0,
-      "sectionCount": 0,
+      "navigated": true,
+      "cardCount": 6,
+      "sectionCount": 7,
       "mlbEnrichMatched": 0,
       "mlbEnrichAvailable": 0,
       "error": null
@@ -45,17 +33,29 @@
       "mlbEnrichMatched": 0,
       "mlbEnrichAvailable": 0,
       "error": null
+    },
+    {
+      "iso": "2026-12-15",
+      "windowHasDay": false,
+      "windowMlbCount": 0,
+      "windowBySport": null,
+      "navigated": false,
+      "cardCount": 0,
+      "sectionCount": 0,
+      "mlbEnrichMatched": 0,
+      "mlbEnrichAvailable": 0,
+      "error": null
     }
   ],
   "windowDaysReachingClient": 0,
   "windowMlbTotal": 0,
   "espnMlb": null,
-  "renderedCardsTotal": 0,
+  "renderedCardsTotal": 6,
   "totalEnrichMatched": 0,
   "totalEnrichAvailable": 0,
   "consoleErrors": [
     "Failed to load resource: the server responded with a status of 404 ()",
-    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 400 ()",
     "Failed to load resource: the server responded with a status of 404 ()",
     "Failed to load resource: the server responded with a status of 404 ()",
     "Failed to load resource: the server responded with a status of 404 ()",
@@ -67,7 +67,7 @@
   ],
   "mainFrameNavigations": [
     {
-      "at_ms": 167,
+      "at_ms": 296,
       "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev/?pl-verify"
     }
   ],
@@ -79,9 +79,9 @@
       "field-data was never accepted into the cache — the accept gate rejected it, or ?pl-verify is not honoured by this build",
       "schema is null, expected 2.1 — the generator has not run since the change",
       "window_dates missing or shorter than 2 — there is no forward window to prove",
-      "2026-12-12: scheduleForDate returned nothing — the window did not reach the client for this date",
       "2026-12-13: scheduleForDate returned nothing — the window did not reach the client for this date",
-      "2026-12-14: scheduleForDate returned nothing — the window did not reach the client for this date"
+      "2026-12-14: scheduleForDate returned nothing — the window did not reach the client for this date",
+      "2026-12-15: scheduleForDate returned nothing — the window did not reach the client for this date"
     ],
     "notes": [],
     "mlb": {
@@ -93,50 +93,50 @@
     }
   },
   "relaySports": {
-    "asked_at": "2026-12-11T04:32:32.633Z",
+    "asked_at": "2026-12-12T04:22:01.068Z",
     "url": "https://field-relay-nba.jeffunglesbee.workers.dev/v2/games",
     "counts": {
       "nfl": {
+        "2026-12-15": 0,
         "2026-12-14": 1,
-        "2026-12-12": 0,
         "2026-12-13": 13
       },
       "cfb": {
         "2026-12-14": 0,
         "2026-12-13": 0,
-        "2026-12-12": 1
+        "2026-12-15": 2
       },
       "nba": {
         "2026-12-14": 11,
-        "2026-12-12": 8,
-        "2026-12-13": 6
+        "2026-12-13": 6,
+        "2026-12-15": 2
       },
       "nhl": {
         "2026-12-14": 5,
-        "2026-12-13": 4,
-        "2026-12-12": 13
+        "2026-12-15": 11,
+        "2026-12-13": 4
       }
     },
     "sources": {
       "nfl": {
+        "2026-12-15": "espn-wc",
         "2026-12-14": "espn-wc",
-        "2026-12-12": "espn-wc",
         "2026-12-13": "espn-wc"
       },
       "cfb": {
         "2026-12-14": "espn-wc",
         "2026-12-13": "espn-wc",
-        "2026-12-12": "espn-wc"
+        "2026-12-15": "espn-wc"
       },
       "nba": {
         "2026-12-14": "espn-wc",
-        "2026-12-12": "espn-wc",
-        "2026-12-13": "espn-wc"
+        "2026-12-13": "espn-wc",
+        "2026-12-15": "espn-wc"
       },
       "nhl": {
         "2026-12-14": "nhle",
-        "2026-12-13": "nhle",
-        "2026-12-12": "nhle"
+        "2026-12-15": "nhle",
+        "2026-12-13": "nhle"
       }
     },
     "errors": {
@@ -147,16 +147,6 @@
     }
   },
   "coverage": [
-    {
-      "iso": "2026-12-12",
-      "window": null,
-      "relay": {
-        "nfl": 0,
-        "cfb": 1,
-        "nba": 8,
-        "nhl": 13
-      }
-    },
     {
       "iso": "2026-12-13",
       "window": null,
@@ -175,6 +165,16 @@
         "cfb": 0,
         "nba": 11,
         "nhl": 5
+      }
+    },
+    {
+      "iso": "2026-12-15",
+      "window": null,
+      "relay": {
+        "nfl": 0,
+        "cfb": 2,
+        "nba": 2,
+        "nhl": 11
       }
     }
   ]
