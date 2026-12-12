@@ -649,6 +649,15 @@
         : isFinal ? (g.periodLabel && g.periodLabel !== 'FT' ? `Final (${g.periodLabel})` : 'Final') : startTime;
 
       const microParts = [];
+      if (g.sport === 'cbb') {
+        const aNet = g.away?.cbbd?.adjusted?.rankings?.net ?? g.away?.cbbd?.netRank;
+        const hNet = g.home?.cbbd?.adjusted?.rankings?.net ?? g.home?.cbbd?.netRank;
+        if (aNet || hNet) microParts.push(`Net ${aNet ? `#${aNet}` : '—'} vs ${hNet ? `#${hNet}` : '—'}`);
+      } else if (g.sport === 'cfb') {
+        const aSp = g.away?.cfbd?.ratings?.sp?.ranking ?? g.away?.cfbd?.spRank;
+        const hSp = g.home?.cfbd?.ratings?.sp?.ranking ?? g.home?.cfbd?.spRank;
+        if (aSp || hSp) microParts.push(`SP+ ${aSp ? `#${aSp}` : '—'} vs ${hSp ? `#${hSp}` : '—'}`);
+      }
       if (g.round) microParts.push(g.round);
       if (g.situation?.isHalftime) microParts.push('Halftime');
       if (g.situation?.isStoppage) microParts.push('Added Time');
@@ -1582,6 +1591,45 @@
             leadersBox.classList.remove('hidden');
           }
         }).catch(() => {});
+      } else if (g.sport === 'cbb' && (g.away?.cbbd?.adjusted || g.home?.cbbd?.adjusted)) {
+        const aAdj = g.away?.cbbd?.adjusted || {};
+        const hAdj = g.home?.cbbd?.adjusted || {};
+        const fmtCbb = (adj, k, rk) => adj[k] != null ? `${adj[rk] ? `#${adj[rk]} · ` : ''}${adj[k]}` : '—';
+        leadersBox.innerHTML += `
+          <div class="font-semibold text-[#e8c97a] mt-1">CBBD Adjusted Ratings</div>
+          <table class="w-full text-left text-xs tabular-nums mt-1">
+            <thead class="text-[#7e7ea0] border-b border-[var(--f-edge)]">
+              <tr><th class="py-1">Metric</th><th class="py-1">${escapeHtml(g.away?.abbr)}</th><th class="py-1">${escapeHtml(g.home?.abbr)}</th></tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--f-edge)] text-[#a8a8c0]">
+              <tr><td class="py-1">Conf</td><td>${escapeHtml(aAdj.conference || g.away?.cbbd?.conference || '—')}</td><td>${escapeHtml(hAdj.conference || g.home?.cbbd?.conference || '—')}</td></tr>
+              <tr><td class="py-1">Net</td><td>${escapeHtml(aAdj.rankings?.net ? `#${aAdj.rankings.net} · ` : '')}${escapeHtml(aAdj.netRating ?? '—')}</td><td>${escapeHtml(hAdj.rankings?.net ? `#${hAdj.rankings.net} · ` : '')}${escapeHtml(hAdj.netRating ?? '—')}</td></tr>
+              <tr><td class="py-1">Offense</td><td>${escapeHtml(aAdj.rankings?.offense ? `#${aAdj.rankings.offense} · ` : '')}${escapeHtml(aAdj.offensiveRating ?? '—')}</td><td>${escapeHtml(hAdj.rankings?.offense ? `#${hAdj.rankings.offense} · ` : '')}${escapeHtml(hAdj.offensiveRating ?? '—')}</td></tr>
+              <tr><td class="py-1">Defense</td><td>${escapeHtml(aAdj.rankings?.defense ? `#${aAdj.rankings.defense} · ` : '')}${escapeHtml(aAdj.defensiveRating ?? '—')}</td><td>${escapeHtml(hAdj.rankings?.defense ? `#${hAdj.rankings.defense} · ` : '')}${escapeHtml(hAdj.defensiveRating ?? '—')}</td></tr>
+            </tbody>
+          </table>`;
+        leadersBox.classList.remove('hidden');
+      } else if (g.sport === 'cfb' && (g.away?.cfbd?.ratings || g.home?.cfbd?.ratings)) {
+        const aC = g.away?.cfbd || {}, hC = g.home?.cfbd || {};
+        const aR = aC.ratings || {}, hR = hC.ratings || {};
+        const fmtNum = (v, d = 1) => (typeof v === 'number' && Number.isFinite(v)) ? v.toFixed(d) : '—';
+        leadersBox.innerHTML += `
+          <div class="font-semibold text-[#e8c97a] mt-1">CFBD Ratings (Elo · SRS · SP+ · FPI · Core · WEPA)</div>
+          <table class="w-full text-left text-xs tabular-nums mt-1">
+            <thead class="text-[#7e7ea0] border-b border-[var(--f-edge)]">
+              <tr><th class="py-1">Model</th><th class="py-1">${escapeHtml(g.away?.abbr)}</th><th class="py-1">${escapeHtml(g.home?.abbr)}</th></tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--f-edge)] text-[#a8a8c0]">
+              <tr><td class="py-1">Conf</td><td>${escapeHtml(aC.conference || '—')}</td><td>${escapeHtml(hC.conference || '—')}</td></tr>
+              <tr><td class="py-1">Elo</td><td>${escapeHtml(aR.elo?.elo ?? aC.elo ?? '—')}</td><td>${escapeHtml(hR.elo?.elo ?? hC.elo ?? '—')}</td></tr>
+              <tr><td class="py-1">SP+</td><td>${escapeHtml(aR.sp?.ranking ? `#${aR.sp.ranking} · ` : '')}${fmtNum(aR.sp?.rating)}</td><td>${escapeHtml(hR.sp?.ranking ? `#${hR.sp.ranking} · ` : '')}${fmtNum(hR.sp?.rating)}</td></tr>
+              <tr><td class="py-1">FPI / SOR</td><td>${fmtNum(aR.fpi?.fpi)} ${aR.fpi?.resumeRanks?.strengthOfRecord ? `(SOR #${aR.fpi.resumeRanks.strengthOfRecord})` : ''}</td><td>${fmtNum(hR.fpi?.fpi)} ${hR.fpi?.resumeRanks?.strengthOfRecord ? `(SOR #${hR.fpi.resumeRanks.strengthOfRecord})` : ''}</td></tr>
+              <tr><td class="py-1">SRS</td><td>${aR.srs ? `${aR.srs.ranking ? `#${aR.srs.ranking} · ` : ''}${fmtNum(aR.srs.rating)}` : '—'}</td><td>${hR.srs ? `${hR.srs.ranking ? `#${hR.srs.ranking} · ` : ''}${fmtNum(hR.srs.rating)}` : '—'}</td></tr>
+              <tr><td class="py-1">Core</td><td>${fmtNum(aR.core?.overall, 2)} (O ${fmtNum(aR.core?.offense, 1)} / D ${fmtNum(aR.core?.defense, 1)})</td><td>${fmtNum(hR.core?.overall, 2)} (O ${fmtNum(hR.core?.offense, 1)} / D ${fmtNum(hR.core?.defense, 1)})</td></tr>
+              <tr><td class="py-1">WEPA</td><td>EPA ${fmtNum(aR.wepa?.epa?.total, 2)} · SR ${aR.wepa?.successRate?.total != null ? `${Math.round(aR.wepa.successRate.total * 100)}%` : '—'}</td><td>EPA ${fmtNum(hR.wepa?.epa?.total, 2)} · SR ${hR.wepa?.successRate?.total != null ? `${Math.round(hR.wepa.successRate.total * 100)}%` : '—'}</td></tr>
+            </tbody>
+          </table>`;
+        leadersBox.classList.remove('hidden');
       } else if (g.sport === 'mlb') {
         fetch(`${RELAY_BASE}/mlb-stats/expected_stats.json`).then(r => r.ok ? r.json() : null).then(mlb => {
           const top = Object.entries(mlb?.data || {}).sort((a, b) => (b[1]?.xwoba || 0) - (a[1]?.xwoba || 0)).slice(0, 3);
