@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIELD — Compliant UI Prototype (v4+)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* FIELD COLOUR-SYS-A Tokens (layered over host defaults for standalone prototype) */
+    .field-root {
+      --f-obsidian: #070710;
+      --f-ink: #0d0d1c;
+      --f-card: #121224;
+      --f-card2: #181830;
+      --f-card3: #1e1e38;
+      --f-edge: rgba(255, 255, 255, 0.08);
+      --f-edge2: rgba(255, 255, 255, 0.14);
+      --f-gold: #c9a84c;
+      --f-gold2: #e8c97a;
+      --f-teal: #2dd4bf;
+      --f-violet: #8b5cf6;
+      --f-sky: #4a9eff;
+      --f-live: #ff3b3b;
+      --f-soon: #e8a020;
+      --f-smoke: #7e7ea0;
+      --f-white: #f2f2fa;
+      background-color: var(--f-obsidian);
+      color: var(--f-white);
+      min-height: 100vh;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .font-display { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; letter-spacing: 0.02em; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot { animation: pulseDot 2.2s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+    /* Established Ambient Panel layout at >= 1024px */
+    @media (min-width: 1024px) {
+      .field-main-col { margin-right: 396px; }
+      .field-ambient-panel {
+        position: fixed;
+        top: 57px;
+        right: 0;
+        bottom: 0;
+        width: 380px;
+        overflow-y: auto;
+        border-left: 1px solid var(--f-edge);
+        background: var(--f-ink);
+      }
+    }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased bg-[#070710] text-[#f2f2fa]">
+  <div id="app" class="field-root text-sm">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-[var(--f-edge)] bg-[#070710]/95 backdrop-blur px-3 sm:px-5 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#c9a84c]/50 bg-[#121224] text-xs font-bold text-[#c9a84c]">F</span>
+            <span class="font-display font-bold tracking-wider text-sm text-[#f2f2fa]">FIELD</span>
+            <span class="hidden sm:inline-block text-xs text-[#7e7ea0]">· Global Sports Intelligence</span>
+          </div>
+          <!-- Cache / Polling Status Pill (#28) -->
+          <button id="cacheToggleBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa] transition" title="Toggle simulated offline/stale cache state">
+            <span id="cacheDot" class="h-1.5 w-1.5 rounded-full bg-[#2dd4bf]"></span>
+            <span id="cacheLabel" class="tabular-nums">Live · 12s ago</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Density Mode (#6) -->
+          <div class="hidden sm:inline-flex items-center rounded-lg border border-[var(--f-edge)] bg-[#121224] p-0.5 text-xs" role="group" aria-label="Card density">
+            <button data-density="featured" class="density-btn px-2 py-1 rounded-md text-[#7e7ea0]">Featured</button>
+            <button data-density="standard" class="density-btn px-2 py-1 rounded-md bg-[#1e1e38] text-[#f2f2fa] font-medium">Standard</button>
+            <button data-density="compact" class="density-btn px-2 py-1 rounded-md text-[#7e7ea0]">Compact</button>
+          </div>
+          <!-- ESSENTIALS vs WHOLE FIELD (#16) -->
+          <button id="wholeFieldBtn" type="button" class="rounded-lg border border-[#c9a84c]/40 bg-[#121224] px-2.5 py-1 text-xs font-medium text-[#e8c97a] hover:bg-[#181830] transition">
+            Mode: <span id="wholeFieldLabel">WHOLE FIELD</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Surfaces Tablist (#29 Keyboard + ARIA) -->
+      <nav class="mt-2.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="FIELD Surfaces">
+        <button role="tab" aria-selected="true" data-tab="desk" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold bg-[#c9a84c]/15 text-[#e8c97a] border border-[#c9a84c]/40">Desk</button>
+        <button role="tab" aria-selected="false" data-tab="journal" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Journal</button>
+        <button role="tab" aria-selected="false" data-tab="groups" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Groups</button>
+        <button role="tab" aria-selected="false" data-tab="projections" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Projections</button>
+        <button role="tab" aria-selected="false" data-tab="streaming" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Streaming Discovery</button>
+      </nav>
+    </header>
+
+    <!-- Main Left Column -->
+    <main class="field-main-col px-3 sm:px-5 py-4 space-y-4">
+      <!-- ==================== SURFACE 1: DESK ==================== -->
+      <section id="surface-desk" class="surface-panel space-y-4">
+        <!-- OTW 5-State Banner (#14) -->
+        <div id="otwBanner" class="rounded-xl border border-[#2dd4bf]/30 border-l-4 border-l-[#2dd4bf] bg-[#121224] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="live-dot h-2 w-2 rounded-full bg-[#2dd4bf] shrink-0"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf] shrink-0">OTW · LIVE</span>
+            <span class="text-xs sm:text-sm font-semibold text-[#f2f2fa] truncate">Arsenal @ Liverpool</span>
+            <span class="hidden md:inline text-xs text-[#7e7ea0] truncate">· Tied 2–2 · 87' + Added Time · Top-of-table clash</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <select id="otwStateSim" aria-label="Simulate OTW state" class="rounded-md border border-[var(--f-edge2)] bg-[#181830] px-2 py-1 text-xs text-[#f2f2fa]">
+              <option value="live">State: LIVE</option>
+              <option value="fire">State: FIRE</option>
+              <option value="soon">State: SOON</option>
+              <option value="tonight">State: TONIGHT</option>
+              <option value="quiet">State: QUIET</option>
+            </select>
+            <button type="button" onclick="openWatchToast('Arsenal @ Liverpool', 'NBC · Free OTA')" class="rounded-md bg-[#2dd4bf]/15 border border-[#2dd4bf]/40 px-2.5 py-1 text-xs font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25 transition">
+              Watch (OTA)
+            </button>
+          </div>
+        </div>
+
+        <!-- Client-Side Drama Dial (#8, #9 — ADR-002 Defense 1) -->
+        <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#c9a84c]">Drama Dial</span>
+              <span class="text-xs text-[#7e7ea0]">(Your local threshold · never sent to server)</span>
+            </div>
+            <span id="dialMatchCount" class="text-xs font-semibold tabular-nums text-[#2dd4bf]">6 of 6 games match your dial</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <input id="dramaDial" type="range" min="0" max="3" step="1" value="0" aria-label="Drama Dial threshold" class="w-full sm:w-56 accent-[#c9a84c]" />
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-dial="0" class="dial-preset rounded-full border border-[#c9a84c]/50 bg-[#c9a84c]/15 px-2.5 py-1 text-xs font-medium text-[#e8c97a]">All Games</button>
+              <button type="button" data-dial="1" class="dial-preset rounded-full border border-[var(--f-edge2)] bg-[#181830] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Close &amp; Late</button>
+              <button type="button" data-dial="2" class="dial-preset rounded-full border border-[var(--f-edge2)] bg-[#181830] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">High Stakes Only</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- My Teams Conflict Strip (#11) -->
+        <div class="rounded-xl border border-[#8b5cf6]/30 bg-[#121224] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="rounded bg-[#8b5cf6]/20 px-1.5 py-0.5 font-semibold text-[#c4b5fd]">MY TEAMS · 2 LIVE</span>
+            <span class="text-[#f2f2fa] font-medium">Celtics 98–96 Knicks (Q4 1:42 · ESPN)</span>
+            <span class="text-[#7e7ea0]">vs</span>
+            <span class="text-[#f2f2fa] font-medium">Arsenal 2–2 Liverpool (87' · NBC OTA · Halftime ended)</span>
+          </div>
+          <span class="text-xs text-[#2dd4bf]">Celtics in timeout · Arsenal active</span>
+        </div>
+
+        <!-- Sticky Filter Bar (#10) -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Slate filters">
+          <button data-filter="all" class="filter-chip whitespace-nowrap rounded-full border border-[#c9a84c]/50 bg-[#c9a84c]/15 px-3 py-1.5 text-xs font-semibold text-[#e8c97a]">All (6)</button>
+          <button data-filter="live" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Live (3)</button>
+          <button data-filter="ota" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Free OTA (2)</button>
+          <button data-filter="my" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">My Teams (2)</button>
+          <button data-filter="final" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Final / Amnesty (2)</button>
+          <label class="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-[#7e7ea0] cursor-pointer">
+            <input id="contrastToggle" type="checkbox" class="accent-[#c9a84c]" />
+            Full contrast on finished
+          </label>
+        </div>
+
+        <!-- Game Cards Grid (#1–#7) -->
+        <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- ==================== SURFACE 2: JOURNAL (#22–#24) ==================== -->
+      <section id="surface-journal" class="surface-panel hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#e8c97a]">FIELD Brief &amp; Night Owl</h2>
+            <p class="text-xs text-[#7e7ea0]">Post-game Amnesty Zone &amp; daily editorial with JQ Gate provenance</p>
+          </div>
+          <span class="rounded-full border border-[#2dd4bf]/30 bg-[#2dd4bf]/10 px-2.5 py-1 text-xs text-[#2dd4bf]">JQ Gate: 4 sources verified</span>
+        </div>
+
+        <article class="rounded-xl border border-[#c9a84c]/30 bg-[#121224] p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#c9a84c]">FIELD Brief · Dec 12</span>
+            <span class="text-xs text-[#7e7ea0]">~120w · Box + Play-by-Play</span>
+          </div>
+          <p class="text-sm leading-relaxed text-[#f2f2fa]">
+            Two late-window matchups anchor today’s slate: Arsenal and Liverpool enter stoppage time level at 2–2 with top-of-table implications, while Boston and New York trade possessions inside the final two minutes at Madison Square Garden. Earlier, Edmonton erased a two-goal third-period deficit to take two points in overtime, and Kansas City clinched the AFC West bye via a 4th-quarter goal-line stand.
+          </p>
+        </article>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="rounded bg-[#8b5cf6]/20 px-2 py-0.5 text-xs font-semibold text-[#c4b5fd]">NIGHT OWL · AMNESTY</span>
+              <span class="text-xs text-[#7e7ea0]">JQ: 3 sources</span>
+            </div>
+            <h3 class="font-semibold text-[#f2f2fa]">Oilers 4, Avalanche 3 (OT)</h3>
+            <p class="text-xs text-[#7e7ea0] leading-relaxed">Edmonton trailed 3–1 entering the 3rd before two power-play conversions flipped win probability from 14% to 68% prior to the OT winner.</p>
+            <button type="button" onclick="openStoryPortal('nhl-oilers')" class="text-xs font-semibold text-[#e8c97a] hover:underline">Open Full Drama Arc &amp; Recap →</button>
+          </div>
+          <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="rounded bg-[#8b5cf6]/20 px-2 py-0.5 text-xs font-semibold text-[#c4b5fd]">NIGHT OWL · AMNESTY</span>
+              <span class="text-xs text-[#7e7ea0]">JQ: 4 sources</span>
+            </div>
+            <h3 class="font-semibold text-[#f2f2fa]">Chiefs 24, Bills 20 (Final)</h3>
+            <p class="text-xs text-[#7e7ea0] leading-relaxed">Kansas City’s defense forced an incompletion on 4th-and-goal from the 3 with 0:18 remaining, locking in the AFC’s top seed.</p>
+            <button type="button" onclick="openStoryPortal('nfl-kc')" class="text-xs font-semibold text-[#e8c97a] hover:underline">Open Full Drama Arc &amp; Recap →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SURFACE 3: GROUPS (GENERALIZED TOURNAMENT, #17–#18) ==================== -->
+      <section id="surface-groups" class="surface-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#e8c97a]">Tournament Standings &amp; Cutlines</h2>
+            <p class="text-xs text-[#7e7ea0]">Competition-agnostic group/league-phase tables (evergreen post-WC)</p>
+          </div>
+          <select id="compSelect" aria-label="Select competition" class="rounded-lg border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#f2f2fa]">
+            <option value="ucl">UEFA Champions League · League Phase</option>
+            <option value="nba-cup">NBA Cup · Knockout Seeding</option>
+          </select>
+        </div>
+
+        <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] overflow-x-auto">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="border-b border-[var(--f-edge)] text-[#7e7ea0]">
+              <tr>
+                <th class="px-3 py-2.5">#</th>
+                <th class="px-3 py-2.5">Club</th>
+                <th class="px-3 py-2.5">P</th>
+                <th class="px-3 py-2.5">GD</th>
+                <th class="px-3 py-2.5">Pts</th>
+                <th class="px-3 py-2.5">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--f-edge)]">
+              <tr><td class="px-3 py-2.5 text-[#2dd4bf] font-bold">1</td><td class="px-3 py-2.5 font-medium">Liverpool</td><td class="px-3 py-2.5">6</td><td class="px-3 py-2.5">+12</td><td class="px-3 py-2.5 font-bold">18</td><td class="px-3 py-2.5"><span class="rounded bg-[#2dd4bf]/15 px-2 py-0.5 text-[#2dd4bf]">R16 Direct</span></td></tr>
+              <tr><td class="px-3 py-2.5 text-[#2dd4bf] font-bold">2</td><td class="px-3 py-2.5 font-medium">Arsenal</td><td class="px-3 py-2.5">6</td><td class="px-3 py-2.5">+9</td><td class="px-3 py-2.5 font-bold">13</td><td class="px-3 py-2.5"><span class="rounded bg-[#2dd4bf]/15 px-2 py-0.5 text-[#2dd4bf]">R16 Direct</span></td></tr>
+              <tr class="bg-[#c9a84c]/5"><td class="px-3 py-2.5 text-[#c9a84c] font-bold">9</td><td class="px-3 py-2.5 font-medium">Real Madrid</td><td class="px-3 py-2.5">6</td><td class="px-3 py-2.5">+3</td><td class="px-3 py-2.5 font-bold">10</td><td class="px-3 py-2.5"><span class="rounded bg-[#c9a84c]/15 px-2 py-0.5 text-[#e8c97a]">Playoff Seed</span></td></tr>
+              <tr><td class="px-3 py-2.5 text-[#7e7ea0]">25</td><td class="px-3 py-2.5 font-medium">RB Leipzig</td><td class="px-3 py-2.5">6</td><td class="px-3 py-2.5">-6</td><td class="px-3 py-2.5 font-bold">3</td><td class="px-3 py-2.5"><span class="rounded bg-white/5 px-2 py-0.5 text-[#7e7ea0]">Below Cutline</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rounded-lg border border-[var(--f-edge)] bg-[#121224] px-3.5 py-2.5 text-xs text-[#7e7ea0]">
+          <strong class="text-[#f2f2fa]">Tiebreaker rule:</strong> Points → Goal Differential → Goals Scored → Away Goals. Top 8 advance directly to R16; 9–24 enter two-leg Playoff.
+        </div>
+      </section>
+
+      <!-- ==================== SURFACE 4: PROJECTIONS / BRACKET (#19) ==================== -->
+      <section id="surface-projections" class="surface-panel hidden space-y-4">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-[#e8c97a]">Interactive Knockout Bracket</h2>
+          <p class="text-xs text-[#7e7ea0]">Tap any matchup node to inspect series brief &amp; next broadcast</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- QF Column -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#7e7ea0]">Quarterfinals</div>
+            <button type="button" onclick="selectBracketNode('BOS vs NYK', 'Series tied 2–2 · Game 5 Fri 7:30p ET on ESPN')" class="w-full text-left rounded-xl border border-[#c9a84c]/40 bg-[#121224] p-3 hover:bg-[#181830] transition">
+              <div class="flex justify-between text-xs"><span class="font-semibold">BOS</span><span class="tabular-nums font-bold text-[#e8c97a]">2</span></div>
+              <div class="flex justify-between text-xs mt-1"><span class="font-semibold">NYK</span><span class="tabular-nums font-bold text-[#e8c97a]">2</span></div>
+              <div class="mt-1.5 text-xs text-[#7e7ea0]">Next: Fri 7:30p · ESPN</div>
+            </button>
+            <button type="button" onclick="selectBracketNode('CLE vs IND', 'CLE leads 3–1 · Elimination Game 5 Thu 7:00p ET on TNT')" class="w-full text-left rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3 hover:bg-[#181830] transition">
+              <div class="flex justify-between text-xs"><span class="font-semibold">CLE</span><span class="tabular-nums font-bold">3</span></div>
+              <div class="flex justify-between text-xs mt-1"><span class="font-semibold">IND</span><span class="tabular-nums text-[#7e7ea0]">1</span></div>
+              <div class="mt-1.5 text-xs text-[#ff3b3b]">Elimination · Thu 7:00p</div>
+            </button>
+          </div>
+          <!-- SF Column -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#7e7ea0]">Semifinals</div>
+            <div class="rounded-xl border border-dashed border-[var(--f-edge2)] bg-[#121224]/60 p-3 text-xs text-[#7e7ea0]">
+              Winner BOS/NYK vs Winner CLE/IND
+            </div>
+          </div>
+          <!-- Detail Box -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#7e7ea0]">Selected Series Brief</div>
+            <div id="bracketDetail" class="rounded-xl border border-[#2dd4bf]/30 bg-[#121224] p-3.5 text-xs space-y-1.5">
+              <div class="font-semibold text-[#f2f2fa]">BOS vs NYK</div>
+              <div class="text-[#7e7ea0]">Series tied 2–2 · Game 5 Fri 7:30p ET on ESPN</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SURFACE 5: STREAMING DISCOVERY (#26) ==================== -->
+      <section id="surface-streaming" class="surface-panel hidden space-y-4">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-[#e8c97a]">Watch Free Tonight &amp; Arbitrage</h2>
+          <p class="text-xs text-[#7e7ea0]">Service-aware coverage across today’s slate</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="rounded-xl border border-[#2dd4bf]/40 bg-[#121224] p-4 space-y-1.5">
+            <span class="text-xs font-bold uppercase text-[#2dd4bf]">Free Tonight (OTA)</span>
+            <div class="text-2xl font-bold tabular-nums">2 Games</div>
+            <p class="text-xs text-[#7e7ea0]">Arsenal @ Liverpool (NBC), Chiefs vs Bills Recap (CBS)</p>
+          </div>
+          <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-4 space-y-1.5">
+            <span class="text-xs font-bold uppercase text-[#e8c97a]">Included in My Services</span>
+            <div class="text-2xl font-bold tabular-nums">3 Games</div>
+            <p class="text-xs text-[#7e7ea0]">ESPN + Peacock active in your profile</p>
+          </div>
+          <div class="rounded-xl border border-[#c9a84c]/40 bg-[#121224] p-4 space-y-1.5">
+            <span class="text-xs font-bold uppercase text-[#c9a84c]">Best Single Add</span>
+            <div class="text-2xl font-bold tabular-nums">ESPN+ ($11.99/mo)</div>
+            <p class="text-xs text-[#7e7ea0]">Unlocks +4 NHL/CFB games on tonight’s slate</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== AMBIENT PANEL (380px fixed >= 1024px, #13–#15) ==================== -->
+    <aside class="field-ambient-panel px-3.5 py-4 space-y-3 border-t lg:border-t-0 border-[var(--f-edge)]" aria-label="Ambient Intelligence Panel">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#c9a84c]">Ambient Panel</span>
+        <span class="text-xs text-[#7e7ea0] tabular-nums">Fine-grained sync · 15s</span>
+      </div>
+
+      <div class="rounded-xl border border-[#8b5cf6]/35 bg-[#121224] p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-[#c4b5fd]">Night Owl</span>
+          <span class="text-[#7e7ea0]">Amnesty Zone</span>
+        </div>
+        <p class="text-xs text-[#f2f2fa] leading-relaxed">Oilers 4–3 Avalanche (OT): 2 PP goals in 3rd flipped WP from 14% to 68%.</p>
+      </div>
+
+      <div class="rounded-xl border border-[#c9a84c]/35 bg-[#121224] p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-[#e8c97a]">Coming Up</span>
+          <span class="text-[#7e7ea0] tabular-nums">Next 90m</span>
+        </div>
+        <div class="text-xs space-y-1">
+          <div class="flex justify-between"><span>Dodgers @ Padres</span><span class="text-[#7e7ea0] tabular-nums">42m · FS1</span></div>
+          <div class="flex justify-between"><span>Nuggets @ Thunder</span><span class="text-[#7e7ea0] tabular-nums">1h 15m · TNT</span></div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-[#2dd4bf]/35 bg-[#121224] p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-[#2dd4bf]">Watch Free Tonight</span>
+          <span class="text-[#2dd4bf] tabular-nums">2 OTA</span>
+        </div>
+        <p class="text-xs text-[#7e7ea0]">Arsenal @ Liverpool on NBC · Local antenna / free stream available.</p>
+      </div>
+    </aside>
+
+    <!-- ==================== STORY PORTAL SHEET / MODAL (#21, #22, #29) ==================== -->
+    <div id="storyPortal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="portalTitle">
+      <div class="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-[var(--f-edge2)] bg-[#121224] p-4 sm:p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="portalStatePill" class="inline-block rounded px-2 py-0.5 text-xs font-bold uppercase bg-[#c9a84c]/20 text-[#e8c97a]">CRUNCH TIME</span>
+            <h3 id="portalTitle" class="mt-1 text-base font-bold text-[#f2f2fa]">Game Story Portal</h3>
+            <p id="portalSubtitle" class="text-xs text-[#7e7ea0]">Factual state condition</p>
+          </div>
+          <button id="closePortalBtn" type="button" class="rounded-lg border border-[var(--f-edge2)] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]" aria-label="Close Story Portal">Esc</button>
+        </div>
+
+        <p id="portalBrief" class="text-xs sm:text-sm text-[#f2f2fa] leading-relaxed"></p>
+
+        <!-- Win Probability / Amnesty Drama Arc SVG (#3, #22) -->
+        <div class="rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-[#e8c97a]">Win Probability Arc</span>
+            <span id="portalWpLabel" class="tabular-nums text-[#2dd4bf]">Home 54% · Away 46%</span>
+          </div>
+          <svg id="portalChart" viewBox="0 0 320 80" class="w-full h-20 overflow-visible" role="img" aria-label="Win probability line chart"></svg>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span id="portalJq" class="text-xs text-[#7e7ea0]">JQ Gate: 3 verified sources</span>
+          <button id="portalWatchBtn" type="button" class="rounded-lg bg-[#2dd4bf]/15 border border-[#2dd4bf]/40 px-3 py-1.5 text-xs font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25">Watch</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Watch Action Toast -->
+    <div id="watchToast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 rounded-full border border-[#2dd4bf]/40 bg-[#121224] px-4 py-2 text-xs text-[#f2f2fa] shadow-xl"></div>
+  </div>
+
+  <script>
+    const GAMES = [
+      {
+        id: 'epl-ars-liv',
+        sport: 'EPL',
+        sportColor: '#22c55e',
+        away: 'Arsenal',
+        home: 'Liverpool',
+        awayScore: 2,
+        homeScore: 2,
+        status: 'live',
+        clock: "87' + 4'",
+        micro: 'Added Time · 1st vs 2nd',
+        vibe: 'CRUNCH TIME',
+        vibeRule: 'Final 10 min · Margin ≤ 1 goal',
+        dialLevel: 2,
+        ota: true,
+        myTeam: true,
+        channel: 'NBC · Free OTA',
+        wpHome: 51,
+        marketDiff: '+4% vs Market',
+        brief: 'Arsenal and Liverpool are level at 2–2 in stoppage time at Anfield with top-of-table seeding on the line.',
+        mission: null,
+        wpArc: [48, 52, 65, 42, 38, 55, 51]
+      },
+      {
+        id: 'nba-bos-nyk',
+        sport: 'NBA',
+        sportColor: '#f97316',
+        away: 'Celtics',
+        home: 'Knicks',
+        awayScore: 98,
+        homeScore: 96,
+        status: 'live',
+        clock: 'Q4 · 1:42',
+        micro: 'BOS Ball · Bonus · 1 Timeout left',
+        vibe: 'VOLATILE',
+        vibeRule: '8 lead changes in Q4 · Margin ≤ 4',
+        dialLevel: 2,
+        ota: false,
+        myTeam: true,
+        channel: 'ESPN',
+        wpHome: 44,
+        marketDiff: '-2% vs Market',
+        brief: 'Boston leads by two in the final two minutes after three consecutive lead changes.',
+        mission: null,
+        wpArc: [55, 62, 48, 58, 41, 49, 44]
+      },
+      {
+        id: 'nhl-fla-tbl',
+        sport: 'NHL',
+        sportColor: '#60a5fa',
+        away: 'Panthers',
+        home: 'Lightning',
+        awayScore: 3,
+        homeScore: 2,
+        status: 'live',
+        clock: '3rd · 04:18',
+        micro: 'TBL PP 1:12 · 5v4',
+        vibe: 'MISSION',
+        vibeRule: 'Division tiebreaker on the line',
+        dialLevel: 1,
+        ota: false,
+        myTeam: false,
+        channel: 'ESPN+',
+        wpHome: 39,
+        marketDiff: '+1% vs Market',
+        brief: 'Tampa Bay enters a late 5-on-4 power play trailing by one with Atlantic Division positioning at stake.',
+        mission: 'Lightning clinch division tiebreaker with a regulation or OT win.',
+        wpArc: [50, 46, 35, 44, 30, 34, 39]
+      },
+      {
+        id: 'mlb-lad-sd',
+        sport: 'MLB',
+        sportColor: '#4ade80',
+        away: 'Dodgers',
+        home: 'Padres',
+        awayScore: null,
+        homeScore: null,
+        status: 'soon',
+        clock: 'First Pitch · 42m',
+        micro: 'Pre-game · 58% / 42% Implied',
+        vibe: 'BLOOD GAME',
+        vibeRule: 'Division rivalry · Series tied 1–1',
+        dialLevel: 1,
+        ota: false,
+        myTeam: false,
+        channel: 'FS1',
+        wpHome: 42,
+        marketDiff: '58% LAD / 42% SD',
+        brief: 'Rubber match in San Diego with both teams sending top-of-rotation starters.',
+        mission: null,
+        wpArc: [42, 42, 42]
+      },
+      {
+        id: 'nhl-oilers',
+        sport: 'NHL',
+        sportColor: '#60a5fa',
+        away: 'Oilers',
+        home: 'Avalanche',
+        awayScore: 4,
+        homeScore: 3,
+        status: 'final',
+        clock: 'Final (OT)',
+        micro: 'Amnesty Zone · Full Recap Unlocked',
+        vibe: 'AMNESTY',
+        vibeRule: 'Post-game · Outside live constraints',
+        dialLevel: 0,
+        ota: false,
+        myTeam: false,
+        channel: 'TNT',
+        wpHome: 0,
+        marketDiff: 'Closed -115 COL',
+        brief: 'Edmonton erased a 3–1 third-period deficit with two power-play goals before winning in overtime.',
+        mission: null,
+        wpArc: [52, 68, 86, 61, 48, 32, 0]
+      },
+      {
+        id: 'nfl-kc',
+        sport: 'NFL',
+        sportColor: '#1e40af',
+        away: 'Bills',
+        home: 'Chiefs',
+        awayScore: 20,
+        homeScore: 24,
+        status: 'final',
+        clock: 'Final',
+        micro: 'Amnesty Zone · AFC #1 Seed Clinched',
+        vibe: 'AMNESTY',
+        vibeRule: 'Post-game · Full Drama Arc Unlocked',
+        dialLevel: 0,
+        ota: true,
+        myTeam: false,
+        channel: 'CBS · Free OTA',
+        wpHome: 100,
+        marketDiff: 'Closed -2.5 KC',
+        brief: 'Kansas City’s goal-line stand with 0:18 left sealed the AFC’s top seed.',
+        mission: null,
+        wpArc: [54, 48, 61, 39, 55, 78, 100]
+      }
+    ];
+
+    let state = {
+      tab: 'desk',
+      filter: 'all',
+      dial: 0,
+      density: 'standard',
+      wholeField: true,
+      fullContrast: false,
+      offline: false,
+      expanded: new Set()
+    };
+
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const filtered = GAMES.filter(g => {
+        if (g.dialLevel < state.dial && g.status !== 'final') return false;
+        if (state.filter === 'live') return g.status === 'live';
+        if (state.filter === 'ota') return g.ota;
+        if (state.filter === 'my') return g.myTeam;
+        if (state.filter === 'final') return g.status === 'final';
+        return true;
+      });
+
+      document.getElementById('dialMatchCount').textContent = `${filtered.length} of ${GAMES.length} games match your dial`;
+
+      if (state.density === 'compact') {
+        grid.className = 'grid grid-cols-2 lg:grid-cols-3 gap-2.5';
+      } else {
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+      }
+
+      grid.innerHTML = filtered.map(g => {
+        const isExpanded = state.expanded.has(g.id);
+        const dimClass = (g.status === 'final' && !state.fullContrast) ? 'opacity-75 hover:opacity-100' : '';
+        const borderAccent = g.status === 'live' ? 'border-l-[#ff3b3b]' : g.status === 'soon' ? 'border-l-[#c9a84c]' : 'border-l-[#7e7ea0]';
+        const scoreBlock = g.awayScore !== null
+          ? `<span class="tabular-nums font-bold text-base text-[#f2f2fa]">${g.awayScore}–${g.homeScore}</span>`
+          : `<span class="text-xs font-medium text-[#e8c97a]">vs</span>`;
+
+        return `
+          <article class="rounded-xl border border-[var(--f-edge)] border-l-4 ${borderAccent} bg-[#121224] p-3.5 transition ${dimClass}">
+            <!-- Top Row: Sport + Two-Target Badge (Tap Zone 1 -> Story Portal) -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="inline-block h-2 w-2 rounded-full shrink-0" style="background:${g.sportColor}"></span>
+                <span class="text-xs font-bold text-[#7e7ea0]">${g.sport}</span>
+                <span class="text-xs text-[#7e7ea0] tabular-nums truncate">${g.clock}</span>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); openStoryPortal('${g.id}')" title="${g.vibeRule}"
+                class="inline-flex items-center gap-1 rounded-full border border-[#c9a84c]/40 bg-[#c9a84c]/15 px-2.5 py-1 text-xs font-bold text-[#e8c97a] hover:bg-[#c9a84c]/25 transition shrink-0">
+                <span>${g.vibe}</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+
+            <!-- Tap Zone 2: Card Body -> F16 Inline Expand -->
+            <div role="button" tabindex="0" aria-expanded="${isExpanded}" onclick="toggleExpand('${g.id}')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleExpand('${g.id}');}"
+              class="mt-2.5 cursor-pointer space-y-2 focus:outline-none focus:ring-1 focus:ring-[#c9a84c] rounded-lg">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-semibold text-sm sm:text-base text-[#f2f2fa] truncate">${g.away} <span class="text-[#7e7ea0] font-normal">@</span> ${g.home}</div>
+                ${scoreBlock}
+              </div>
+
+              ${state.density !== 'compact' ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="text-[#7e7ea0]">${g.micro}</span>
+                  ${g.ota
+                    ? `<span class="rounded bg-[#2dd4bf]/15 px-2 py-0.5 font-semibold text-[#2dd4bf]">${g.channel}</span>`
+                    : `<span class="text-[#7e7ea0]">${g.channel}</span>`
+                  }
+                </div>
+              ` : ''}
+
+              ${state.density === 'featured' && state.wholeField ? `
+                <p class="text-xs text-[#a8a8c0] leading-relaxed">${g.brief}</p>
+              ` : ''}
+
+              <!-- Live WP Split Bar (#3, #27) -->
+              ${state.density !== 'compact' && g.status !== 'final' ? `
+                <div class="space-y-1 pt-0.5">
+                  <div class="h-1.5 w-full rounded-full bg-[#1e1e38] overflow-hidden flex">
+                    <div class="bg-[#4a9eff]" style="width:${100 - g.wpHome}%"></div>
+                    <div class="bg-[#c9a84c]" style="width:${g.wpHome}%"></div>
+                  </div>
+                  <div class="flex justify-between text-xs text-[#7e7ea0] tabular-nums">
+                    <span>${g.away} ${100 - g.wpHome}%</span>
+                    <span>${g.marketDiff}</span>
+                    <span>${g.home} ${g.wpHome}%</span>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- F16 Inline Expanded Drawer -->
+            ${isExpanded ? `
+              <div class="mt-3 pt-3 border-t border-[var(--f-edge)] space-y-2 text-xs">
+                <p class="text-[#f2f2fa] leading-relaxed">${g.brief}</p>
+                ${g.mission ? `<div class="rounded-lg bg-[#181830] px-2.5 py-2 text-[#e8c97a]"><strong>Scenario:</strong> ${g.mission}</div>` : ''}
+                <div class="flex items-center justify-between pt-1">
+                  <button type="button" onclick="openStoryPortal('${g.id}')" class="text-[#e8c97a] font-semibold hover:underline">Open Story Portal / WP Arc</button>
+                  <button type="button" onclick="openWatchToast('${g.away} @ ${g.home}', '${g.channel}')" class="rounded-md bg-[#2dd4bf]/15 border border-[#2dd4bf]/40 px-2.5 py-1 font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25">Watch (${g.channel})</button>
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.toggleExpand = (id) => {
+      if (state.expanded.has(id)) state.expanded.delete(id);
+      else state.expanded.add(id);
+      renderCards();
+    };
+
+    window.openStoryPortal = (id) => {
+      const g = GAMES.find(x => x.id === id) || GAMES[0];
+      document.getElementById('portalStatePill').textContent = g.vibe;
+      document.getElementById('portalTitle').textContent = `${g.away} @ ${g.home}`;
+      document.getElementById('portalSubtitle').textContent = `${g.sport} · ${g.clock} · ${g.vibeRule}`;
+      document.getElementById('portalBrief').textContent = g.brief;
+      document.getElementById('portalWpLabel').textContent = `${g.away} ${100 - g.wpHome}% · ${g.home} ${g.wpHome}%`;
+      document.getElementById('portalWatchBtn').onclick = () => openWatchToast(`${g.away} @ ${g.home}`, g.channel);
+
+      // Draw SVG WP Arc
+      const pts = g.wpArc.map((v, i) => {
+        const x = (i / Math.max(1, g.wpArc.length - 1)) * 320;
+        const y = 72 - (v / 100) * 64;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      document.getElementById('portalChart').innerHTML = `
+        <line x1="0" y1="40" x2="320" y2="40" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" />
+        <polyline fill="none" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+      `;
+      document.getElementById('storyPortal').classList.remove('hidden');
+    };
+
+    window.selectBracketNode = (title, detail) => {
+      document.getElementById('bracketDetail').innerHTML = `
+        <div class="font-semibold text-[#f2f2fa]">${title}</div>
+        <div class="text-[#7e7ea0]">${detail}</div>
+      `;
+    };
+
+    window.openWatchToast = (game, channel) => {
+      const toast = document.getElementById('watchToast');
+      toast.textContent = `Launching Pipeline B deep link → ${game} (${channel})`;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    };
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.dataset.tab === state.tab;
+          b.setAttribute('aria-selected', active);
+          b.className = active
+            ? 'tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold bg-[#c9a84c]/15 text-[#e8c97a] border border-[#c9a84c]/40'
+            : 'tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent';
+        });
+        document.querySelectorAll('.surface-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`surface-${state.tab}`).classList.remove('hidden');
+      });
+    });
+
+    // Drama Dial & Presets
+    const dialEl = document.getElementById('dramaDial');
+    function setDial(val) {
+      state.dial = Number(val);
+      dialEl.value = state.dial;
+      document.querySelectorAll('.dial-preset').forEach(p => {
+        const active = Number(p.dataset.dial) === state.dial;
+        p.className = active
+          ? 'dial-preset rounded-full border border-[#c9a84c]/50 bg-[#c9a84c]/15 px-2.5 py-1 text-xs font-medium text-[#e8c97a]'
+          : 'dial-preset rounded-full border border-[var(--f-edge2)] bg-[#181830] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]';
+      });
+      renderCards();
+    }
+    dialEl.addEventListener('input', e => setDial(e.target.value));
+    document.querySelectorAll('.dial-preset').forEach(b => b.addEventListener('click', () => setDial(b.dataset.dial)));
+
+    // Filters
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach(b => {
+          const active = b.dataset.filter === state.filter;
+          b.className = active
+            ? 'filter-chip whitespace-nowrap rounded-full border border-[#c9a84c]/50 bg-[#c9a84c]/15 px-3 py-1.5 text-xs font-semibold text-[#e8c97a]'
+            : 'filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]';
+        });
+        renderCards();
+      });
+    });
+
+    // Density & Whole Field & Contrast & Offline Sim
+    document.querySelectorAll('.density-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.density = btn.dataset.density;
+        document.querySelectorAll('.density-btn').forEach(b => {
+          b.className = b.dataset.density === state.density
+            ? 'density-btn px-2 py-1 rounded-md bg-[#1e1e38] text-[#f2f2fa] font-medium'
+            : 'density-btn px-2 py-1 rounded-md text-[#7e7ea0]';
+        });
+        renderCards();
+      });
+    });
+
+    document.getElementById('wholeFieldBtn').addEventListener('click', () => {
+      state.wholeField = !state.wholeField;
+      document.getElementById('wholeFieldLabel').textContent = state.wholeField ? 'WHOLE FIELD' : 'ESSENTIALS';
+      renderCards();
+    });
+
+    document.getElementById('contrastToggle').addEventListener('change', (e) => {
+      state.fullContrast = e.target.checked;
+      renderCards();
+    });
+
+    document.getElementById('cacheToggleBtn').addEventListener('click', () => {
+      state.offline = !state.offline;
+      document.getElementById('cacheDot').className = state.offline ? 'h-1.5 w-1.5 rounded-full bg-[#e8a020]' : 'h-1.5 w-1.5 rounded-full bg-[#2dd4bf]';
+      document.getElementById('cacheLabel').textContent = state.offline ? 'Cached · 4m ago (Tap to refresh)' : 'Live · 12s ago';
+    });
+
+    // OTW 5-State Simulator
+    const OTW_STATES = {
+      live: { label: 'OTW · LIVE', matchup: 'Arsenal @ Liverpool', why: "· Tied 2–2 · 87' + Added Time · Top-of-table clash", color: '#2dd4bf', dot: true },
+      fire: { label: 'OTW · FIRE', matchup: 'Celtics @ Knicks', why: '· 98–96 · Q4 1:42 · 8 lead changes', color: '#8b5cf6', dot: true },
+      soon: { label: 'OTW · SOON', matchup: 'Dodgers @ Padres', why: '· First pitch in 42m · Division rivalry', color: '#c9a84c', dot: false },
+      tonight: { label: 'OTW · TONIGHT', matchup: 'Nuggets @ Thunder', why: '· 9:30p ET · Western Conference #1 vs #2', color: '#c9a84c', dot: false },
+      quiet: { label: 'OTW · QUIET', matchup: 'No live or upcoming marquee window', why: '· Next scheduled slate opens at 12:00p ET', color: '#7e7ea0', dot: false }
+    };
+    document.getElementById('otwStateSim').addEventListener('change', (e) => {
+      const cfg = OTW_STATES[e.target.value];
+      const banner = document.getElementById('otwBanner');
+      banner.style.borderLeftColor = cfg.color;
+      banner.querySelector('.live-dot').style.backgroundColor = cfg.color;
+      banner.querySelector('.live-dot').style.display = cfg.dot ? 'inline-block' : 'none';
+      const spans = banner.querySelectorAll('div > span');
+      spans[1].textContent = cfg.label;
+      spans[1].style.color = cfg.color;
+      spans[2].textContent = cfg.matchup;
+      spans[3].textContent = cfg.why;
+    });
+
+    // Close Portal on button or Escape
+    const closePortal = () => document.getElementById('storyPortal').classList.add('hidden');
+    document.getElementById('closePortalBtn').addEventListener('click', closePortal);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePortal(); });
+
+    renderCards();
+  </script>
+</body>
+</html>
