@@ -418,6 +418,11 @@
       'nba tv': 'https://www.nba.com/watch/nba-tv',
       'golf chnl': 'https://www.nbcsports.com/watch/golf-channel'
     };
+    const SPORT_PRIORITY = {
+      nfl: 1, nba: 2, nhl: 3, mlb: 4, epl: 5, ucl: 6,
+      laliga: 7, bundesliga: 8, seriea: 9, ligue1: 10, mls: 11,
+      wnba: 12, cfb: 13, facup: 14, eflcup: 15, cbb: 16
+    };
     function resolveWatchUrl(label) {
       const l = String(label || '').toLowerCase();
       for (const [k, u] of Object.entries(WATCH_URLS)) {
@@ -639,6 +644,9 @@
           const rank = (x) => x.isLive ? 0 : x.isPre ? 1 : 2;
           if (rank(a) !== rank(b)) return rank(a) - rank(b);
           if (a.dialLevel !== b.dialLevel) return b.dialLevel - a.dialLevel;
+          const spA = SPORT_PRIORITY[a.sport] ?? 99;
+          const spB = SPORT_PRIORITY[b.sport] ?? 99;
+          if (spA !== spB) return spA - spB;
           return (a.start || '').localeCompare(b.start || '');
         });
 
