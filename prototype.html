@@ -92,7 +92,7 @@
         <button role="tab" aria-selected="true" data-tab="desk" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-semibold bg-[#c9a84c]/15 text-[#e8c97a] border border-[#c9a84c]/40">Desk</button>
         <button role="tab" aria-selected="false" data-tab="picks" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Picks</button>
         <button role="tab" aria-selected="false" data-tab="journal" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Journal</button>
-        <button role="tab" aria-selected="false" data-tab="groups" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Groups</button>
+        <button role="tab" aria-selected="false" data-tab="groups" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Standings &amp; Groups</button>
         <button role="tab" aria-selected="false" data-tab="projections" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Projections</button>
         <button role="tab" aria-selected="false" data-tab="streaming" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Streaming Discovery</button>
       </nav>
@@ -215,23 +215,29 @@
         </div>
       </section>
 
-      <!-- ==================== SURFACE 3: GROUPS (LIVE STANDINGS) ==================== -->
+      <!-- ==================== SURFACE 3: STANDINGS & GROUPS ==================== -->
       <section id="surface-groups" class="surface-panel hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold uppercase tracking-wider text-[#e8c97a]">Competition Standings &amp; Cutlines</h2>
-            <p class="text-xs text-[#7e7ea0]">Live ESPN &amp; LaLiga APIM standings</p>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#e8c97a]">Standings, Divisions &amp; Tournament Groups</h2>
+            <p class="text-xs text-[#7e7ea0]">Conference playoff races, divisions, and tournament group cutlines</p>
           </div>
-          <select id="standingsLeagueSelect" aria-label="Select league standings" class="rounded-lg border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#f2f2fa]">
-            <option value="soccer/eng.1">Premier League (EPL)</option>
-            <option value="soccer/uefa.champions">UEFA Champions League</option>
-            <option value="soccer/esp.1">LaLiga (APIM / ESPN)</option>
-            <option value="basketball/nba">NBA Standings</option>
-            <option value="hockey/nhl">NHL Standings</option>
-            <option value="football/nfl">NFL Standings</option>
-          </select>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center rounded-lg border border-[var(--f-edge)] bg-[#121224] p-0.5 text-xs" role="group" aria-label="Standings view">
+              <button type="button" data-sview="conference" class="sview-btn px-2.5 py-1 rounded-md bg-[#1e1e38] text-[#f2f2fa] font-medium">Playoff Race</button>
+              <button type="button" data-sview="division" class="sview-btn px-2.5 py-1 rounded-md text-[#7e7ea0]">Divisions</button>
+            </div>
+            <select id="standingsLeagueSelect" aria-label="Select league standings" class="rounded-lg border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#f2f2fa]">
+              <option value="basketball/nba">NBA (Conferences / Play-In)</option>
+              <option value="hockey/nhl">NHL (Conferences / Wild Card)</option>
+              <option value="football/nfl">NFL (Conferences / Seeds)</option>
+              <option value="soccer/eng.1">Premier League (Table)</option>
+              <option value="soccer/esp.1">LaLiga (Table)</option>
+              <option value="soccer/uefa.champions">UCL (Tournament Phase)</option>
+            </select>
+          </div>
         </div>
-        <div id="standingsContainer" class="rounded-xl border border-[var(--f-edge)] bg-[#121224] overflow-x-auto p-3 text-xs text-[#7e7ea0]">
+        <div id="standingsContainer" class="space-y-4 text-xs text-[#7e7ea0]">
           Select or open tab to load live standings…
         </div>
       </section>
@@ -1048,28 +1054,130 @@
         : '<div class="text-xs text-[#7e7ea0]">No free OTA broadcasts listed on this slate.</div>';
     }
 
+    state.standingsView = 'conference';
+
+    function getStat(entry, ...names) {
+      for (const n of names) {
+        const s = entry.stats?.find(x => x.name === n || x.type === n);
+        if (s && s.displayValue != null && s.displayValue !== '') return s.displayValue;
+      }
+      return '—';
+    }
+
+    function getCutlineBadge(leaguePath, idx, entry, isDivision) {
+      if (isDivision) return '';
+      if (entry.note?.description) {
+        const d = entry.note.description;
+        const cls = /relegation/i.test(d) ? 'bg-[#ff3b3b]/15 text-[#ff6b6b]'
+          : /champions/i.test(d) ? 'bg-[#2dd4bf]/15 text-[#2dd4bf]'
+          : 'bg-[#c9a84c]/15 text-[#e8c97a]';
+        return `<span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${cls}">${escapeHtml(d)}</span>`;
+      }
+      if (leaguePath === 'soccer/uefa.champions') {
+        if (idx < 8) return '<span class="rounded bg-[#2dd4bf]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#2dd4bf]">R16 Direct</span>';
+        if (idx < 24) return '<span class="rounded bg-[#c9a84c]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#e8c97a]">Playoff</span>';
+        return '<span class="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-[#7e7ea0]">Elim</span>';
+      }
+      const seed = Number(getStat(entry, 'playoffSeed'));
+      const rank = Number.isFinite(seed) && seed > 0 ? seed : idx + 1;
+      if (leaguePath === 'basketball/nba') {
+        if (rank <= 6) return '<span class="rounded bg-[#2dd4bf]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#2dd4bf]">Playoffs</span>';
+        if (rank <= 10) return '<span class="rounded bg-[#c9a84c]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#e8c97a]">Play-In</span>';
+        return '';
+      }
+      if (leaguePath === 'hockey/nhl') {
+        return rank <= 8 ? '<span class="rounded bg-[#2dd4bf]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#2dd4bf]">Playoffs</span>' : '';
+      }
+      if (leaguePath === 'football/nfl') {
+        const cl = getStat(entry, 'clincher');
+        if (cl === 'z') return '<span class="rounded bg-[#8b5cf6]/25 px-1.5 py-0.5 text-[10px] font-semibold text-[#c4b5fd]">z · #1 Bye</span>';
+        if (cl === 'y') return '<span class="rounded bg-[#2dd4bf]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#2dd4bf]">y · Div</span>';
+        if (cl === 'x') return '<span class="rounded bg-[#2dd4bf]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#2dd4bf]">x · Clinched</span>';
+        if (cl === 'e') return '<span class="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-[#7e7ea0]">e · Elim</span>';
+        return rank <= 7 ? '<span class="rounded bg-[#2dd4bf]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#2dd4bf]">In Hunt</span>' : '';
+      }
+      return '';
+    }
+
+    function renderStandingsTable(title, entries, leaguePath, isDivision) {
+      const sorted = [...entries].sort((a, b) => {
+        const sa = Number(getStat(a, 'playoffSeed'));
+        const sb = Number(getStat(b, 'playoffSeed'));
+        if (Number.isFinite(sa) && Number.isFinite(sb) && sa > 0 && sb > 0) return sa - sb;
+        return 0;
+      });
+      const isSoccer = leaguePath.startsWith('soccer/');
+      const isNhl = leaguePath === 'hockey/nhl';
+      return `
+        <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] overflow-x-auto">
+          <div class="px-3.5 py-2.5 border-b border-[var(--f-edge)] flex items-center justify-between">
+            <span class="font-bold text-xs uppercase tracking-wider text-[#e8c97a]">${escapeHtml(title)}</span>
+            <span class="text-[11px] text-[#7e7ea0]">${sorted.length} teams</span>
+          </div>
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="border-b border-[var(--f-edge)] text-[#7e7ea0]">
+              <tr>
+                <th class="px-2.5 py-2">#</th>
+                <th class="px-2.5 py-2">Team</th>
+                <th class="px-2.5 py-2">${isSoccer ? 'GP' : 'Rec'}</th>
+                <th class="px-2.5 py-2">${isSoccer || isNhl ? 'Pts' : 'GB'}</th>
+                <th class="px-2.5 py-2">Diff</th>
+                <th class="px-2.5 py-2">Race</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--f-edge)]">
+              ${sorted.map((e, i) => {
+                const seed = getStat(e, 'playoffSeed');
+                const rank = (!isDivision && seed !== '—') ? seed : (i + 1);
+                const rec = isSoccer ? getStat(e, 'gamesPlayed') : getStat(e, 'overall', 'total');
+                const col3 = (isSoccer || isNhl) ? getStat(e, 'points') : getStat(e, 'gamesBehind');
+                const diff = getStat(e, 'pointDifferential', 'differential');
+                const badge = getCutlineBadge(leaguePath, i, e, isDivision);
+                return `
+                  <tr>
+                    <td class="px-2.5 py-2 text-[#e8c97a] font-bold">${escapeHtml(rank)}</td>
+                    <td class="px-2.5 py-2 font-medium text-[#f2f2fa] break-words">${escapeHtml(e.team?.shortDisplayName || e.team?.displayName || e.team?.name)}</td>
+                    <td class="px-2.5 py-2">${escapeHtml(rec)}</td>
+                    <td class="px-2.5 py-2">${escapeHtml(col3)}</td>
+                    <td class="px-2.5 py-2">${escapeHtml(diff)}</td>
+                    <td class="px-2.5 py-2">${badge}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
     async function loadStandings(leaguePath) {
       const box = document.getElementById('standingsContainer');
       box.textContent = 'Loading live standings…';
+      const isProUS = leaguePath === 'basketball/nba' || leaguePath === 'hockey/nhl' || leaguePath === 'football/nfl';
+      const wantDivisions = isProUS && state.standingsView === 'division';
       try {
-        if (leaguePath === 'soccer/esp.1') {
-          const apim = await fetch(`${RELAY_BASE}/laliga-apim/clasificacion`).then(r => r.ok ? r.json() : null).catch(() => null);
-          const rows = apim?.available && Array.isArray(apim.data) ? apim.data : null;
-          if (rows && rows.length) {
-            box.innerHTML = `<table class="w-full text-left text-xs tabular-nums"><thead class="border-b border-[var(--f-edge)] text-[#7e7ea0]"><tr><th class="px-3 py-2">#</th><th class="px-3 py-2">Team</th><th class="px-3 py-2">Pts</th></tr></thead><tbody class="divide-y divide-[var(--f-edge)]">${rows.slice(0, 20).map((e, i) => `<tr><td class="px-3 py-2 text-[#e8c97a] font-bold">${i + 1}</td><td class="px-3 py-2 font-medium text-[#f2f2fa]">${escapeHtml(e.team || e.name)}</td><td class="px-3 py-2">${escapeHtml(e.points ?? e.pts ?? '—')}</td></tr>`).join('')}</tbody></table>`;
-            return;
-          }
-        }
-        const r = await fetch(`https://site.api.espn.com/apis/v2/sports/${leaguePath}/standings`);
+        const url = `https://site.api.espn.com/apis/v2/sports/${leaguePath}/standings${wantDivisions ? '?level=3' : ''}`;
+        const r = await fetch(url);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const d = await r.json();
-        const entries = (d.children?.[0] || d).standings?.entries || [];
-        if (!entries.length) { box.textContent = 'No standings entries available.'; return; }
-        box.innerHTML = `<table class="w-full text-left text-xs tabular-nums"><thead class="border-b border-[var(--f-edge)] text-[#7e7ea0]"><tr><th class="px-3 py-2">#</th><th class="px-3 py-2">Team</th><th class="px-3 py-2">Record</th><th class="px-3 py-2">Diff / Pts</th></tr></thead><tbody class="divide-y divide-[var(--f-edge)]">${entries.slice(0, 20).map((e, i) => {
-          const rec = e.stats?.find(s => s.name === 'overall' || s.type === 'total')?.displayValue || e.stats?.[0]?.displayValue || '—';
-          const pts = e.stats?.find(s => s.name === 'points' || s.name === 'pointDifferential')?.displayValue || '—';
-          return `<tr><td class="px-3 py-2 text-[#e8c97a] font-bold">${i + 1}</td><td class="px-3 py-2 font-medium text-[#f2f2fa]">${escapeHtml(e.team?.displayName || e.team?.name)}</td><td class="px-3 py-2">${escapeHtml(rec)}</td><td class="px-3 py-2">${escapeHtml(pts)}</td></tr>`;
-        }).join('')}</tbody></table>`;
+        const children = Array.isArray(d.children) && d.children.length ? d.children : [d];
+
+        if (wantDivisions) {
+          const sections = children.map(conf => {
+            const divs = (conf.children || []).map(div => renderStandingsTable(div.name, div.standings?.entries || [], leaguePath, true)).join('');
+            return `
+              <div class="space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf]">${escapeHtml(conf.name)}</h3>
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">${divs}</div>
+              </div>
+            `;
+          }).join('');
+          box.innerHTML = sections;
+          return;
+        }
+
+        const blocks = children.map(c => renderStandingsTable(c.name || leaguePath.toUpperCase(), c.standings?.entries || [], leaguePath, false));
+        box.innerHTML = `<div class="grid grid-cols-1 ${blocks.length > 1 ? 'xl:grid-cols-2' : ''} gap-4">${blocks.join('')}</div>`;
       } catch (err) {
         box.textContent = `Standings unavailable (${err.message}).`;
       }
@@ -1304,6 +1412,15 @@
     });
 
     document.getElementById('standingsLeagueSelect').addEventListener('change', (e) => loadStandings(e.target.value));
+    document.querySelectorAll('.sview-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.standingsView = btn.dataset.sview;
+        document.querySelectorAll('.sview-btn').forEach(b => {
+          b.className = b.dataset.sview === state.standingsView ? 'sview-btn px-2.5 py-1 rounded-md bg-[#1e1e38] text-[#f2f2fa] font-medium' : 'sview-btn px-2.5 py-1 rounded-md text-[#7e7ea0]';
+        });
+        loadStandings(document.getElementById('standingsLeagueSelect').value);
+      });
+    });
     const dialEl = document.getElementById('dramaDial');
     function setDial(val) {
       state.dial = Number(val);
