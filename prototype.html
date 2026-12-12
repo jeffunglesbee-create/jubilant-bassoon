@@ -986,7 +986,7 @@
               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleExpand('${escapeHtml(g.id)}');}"
               class="mt-2.5 cursor-pointer space-y-2 focus:outline-none focus:ring-1 focus:ring-[#c9a84c] rounded-lg">
               <div class="flex items-start justify-between gap-2">
-                <div class="font-semibold text-sm text-[#f2f2fa] leading-snug break-words min-w-0">${escapeHtml(g.away?.name)} <span class="text-[#7e7ea0] font-normal">@</span> ${escapeHtml(g.home?.name)}</div>
+                <div class="font-semibold text-sm text-[#f2f2fa] leading-snug break-words min-w-0">${g.away?.curatedRank ? `<span class="text-[#e8c97a] font-bold mr-1">#${escapeHtml(g.away.curatedRank)}</span>` : ''}${escapeHtml(g.away?.name)} <span class="text-[#7e7ea0] font-normal">@</span> ${g.home?.curatedRank ? `<span class="text-[#e8c97a] font-bold mr-1">#${escapeHtml(g.home.curatedRank)}</span>` : ''}${escapeHtml(g.home?.name)}</div>
                 <div class="shrink-0">${scoreBlock}</div>
               </div>
               ${state.density !== 'compact' ? `
@@ -1413,7 +1413,7 @@
       const wxBox = document.getElementById('portalWeather'); wxBox.classList.add('hidden');
       const wpBox = document.getElementById('portalWpBox'); wpBox.classList.add('hidden');
       const oddsBox = document.getElementById('portalOddsBox'); oddsBox.classList.add('hidden'); oddsBox.innerHTML = '';
-      const leadersBox = document.getElementById('portalLeadersBox'); leadersBox.classList.add('hidden');
+      const leadersBox = document.getElementById('portalLeadersBox'); leadersBox.classList.add('hidden'); leadersBox.innerHTML = '';
 
       const ls = g.linescores || { away: [], home: [] };
       const lsBox = document.getElementById('portalLinescores');
@@ -1511,21 +1511,95 @@
               oddsBox.innerHTML += `<div class="font-semibold text-[#e8c97a]">Market Odds (${escapeHtml(pc.provider?.name || 'Consensus')})</div><div class="text-[#a8a8c0]">Line: ${escapeHtml(pc.details || 'N/A')} · O/U: ${escapeHtml(pc.overUnder ?? 'N/A')}</div>`;
               oddsBox.classList.remove('hidden');
             }
-            if (Array.isArray(sum.leaders) && sum.leaders.length) {
-              const lines = sum.leaders.slice(0, 2).map(tm => {
-                const top = tm.leaders?.[0]?.leaders?.[0];
-                return top ? `<div><strong>${escapeHtml(tm.team?.abbreviation)}:</strong> ${escapeHtml(top.athlete?.displayName)} (${escapeHtml(top.displayValue)})</div>` : '';
-              }).filter(Boolean);
-              if (lines.length) {
-                leadersBox.innerHTML += `<div class="font-semibold text-[#e8c97a]">Stat Leaders</div>` + lines.join('');
+            const comps = sum.header?.competitions?.[0]?.competitors || [];
+            const awayComp = comps.find(c => c.homeAway === 'away') || comps[1];
+            const homeComp = comps.find(c => c.homeAway === 'home') || comps[0];
+            const fmtRec = (c) => {
+              if (!c) return '';
+              const tot = (c.record || []).find(r => r.type === 'total')?.summary;
+              const conf = (c.record || []).find(r => r.type === 'vsconf')?.summary;
+              const rk = c.rank ? `#${c.rank} ` : '';
+              return tot ? `${rk}${escapeHtml(c.team?.abbreviation || '')} ${escapeHtml(tot)}${conf ? ` (${escapeHtml(conf)} Conf)` : ''}` : '';
+            };
+            const recParts = [fmtRec(awayComp), fmtRec(homeComp)].filter(Boolean);
+            if (recParts.length) {
+              leadersBox.innerHTML += `<div class="text-xs text-[#a8a8c0]"><span class="font-semibold text-[#e8c97a]">Records:</span> ${recParts.join(' · ')}</div>`;
+              leadersBox.classList.remove('hidden');
+            }
+            const bt = sum.boxscore?.teams || [];
+            if (bt.length === 2) {
+              const awayTeam = bt.find(t => t.homeAway === 'away') || bt[0];
+              const homeTeam = bt.find(t => t.homeAway === 'home') || bt[1];
+              const statMap = (tm) => Object.fromEntries((tm?.statistics || []).map(s => [s.name, s.displayValue]));
+              const aSt = statMap(awayTeam), hSt = statMap(homeTeam);
+              let rows = [];
+              if (g.sport === 'cbb') {
+                const specs = [
+                  ['FG', aSt['fieldGoalsMade-fieldGoalsAttempted'] ? `${aSt['fieldGoalsMade-fieldGoalsAttempted']} (${aSt.fieldGoalPct || '—'}%)` : aSt.fieldGoalPct && `${aSt.fieldGoalPct}%`, hSt['fieldGoalsMade-fieldGoalsAttempted'] ? `${hSt['fieldGoalsMade-fieldGoalsAttempted']} (${hSt.fieldGoalPct || '—'}%)` : hSt.fieldGoalPct && `${hSt.fieldGoalPct}%`],
+                  ['3PT', aSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted'] ? `${aSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted']} (${aSt.threePointFieldGoalPct || '—'}%)` : aSt.threePointFieldGoalPct && `${aSt.threePointFieldGoalPct}%`, hSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted'] ? `${hSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted']} (${hSt.threePointFieldGoalPct || '—'}%)` : hSt.threePointFieldGoalPct && `${hSt.threePointFieldGoalPct}%`],
+                  ['FT', aSt['freeThrowsMade-freeThrowsAttempted'] ? `${aSt['freeThrowsMade-freeThrowsAttempted']} (${aSt.freeThrowPct || '—'}%)` : aSt.freeThrowPct && `${aSt.freeThrowPct}%`, hSt['freeThrowsMade-freeThrowsAttempted'] ? `${hSt['freeThrowsMade-freeThrowsAttempted']} (${hSt.freeThrowPct || '—'}%)` : hSt.freeThrowPct && `${hSt.freeThrowPct}%`],
+                  ['Reb (Off)', aSt.totalRebounds != null ? `${aSt.totalRebounds}${aSt.offensiveRebounds != null ? ` (${aSt.offensiveRebounds})` : ''}` : null, hSt.totalRebounds != null ? `${hSt.totalRebounds}${hSt.offensiveRebounds != null ? ` (${hSt.offensiveRebounds})` : ''}` : null],
+                  ['Ast / TO', (aSt.assists != null || aSt.turnovers != null) ? `${aSt.assists ?? '—'} / ${aSt.turnovers ?? '—'}` : null, (hSt.assists != null || hSt.turnovers != null) ? `${hSt.assists ?? '—'} / ${hSt.turnovers ?? '—'}` : null],
+                  ['Stl / Blk', (aSt.steals != null || aSt.blocks != null) ? `${aSt.steals ?? '—'} / ${aSt.blocks ?? '—'}` : null, (hSt.steals != null || hSt.blocks != null) ? `${hSt.steals ?? '—'} / ${hSt.blocks ?? '—'}` : null],
+                  ['Paint / FB', (aSt.pointsInPaint != null || aSt.fastBreakPoints != null) ? `${aSt.pointsInPaint ?? '—'} / ${aSt.fastBreakPoints ?? '—'}` : null, (hSt.pointsInPaint != null || hSt.fastBreakPoints != null) ? `${hSt.pointsInPaint ?? '—'} / ${hSt.fastBreakPoints ?? '—'}` : null],
+                  ['Largest Lead', aSt.largestLead, hSt.largestLead]
+                ];
+                rows = specs.filter(([, av, hv]) => av != null || hv != null);
+              } else if (g.sport === 'cfb') {
+                const specs = [
+                  ['Total Yds', aSt.totalYards, hSt.totalYards],
+                  ['Pass Yds', aSt.netPassingYards != null ? `${aSt.netPassingYards}${aSt.completionAttempts ? ` (${aSt.completionAttempts})` : ''}` : null, hSt.netPassingYards != null ? `${hSt.netPassingYards}${hSt.completionAttempts ? ` (${hSt.completionAttempts})` : ''}` : null],
+                  ['Rush Yds', aSt.rushingYards != null ? `${aSt.rushingYards}${aSt.rushingAttempts ? ` (${aSt.rushingAttempts} car)` : ''}` : null, hSt.rushingYards != null ? `${hSt.rushingYards}${hSt.rushingAttempts ? ` (${hSt.rushingAttempts} car)` : ''}` : null],
+                  ['1st Downs', aSt.firstDowns, hSt.firstDowns],
+                  ['3rd Down', aSt.thirdDownEff, hSt.thirdDownEff],
+                  ['Turnovers', aSt.turnovers, hSt.turnovers],
+                  ['Penalties', aSt.totalPenaltiesYards, hSt.totalPenaltiesYards],
+                  ['Possession', aSt.possessionTime, hSt.possessionTime]
+                ];
+                rows = specs.filter(([, av, hv]) => av != null || hv != null);
+              } else {
+                rows = (awayTeam.statistics || []).slice(0, 8).map(s => [s.label || s.name, s.displayValue, hSt[s.name] ?? '—']);
+              }
+              if (rows.length) {
+                leadersBox.innerHTML += `
+                  <div class="font-semibold text-[#e8c97a] mt-1">Team Box Score</div>
+                  <table class="w-full text-left text-xs tabular-nums mt-1">
+                    <thead class="text-[#7e7ea0] border-b border-[var(--f-edge)]">
+                      <tr><th class="py-1">Stat</th><th class="py-1">${escapeHtml(awayTeam.team?.abbreviation || g.away?.abbr)}</th><th class="py-1">${escapeHtml(homeTeam.team?.abbreviation || g.home?.abbr)}</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--f-edge)] text-[#a8a8c0]">
+                      ${rows.map(([lbl, av, hv]) => `<tr><td class="py-1">${escapeHtml(lbl)}</td><td>${escapeHtml(av ?? '—')}</td><td>${escapeHtml(hv ?? '—')}</td></tr>`).join('')}
+                    </tbody>
+                  </table>`;
                 leadersBox.classList.remove('hidden');
               }
+            }
+            if (Array.isArray(sum.leaders) && sum.leaders.length) {
+              const lines = sum.leaders.slice(0, 2).map(tm => {
+                const cats = (tm.leaders || []).map(cat => {
+                  const top = cat.leaders?.[0];
+                  return top?.athlete?.displayName ? `${escapeHtml(cat.shortDisplayName || cat.displayName || cat.name)}: ${escapeHtml(top.athlete.displayName)} (${escapeHtml(top.displayValue)})` : '';
+                }).filter(Boolean);
+                return cats.length ? `<div><strong>${escapeHtml(tm.team?.abbreviation)}:</strong> ${cats.join(' · ')}</div>` : '';
+              }).filter(Boolean);
+              if (lines.length) {
+                leadersBox.innerHTML += `<div class="font-semibold text-[#e8c97a] mt-1">Stat Leaders</div>` + lines.join('');
+                leadersBox.classList.remove('hidden');
+              }
+            }
+            if (g.sport === 'cfb' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {
+              const plays = sum.scoringPlays.slice(-8).map(sp => `
+                <div class="flex justify-between gap-2 text-xs text-[#a8a8c0]">
+                  <span><span class="text-[#e8c97a] tabular-nums">Q${escapeHtml(sp.period?.number ?? '')} ${escapeHtml(sp.clock?.displayValue ?? '')}</span> · <strong>${escapeHtml(sp.team?.abbreviation ?? '')}</strong> ${escapeHtml(sp.text ?? '')}</span>
+                  <span class="tabular-nums shrink-0 text-[#f2f2fa]">${escapeHtml(sp.awayScore ?? '')}–${escapeHtml(sp.homeScore ?? '')}</span>
+                </div>`).join('');
+              leadersBox.innerHTML += `<div class="font-semibold text-[#e8c97a] mt-1">Scoring Plays</div><div class="space-y-1">${plays}</div>`;
+              leadersBox.classList.remove('hidden');
             }
           }).catch(() => {});
       }
 
       // Sport-specific deep context: Injuries (NBA/NHL), Clutch (NBA), GSAx (NHL), FPL Form (EPL)
-      leadersBox.innerHTML = '';
       if (g.sport === 'nba' || g.sport === 'nhl') {
         const injPath = g.sport === 'nba' ? 'basketball/nba' : 'hockey/nhl';
         fetch(`https://site.api.espn.com/apis/site/v2/sports/${injPath}/injuries`)
