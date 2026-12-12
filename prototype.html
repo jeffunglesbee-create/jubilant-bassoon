@@ -1463,16 +1463,28 @@
         fetch(`${RELAY_BASE}/espn-summary/sports/${espnPath}/summary?event=${g.espnEventId}`)
           .then(r => r.ok ? r.json() : null).then(sum => {
             if (!sum) return;
+            const { awayColor, homeColor } = pickReadableTeamColors(sum);
             if (Array.isArray(sum.winprobability) && sum.winprobability.length > 1) {
               const pts = sum.winprobability.map((p, i) => {
                 const x = (i / (sum.winprobability.length - 1)) * 320;
                 const y = 64 - (Number(p.homeWinPercentage ?? 0.5) * 58);
                 return `${x.toFixed(1)},${y.toFixed(1)}`;
               }).join(' ');
-              const lastPct = Math.round((sum.winprobability[sum.winprobability.length - 1].homeWinPercentage ?? 0.5) * 100);
-              document.getElementById('portalWpText').textContent = `${g.home?.abbr} ${lastPct}% · ${g.away?.abbr} ${100 - lastPct}%`;
-              document.getElementById('portalWpChart').innerHTML = `<line x1="0" y1="35" x2="320" y2="35" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4"/><polyline fill="none" stroke="#c9a84c" stroke-width="2" points="${pts}"/>`;
+              const lastPct = Math.max(1, Math.min(99, Math.round((sum.winprobability[sum.winprobability.length - 1].homeWinPercentage ?? 0.5) * 100)));
+              document.getElementById('portalWpText').innerHTML = `<span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${awayColor}"></span>${escapeHtml(g.away?.abbr)} ${100 - lastPct}%</span> · <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${homeColor}"></span>${escapeHtml(g.home?.abbr)} ${lastPct}%</span>`;
+              document.getElementById('portalWpChart').innerHTML = `<line x1="0" y1="35" x2="320" y2="35" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4"/><polyline fill="none" stroke="${homeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
+              document.getElementById('portalWpChart').classList.remove('hidden');
               wpBox.classList.remove('hidden');
+            } else if (Array.isArray(sum.pickcenter) && sum.pickcenter[0]) {
+              const pc = sum.pickcenter[0];
+              const hp = mlToProb(pc.homeTeamOdds?.moneyLine);
+              const ap = mlToProb(pc.awayTeamOdds?.moneyLine);
+              if (hp != null && ap != null && (hp + ap) > 0) {
+                const homePct = Math.max(1, Math.min(99, Math.round((hp / (hp + ap)) * 100)));
+                document.getElementById('portalWpText').innerHTML = `<span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${awayColor}"></span>${escapeHtml(g.away?.abbr)} ${100 - homePct}%</span> · <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${homeColor}"></span>${escapeHtml(g.home?.abbr)} ${homePct}%</span>`;
+                document.getElementById('portalWpChart').innerHTML = `<rect x="0" y="28" width="${((100 - homePct) * 3.2).toFixed(1)}" height="12" rx="6" fill="${awayColor}"/><rect x="${((100 - homePct) * 3.2).toFixed(1)}" y="28" width="${(homePct * 3.2).toFixed(1)}" height="12" rx="6" fill="${homeColor}"/>`;
+                wpBox.classList.remove('hidden');
+              }
             }
             if (Array.isArray(sum.pickcenter) && sum.pickcenter[0]) {
               const pc = sum.pickcenter[0];
