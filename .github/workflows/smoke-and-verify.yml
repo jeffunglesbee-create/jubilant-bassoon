@@ -77,8 +77,13 @@ jobs:
           node scripts/check-doc-citations.mjs --self-test
           node scripts/check-doc-citations.mjs
 
+      # The checker's blind forms (KEY=V, https://x-access-token:V@host, token:V, V.) were closed 2026-12-12 (field-relay-nba docs/CC-CMD-2026-12-12-pat-regenerated-install.md,
+      # task 6b). The harness breaks each added pass on purpose in a copy of the checker and requires its self-test to go red (20 mutants, about 30 seconds).
       - name: No known-exposed credential appears more often than declared
-        run: node scripts/check-exposed-secrets.mjs --self-test && node scripts/check-exposed-secrets.mjs
+        run: |
+          node scripts/check-exposed-secrets.mjs --self-test
+          node scripts/mutate-check-exposed-secrets.mjs
+          node scripts/check-exposed-secrets.mjs
 
       # NO-BDL-A (owner order 2026-12-09, standing, all repositories; "Delete it, commit the guard"). The laboratory's check, byte-identical (the sha256 is in
       # docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md, section 14; the laboratory proves it with 66 of 66 mutations). It reads tracked files only, skips

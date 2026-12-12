@@ -1,5 +1,13 @@
 # FIELD HANDOFF
 
+## 2026-12-12 (ET, part 18) — the exposed-secrets checker finds KEY=V, a URL credential, token:V and V. (owner: "yes" to task 6b in field-relay-nba)
+
+Session doc: outbox/cc-session-2026-12-12-exposed-secrets-blind-forms-client.md. CC-CMD: `docs/CC-CMD-2026-12-12-pat-regenerated-install.md` in `field-relay-nba` (task 6b).
+
+- **What:** `scripts/check-exposed-secrets.mjs` gained passes that find a registered value fused to a name or a URL, or followed by a full stop (the four forms measured missing, plus nine more); `digestsIn` and the self-test block are byte-identical to the relay's. New `scripts/mutate-check-exposed-secrets.mjs` (20 of 20 caught), run in `smoke-and-verify.yml`.
+- **Measured:** old and new print identical output over this tree, so no ratchet moved. The scan took 139 s before and 154 s after; the first version took 308 s because 1.36 GB of PNG is read as text, so the new passes run on text only.
+- **Not shown:** a binary file holding `KEY=V` is not seen by the new passes (pinned in the self-test); `served-text-census.yml` runs this script over the served page and was not re-run.
+
 ## 2026-12-12 (ET, part 17) — the client's soccer backfill has the runner's tally guard and 7-day window (owner: "runner's protections")
 
 Session doc: outbox/cc-session-2026-12-12-client-soccer-protections.md. CC-CMD: `docs/CC-CMD-2026-07-02-drama-backfill-client.md` (addendum 2026-12-12); the owner's decision is option (b) of Task 5 in `field-relay-nba` `docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md`. Changed: `52a50568b` (`src/legacy/field.js`, its `index.html` sync, `sw.js`, `smoke.js`); `SW_VERSION` `2026-12-12b`.
