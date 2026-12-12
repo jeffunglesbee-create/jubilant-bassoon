@@ -27971,7 +27971,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-12a';
+  const SW_VERSION = '2026-12-12b';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -40624,7 +40624,7 @@ async function fetchMLBHistoricalStates(espnEventId) {
 // genuine non-WC26 friendly (event 760495), so this is not a WC26-only
 // special case; ESPN's summary routing is lenient about the league path
 // segment for at least these two soccer leagues.
-async function fetchSoccerHistoricalStates(espnEventId, league) {
+async function fetchSoccerHistoricalStates(espnEventId, league, storedFinal) {
   try {
     const slug = league || 'fifa.world';
     const url = `${ESPN_SUMMARY_RELAY}/sports/soccer/${slug}/summary?event=${encodeURIComponent(String(espnEventId))}`;
@@ -40648,6 +40648,17 @@ async function fetchSoccerHistoricalStates(espnEventId, league) {
           t: new Date(e.wallclock).getTime(),
         };
       });
+    // CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard TASK 5 (owner, 2026-12-12: the client's soccer path
+    // gets the runner's protections). The key events are a reconstruction of a game whose final the archive row
+    // already carries; when they do not rebuild that final, on both sides, they are not a reading of that game, so
+    // nothing is built and nothing is written (the row stays NULL for the relay's runner). The same test as
+    // assertTallyMatches in field-relay-nba scripts/drama-backfill.mjs. Strict equality, no coercion: a stored
+    // final that is null, a string, a fraction or absent equals no count and is refused. storedFinal is optional;
+    // _backfillOneDramaGame is the only caller and always passes it.
+    if (storedFinal) {
+      const last = eventStates[eventStates.length - 1];
+      if (!last || last.homeScore !== storedFinal.home || last.awayScore !== storedFinal.away) return [];
+    }
     if (eventStates.length < 2) return eventStates; // nothing to interpolate between
 
     // CC-CMD-2026-07-04-soccer-drama-scoring-fix TASK 2: keyEvents-only
@@ -40714,12 +40725,23 @@ async function runDramaBackfillDiscovery() {
   }
 }
 
+// CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard TASK 5 and D3 (owner rulings 2026-12-11 "bounded retry,
+// 7 days" and 2026-12-12 "runner's protections"): the runner reads a soccer game for 7 days from its date and then
+// leaves it NULL, so the client does the same and is not a second path to a value the runner has stopped writing.
+// The count runs from the UTC day, as soccerRetryCutoff does in field-relay-nba scripts/drama-backfill.mjs: a game
+// dated exactly 7 days back is inside the window, one dated 8 days back is not.
+const SOCCER_BACKFILL_DAYS = 7;
+function soccerBackfillCutoff() {
+  return new Date(Date.now() - SOCCER_BACKFILL_DAYS * 86400000).toISOString().slice(0, 10);
+}
+
 async function _backfillOneDramaGame(g) {
   const sp = (g.sport || '').toLowerCase();
   const isMLB = sp.includes('mlb') || sp.includes('baseball');
+  if (!isMLB && g.date < soccerBackfillCutoff()) return; // outside the 7-day window: not read, nothing written
   const states = isMLB
     ? await fetchMLBHistoricalStates(g.espn_event_id)
-    : await fetchSoccerHistoricalStates(g.espn_event_id);
+    : await fetchSoccerHistoricalStates(g.espn_event_id, undefined, { home: g.home_score, away: g.away_score });
   if (!states.length) return;
   // CC-CMD-2026-07-04-soccer-drama-scoring-fix TASK 4: fetch real FIFA
   // ranks for soccer games only (MLB has no rank concept here). Awaited

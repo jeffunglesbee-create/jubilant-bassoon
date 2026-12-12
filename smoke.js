@@ -4136,6 +4136,18 @@ assert('DRAMA-BACKFILL-003 — backfill discovery loop hard-caps at 20 games per
   html.includes('.slice(0, 20)'),
   'runDramaBackfillDiscovery must cap at 20 games per app session (both via the relay query param and a client-side slice(0,20) even if the relay ever returns more). Raised 2026-07-02 from an original cap of 3 — real backlog grew 128->137 under the original cap, confirmed unable to keep pace with real daily volume (17-20 games/day on a full slate). 20 matches both the relay discovery endpoint (its) own max and real observed daily volume.');
 
+assert('DRAMA-BACKFILL-004 — the soccer backfill refuses a rebuilt final that differs from the archive row, and reads only games inside the 7-day window',
+  // CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard TASK 5 (owner, 2026-12-12: "runner's protections"). The relay's runner
+  // (scripts/drama-backfill.mjs) refuses a soccer reading whose rebuilt final differs from the stored one (assertTallyMatches) and stops
+  // reading a game 7 days after its date. This client is the second writer of the same write-once column and had neither. The
+  // behaviour is proven in field-laboratory (scripts/check-client-soccer-reader.mjs, 38 breaks, each caught); this is the structural pin.
+  html.includes('async function fetchSoccerHistoricalStates(espnEventId, league, storedFinal) {') &&
+  html.includes('if (!last || last.homeScore !== storedFinal.home || last.awayScore !== storedFinal.away) return [];') &&
+  html.includes('await fetchSoccerHistoricalStates(g.espn_event_id, undefined, { home: g.home_score, away: g.away_score })') &&
+  html.includes('const SOCCER_BACKFILL_DAYS = 7;') &&
+  html.includes('if (!isMLB && g.date < soccerBackfillCutoff()) return;'),
+  'fetchSoccerHistoricalStates must be handed the archive row\'s own final and return no states when the last rebuilt state differs from it on either side (strict equality, no coercion), and _backfillOneDramaGame must skip a non-MLB row dated more than 7 days before today (UTC) before any read. Without the first, a key-event series that misses a goal (a scoring play with no wallclock, an unflagged penalty) is written as the game\'s drama arc into a write-once column; without the second the client keeps reading games the runner has stopped writing (D3, "bounded retry, 7 days"). The exact comparison and the window edges are exercised by scripts/check-client-soccer-reader.mjs in field-laboratory, which slices these functions out of this file.');
+
 // ── PM-25 Rich-visual confidence glyph (A496) ────────────────────────────────
 // Verifies four things:
 // (1) .cg CSS classes exist in index.html (verified/mismatch/single/mismatch::after)
