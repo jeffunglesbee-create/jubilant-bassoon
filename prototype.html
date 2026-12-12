@@ -502,6 +502,43 @@
       return n < 0 ? (-n) / (-n + 100) : 100 / (n + 100);
     }
 
+    function normHex(h) {
+      const s = String(h || '').replace(/^#/, '').trim();
+      return /^[0-9a-fA-F]{6}$/.test(s) ? `#${s}` : null;
+    }
+    function hexRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function hexLum(hex) {
+      const [r, g, b] = hexRgb(hex).map(v => v / 255);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    function colorDist(a, b) {
+      const [r1, g1, b1] = hexRgb(a), [r2, g2, b2] = hexRgb(b);
+      return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
+    }
+    function pickReadableTeamColors(sum) {
+      const comps = sum?.header?.competitions?.[0]?.competitors || [];
+      const awayC = comps.find(c => c.homeAway === 'away')?.team;
+      const homeC = comps.find(c => c.homeAway === 'home')?.team;
+      const pickBright = (t, fallback) => {
+        const c1 = normHex(t?.color);
+        const c2 = normHex(t?.alternateColor);
+        if (c1 && hexLum(c1) >= 0.06) return c1;
+        if (c2 && hexLum(c2) >= 0.08) return c2;
+        return c1 || c2 || fallback;
+      };
+      const awayColor = pickBright(awayC, '#4a9eff');
+      let homeColor = pickBright(homeC, '#c9a84c');
+      if (colorDist(awayColor, homeColor) < 75) {
+        const alt = normHex(homeC?.alternateColor);
+        if (alt && hexLum(alt) >= 0.08 && colorDist(awayColor, alt) >= 75) homeColor = alt;
+        else if (colorDist(awayColor, '#c9a84c') >= 75) homeColor = '#c9a84c';
+      }
+      return { awayColor, homeColor };
+    }
+
     async function hydrateCardTelemetry(games) {
       const candidates = games.filter(g => !g.isFinal && g.espnEventId && ESPN_PATH_MAP[g.sport] && !state.wpCache[g.id]).slice(0, 8);
       if (!candidates.length) return;
@@ -528,7 +565,8 @@
             }
           }
           if (homePct != null) {
-            state.wpCache[g.id] = { homePct: Math.max(1, Math.min(99, homePct)), midLabel };
+            const { awayColor, homeColor } = pickReadableTeamColors(sum);
+            state.wpCache[g.id] = { homePct: Math.max(1, Math.min(99, homePct)), midLabel, awayColor, homeColor };
             updated = true;
           }
         } catch {}
@@ -946,13 +984,13 @@
               ${wp && state.density !== 'compact' ? `
                 <div class="space-y-1 pt-0.5">
                   <div class="h-1.5 w-full rounded-full bg-[#1e1e38] overflow-hidden flex">
-                    <div class="bg-[#4a9eff]" style="width:${100 - wp.homePct}%"></div>
-                    <div class="bg-[#c9a84c]" style="width:${wp.homePct}%"></div>
+                    <div style="width:${100 - wp.homePct}%;background:${wp.awayColor || '#4a9eff'}"></div>
+                    <div style="width:${wp.homePct}%;background:${wp.homeColor || '#c9a84c'}"></div>
                   </div>
                   <div class="flex justify-between text-[11px] text-[#7e7ea0] tabular-nums">
-                    <span>${escapeHtml(g.away?.abbr)} ${100 - wp.homePct}%</span>
+                    <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${wp.awayColor || '#4a9eff'}"></span>${escapeHtml(g.away?.abbr)} ${100 - wp.homePct}%</span>
                     <span>${escapeHtml(wp.midLabel)}</span>
-                    <span>${escapeHtml(g.home?.abbr)} ${wp.homePct}%</span>
+                    <span class="inline-flex items-center gap-1">${escapeHtml(g.home?.abbr)} ${wp.homePct}%<span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${wp.homeColor || '#c9a84c'}"></span></span>
                   </div>
                 </div>
               ` : ''}
