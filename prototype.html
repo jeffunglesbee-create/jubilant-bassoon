@@ -72,6 +72,7 @@
             <span id="pollDot" class="h-1.5 w-1.5 rounded-full bg-[#2dd4bf]"></span>
             <span id="pollLabel" class="tabular-nums">Loading live slate…</span>
           </button>
+          <span id="pickemStatsPill" class="hidden sm:inline-flex items-center rounded-full border border-[#8b5cf6]/35 bg-[#8b5cf6]/10 px-2.5 py-1 text-xs text-[#c4b5fd] tabular-nums" title="UserDO Pick'em record">Picks: 0</span>
         </div>
 
         <div class="flex items-center gap-2">
@@ -376,6 +377,52 @@
     };
     const saveSet = (key, set) => { try { localStorage.setItem(key, JSON.stringify([...set])); } catch {} };
 
+    const loadObj = (key) => { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; } };
+    const WATCH_URLS = {
+      peacock: 'https://www.peacocktv.com/',
+      espn: 'https://www.espn.com/watch/',
+      'espn+': 'https://plus.espn.com/',
+      nbc: 'https://www.nbc.com/live',
+      cbs: 'https://www.cbs.com/live-tv/',
+      paramount: 'https://www.paramountplus.com/',
+      fox: 'https://www.foxsports.com/live',
+      fs1: 'https://www.foxsports.com/live',
+      abc: 'https://abc.com/watch-live',
+      tnt: 'https://www.tntdrama.com/watchtnt',
+      tbs: 'https://www.tbs.com/watchtbs',
+      max: 'https://play.max.com/',
+      prime: 'https://www.amazon.com/gp/video/sports',
+      apple: 'https://tv.apple.com/',
+      'nba tv': 'https://www.nba.com/watch/nba-tv',
+      'golf chnl': 'https://www.nbcsports.com/watch/golf-channel'
+    };
+    function resolveWatchUrl(label) {
+      const l = String(label || '').toLowerCase();
+      for (const [k, u] of Object.entries(WATCH_URLS)) {
+        if (l.includes(k)) return u;
+      }
+      return '#';
+    }
+
+    function getFieldUserId() {
+      try {
+        let id = localStorage.getItem('field_user_id');
+        if (!id || id.length < 16) {
+          id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `fid-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          localStorage.setItem('field_user_id', id);
+        }
+        return id;
+      } catch { return null; }
+    }
+    function userDoRelay(path, method, body) {
+      const uid = getFieldUserId();
+      if (!uid) return Promise.resolve(null);
+      return fetch(`${RELAY_BASE}${path}?userId=${encodeURIComponent(uid)}`, {
+        method, headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined, keepalive: true
+      }).then(r => r.ok ? r.json() : null).catch(() => null);
+    }
+
     let state = {
       date: getTodayET(),
       games: [],
@@ -393,10 +440,31 @@
       fullContrast: false,
       myTeams: loadSet('field_my_teams', []),
       myServices: loadSet('field_my_services', ['OTA Antenna', 'Peacock']),
+      picks: loadObj('field_picks'),
       expanded: new Set(),
       lastFetchMs: 0,
       abortCtrl: null
     };
+
+    window.trackWatchOpen = (gameId, sport) => { userDoRelay('/user/event', 'POST', { type: 'watch_open', gameId, sport: sport || '' }); };
+    window.makePick = (gameId, sport, predictedWinner) => {
+      if (!predictedWinner) return;
+      state.picks[gameId] = predictedWinner;
+      try { localStorage.setItem('field_picks', JSON.stringify(state.picks)); } catch {}
+      userDoRelay('/user/event', 'POST', { type: 'pick_made', gameId, sport: sport || '', predictedWinner });
+      updatePickemPill();
+      renderCards();
+    };
+    function updatePickemPill() {
+      const pill = document.getElementById('pickemStatsPill');
+      if (!pill) return;
+      const cnt = Object.keys(state.picks).length;
+      pill.textContent = state.userStats ? `Picks: ${cnt} (${state.userStats.correct ?? 0}-${state.userStats.wrong ?? 0})` : `Picks: ${cnt}`;
+    }
+    async function fetchUserState() {
+      const st = await userDoRelay('/user/state', 'GET');
+      if (st?.stats) { state.userStats = st.stats; updatePickemPill(); }
+    }
 
     function classifyGame(g) {
       const aScore = Number(g.away?.score ?? 0);
@@ -640,6 +708,8 @@
         const scoreBlock = (g.isLive || g.isFinal)
           ? `<span class="tabular-nums font-bold text-base text-[#f2f2fa]">${g.away?.score ?? 0}–${g.home?.score ?? 0}</span>`
           : `<span class="text-xs font-medium text-[#e8c97a]">vs</span>`;
+        const myPick = state.picks[g.id];
+        const watchUrl = resolveWatchUrl(g.otaLabel || g.primaryStream);
         const isStarred = state.myTeams.has(g.home?.abbr) || state.myTeams.has(g.away?.abbr);
 
         return `
@@ -670,25 +740,44 @@
               </div>
               ${state.density !== 'compact' ? `
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span class="text-[#7e7ea0] truncate max-w-[65%]">${escapeHtml(g.microText)}</span>
+                  <span class="text-[#7e7ea0] truncate max-w-[60%]">${escapeHtml(g.microText)}</span>
                   ${g.ota
-                    ? `<span class="rounded bg-[#2dd4bf]/15 px-2 py-0.5 font-semibold text-[#2dd4bf]">${escapeHtml(g.otaLabel)} · OTA</span>`
-                    : `<span class="text-[#7e7ea0] truncate max-w-[33%]">${escapeHtml(g.primaryStream)}</span>`
+                    ? `<a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); trackWatchOpen('${escapeHtml(g.id)}','${escapeHtml(g.sport)}')" class="rounded bg-[#2dd4bf]/15 border border-[#2dd4bf]/30 px-2 py-0.5 font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25">${escapeHtml(g.otaLabel)} · Watch ↗</a>`
+                    : (watchUrl !== '#'
+                        ? `<a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); trackWatchOpen('${escapeHtml(g.id)}','${escapeHtml(g.sport)}')" class="text-[#a8a8c0] hover:text-[#e8c97a] truncate max-w-[36%]">${escapeHtml(g.primaryStream)} ↗</a>`
+                        : `<span class="text-[#7e7ea0] truncate max-w-[36%]">${escapeHtml(g.primaryStream)}</span>`)
                   }
                 </div>
               ` : ''}
             </div>
+
+            ${g.isPre && state.density !== 'compact' ? `
+              <div class="mt-2.5 pt-2 border-t border-[var(--f-edge)] flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-[#7e7ea0]">Pick winner:</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="event.stopPropagation(); makePick('${escapeHtml(g.id)}','${escapeHtml(g.sport)}','${escapeHtml(g.away?.abbr)}')"
+                    class="rounded px-2 py-0.5 border transition ${myPick === g.away?.abbr ? 'border-[#8b5cf6] bg-[#8b5cf6]/25 text-[#f2f2fa] font-semibold' : 'border-[var(--f-edge2)] bg-[#181830] text-[#a8a8c0] hover:text-[#f2f2fa]'}">${escapeHtml(g.away?.abbr)}</button>
+                  <button type="button" onclick="event.stopPropagation(); makePick('${escapeHtml(g.id)}','${escapeHtml(g.sport)}','${escapeHtml(g.home?.abbr)}')"
+                    class="rounded px-2 py-0.5 border transition ${myPick === g.home?.abbr ? 'border-[#8b5cf6] bg-[#8b5cf6]/25 text-[#f2f2fa] font-semibold' : 'border-[var(--f-edge2)] bg-[#181830] text-[#a8a8c0] hover:text-[#f2f2fa]'}">${escapeHtml(g.home?.abbr)}</button>
+                </div>
+              </div>
+            ` : ''}
 
             ${isExpanded ? `
               <div class="mt-3 pt-3 border-t border-[var(--f-edge)] space-y-2 text-xs">
                 <div class="text-[#a8a8c0]">Venue: ${escapeHtml(g.venue || 'TBD')}</div>
                 <div class="flex flex-wrap gap-1.5">
                   ${g.streams.length
-                    ? g.streams.map(s => `<span class="rounded border border-[var(--f-edge2)] bg-[#181830] px-2 py-0.5 text-[#f2f2fa]">${escapeHtml(s.label)} (${escapeHtml(s.market || s.type)})</span>`).join('')
+                    ? g.streams.map(s => {
+                        const u = resolveWatchUrl(s.label);
+                        return u !== '#'
+                          ? `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" onclick="trackWatchOpen('${escapeHtml(g.id)}','${escapeHtml(g.sport)}')" class="rounded border border-[#2dd4bf]/30 bg-[#181830] px-2 py-0.5 text-[#2dd4bf] hover:bg-[#2dd4bf]/15">${escapeHtml(s.label)} ↗</a>`
+                          : `<span class="rounded border border-[var(--f-edge2)] bg-[#181830] px-2 py-0.5 text-[#f2f2fa]">${escapeHtml(s.label)} (${escapeHtml(s.market || s.type)})</span>`;
+                      }).join('')
                     : '<span class="text-[#7e7ea0]">No broadcast listed yet</span>'
                   }
                 </div>
-                <button type="button" onclick="openStoryPortal('${escapeHtml(g.id)}')" class="text-[#e8c97a] font-semibold hover:underline">Open Story Portal (WP + Odds + Box) →</button>
+                <button type="button" onclick="openStoryPortal('${escapeHtml(g.id)}')" class="text-[#e8c97a] font-semibold hover:underline">Open Story Portal (WP + Odds + Injuries + Box) →</button>
               </div>
             ` : ''}
           </article>
@@ -900,11 +989,57 @@
                 return top ? `<div><strong>${escapeHtml(tm.team?.abbreviation)}:</strong> ${escapeHtml(top.athlete?.displayName)} (${escapeHtml(top.displayValue)})</div>` : '';
               }).filter(Boolean);
               if (lines.length) {
-                leadersBox.innerHTML = `<div class="font-semibold text-[#e8c97a]">Stat Leaders</div>` + lines.join('');
+                leadersBox.innerHTML += `<div class="font-semibold text-[#e8c97a]">Stat Leaders</div>` + lines.join('');
                 leadersBox.classList.remove('hidden');
               }
             }
           }).catch(() => {});
+      }
+
+      // Sport-specific deep context: Injuries (NBA/NHL), Clutch (NBA), GSAx (NHL), FPL Form (EPL)
+      leadersBox.innerHTML = '';
+      if (g.sport === 'nba' || g.sport === 'nhl') {
+        const injPath = g.sport === 'nba' ? 'basketball/nba' : 'hockey/nhl';
+        fetch(`https://site.api.espn.com/apis/site/v2/sports/${injPath}/injuries`)
+          .then(r => r.ok ? r.json() : null).then(inj => {
+            const relevant = (inj?.injuries || []).filter(t => {
+              const n = (t.displayName || '').toLowerCase();
+              return n.includes((g.home?.name || '').split(' ').pop().toLowerCase()) || n.includes((g.away?.name || '').split(' ').pop().toLowerCase());
+            });
+            const lines = relevant.flatMap(t => (t.injuries || []).slice(0, 3).map(i => `${escapeHtml(t.displayName)}: ${escapeHtml(i.athlete?.displayName)} (${escapeHtml(i.status)})`));
+            if (lines.length) {
+              leadersBox.innerHTML += `<div class="font-semibold text-[#ff6b6b] mt-1">Injury Report</div><div class="text-[#a8a8c0]">${lines.join(' · ')}</div>`;
+              leadersBox.classList.remove('hidden');
+            }
+          }).catch(() => {});
+      }
+      if (g.sport === 'nba') {
+        fetch(`${RELAY_BASE}/nba-clutch/clutch_playoffs.json`).then(r => r.ok ? r.json() : null).then(cl => {
+          const hCl = cl?.teams?.[g.home?.abbr];
+          const aCl = cl?.teams?.[g.away?.abbr];
+          if (hCl || aCl) {
+            leadersBox.innerHTML += `<div class="font-semibold text-[#2dd4bf] mt-1">NBA Clutch Profile</div><div class="text-[#a8a8c0]">${[aCl && `${escapeHtml(g.away?.abbr)} (${escapeHtml(aCl.name)})`, hCl && `${escapeHtml(g.home?.abbr)} (${escapeHtml(hCl.name)})`].filter(Boolean).join(' · ')}</div>`;
+            leadersBox.classList.remove('hidden');
+          }
+        }).catch(() => {});
+      } else if (g.sport === 'nhl') {
+        fetch(`${RELAY_BASE}/nhl-gsax/playoffs.json`).then(r => r.ok ? r.json() : null).then(gs => {
+          const goalies = Object.values(gs?.goalies || {}).filter(gl => gl.team === g.home?.abbr || gl.team === g.away?.abbr);
+          if (goalies.length) {
+            leadersBox.innerHTML += `<div class="font-semibold text-[#2dd4bf] mt-1">NHL Goalie GSAx</div><div class="text-[#a8a8c0]">${goalies.slice(0, 2).map(gl => `${escapeHtml(gl.name)} (${escapeHtml(gl.team)}: ${gl.gsax ?? gl.GSAx ?? '—'})`).join(' · ')}</div>`;
+            leadersBox.classList.remove('hidden');
+          }
+        }).catch(() => {});
+      } else if (g.sport === 'epl') {
+        fetch(`${RELAY_BASE}/fpl/bootstrap-static`).then(r => r.ok ? r.json() : null).then(fpl => {
+          if (!fpl?.teams || !fpl?.elements) return;
+          const teamIds = fpl.teams.filter(t => t.short_name === g.home?.abbr || t.short_name === g.away?.abbr).map(t => t.id);
+          const hot = fpl.elements.filter(el => teamIds.includes(el.team)).sort((a, b) => parseFloat(b.form) - parseFloat(a.form)).slice(0, 3);
+          if (hot.length) {
+            leadersBox.innerHTML += `<div class="font-semibold text-[#2dd4bf] mt-1">FPL Top Form</div><div class="text-[#a8a8c0]">${hot.map(p => `${escapeHtml(p.web_name)} (Form ${escapeHtml(p.form)})`).join(' · ')}</div>`;
+            leadersBox.classList.remove('hidden');
+          }
+        }).catch(() => {});
       }
 
       fetch(`${RELAY_BASE}/context/game/${encodeURIComponent(g.id)}`)
@@ -1047,6 +1182,8 @@
     }
 
     setDial(state.dial);
+    updatePickemPill();
+    fetchUserState();
     fetchLiveSlate();
     setInterval(updatePollStamp, 1000);
     setInterval(() => { if (!document.hidden && state.date === getTodayET()) fetchLiveSlate(); }, 20000);
