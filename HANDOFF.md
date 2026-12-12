@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-12 (ET, part 17) — the client's soccer backfill has the runner's tally guard and 7-day window (owner: "runner's protections")
+
+Session doc: outbox/cc-session-2026-12-12-client-soccer-protections.md. CC-CMD: `docs/CC-CMD-2026-07-02-drama-backfill-client.md` (addendum 2026-12-12); the owner's decision is option (b) of Task 5 in `field-relay-nba` `docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md`. Changed: `52a50568b` (`src/legacy/field.js`, its `index.html` sync, `sw.js`, `smoke.js`); `SW_VERSION` `2026-12-12b`.
+
+- **What:** `fetchSoccerHistoricalStates` is handed the archive row's final and returns no states when the rebuilt final differs on either side (strict equality); `_backfillOneDramaGame` skips a non-MLB row dated before today's UTC day minus 7 before any read. No penalty filter: the client counts ESPN's `scoringPlay` flag.
+- **Result, read on a runner:** laboratory run 49013881361 (`success`): the served page carries all 5 guard tokens exactly once at `2026-12-12b`; `checked 2325 of 2325`, class all `agree`, refused 0, 0 would be written with a differing final; 449 games carry a `Penalty - Scored` event and 0 of those events lack the flag. Deploy gate run 49012831195 `success`.
+- **Proof:** built in the laboratory first: 51 fixtures (18 go red on the text before), 38 of 38 breaks caught; smoke DRAMA-BACKFILL-004 broken 5 ways in a copy, each red, control 1325/0.
+- **Not shown:** `refused 0` means nothing differed, so the guard has not been seen refusing on real data; the fixtures show it. D-1 and D-2 of the 2026-12-04 addendum stay open. The runner's protections include no cap on the key-event span (the 17,397-state La Liga game is still writable if its final agrees); the owner did not choose a cap.
+- **Owner-gated, untouched:** D4 (stored rows: the 34 empty-series rows, the wider short-tally class, the 628 NotScored finals).
+
 ## 2026-12-10 (ET, part 16) — the vendor still accepts the old Slash Golf key (HTTP 200), which contradicts part 12 (owner: "yes" to the one-shot measurement)
 
 Session doc: outbox/cc-session-2026-12-10-slash-golf-out-client.md (Part 4, appended). CC-CMD: `docs/CC-CMD-2026-12-09-lineup-edge-quality-signal.md` (section 19, appended). The laboratory's record: `outbox/cc-session-2026-12-10-slash-golf-key-check-lab.md`. No code changed in this repository; `SW_VERSION` stays `2026-12-10a`.

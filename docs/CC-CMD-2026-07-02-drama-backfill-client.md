@@ -188,3 +188,27 @@ Relay first (Rule 70, ATOMIC-A): `GET /archive/drama-missing?limit=N&sport=A,B` 
 ### Done condition (Rule 89: the artifact is a probe output, not a statement)
 
 `node scripts/layer3-live-probe.mjs --probe attribution --reps 3`, run on a runner by `layer-suites-probe.yml`, prints no `espn-summary` response with a status of 400 or more. The `KNOWN_RESPONSES` entries `drama-backfill-non-soccer-404` and `drama-backfill-non-numeric-id-400` in `field_browser.test.js` are DELETED in the same commit (they cannot be detected stale by the suite, because a soccer row legitimately answers 2xx on the same path), and F03 and F10 stay green without them.
+
+---
+
+## ADDENDUM 2026-12-12: the client's soccer path has the runner's tally guard and 7-day window
+
+Added here and not filed as a new CC-CMD (BUILD-ON-A): this CC-CMD covers the function. The decision is the owner's, 2026-12-12, "runner's protections", option (b) of Task 5 in `field-relay-nba` `docs/CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard.md`; the proof is in `field-laboratory` (LAB-FIRST-A).
+
+**Status of this addendum: DONE for what it covers.** Nothing in this CC-CMD is reverted, held or voided. The 2026-12-04 addendum's D-1 (sport routing) and D-2 (the 20-row cap) are still OPEN and are not touched by this change.
+
+### What changed (`52a50568b`, SW `2026-12-12b`, `src/legacy/field.js` only; `index.html` is its sync)
+
+- `fetchSoccerHistoricalStates(espnEventId, league, storedFinal)` returns no states when the last rebuilt state differs from the archive row's final on either side (strict equality, no coercion: a null, string, fraction or absent stored score equals no count). `_backfillOneDramaGame`, its only caller, always passes `{ home: g.home_score, away: g.away_score }`. The row stays NULL for the relay's runner.
+- `_backfillOneDramaGame` returns before any read for a non-MLB row dated before today's UTC day minus `SOCCER_BACKFILL_DAYS` (7). MLB is not touched. The window covers the whole non-MLB branch because the client has no sport classifier: of the 559 NULL rows read in D1 on 2026-12-12, 476 are older than 7 days, 25 of those MLB, so 451 non-MLB rows (MLS 424, La Liga 6, WNBA 16, IPL 2, EFL Trophy 2, PGA Tour 1) are no longer requested by this path.
+- No client counterpart to the runner's penalty-goal filter: the client counts ESPN's own `scoringPlay` flag. Read 2026-12-12, run 49013881361: 449 of 2,325 stored finals carry an event typed `Penalty - Scored`, and 0 of those events lack the flag.
+
+### Evidence (Rule 73: date, method, conditions)
+
+1. Laboratory `scripts/check-client-soccer-reader.mjs`, which slices these functions out of `field.js` and runs them: 51 fixtures (18 fail on the text before this change), 38 breaks of the library and of this text, each caught; log `outbox/client-soccer-reader-selftest-20261212.log` in the laboratory.
+2. `smoke.js` DRAMA-BACKFILL-004 pins the five pieces of text; broken five ways in a copy of `index.html`, each turns exactly that assertion red, the unmutated control is green (1325 passed, 0 failed).
+3. Deploy gate run 49012831195 `success`; its Confirm step: `live site confirmed serving 2026-12-12b`. Laboratory run 49013881361: the served page carries all five tokens exactly once (`checked 5 of 5 guard tokens`), and `checked 2325 of 2325`, 0 would be written with a differing final.
+
+### What this does not show
+
+`refused 0` of 2,325 on real data means nothing differed to refuse; the refusals are shown by the fixtures. Whether `F03` and `F10` of Layer 3 see fewer `espn-summary` 404s is not measured: NHL, NBA, golf and CFB rows inside the window (all 0 of 16, 9, 1, 1 older than 7 days) are still requested from the soccer path, so the `drama-backfill-non-soccer-404` entry stays accurate and is not deleted here.
