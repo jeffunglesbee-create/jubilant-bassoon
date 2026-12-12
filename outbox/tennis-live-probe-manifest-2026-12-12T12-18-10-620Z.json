@@ -1,0 +1,171 @@
+{
+  "ts": "2026-12-12T12:18:10.620Z",
+  "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "sw": "2026-12-10a",
+  "triggered_by": "schedule",
+  "relayReachable": true,
+  "relayLiveMatches": 2,
+  "relayLiveMatchesAllTiers": 130,
+  "tiersSeen": [
+    "challenger",
+    "other",
+    "utr"
+  ],
+  "startedCards": 0,
+  "dayFeedCount": 130,
+  "dayFeedTruncated": false,
+  "expectedTournaments": [
+    "Next Gen Finals"
+  ],
+  "pageLoaded": true,
+  "tennisSectionPresent": true,
+  "tennisCardCount": 2,
+  "cardsWithSetScore": 0,
+  "cardsWithOpponent": 2,
+  "cardsMissingScore": [],
+  "cardsMissingOpponent": [],
+  "chips": [
+    {
+      "home": "M. Landaluce v R. Sakamoto",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "J. Kumstát v D. Blanch",
+      "chip": "(no chip)"
+    }
+  ],
+  "consoleErrors": [
+    "error: Failed to load resource: the server responded with a status of 400 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failedRequests": [],
+  "relayCallsFromPage": [
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-12"
+  ],
+  "renderedTournaments": [
+    "Next Gen Finals"
+  ],
+  "missingTournaments": [],
+  "diagRan": true,
+  "feedLiveOutcome": "ok:11",
+  "feedByDateOutcome": "ok:130",
+  "rowsBeforeTier": 130,
+  "rowsAfterTier": 2,
+  "sectionReturned": 2,
+  "sectionInAllData": true,
+  "producerThrew": null,
+  "renderPipeline": {
+    "absent": false,
+    "scheduled": 2,
+    "structuralRenders": 2,
+    "skippedStructuralRenders": 0
+  },
+  "tennisSectionCount": 1,
+  "tennisSectionParent": "main#main.main",
+  "tennisSectionHtmlLength": 12417,
+  "sectionsInModel": [
+    "Bundesliga",
+    "College Football",
+    "EFL Championship",
+    "EFL League One",
+    "EFL League Two",
+    "La Liga",
+    "Ligue 1",
+    "MLS Soccer",
+    "NBA",
+    "NHL",
+    "Premier League",
+    "Serie A",
+    "Tennis"
+  ],
+  "sectionsInDom": [
+    "Bundesliga",
+    "College Football",
+    "EFL Championship",
+    "EFL League One",
+    "EFL League Two",
+    "La Liga",
+    "Ligue 1",
+    "MLS Soccer",
+    "NBA",
+    "NHL",
+    "Premier League",
+    "Serie A",
+    "Tennis"
+  ],
+  "tennisGamesInModel": 2,
+  "tennisSectionAnatomy": {
+    "tag": "div",
+    "className": "sport-section",
+    "id": "(none)",
+    "heading": "(no heading)",
+    "childTags": [
+      "div.section-head",
+      "div.games-list"
+    ],
+    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">2 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-preview\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"M. Landaluce v R. Sakamoto\" data-away=\"\" data-s"
+  },
+  "domSectionCardCounts": [
+    {
+      "sport": "College Football",
+      "cards": 1
+    },
+    {
+      "sport": "NHL",
+      "cards": 13
+    },
+    {
+      "sport": "NBA",
+      "cards": 8
+    },
+    {
+      "sport": "MLS Soccer",
+      "cards": 2
+    },
+    {
+      "sport": "Premier League",
+      "cards": 4
+    },
+    {
+      "sport": "La Liga",
+      "cards": 4
+    },
+    {
+      "sport": "Serie A",
+      "cards": 3
+    },
+    {
+      "sport": "Bundesliga",
+      "cards": 5
+    },
+    {
+      "sport": "Ligue 1",
+      "cards": 5
+    },
+    {
+      "sport": "EFL Championship",
+      "cards": 10
+    },
+    {
+      "sport": "EFL League One",
+      "cards": 11
+    },
+    {
+      "sport": "EFL League Two",
+      "cards": 12
+    },
+    {
+      "sport": "Tennis",
+      "cards": 2
+    }
+  ],
+  "sampleCardText": "📌★ M. Landaluce v R. Sakamoto Next Gen Finals · Semifinals · hard + Multiview Next Gen Finals Scout's Pick $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 1:00 PM Tennis ChannelTV log",
+  "verdict": "PASS",
+  "reason": "relay 2 live, page 2 card(s), 0 of 0 STARTED with a set score (2 not yet under way, correctly chipless), 2 with an opponent; tournaments proven on the page: Next Gen Finals"
+}
