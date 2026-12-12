@@ -200,6 +200,24 @@ const VENUES = [
     prompt:
       "Editorial sports art print, 3:2 landscape, inside Melbourne Cricket Ground Australia at late afternoon, massive circular multi-tier oval stadium and six iconic tall steel light towers, crisp architectural linework, no text, no words, no logos.",
   },
+  {
+    slug: "anfield_interior",
+    name: "Anfield",
+    sport: "EPL",
+    roofType: "OpenAir",
+    coordKey: "53.431_-2.961",
+    prompt:
+      "Editorial sports art print, 3:2 landscape, asymmetric view inside Anfield Liverpool on a dry crisp December afternoon at 3 PM, massive steep single-tier red Kop end stand in the left third with cantilevered steel roof trusses, dry green pitch, soft winter overcast sky, crisp architectural linework, no text, no words, no logos.",
+  },
+  {
+    slug: "etihad_stadium_exterior",
+    name: "Etihad Stadium",
+    sport: "EPL",
+    roofType: "OpenAir",
+    coordKey: "53.483_-2.200",
+    prompt:
+      "Editorial sports art print, 3:2 landscape, Etihad Stadium Manchester exterior at 5:30 PM December twilight, iconic tensioned cable-net roof masts and sweeping spiral pedestrian ramps glowing softly in cool sky-blue light against deep evening sky, dry plaza, crisp architectural linework, no text, no words, no logos.",
+  },
 ];
 
 async function main() {
@@ -210,20 +228,24 @@ async function main() {
   }
 
   const onlyArg = process.argv.find((a) => a.startsWith("--only="));
-  const onlySlug = onlyArg ? onlyArg.slice("--only=".length) : null;
+  const onlySlugs = onlyArg
+    ? onlyArg.slice("--only=".length).split(",").map((s) => s.trim()).filter(Boolean)
+    : null;
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const ai = new GoogleGenAI({ apiKey });
 
-  const targets = onlySlug ? VENUES.filter((v) => v.slug === onlySlug) : VENUES;
+  const targets = onlySlugs
+    ? VENUES.filter((v) => onlySlugs.includes(v.slug))
+    : VENUES;
   if (!targets.length) {
-    console.error(`No venue matched --only=${onlySlug}`);
+    console.error(`No venue matched --only=${onlySlugs?.join(",")}`);
     process.exit(1);
   }
 
   for (const v of targets) {
     const outFile = path.join(OUT_DIR, `${v.slug}.png`);
-    if (fs.existsSync(outFile) && !onlySlug) {
+    if (fs.existsSync(outFile) && !onlySlugs) {
       console.log(`SKIP ${v.slug} (already exists)`);
       continue;
     }
