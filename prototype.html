@@ -55,7 +55,7 @@
   </style>
 </head>
 <body class="m-0 p-0 antialiased bg-[#070710] text-[#f2f2fa]">
-  <div id="app" class="field-root text-sm">
+  <div id="app" class="field-root text-sm overflow-x-hidden">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 border-b border-[var(--f-edge)] bg-[#070710]/95 backdrop-blur px-3 sm:px-5 py-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -88,13 +88,13 @@
       </div>
 
       <!-- 6 Surfaces Tablist -->
-      <nav class="mt-2.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="FIELD Surfaces">
-        <button role="tab" aria-selected="true" data-tab="desk" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold bg-[#c9a84c]/15 text-[#e8c97a] border border-[#c9a84c]/40">Desk</button>
-        <button role="tab" aria-selected="false" data-tab="picks" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Picks</button>
-        <button role="tab" aria-selected="false" data-tab="journal" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Journal</button>
-        <button role="tab" aria-selected="false" data-tab="groups" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Groups</button>
-        <button role="tab" aria-selected="false" data-tab="projections" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Projections</button>
-        <button role="tab" aria-selected="false" data-tab="streaming" class="tab-btn whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Streaming Discovery</button>
+      <nav class="mt-2.5 flex flex-wrap items-center gap-1" role="tablist" aria-label="FIELD Surfaces">
+        <button role="tab" aria-selected="true" data-tab="desk" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-semibold bg-[#c9a84c]/15 text-[#e8c97a] border border-[#c9a84c]/40">Desk</button>
+        <button role="tab" aria-selected="false" data-tab="picks" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Picks</button>
+        <button role="tab" aria-selected="false" data-tab="journal" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Journal</button>
+        <button role="tab" aria-selected="false" data-tab="groups" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Groups</button>
+        <button role="tab" aria-selected="false" data-tab="projections" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Projections</button>
+        <button role="tab" aria-selected="false" data-tab="streaming" class="tab-btn whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-[#7e7ea0] hover:text-[#f2f2fa] border border-transparent">Streaming Discovery</button>
       </nav>
     </header>
 
@@ -104,11 +104,11 @@
       <section id="surface-desk" class="surface-panel space-y-4">
         <!-- OTW 5-State Banner (Live) -->
         <div id="otwBanner" class="rounded-xl border border-[#2dd4bf]/30 border-l-4 border-l-[#2dd4bf] bg-[#121224] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 flex-1">
             <span id="otwDot" class="live-dot h-2 w-2 rounded-full bg-[#2dd4bf] shrink-0"></span>
             <span id="otwStateLabel" class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf] shrink-0">OTW</span>
-            <span id="otwMatchup" class="text-xs sm:text-sm font-semibold text-[#f2f2fa] truncate">Scanning live slate…</span>
-            <span id="otwWhy" class="hidden md:inline text-xs text-[#7e7ea0] truncate"></span>
+            <span id="otwMatchup" class="text-xs sm:text-sm font-semibold text-[#f2f2fa] break-words">Scanning live slate…</span>
+            <span id="otwWhy" class="text-xs text-[#7e7ea0] break-words"></span>
           </div>
           <button id="otwPortalBtn" type="button" class="rounded-md bg-[#2dd4bf]/15 border border-[#2dd4bf]/40 px-2.5 py-1 text-xs font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25 transition shrink-0">
             Inspect
@@ -139,20 +139,20 @@
 
         <!-- Sticky Filter Bar + Sport Selector -->
         <div class="space-y-2">
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Slate filters">
-            <button data-filter="all" class="filter-chip whitespace-nowrap rounded-full border border-[#c9a84c]/50 bg-[#c9a84c]/15 px-3 py-1.5 text-xs font-semibold text-[#e8c97a]">All (0)</button>
-            <button data-filter="live" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Live (0)</button>
-            <button data-filter="ota" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Free OTA (0)</button>
-            <button data-filter="my" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">My Teams (0)</button>
-            <button data-filter="picks" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">My Picks (0)</button>
-            <button data-filter="final" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-3 py-1.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Final / Amnesty (0)</button>
-            <label class="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-[#7e7ea0] cursor-pointer">
+          <div class="flex flex-wrap items-center gap-1.5 pb-1" role="group" aria-label="Slate filters">
+            <button data-filter="all" class="filter-chip whitespace-nowrap rounded-full border border-[#c9a84c]/50 bg-[#c9a84c]/15 px-2.5 py-1 text-xs font-semibold text-[#e8c97a]">All (0)</button>
+            <button data-filter="live" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Live (0)</button>
+            <button data-filter="ota" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Free OTA (0)</button>
+            <button data-filter="my" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">My Teams (0)</button>
+            <button data-filter="picks" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">My Picks (0)</button>
+            <button data-filter="final" class="filter-chip whitespace-nowrap rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]">Final / Amnesty (0)</button>
+            <label class="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-[#7e7ea0] cursor-pointer pl-1">
               <input id="contrastToggle" type="checkbox" class="accent-[#c9a84c]" />
               Full contrast on finished
             </label>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <div id="sportFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0"></div>
+            <div id="sportFilterBar" class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0"></div>
             <input id="teamSearch" type="search" placeholder="Filter team or league…" class="w-full sm:w-48 rounded-lg border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#f2f2fa] placeholder-[#7e7ea0] focus:outline-none focus:border-[#c9a84c]" />
           </div>
         </div>
@@ -713,10 +713,10 @@
           ? pickable.map(g => {
               const p = state.picks[g.id];
               return `
-                <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3.5 flex items-center justify-between gap-2 text-xs">
+                <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div class="min-w-0">
                     <div class="text-[#7e7ea0]">${escapeHtml(g.league)} · ${escapeHtml(g.clockText)}</div>
-                    <div class="font-semibold text-[#f2f2fa] truncate">${escapeHtml(g.away?.name)} @ ${escapeHtml(g.home?.name)}</div>
+                    <div class="font-semibold text-[#f2f2fa] break-words">${escapeHtml(g.away?.name)} @ ${escapeHtml(g.home?.name)}</div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" onclick="makePick('${escapeHtml(g.id)}','${escapeHtml(g.sport)}','${escapeHtml(g.away?.abbr)}')" class="rounded px-2.5 py-1 border ${p === g.away?.abbr ? 'border-[#8b5cf6] bg-[#8b5cf6]/25 text-[#f2f2fa] font-semibold' : 'border-[var(--f-edge2)] bg-[#181830] text-[#a8a8c0]'}">${escapeHtml(g.away?.abbr)}</button>
@@ -803,7 +803,7 @@
       });
 
       document.getElementById('dialMatchCount').textContent = `${filtered.length} of ${state.games.length} games match your dial`;
-      grid.className = state.density === 'compact' ? 'grid grid-cols-2 lg:grid-cols-3 gap-2.5' : 'grid grid-cols-1 md:grid-cols-2 gap-3';
+      grid.className = state.density === 'compact' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5' : 'grid grid-cols-1 md:grid-cols-2 gap-3';
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full rounded-xl border border-[var(--f-edge)] bg-[#121224] p-6 text-center text-xs text-[#7e7ea0]">No games match the current Drama Dial / filters.</div>`;
         return;
@@ -843,18 +843,18 @@
             <div role="button" tabindex="0" aria-expanded="${isExpanded}" onclick="toggleExpand('${escapeHtml(g.id)}')"
               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleExpand('${escapeHtml(g.id)}');}"
               class="mt-2.5 cursor-pointer space-y-2 focus:outline-none focus:ring-1 focus:ring-[#c9a84c] rounded-lg">
-              <div class="flex items-center justify-between gap-2">
-                <div class="font-semibold text-sm text-[#f2f2fa] truncate">${escapeHtml(g.away?.name)} <span class="text-[#7e7ea0] font-normal">@</span> ${escapeHtml(g.home?.name)}</div>
-                ${scoreBlock}
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-semibold text-sm text-[#f2f2fa] leading-snug break-words min-w-0">${escapeHtml(g.away?.name)} <span class="text-[#7e7ea0] font-normal">@</span> ${escapeHtml(g.home?.name)}</div>
+                <div class="shrink-0">${scoreBlock}</div>
               </div>
               ${state.density !== 'compact' ? `
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span class="text-[#7e7ea0] truncate max-w-[60%]">${escapeHtml(g.microText)}</span>
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
+                  <span class="text-[#7e7ea0] break-words">${escapeHtml(g.microText)}</span>
                   ${g.ota
-                    ? `<a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); trackWatchOpen('${escapeHtml(g.id)}','${escapeHtml(g.sport)}')" class="rounded bg-[#2dd4bf]/15 border border-[#2dd4bf]/30 px-2 py-0.5 font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25">${escapeHtml(g.otaLabel)} · Watch ↗</a>`
+                    ? `<a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); trackWatchOpen('${escapeHtml(g.id)}','${escapeHtml(g.sport)}')" class="rounded bg-[#2dd4bf]/15 border border-[#2dd4bf]/30 px-2 py-0.5 font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25 shrink-0">${escapeHtml(g.otaLabel)} · Watch ↗</a>`
                     : (watchUrl !== '#'
-                        ? `<a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); trackWatchOpen('${escapeHtml(g.id)}','${escapeHtml(g.sport)}')" class="text-[#a8a8c0] hover:text-[#e8c97a] truncate max-w-[36%]">${escapeHtml(g.primaryStream)} ↗</a>`
-                        : `<span class="text-[#7e7ea0] truncate max-w-[36%]">${escapeHtml(g.primaryStream)}</span>`)
+                        ? `<a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); trackWatchOpen('${escapeHtml(g.id)}','${escapeHtml(g.sport)}')" class="text-[#a8a8c0] hover:text-[#e8c97a] shrink-0">${escapeHtml(g.primaryStream)} ↗</a>`
+                        : `<span class="text-[#7e7ea0] shrink-0">${escapeHtml(g.primaryStream)}</span>`)
                   }
                 </div>
               ` : ''}
