@@ -1367,12 +1367,14 @@
           const renderNflProbSection = async (locksMap = {}, focusTeam = 'WSH') => {
             const lockParam = Object.entries(locksMap).map(([id, w]) => `${id}:${w}`).join(',');
             const projUrl = `${RELAY_BASE}/nfl/projections${lockParam ? `?locks=${encodeURIComponent(lockParam)}` : ''}`;
-            const [pr, sc] = await Promise.all([
-              fetch(projUrl).then(x => x.ok ? x.json() : null).catch(() => null),
-              fetch(`${RELAY_BASE}/nfl/scenarios?team=${encodeURIComponent(focusTeam)}${lockParam ? `&locks=${encodeURIComponent(lockParam)}` : ''}`).then(x => x.ok ? x.json() : null).catch(() => null),
+            const [prRes, scRes] = await Promise.all([
+              fetch(projUrl).then(async x => x.ok ? { ok: true, data: await x.json() } : { ok: false, error: `HTTP ${x.status}` }, err => ({ ok: false, error: err.message })),
+              fetch(`${RELAY_BASE}/nfl/scenarios?team=${encodeURIComponent(focusTeam)}${lockParam ? `&locks=${encodeURIComponent(lockParam)}` : ''}`).then(async x => x.ok ? { ok: true, data: await x.json() } : { ok: false, error: `HTTP ${x.status}` }, err => ({ ok: false, error: err.message })),
             ]);
+            const pr = prRes.ok ? prRes.data : null;
+            const sc = scRes.ok ? scRes.data : null;
             if (!pr || !Array.isArray(pr.teams)) {
-              nflWrap.innerHTML = '<div class="text-xs text-[#7e7ea0]">NFL Monte Carlo projections unavailable.</div>';
+              nflWrap.innerHTML = `<div class="text-xs text-[#7e7ea0]">NFL Monte Carlo projections unavailable (${escapeHtml(prRes.error || 'invalid payload')}).</div>`;
               return;
             }
             const pct = v => `${(Number(v || 0) * 100).toFixed(1)}%`;
