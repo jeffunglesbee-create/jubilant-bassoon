@@ -1,0 +1,146 @@
+{
+ "pillsWholeField": [
+  "All Sports",
+  "CFB (50)",
+  "CBB (36)",
+  "NFL (13)",
+  "NBA (6)",
+  "EPL (5)",
+  "NHL (4)",
+  "LALIGA (4)",
+  "SERIEA (4)",
+  "BUNDESLIGA (3)",
+  "LIGUE1 (3)"
+ ],
+ "modeLabel": "Mode: ESSENTIALS",
+ "pillsEssentials": [
+  "All Sports",
+  "CFB (50)",
+  "CBB (36)",
+  "NFL (13)",
+  "NBA (6)",
+  "EPL (5)",
+  "NHL (4)"
+ ],
+ "stateFilterEssentials": [
+  "Live (18) · Slate (114) · 10s ago",
+  "All (114)",
+  "Live (18)",
+  "Free OTA (30)",
+  "My Teams (0)",
+  "My Picks (0)",
+  "Final / Amnesty (30)"
+ ],
+ "tabNames": [
+  {
+   "text": "Desk",
+   "selected": "true"
+  },
+  {
+   "text": "Picks",
+   "selected": "false"
+  },
+  {
+   "text": "Journal",
+   "selected": "false"
+  },
+  {
+   "text": "Standings & Groups",
+   "selected": "false"
+  },
+  {
+   "text": "Projections",
+   "selected": "false"
+  },
+  {
+   "text": "Streaming Discovery",
+   "selected": "false"
+  }
+ ],
+ "tabs": {
+  "Desk": {
+   "h2": [],
+   "tabpanelText": null,
+   "selected": [
+    "Desk"
+   ],
+   "newRequests": []
+  },
+  "Picks": {
+   "h2": [
+    "Pick’em & UserDO Tracker"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Picks"
+   ],
+   "newRequests": [
+    "field-relay-nba.jeffunglesbee.workers.dev/v2/games",
+    "field-relay-nba.jeffunglesbee.workers.dev/nhl/v1/score/now",
+    "field-relay-nba.jeffunglesbee.workers.dev/circadian/preview/2026-12-13",
+    "field-relay-nba.jeffunglesbee.workers.dev/journalism/tonight",
+    "field-relay-nba.jeffunglesbee.workers.dev/wiki/trending",
+    "field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/mens-college-basketball/summary",
+    "field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/football/college-football/summary"
+   ]
+  },
+  "Journal": {
+   "h2": [
+    "FIELD Brief, Tonight & Night Owl"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Journal"
+   ],
+   "newRequests": []
+  },
+  "Standings & Groups": {
+   "h2": [
+    "Standings, Divisions & Tournament Groups"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Standings & Groups"
+   ],
+   "newRequests": [
+    "field-relay-nba.jeffunglesbee.workers.dev/espn-standings/basketball/nba/standings"
+   ]
+  },
+  "Projections": {
+   "h2": [
+    "Live Playoff Bracket & Projections"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Projections"
+   ],
+   "newRequests": [
+    "field-relay-nba.jeffunglesbee.workers.dev/espn-standings/basketball/nba/standings"
+   ]
+  },
+  "Streaming Discovery": {
+   "h2": [
+    "Watch Free Tonight & Service Arbitrage"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Streaming Discovery"
+   ],
+   "newRequests": []
+  }
+ },
+ "myTeams": {
+  "error": "locator.getAttribute: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#cardsGrid > *').filter({ hasText: /LIVE|CRUNCH|VOLAT"
+ },
+ "cfbCardIndex": 26,
+ "cfbPortal": {
+  "card": "NCAAF 5:30 PM ☆ SCHEDULED ↗ Kennesaw State Owls @ Tulsa Golden Hurricane vs SP+ #94 vs #50",
+  "requests": [
+   "field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/mens-college-basketball/summary",
+   "field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/football/college-football/summary",
+   "field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401874403"
+  ],
+  "text": "SCHEDULED Kennesaw State Owls @ Tulsa Golden Hurricane NCAAF · 5:30 PM · Scheduled start Esc Scheduled start: 5:30 PM Win Probability KENN 31% · TLSA 69% Market Odds (DraftKings) Line: TLSA -6.5 · O/U: 53.5 Debrief Opening (draftkings): 2026-12-13T10:01 IS4S Salute to Veterans Bowl CFBD Ratings (Elo · SRS · SP+ · FPI · Core · WEPA) Model KENN TLSA Conf Conference USA American Athletic Elo 1335 1531 SP+ #94 · -5.9 #50 · 4.1 FPI / SOR -10.2 (SOR #109) -0.1 (SOR #84) SRS #99 · -7.6 #60 · 2.0 Core -10.15 (O -6.2 / D 4.0) 8.96 (O 1.5 / D -7.5) WEPA EPA 0.08 · SR 40% EPA 0.15 · SR 40% Records: KENN 6-6 (5-3 Conf) · TLSA 7-5 (4-4 Conf) Stat Leaders TLSA: Passing Yards: Baylor Hayes (207/312, 2,493 YDS, 22 TD, 4 INT) · Rushing Yards: Damari Alston (149 CAR, 689 YDS, 9 TD) · Receiving Yards: Oran Singleton Jr. (78 REC, 949 YDS, 10 TD) · Sacks: Thomas Davis (8) · Tackles: Chris Thompson Jr. (109) "
+ },
+ "aborted": []
+}

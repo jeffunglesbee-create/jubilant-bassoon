@@ -1,0 +1,213 @@
+{
+ "styleApplied": {
+  "bodyBg": "rgb(7, 7, 16)",
+  "rootBg": "rgb(7, 7, 16)",
+  "localTailwind": true
+ },
+ "pollLabel": [
+  {
+   "s": 0,
+   "text": "Live (20) · Slate (128) · 13s ago"
+  },
+  {
+   "s": 5,
+   "text": "Live (20) · Slate (128) · 18s ago"
+  },
+  {
+   "s": 10,
+   "text": "Live (20) · Slate (128) · 3s ago"
+  },
+  {
+   "s": 15,
+   "text": "Live (20) · Slate (128) · 8s ago"
+  },
+  {
+   "s": 20,
+   "text": "Live (20) · Slate (128) · 13s ago"
+  },
+  {
+   "s": 25,
+   "text": "Live (20) · Slate (128) · 18s ago"
+  }
+ ],
+ "ambient": {
+  "w": 380,
+  "h": 839,
+  "left": 900,
+  "position": "fixed",
+  "text": "AMBIENT PANEL SSE: Connected FIELD Brief Circadian # Tonight's Slate The Celtics host Brooklyn in the evening's marquee matchup, with Boston looking to maintain momentum against a Nets squad hungry for respectability—it's the kind of Eastern Conference clash that matters come April. If you've got staying power, the late-night West Coast action heats up with the Kings visiting New Orleans, a potential shootout between"
+ },
+ "density": {
+  "Compact": {
+   "cards": 81,
+   "h": 124,
+   "w": 275
+  },
+  "Featured": {
+   "cards": 81,
+   "h": 243,
+   "w": 416
+  },
+  "Standard": {
+   "cards": 81,
+   "h": 160,
+   "w": 416
+  }
+ },
+ "dial": [
+  {
+   "step": 1,
+   "label": "Active & Close",
+   "match": "20 of 128 games match your dial",
+   "cards": 20,
+   "stored": "1"
+  },
+  {
+   "step": 2,
+   "label": "Crunch / Volatile Only",
+   "match": "2 of 128 games match your dial",
+   "cards": 2,
+   "stored": "2"
+  },
+  {
+   "step": 0,
+   "label": "All Games",
+   "match": "128 of 128 games match your dial (showing 80)",
+   "cards": 81,
+   "stored": "0"
+  }
+ ],
+ "dialSteps": [
+  "All Games",
+  "Active & Close",
+  "Crunch / Volatile Only"
+ ],
+ "mode": {
+  "before": "Mode: WHOLE FIELD",
+  "after": "Mode: ESSENTIALS",
+  "cardsBefore": 81,
+  "cardsAfter": 81
+ },
+ "stickyAndAria": {
+  "stickyAncestorOfSportPills": null,
+  "tablist": 1,
+  "tabs": 6,
+  "ariaSelectedTrue": 1,
+  "ariaExpanded": 80,
+  "dialogs": 1,
+  "ariaLabels": 13,
+  "buttons": 404,
+  "buttonsWithoutName": 0
+ },
+ "twoTarget": {
+  "card": "NFL Q1 4:15 ☆ LIVE ↗ Los Angeles Rams @ San Francisco 49ers 3–7 14 Fox · Watch ↗",
+  "portalOpenAfterBodyClick": false,
+  "expandedAfterBodyClick": {
+   "ariaExpanded": [
+    "true"
+   ],
+   "textLen": 178
+  },
+  "portalOpenAfterPillClick": true
+ },
+ "portal": {
+  "innerW": 840,
+  "innerH": 900,
+  "vw": 1280,
+  "vh": 900,
+  "title": "Los Angeles Rams @ San Francisco 49ers",
+  "textHead": "LIVE GameDO WS: Connected Los Angeles Rams @ San Francisco 49ers NFL · Q1 4:15 · In progress Esc Score: LAR 3 – 7 SF Win Probability LAR 28% · SF 72% Market Odds (DraftKings) Line: SF -4.5 · O/U: 46.5 Debrief Opening (draftkings): 2026-12-13T10:01 Records: LAR 7-5 (5-2 Conf) · SF 11-1 (8-1 Conf) Team Box Score Stat LAR SF 1st Downs 3 3 Passing 1st downs 1 3 Rushing 1st downs 2 0 1st downs from penalties 0 0 3rd down efficiency 0-2 1-2 4th down efficiency 0-0 0-0 Total Plays 10 9 Total Yards 71 95 Stat Leaders SF: Passing Yards: Brock Purdy (5/6, 89 YDS, 1 TD) · Rushing Yards: Christian McCaffr",
+  "headings": [
+   "Los Angeles Rams @ San Francisco 49ers"
+  ]
+ },
+ "escapeClosesPortal": true,
+ "afterPortalOpen": {
+  "wss": [
+   "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/nfl/espn%3A401873120"
+  ],
+  "blocked": []
+ },
+ "tabs": {
+  "Standings & Groups": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Standings & Groups', "
+  },
+  "Projections": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Projections', exact: "
+  },
+  "Journal": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Journal', exact: true"
+  },
+  "Streaming Discovery": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Streaming Discovery',"
+  },
+  "Picks": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Picks', exact: true }"
+  }
+ },
+ "portalFeeds": {
+  "NBA": {
+   "card": "NBA Q3 13.7 Wiki 1.73x ☆ LIVE ↗ Boston Celtics @ Brooklyn Nets 88–75 B",
+   "requests": [
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/mens-college-basketball/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/football/college-football/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/nba/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/nba-clutch/clutch_playoffs.json",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910098"
+   ],
+   "newWebSockets": [
+    "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/nba/espn%3A401910098"
+   ],
+   "portalHeadings": [
+    "Boston Celtics @ Brooklyn Nets"
+   ]
+  },
+  "EPL": "no card of this sport in the first-level text",
+  "MLS": "no card of this sport in the first-level text",
+  "NHL": {
+   "card": "NHL 6:00 PM ☆ SCHEDULED ↗ Columbus Blue Jackets @ New York Rangers vs ",
+   "requests": [
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/mens-college-basketball/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/football/college-football/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/nhl-gsax/playoffs.json",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020528"
+   ],
+   "newWebSockets": [],
+   "portalHeadings": [
+    "Columbus Blue Jackets @ New York Rangers"
+   ]
+  },
+  "NCAAM": {
+   "card": "NCAAM OT 1:23 ☆ CRUNCH TIME ↗ LSU New Orleans Privateers @ Grambling T",
+   "requests": [
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/mens-college-basketball/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/football/college-football/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401925053"
+   ],
+   "newWebSockets": [
+    "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/cbb/espn%3A401925053"
+   ],
+   "portalHeadings": [
+    "LSU New Orleans Privateers @ Grambling Tigers"
+   ]
+  },
+  "CFB": "no card of this sport in the first-level text"
+ },
+ "userDoWritesAttemptedAndAborted": [],
+ "mobile": {
+  "scrollW": 390,
+  "vw": 390,
+  "hOverflow": false,
+  "ambientVisible": true,
+  "ambientW": 390,
+  "ambientPosition": "static"
+ },
+ "mobilePortal": {
+  "open": true,
+  "innerW": 0,
+  "innerH": 0,
+  "top": 0,
+  "vh": 844,
+  "ratio": 0
+ }
+}

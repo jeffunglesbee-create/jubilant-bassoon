@@ -1,0 +1,33 @@
+// Spec row 24 on a day with live NFL games: what the portal requests and renders for an NFL game. GET only; app writes aborted.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const URL = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36' });
+  const page = await ctx.newPage();
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => r.abort());
+  const reqs = [];
+  page.on('response', (res) => { const u = res.url(); if (/field-relay-nba|espn|open-meteo/.test(u)) reqs.push({ s: res.status(), u: u.replace('https://field-relay-nba.jeffunglesbee.workers.dev', 'RELAY').slice(0, 110) }); });
+  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  await sleep(2500);
+  const R = { at: new Date().toISOString() };
+  const idx = await page.evaluate(() => { const g = state.games.find((x) => x.sport === 'nfl' && x.isLive) || state.games.find((x) => x.sport === 'nfl'); return g ? { id: g.id, label: g.away.name + ' @ ' + g.home.name, live: g.isLive } : null; });
+  R.game = idx;
+  if (idx) {
+    reqs.length = 0;
+    await page.evaluate((id) => openStoryPortal(id), idx.id);
+    await sleep(9000);
+    R.requests = reqs.slice();
+    R.portal = await page.evaluate(() => { const t = document.getElementById('portalPanel')?.innerText || ''; const has = (re) => re.test(t); return { len: t.length, hasNextGen: has(/next gen|ngs/i), hasInjury: has(/injur/i), hasLeaders: has(/leaders/i), hasBoxScore: has(/box score/i), hasWeather: has(/Outdoor \(|weather/i), head: t.replace(/\s+/g, ' ').slice(0, 300), sections: [...document.querySelectorAll('#portalPanel .font-semibold')].map((e) => e.textContent.trim().slice(0, 40)).slice(0, 30) }; });
+    await page.screenshot({ path: out + '/nfl-portal.png' });
+  }
+  await browser.close();
+  fs.writeFileSync(out + '/nfl-portal.json', JSON.stringify(R, null, 1));
+  console.log(JSON.stringify(R, null, 1));
+})().catch((e) => { console.error('PROBE ERROR', e && e.stack || e); process.exit(1); });

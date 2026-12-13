@@ -1,0 +1,308 @@
+{
+ "startedAt": "2026-12-13T21:56:27.227Z",
+ "model": {
+  "total": 128,
+  "bySport": {
+   "cbb": 36,
+   "nfl": 13,
+   "nba": 6,
+   "nhl": 4,
+   "cfb": 50,
+   "epl": 5,
+   "laliga": 4,
+   "bundesliga": 3,
+   "seriea": 4,
+   "ligue1": 3
+  },
+  "byVibe": {
+   "CRUNCH TIME": 2,
+   "LIVE": 16,
+   "SCHEDULED": 66,
+   "AMNESTY": 44
+  },
+  "byDial": {
+   "0": 110,
+   "1": 16,
+   "2": 2
+  },
+  "liveCount": 18,
+  "finalCount": 44,
+  "preCount": 66,
+  "curatedRank": {
+   "teamSlotsWithRank": 198,
+   "rank99": 167,
+   "rank1to25": 31,
+   "other": 0,
+   "gamesWithAnyRank99": 90,
+   "bySport99": {
+    "cbb": 34,
+    "__none__": 38,
+    "nfl": 13,
+    "cfb": 43
+   }
+  },
+  "volatile": {
+   "n": 0,
+   "inFirstPeriod": 0,
+   "scoreless": 0,
+   "sample": []
+  },
+  "crunch": {
+   "n": 2,
+   "cbbH2": [
+    "OT 1:01 80-79",
+    "H2 15:04 46-43"
+   ],
+   "nonCbb": []
+  },
+  "ota": {
+   "n": 30,
+   "finals": 11,
+   "live": 3,
+   "pre": 16
+  },
+  "sortHead": [
+   "CRUNCH TIME|cbb|OT 1:01",
+   "CRUNCH TIME|cbb|H2 15:04",
+   "LIVE|nfl|Q2 11:15",
+   "LIVE|nfl|Q1 2:47",
+   "LIVE|nfl|Q1 1:36",
+   "LIVE|nba|Q3 0.0"
+  ],
+  "wikiRatios": [
+   2.4,
+   1.92,
+   1.73,
+   1.58,
+   1.35,
+   1.3,
+   1.27,
+   1.23
+  ],
+  "keys": [
+   "id",
+   "espnEventId",
+   "sport",
+   "league",
+   "state",
+   "start",
+   "home",
+   "away",
+   "periodNum",
+   "periodLabel",
+   "clock",
+   "venue",
+   "situation",
+   "linescores",
+   "round",
+   "streams",
+   "isLive",
+   "isFinal",
+   "isPre",
+   "vibe",
+   "vibeRule",
+   "dialLevel",
+   "ota",
+   "otaLabel",
+   "primaryStream",
+   "clockText",
+   "microText",
+   "wikiSpike",
+   "isMy"
+  ]
+ },
+ "cardCap": {
+  "rendered": 81,
+  "matchCounter": "128 of 128 games match your dial (showing 80)",
+  "note": 2
+ },
+ "cbbFilterCap": {
+  "rendered": 36,
+  "counter": "36 of 128 games match your dial",
+  "pill": "CBB (36)"
+ },
+ "rankBadgesDom": {
+  "badgesRendered": 27,
+  "badge99": 0,
+  "badgeReal": 27,
+  "cardsRendered": 81
+ },
+ "tabularNums": {
+  "numericLeafElements": 83,
+  "withTabularNums": 83,
+  "without": 0,
+  "sampleWithout": []
+ },
+ "borders": {
+  "live rgb(255, 59, 59)": 18,
+  "pre rgb(201, 168, 76)": 62,
+  "live rgba(255, 255, 255, 0.08)": 1
+ },
+ "pillHoverRules": {
+  "pills": 80,
+  "withTitle": 80,
+  "withAriaLabel": 0,
+  "sampleTitle": [
+   "CRUNCH TIME↗ => title=\"Late period · Margin ≤ 5\" aria-label=\"null\"",
+   "CRUNCH TIME↗ => title=\"Late period · Margin ≤ 5\" aria-label=\"null\"",
+   "LIVE↗ => title=\"In progress\" aria-label=\"null\"",
+   "LIVE↗ => title=\"In progress\" aria-label=\"null\""
+  ]
+ },
+ "wikiPills": {
+  "n": 2,
+  "min": 1.73,
+  "max": 1.92
+ },
+ "wpBarColors": {
+  "cardsWithWpBar": 67,
+  "pairs": [
+   "rgb(70, 29, 124) | rgb(238, 134, 1) dist=233",
+   "rgb(70, 29, 118) | rgb(200, 16, 46) dist=149",
+   "rgb(0, 128, 198) | rgb(165, 172, 175) dist=172",
+   "rgb(0, 53, 148) | rgb(170, 0, 0) dist=232",
+   "rgb(0, 60, 127) | rgb(105, 190, 40) dist=188",
+   "rgb(0, 131, 72) | rgb(255, 255, 255) dist=337",
+   "rgb(217, 18, 68) | rgb(0, 122, 193) dist=271",
+   "rgb(46, 49, 146) | rgb(234, 170, 0) dist=267"
+  ],
+  "nearIdentical_lt60": 0
+ },
+ "stickyScroll": {
+  "headerPosition": "sticky",
+  "filterTopBeforeScroll": 270,
+  "scrollY": 1800,
+  "filterTop": -1530,
+  "headerTop": 0,
+  "sportPillTop": -1492,
+  "vh": 900,
+  "stickyElements": [
+   "HEADER"
+  ]
+ },
+ "keyboard": {
+  "tabOrderFirst14": [
+   "button \"All Sports\" outline=auto/1px shadow=no",
+   "button \"CFB (50)\" outline=auto/1px shadow=no",
+   "button \"CBB (36)\" outline=auto/1px shadow=no",
+   "button \"NFL (13)\" outline=auto/1px shadow=no",
+   "button \"NBA (6)\" outline=auto/1px shadow=no",
+   "button \"EPL (5)\" outline=auto/1px shadow=no",
+   "button \"NHL (4)\" outline=auto/1px shadow=no",
+   "button \"LALIGA (4)\" outline=auto/1px shadow=no",
+   "button \"SERIEA (4)\" outline=auto/1px shadow=no",
+   "button \"BUNDESLIGA (3)\" outline=auto/1px shadow=no",
+   "button \"LIGUE1 (3)\" outline=auto/1px shadow=no",
+   "input#teamSearch \"\" outline=solid/2px shadow=no",
+   "button \"☆\" outline=auto/1px shadow=no",
+   "button \"CRUNCH TIME↗\" outline=auto/1px shadow=no"
+  ],
+  "cardInteractiveChildren": [
+   "button[role=null][tabindex=null][aria-expanded=null]",
+   "button[role=null][tabindex=null][aria-expanded=null]",
+   "div[role=button][tabindex=0][aria-expanded=false]",
+   "a[role=null][tabindex=null][aria-expanded=null]"
+  ],
+  "arrowRightOnTab": {
+   "selected": [
+    "Picks"
+   ],
+   "active": "Picks"
+  },
+  "enterOnPill": {
+   "portalOpen": true,
+   "focusInsidePortal": true,
+   "active": "BUTTON Esc"
+  },
+  "afterEscape": {
+   "portalOpen": false,
+   "active": "BODY F\n            FIELD\n"
+  }
+ },
+ "myTeams": {
+  "card": "NFL Q2 11:15 ☆ LIVE ↗ Los Angeles Chargers @ Las Vegas Raiders 14–6 14 CBS · Wat",
+  "starNow": "★",
+  "strip": {
+   "hidden": false,
+   "text": "MY TEAMS · 1 LIVE LAC 14–6 LV (Q2 11:15)"
+  },
+  "chip": "My Teams (1)",
+  "storedKeys": [
+   "field_drama_dial",
+   "field_my_teams",
+   "field_user_id"
+  ],
+  "myTeamsRaw": "[\"LV\"]"
+ },
+ "portalWpChartLive": {
+  "present": true,
+  "rects": 0,
+  "pathsLines": 237,
+  "distinctFills": [],
+  "distinctStrokes": [
+   "rgba(255,255,255,0.14)",
+   "#c8102e",
+   "#461d76"
+  ],
+  "hidden": false,
+  "portalText": "CRUNCH TIME GameDO WS: Connected LSU Tigers @ Houston Cougars NCAAM · H2 15:04 · Late period · Margin ≤ 5 Esc Team 1 2 T LSU 34 12 46 HOU 35 8 43 Win Probability LSU 35% · HOU 65% Market Odds (DraftKings) Line: HOU -10.5 · O/U: 144.5 CBBD Adjusted Ratings Metric LSU HOU Conf SEC Big 12 Net #27 · 19.7 #2 · 33.6 Offense #41 · 118 #5 · 123.4 Defense #29 · 98.3 #3 · 89.8 Records: #14 LSU 10-0 (0-0 Conf) · #1 HOU 11-0 (0-0 Conf) Team Box Score Stat LSU HOU FG 17-30 (57%) 19-35 (54%) 3PT 2-6 (33%) 1-5 (20%) FT 10-15 (67%"
+ },
+ "portalFinal": {
+  "note": "no final NBA/NCAAM/NHL card rendered"
+ },
+ "surfaces": {},
+ "surface_groups": {
+  "len": 1261,
+  "text": "STANDINGS, DIVISIONS & TOURNAMENT GROUPS Conference playoff races, divisions, and tournament group cutlines Playoff Race Divisions NBA (Conferences / Play-In) NHL (Conferences / Wild Card) NFL (Conferences / Seeds) Premier League (Table) LaLiga (Table) UCL (Tournament Phase) EASTERN CONFERENCE 15 teams # Team Rec GB Diff Race 1 76ers 18-8 - +4 Playoffs 2 Heat 16-8 1 +58 Playoffs 3 Celtics 16-8 1 +206 Playoffs 4 Pistons 15-8 1.5 +127 Playoffs 5 Hawks 15-9 2 +67 Playoffs 6 Magic 12-11 4.5 -18 Playoffs 7 Knicks 13-12 4.5 +74 Play-In 8 Raptors 10-13 6.5 +36 Play-In 9 Cavaliers 10-15 7.5 -76 Play-In 10 Bulls 9-14 7.5 -138 Play-In 11 Pacers 9-15 8 -33 12 Wizards 9-16 8.5 -149 13 Nets 8-15 8.5 -128 14 Hornets 6-17 10.5 -173 15 Bucks 5-21 13 -272 WESTERN CONFERENCE 15 teams # Team Rec GB Diff Race 1 Spurs 20-5 - +267 Playoffs 2 Rockets 19-5 0.5 +227 Playoffs 3 Lakers 18-6 1.5 +129 Playoffs 4 Timberwolves 19-7 1.5 +232 Playoffs 5 Grizzlies 17-9 3.5 +190 Playoffs 6 Trail Blazers 15-10 5 +85 Playoffs 7 Warriors 14-10 5.5 +17 Play-In 8 Mavericks 13-10 6 +17 Play-In 9 Nuggets 13-10 6 -19 Play-In 10 Thunder 12-12 7.5 +57 Play-In 11 Suns 10-14 9.5 -69 12 Pelicans 7-18 13 -158 13 Jazz 7-19 13.5 -140 14 Clippers 5-18 14 -137 15 Kings 3-20 16 -283 ",
+  "badges": []
+ },
+ "surface_projections": {
+  "len": 1118,
+  "text": "LIVE PLAYOFF BRACKET & PROJECTIONS Projected matchups computed live from current standings seeds NBA Playoff & Play-In Picture NHL Stanley Cup Bracket NFL Playoff & Wild Card UCL Knockout & Playoff Seeds BracketDO Archive (/wc/bracket) EASTERN CONFERENCE ROUND 1 · 1 VS 8 #1 76ers 18-8 #8 Raptors LIVE 56–61 ↗ 10-13 ROUND 1 · 4 VS 5 #4 Pistons Today @ IND · 5:00 PM ↗ 15-8 #5 Hawks 15-9 ROUND 1 · 3 VS 6 #3 Celtics LIVE 91–77 ↗ 16-8 #6 Magic 12-11 ROUND 1 · 2 VS 7 #2 Heat 16-8 #7 Knicks 13-12 PLAY-IN · 7 VS 8 #7 Knicks 13-12 #8 Raptors LIVE 56–61 ↗ 10-13 PLAY-IN · 9 VS 10 #9 Cavaliers 10-15 #10 Bulls Today @ HOU · 6:00 PM ↗ 9-14 WESTERN CONFERENCE ROUND 1 · 1 VS 8 #1 Spurs Today @ LAC · 7:00 PM ↗ 20-5 #8 Mavericks 13-10 ROUND 1 · 4 VS 5 #4 Timberwolves 19-7 #5 Grizzlies 17-9 ROUND 1 · 3 VS 6 #3 Lakers 18-6 #6 Trail Blazers 15-10 ROUND 1 · 2 VS 7 #2 Rockets Today @ CHI · 6:00 PM ↗ 19-5 #7 Warriors 14-10 PLAY-IN · 7 VS 8 #7 Warriors 14-10 #8 Mavericks 13-10 PLAY-IN · 9 VS 10 #9 Nuggets 13-10 #10 Thunder LIVE 56–61 ↗ 12-12 TODAY’S CUP / KNOCKOUT / BOWL MATCHUPS No cup/knockout round games on today’s slate.",
+  "badges": []
+ },
+ "surface_journal": {
+  "len": 3504,
+  "text": "FIELD BRIEF, TONIGHT & NIGHT OWL Live circadian + journalism feeds + Post-game Amnesty Zone 2026-12-13 CIRCADIAN PREVIEW /circadian/preview # Tonight's Slate The Celtics host Brooklyn in the evening's marquee matchup, with Boston looking to maintain momentum against a Nets squad hungry for respectability—it's the kind of Eastern Conference clash that matters come April. If you've got staying power, the late-night West Coast action heats up with the Kings visiting New Orleans, a potential shootout between two teams that can light it up in a hurry. TONIGHT’S SLATE BRIEF /journalism/tonight # FIELD BRIEF: Tonight's Slate Boston (16-8, 9-6 road) leads Brooklyn (8-15, 2-7 home) 80-73 deep in the third at Barclays Center. Tatum has 27 points and 7 assists for the Celtics, the kind of two-way burden that keeps a road game tight even when the talent gap says otherwise. The line drifted a point toward home, which tells you where the money landed on a Nets team that hasn't found footing at home all season. Down in Oklahoma City, Toronto's clutch defense surrenders 72.4 points per 100 possessions—a gap of 27.6 points tighter than OKC's 100 in those same moments. The Raptors trail 59-54 at halftime. Houston (19-5, 6-4 road) dismantles Chicago (9-14, 4-8 home) with Sengun carrying 22.6 PPG and 9.1 RPG this season; the Rockets sit at -10.5 and have no structural reason to look back. San Antonio (20-5, 10-3 home) hosts LA (5-18, 1-11 road) at -6.5, with Wembanyama at 31.6 PPG and 12.3 RPG t",
+  "badges": []
+ },
+ "surface_picks": {
+  "len": 2244,
+  "text": "PICK’EM & USERDO TRACKER Your pre-game winner picks synced via UserDO (/user/event + /user/state) UserDO ID: b512d1f0… TODAY’S PICKS 0 SETTLED TODAY 0–0 USERDO LIFETIME 0 pending YOUR PICKS (ACTIVE & SETTLED) No picks made for today yet. Pick any upcoming matchup below. UPCOMING PICKABLE SLATE NFL · 8:20 PM Buffalo Bills @ Green Bay Packers BUF GB NBA · 5:00 PM Detroit Pistons @ Indiana Pacers DET IND NBA · 6:00 PM Houston Rockets @ Chicago Bulls HOU CHI NBA · 7:00 PM LA Clippers @ San Antonio Spurs LAC SA NBA · 9:00 PM New Orleans Pelicans @ Sacramento Kings NO SAC NHL · 6:00 PM Columbus Blue Jackets @ New York Rangers CBJ NYR NHL · 7:00 PM Anaheim Ducks @ Toronto Maple Leafs ANA TOR NHL · 8:00 PM Tampa Bay Lightning @ St. Louis Blues TBL STL NCAAF · 5:30 PM Kennesaw State Owls @ Tulsa Golden Hurricane KENN TLSA NCAAF · 9:00 PM Buffalo Bulls @ North Texas Mean Green BUFF UNT NCAAF · 7:30 PM South Alabama Jaguars @ Fresno State Bulldogs USA FRES NCAAF · 11:00 AM UConn Huskies @ Florida Atlantic Owls CONN FAU NCAAF · 2:30 PM Cincinnati Bearcats @ Alabama Crimson Tide CIN ALA NCAAF · 8:00 PM Indiana Hoosiers @ BYU Cougars IU BYU NCAAF · 12:00 PM Iowa Hawkeyes @ Tennessee Volunteers IOWA TENN NCAAF · 3:30 PM Boise State Broncos @ Texas Longhorns BOIS TEX NCAAF · 4:00 PM South Dakota Coyotes @ South Dakota State Jackrabbits SDAK SDST NCAAF · 7:30 PM Texas Tech Red Raiders @ Miami Hurricanes TTU MIA NCAAF · 8:00 PM Stephen F. Austin Lumberjacks @ Montana State Bobcats SFA MTST NCA",
+  "badges": []
+ },
+ "surface_streaming": {
+  "len": 1393,
+  "text": "WATCH FREE TONIGHT & SERVICE ARBITRAGE Select your active services to calculate live slate coverage & Best Single Add My Services: OTA Antenna ESPN+ ESPN Peacock Paramount+ TNT / Max FS1 / FOX NBA TV Prime Video Apple TV+ FREE TONIGHT (OTA) 19 Games COVERED BY MY SERVICES 19 Games BEST SINGLE ADD ESPN (+28) Los Angeles Chargers @ Las Vegas Raiders (NFL) CBS · Q2 10:37 Los Angeles Rams @ San Francisco 49ers (NFL) Fox · Q1 2:14 New York Giants @ Seattle Seahawks (NFL) Fox · Q1 1:36 Buffalo Bills @ Green Bay Packers (NFL) NBC · 8:20 PM Iowa Hawkeyes @ Tennessee Volunteers (NCAAF) ABC · 12:00 PM South Dakota Coyotes @ South Dakota State Jackrabbits (NCAAF) ABC · 4:00 PM Stanford Cardinal @ Oregon State Beavers (NCAAF) CW · 7:30 PM Virginia Cavaliers @ Northwestern Wildcats (NCAAF) ABC · 12:00 PM Illinois Fighting Illini @ North Carolina Tar Heels (NCAAF) ABC · 3:30 PM Minnesota Golden Gophers @ UCF Knights (NCAAF) ABC · 7:30 PM Duke Blue Devils @ Arizona Wildcats (NCAAF) CW · 5:00 PM SMU Mustangs @ UCLA Bruins (NCAAF) CBS · 2:00 PM TBD @ Georgia Bulldogs (NCAAF) ABC · 4:00 PM Oklahoma Sooners @ Wisconsin Badgers (NCAAF) ABC · 12:00 PM Memphis Tigers @ Louisiana Tech Bulldogs (NCAAF) ABC · 3:30 PM Ohio Bobcats @ North Dakota State Bison (NCAAF) CW · 4:30 PM Iowa State Cyclones @ LSU Tigers (NCAAF) ABC · 7:30 PM TBD @ TBD (NCAAF) ABC · 7:30 PM TBD @ TBD (NCAAF) ABC · 7:30 PM",
+  "badges": []
+ },
+ "aiBox": [
+  {
+   "q": "Which live game should I watch right now?",
+   "a": "I can provide factual information about the live games currently underway, but I don't make watch recommendations.\n\nCurrently live games include:\n\n**NBA:**\n- Boston Celtics (91) @ Brooklyn Nets (77) - Q3\n- Toronto Raptors (56) @ Oklahoma City Thunder (61) - Q3 10:11\n\n**NFL:**\n- Los Angeles Chargers (14) @ Las Vegas Raiders (6) - Q2 10:37\n- Los Angeles Rams (3) @ San Francisco 49ers (7) - Q1 2:14\n- New York Giants (7) @ Seattle Seahawks (7) - Q1 1:36\n\n**NCAAM:**\n- Multiple college basketball games in progress, including LSU vs Houston (H2 15:04) and several first-half matchups\n\nThe brief provides context on Boston-Brooklyn and Toronto-Oklahoma City if you need game details."
+  },
+  {
+   "q": "Is the closest live game worth watching?",
+   "a": "Based on the slate, the closest live game is LSU New Orleans Privateers vs Grambling Tigers in overtime with 0:28 remaining and the score at 80-81.\n\nHowever, the brief provided does not contain information about this game, so I cannot offer analysis on whether it is worth watching."
+  },
+  {
+   "q": "What is the score of the closest live game?",
+   "a": "The closest live game is LSU New Orleans Privateers @ Grambling Tigers, currently 81-80 in overtime with 0:28 remaining."
+  }
+ ],
+ "wsUrls": [
+  "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/nfl/espn%3A401873120",
+  "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/cbb/espn%3A401921705"
+ ],
+ "aborted": [],
+ "nonRelayResponses": {
+  "GET cdn.tailwindcss.com/": [
+   200
+  ],
+  "POST field-claude-proxy.jeffunglesbee.workers.dev/": [
+   200,
+   200,
+   200
+  ]
+ }
+}

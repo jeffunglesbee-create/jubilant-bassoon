@@ -1,0 +1,42 @@
+// Premise test for D1 (PREMISE-FIRST-A): is the browser-side ESPN standings failure a CORS policy, or ESPN's CDN refusing the HeadlessChrome user agent?
+// Same page, same two ESPN URLs, two contexts: Playwright's default user agent vs a normal Chrome user agent. GET only; app writes aborted.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const PAGE = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const URLS = {
+  standings: 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings',
+  injuries: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries',
+};
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+async function leg(browser, label, userAgent) {
+  const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 900 } }, userAgent ? { userAgent } : {}));
+  const page = await ctx.newPage();
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => r.abort());
+  const cdp = await ctx.newCDPSession(page); await cdp.send('Network.enable');
+  const seen = [];
+  cdp.on('Network.responseReceived', (e) => { if (/site\.api\.espn\.com/.test(e.response.url)) seen.push({ ev: 'responseReceived', url: e.response.url.replace('https://site.api.espn.com', ''), status: e.response.status, acao: (e.response.headers['access-control-allow-origin'] || e.response.headers['Access-Control-Allow-Origin'] || null), server: e.response.headers['server'] || null }); });
+  cdp.on('Network.loadingFailed', (e) => seen.push({ ev: 'loadingFailed', errorText: e.errorText, cors: e.corsErrorStatus || null, blockedReason: e.blockedReason || null }));
+  await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await new Promise((r) => setTimeout(r, 5000));
+  seen.length = 0;
+  const R = { label, userAgent: await page.evaluate(() => navigator.userAgent), calls: {} };
+  for (const [k, u] of Object.entries(URLS)) {
+    const before = seen.length;
+    R.calls[k] = await page.evaluate(async (u) => { try { const r = await fetch(u); const t = await r.text(); return { ok: r.ok, status: r.status, type: r.type, bytes: t.length }; } catch (e) { return { threw: String(e && e.message || e) }; } }, u);
+    await new Promise((r) => setTimeout(r, 600));
+    R.calls[k].cdp = seen.slice(before);
+  }
+  await ctx.close();
+  return R;
+}
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const R = { chromium: browser.version(), at: new Date().toISOString(), legs: [] };
+  R.legs.push(await leg(browser, 'playwright-default-ua', null));
+  const normalUA = R.legs[0].userAgent.replace('HeadlessChrome', 'Chrome');
+  R.legs.push(await leg(browser, 'normal-chrome-ua', normalUA));
+  await browser.close();
+  fs.writeFileSync(out + '/espn-ua.json', JSON.stringify(R, null, 1));
+  console.log(JSON.stringify(R, null, 1));
+})().catch((e) => { console.error('PROBE ERROR', e && e.stack || e); process.exit(1); });

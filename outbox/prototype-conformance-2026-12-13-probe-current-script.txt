@@ -1,0 +1,127 @@
+// Re-measurement of the 12-12 prototype defects and spec rows on the build live at 2026-12-13 (prototype sha 964c4d70, commit 7bd5796).
+// GET only; the app's own writes (/user/event, /user/init, /push/subscribe) are aborted. CSS: a locally built Tailwind stands in for the blocked Play CDN (layout figures are approximate).
+// User agent: a normal Chrome string (ESPN's CDN refuses HeadlessChrome, see espn-ua.json).
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const URL = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const describe = `(() => { const a = document.activeElement; if (!a) return 'none'; return a.tagName + (a.id ? '#' + a.id : '') + (a.dataset && a.dataset.cardId ? '[card ' + a.dataset.cardId + ']' : '') + ' "' + (a.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40) + '"'; })()`;
+async function open(browser, viewport) {
+  const probeUA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+  const ctx = await browser.newContext({ viewport, userAgent: probeUA });
+  const page = await ctx.newPage();
+  const aborted = [];
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.setAttribute('data-local-tailwind','1');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => { aborted.push(r.request().method() + ' ' + new globalThis.URL(r.request().url()).pathname); r.abort(); });
+  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  await sleep(2500);
+  return { ctx, page, aborted };
+}
+async function settle(page, sel, prev) { for (let i = 0; i < 24; i++) { await sleep(350); const t = await page.evaluate((s) => document.querySelector(s)?.innerText || '', sel); if (t && t !== prev && !/^\s*loading/i.test(t)) return t; } return await page.evaluate((s) => document.querySelector(s)?.innerText || '', sel); }
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const R = { at: new Date().toISOString(), chromium: browser.version(), protoBytes: null };
+  // ---------- desktop 1280x900
+  let { ctx, page, aborted } = await open(browser, { width: 1280, height: 900 });
+  R.userAgent = await page.evaluate(() => navigator.userAgent);
+  R.protoBytes = await page.evaluate(() => document.documentElement.outerHTML.length);
+  // A. every league option on the two surfaces that used to read "Failed to fetch"
+  R.leagues = { standings: [], projections: [] };
+  await page.click('button.tab-btn[data-tab="groups"]');
+  await sleep(1200);
+  const stOpts = await page.evaluate(() => [...document.querySelectorAll('#standingsLeagueSelect option')].map((o) => o.value));
+  for (const v of stOpts) {
+    const prev = await page.evaluate(() => document.querySelector('#standingsContainer')?.innerText || '');
+    await page.selectOption('#standingsLeagueSelect', v);
+    const t = await settle(page, '#standingsContainer', prev);
+    const rows = await page.evaluate(() => document.querySelectorAll('#standingsContainer tbody tr, #standingsContainer tr').length);
+    R.leagues.standings.push({ value: v, textLen: t.length, unavailable: /unavailable|failed to fetch|error/i.test(t), rows, head: t.replace(/\s+/g, ' ').slice(0, 150) });
+  }
+  await page.screenshot({ path: out + '/standings-last-league.png' });
+  await page.click('button.tab-btn[data-tab="projections"]');
+  await sleep(1200);
+  const prOpts = await page.evaluate(() => [...document.querySelectorAll('#projLeagueSelect option')].map((o) => o.value));
+  for (const v of prOpts) {
+    const prev = await page.evaluate(() => document.querySelector('#projectedBracketContainer')?.innerText || '');
+    await page.selectOption('#projLeagueSelect', v);
+    const t = await settle(page, '#projectedBracketContainer', prev);
+    R.leagues.projections.push({ value: v, textLen: t.length, unavailable: /unavailable|failed to fetch|error/i.test(t), head: t.replace(/\s+/g, ' ').slice(0, 150) });
+  }
+  await page.click('button.tab-btn[data-tab="desk"]');
+  await sleep(800);
+  // B. clock text, real function, enumerated input/output pairs
+  R.clockFn = await page.evaluate(() => {
+    if (typeof classifyGame !== 'function') return { error: 'classifyGame is not a global function: typeof=' + typeof classifyGame };
+    const mk = (sport, st, periodLabel, clock) => ({ id: 't', sport, state: st, away: { name: 'A', abbr: 'A', score: 1 }, home: { name: 'H', abbr: 'H', score: 1 }, periodLabel, clock, periodNum: 1, streams: [], situation: {} });
+    const cases = [
+      ['mls', 'live', "42'", "42'", "42'"], ['epl', 'live', '2H', "67'", "2H 67'"], ['nba', 'live', 'Q3', '10:11', 'Q3 10:11'], ['nba', 'live', 'Q3', '0.0', 'Q3'],
+      ['nhl', 'live', 'P2', '05:40', 'P2 05:40'], ['epl', 'post', 'FT', '', 'Final'], ['nba', 'post', 'OT', '', 'Final (OT)'],
+    ];
+    return cases.map(([sp, st, pl, ck, want]) => { let got; try { got = classifyGame(mk(sp, st, pl, ck)).clockText; } catch (e) { got = 'THREW ' + e.message; } return { sport: sp, state: st, periodLabel: pl, clock: ck, want, got, pass: got === want }; });
+  });
+  // C. offline pill and OTW banner
+  await ctx.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  await sleep(600);
+  R.offline = { navigatorOnLine: await page.evaluate(() => navigator.onLine), pollLabel: await page.evaluate(() => document.getElementById('pollLabel')?.textContent), otw: await page.evaluate(() => document.getElementById('otwStateLabel')?.textContent) };
+  await ctx.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await sleep(600);
+  R.online = { navigatorOnLine: await page.evaluate(() => navigator.onLine), pollLabel: await page.evaluate(() => document.getElementById('pollLabel')?.textContent) };
+  // D. cap disclosure and removal
+  R.cap = {};
+  R.cap.before = { counter: await page.evaluate(() => document.getElementById('dialMatchCount')?.textContent), articles: await page.locator('#cardsGrid article').count(), footer: await page.evaluate(() => { const b = [...document.querySelectorAll('#cardsGrid button')].find((x) => /show|collapse|fewer|all/i.test(x.textContent) && !/Star|Unstar/.test(x.title || '')); return b ? b.textContent.trim() : null; }) };
+  const showBtn = page.locator('#cardsGrid button', { hasText: /show all|show/i }).last();
+  if (await showBtn.count()) { await showBtn.click(); await sleep(900); }
+  R.cap.after = { counter: await page.evaluate(() => document.getElementById('dialMatchCount')?.textContent), articles: await page.locator('#cardsGrid article').count() };
+  // E. filter bars on scroll (desktop)
+  await page.evaluate(() => window.scrollTo(0, 1800)); await sleep(500);
+  R.stickyDesktop = await page.evaluate(() => {
+    const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : null;
+    const chip = document.querySelector('.filter-chip'); const sp = document.getElementById('sportFilterBar');
+    const sticky = (el) => { const r = []; for (let e = el; e && e !== document.documentElement; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'sticky' || p === 'fixed') r.push(e.tagName + (e.id ? '#' + e.id : '') + ':' + p); } return r; };
+    return { scrollY: Math.round(scrollY), headerTop: top(document.querySelector('header')), headerH: Math.round(document.querySelector('header').getBoundingClientRect().height), stateChipTop: top(chip), sportBarTop: top(sp), stateChipStickyAncestors: sticky(chip), sportBarStickyAncestors: sticky(sp) };
+  });
+  await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300);
+  // F. focus after the portal closes: keyboard open, Escape; mouse open, Escape; close button
+  const pillSel = '#cardsGrid button[onclick*="openStoryPortal"]';
+  R.pills = await page.evaluate((s) => { const p = [...document.querySelectorAll(s)]; return { n: p.length, withAriaLabel: p.filter((x) => x.hasAttribute('aria-label')).length, withTitle: p.filter((x) => x.title).length }; }, pillSel);
+  const first = page.locator(pillSel).first();
+  await first.focus(); await page.keyboard.press('Enter'); await sleep(900);
+  R.focus = { keyboardOpen: { active: await page.evaluate(describe) } };
+  await page.keyboard.press('Escape'); await sleep(700);
+  R.focus.keyboardOpen.afterEscape = await page.evaluate(describe);
+  await first.click(); await sleep(900);
+  R.focus.mouseOpen = { active: await page.evaluate(describe) };
+  await page.keyboard.press('Escape'); await sleep(700);
+  R.focus.mouseOpen.afterEscape = await page.evaluate(describe);
+  await page.locator(pillSel).first().click(); await sleep(900);
+  await page.click('#closePortalBtn'); await sleep(700);
+  R.focus.closeButton = { afterClick: await page.evaluate(describe) };
+  // G. tab arrow keys, both ends
+  await page.locator('button.tab-btn[data-tab="desk"]').focus();
+  await page.keyboard.press('ArrowLeft'); await sleep(500);
+  R.arrows = { fromDeskLeft: await page.evaluate(() => [...document.querySelectorAll('.tab-btn')].filter((b) => b.getAttribute('aria-selected') === 'true').map((b) => b.dataset.tab)) };
+  await page.keyboard.press('ArrowRight'); await sleep(500);
+  R.arrows.thenRight = await page.evaluate(() => [...document.querySelectorAll('.tab-btn')].filter((b) => b.getAttribute('aria-selected') === 'true').map((b) => b.dataset.tab));
+  R.desktopAborted = aborted.slice();
+  await ctx.close();
+  // ---------- mobile 390x844
+  ({ ctx, page, aborted } = await open(browser, { width: 390, height: 844 }));
+  R.mobile = await page.evaluate(() => {
+    const h = document.querySelector('header'); const rb = document.getElementById('refreshBtn');
+    const r = (el) => el ? { w: Math.round(el.getBoundingClientRect().width), h: Math.round(el.getBoundingClientRect().height) } : null;
+    return { scrollW: document.documentElement.scrollWidth, vw: innerWidth, header: r(h), refreshBtn: r(rb), pollLabel: document.getElementById('pollLabel')?.textContent, dayButtons: ['prevDayBtn', 'slateDateInput', 'nextDayBtn'].map((id) => { const e = document.getElementById(id); const b = e && e.getBoundingClientRect(); return { id, visible: !!(b && b.width > 0 && b.height > 0) }; }) };
+  });
+  await page.screenshot({ path: out + '/mobile-header.png', clip: { x: 0, y: 0, width: 390, height: 260 } });
+  await page.evaluate(() => window.scrollTo(0, 1800)); await sleep(500);
+  R.mobile.sticky = await page.evaluate(() => { const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : null; return { scrollY: Math.round(scrollY), headerTop: top(document.querySelector('header')), stateChipTop: top(document.querySelector('.filter-chip')), sportBarTop: top(document.getElementById('sportFilterBar')) }; });
+  R.mobileAborted = aborted.slice();
+  await ctx.close();
+  await browser.close();
+  fs.writeFileSync(out + '/current.json', JSON.stringify(R, null, 1));
+  console.log(JSON.stringify(R, null, 1));
+})().catch((e) => { console.error('PROBE ERROR', e && e.stack || e); process.exit(1); });

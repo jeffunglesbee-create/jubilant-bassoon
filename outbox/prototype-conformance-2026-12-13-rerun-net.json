@@ -1,0 +1,41 @@
+{
+ "chromiumVersion": "158.0.8127.107",
+ "standingsClick": "STANDINGS, DIVISIONS & TOURNAMENT GROUPS Conference playoff races, divisions, and tournament group cutlines Playoff Race Divisions NBA (Conferences / Play-In) NHL (Conferences / Wild Card) NFL (Conferences / Seeds) Premier League (Table) LaLiga (Table) UCL (Tournament Phase) EASTERN CONFERENCE 15 teams # Team Rec GB Diff Race 1 ",
+ "projectionsClick": "LIVE PLAYOFF BRACKET & PROJECTIONS Projected matchups computed live from current standings seeds NBA Playoff & Play-In Picture NHL Stanley Cup Bracket NFL Playoff & Wild Card UCL Knockout & Playoff Seeds BracketDO Archive (/wc/bracket) EASTERN CONFERENCE ROUND 1 · 1 VS 8 #1 76ers 18-8 #8 Raptors LIVE 58–61 ↗ 10-13 ROUND 1 · 4 VS",
+ "aiBox": "The closest live game is LSU New Orleans Privateers @ Grambling Tigers, which is 81-80 in overtime with 0:04 remaining.",
+ "network": [
+  {
+   "kind": "response",
+   "url": "https://field-claude-proxy.jeffunglesbee.workers.dev/",
+   "method": "POST",
+   "status": 200,
+   "acao": "https://jubilant-bassoon.jeffunglesbee.workers.dev",
+   "ctype": "application/json",
+   "reqBodyKeys": [
+    "model",
+    "max_tokens",
+    "system",
+    "messages"
+   ],
+   "body": "{\"model\":\"claude-haiku-4-5-20251001\",\"id\":\"msg_011ChzURfgX4LF4NfbZhxnyD\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The closest live game is LSU New Orleans Privateers @ Grambling Tigers, which is 81-80 in overtime with 0:04 remaining.\"}],\"container\":null,\"stop_reason\":\"en"
+  }
+ ],
+ "stickyAncestors": {
+  "chain": [
+   "div#app.field-root.text-sm overflow=clip/visible h=1799",
+   "body.m-0.p-0 overflow=visible/visible h=1799",
+   "html overflow=visible/visible h=1799"
+  ],
+  "bodyScrollH": 1799,
+  "htmlScrollH": 1799,
+  "vh": 900
+ },
+ "cardBodyKeys": {
+  "before": "false",
+  "afterEnter": "true",
+  "afterSpace": "false"
+ },
+ "finalPortalChart": {
+  "note": "no final NBA/NCAAM card rendered"
+ }
+}

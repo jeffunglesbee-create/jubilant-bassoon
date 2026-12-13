@@ -1,0 +1,239 @@
+{
+ "at": "2026-12-13T22:03:27.027Z",
+ "chromium": "158.0.8127.107",
+ "protoBytes": 529573,
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+ "leagues": {
+  "standings": [
+   {
+    "value": "basketball/nba",
+    "textLen": 983,
+    "unavailable": false,
+    "rows": 32,
+    "head": "EASTERN CONFERENCE 15 teams # Team Rec GB Diff Race 1 76ers 18-8 - +4 Playoffs 2 Heat 16-8 1 +58 Playoffs 3 Celtics 16-8 1 +206 Playoffs 4 Pistons 15-"
+   },
+   {
+    "value": "hockey/nhl",
+    "textLen": 1330,
+    "unavailable": false,
+    "rows": 34,
+    "head": "EASTERN CONFERENCE 16 teams # Team Rec Pts Diff Race 1 Hurricanes 25-4-3, 53 PTS 53 +63 Playoffs 2 Devils 25-8-0, 50 PTS 50 +45 Playoffs 3 Senators 22"
+   },
+   {
+    "value": "football/nfl",
+    "textLen": 989,
+    "unavailable": false,
+    "rows": 34,
+    "head": "AMERICAN FOOTBALL CONFERENCE 16 teams # Team Rec GB Diff Race 1 Bills 10-2 - +106 In Hunt 2 Broncos 10-3 0.5 +37 In Hunt 3 Bengals 9-4 1.5 +86 In Hunt"
+   },
+   {
+    "value": "soccer/eng.1",
+    "textLen": 607,
+    "unavailable": false,
+    "rows": 21,
+    "head": "2026-27 ENGLISH PREMIER LEAGUE 20 teams # Team GP Pts Diff Race 1 Arsenal 15 34 +13 Champions League 2 Man City 15 28 +10 Champions League 3 Brighton "
+   },
+   {
+    "value": "soccer/esp.1",
+    "textLen": 641,
+    "unavailable": false,
+    "rows": 21,
+    "head": "2026-27 LALIGA 20 teams # Team GP Pts Diff Race 1 Barcelona 17 48 +50 Champions League 2 Real Madrid 17 40 +30 Champions League 3 Atlético 17 35 +15 C"
+   },
+   {
+    "value": "soccer/uefa.champions",
+    "textLen": 1624,
+    "unavailable": false,
+    "rows": 37,
+    "head": "LEAGUE PHASE 36 teams # Team GP Pts Diff Race 1 Real Madrid 6 18 +12 Qualifies for round of 16 2 Barcelona 6 15 +12 Qualifies for round of 16 3 PSG 6 "
+   }
+  ],
+  "projections": [
+   {
+    "value": "basketball/nba",
+    "textLen": 795,
+    "unavailable": false,
+    "head": "EASTERN CONFERENCE ROUND 1 · 1 VS 8 #1 76ers 18-8 #8 Raptors LIVE 69–73 ↗ 10-13 ROUND 1 · 4 VS 5 #4 Pistons Today @ IND · 5:00 PM ↗ 15-8 #5 Hawks 15-9"
+   },
+   {
+    "value": "hockey/nhl",
+    "textLen": 656,
+    "unavailable": false,
+    "head": "EASTERN CONFERENCE ROUND 1 · 1 VS 8 #1 Hurricanes Final 1–4 ↗ 25-4-3, 53 PTS #8 Islanders 14-11-7, 35 PTS ROUND 1 · 4 VS 5 #4 Panthers 20-10-3, 43 PTS"
+   },
+   {
+    "value": "football/nfl",
+    "textLen": 597,
+    "unavailable": false,
+    "head": "AMERICAN FOOTBALL CONFERENCE TOP SEED #1 Bills Today @ GB · 8:20 PM ↗ 10-2 First-Round Bye WILD CARD · 2 VS 7 #2 Broncos Final 24–22 ↗ 10-3 #7 Browns "
+   },
+   {
+    "value": "soccer/uefa.champions",
+    "textLen": 600,
+    "unavailable": false,
+    "head": "R16 DIRECT QUALIFIERS (SEEDS 1–8) #1 Real Madrid #2 Barcelona #3 PSG #4 Como #5 Betis #6 Dortmund #7 Liverpool #8 Sporting KNOCKOUT PLAYOFF SEEDED MAT"
+   },
+   {
+    "value": "bracketdo",
+    "textLen": 1627,
+    "unavailable": false,
+    "head": "R32_75_A Netherlands 100% prob R32_75_B Morocco 100% prob R32_76_A Brazil 100% prob R32_77_A France 100% prob R32_79_A Mexico 100% prob R32_80_A Engla"
+   }
+  ]
+ },
+ "clockFn": [
+  {
+   "sport": "mls",
+   "state": "live",
+   "periodLabel": "42'",
+   "clock": "42'",
+   "want": "42'",
+   "got": "42'",
+   "pass": true
+  },
+  {
+   "sport": "epl",
+   "state": "live",
+   "periodLabel": "2H",
+   "clock": "67'",
+   "want": "2H 67'",
+   "got": "2H 67'",
+   "pass": true
+  },
+  {
+   "sport": "nba",
+   "state": "live",
+   "periodLabel": "Q3",
+   "clock": "10:11",
+   "want": "Q3 10:11",
+   "got": "Q3 10:11",
+   "pass": true
+  },
+  {
+   "sport": "nba",
+   "state": "live",
+   "periodLabel": "Q3",
+   "clock": "0.0",
+   "want": "Q3",
+   "got": "Q3",
+   "pass": true
+  },
+  {
+   "sport": "nhl",
+   "state": "live",
+   "periodLabel": "P2",
+   "clock": "05:40",
+   "want": "P2 05:40",
+   "got": "P2 05:40",
+   "pass": true
+  },
+  {
+   "sport": "epl",
+   "state": "post",
+   "periodLabel": "FT",
+   "clock": "",
+   "want": "Final",
+   "got": "Final",
+   "pass": true
+  },
+  {
+   "sport": "nba",
+   "state": "post",
+   "periodLabel": "OT",
+   "clock": "",
+   "want": "Final (OT)",
+   "got": "Final (OT)",
+   "pass": true
+  }
+ ],
+ "offline": {
+  "navigatorOnLine": false,
+  "pollLabel": "Offline · Cached (128)",
+  "otw": "OTW · FIRE"
+ },
+ "online": {
+  "navigatorOnLine": true,
+  "pollLabel": "Live (21) · Slate (128) · 7s ago"
+ },
+ "cap": {
+  "before": {
+   "counter": "128 of 128 games match your dial (showing 80)",
+   "articles": 80,
+   "footer": "Show all 128"
+  },
+  "after": {
+   "counter": "128 of 128 games match your dial",
+   "articles": 128
+  }
+ },
+ "stickyDesktop": {
+  "scrollY": 1800,
+  "headerTop": 0,
+  "headerH": 91,
+  "stateChipTop": -1530,
+  "sportBarTop": -1492,
+  "stateChipStickyAncestors": [],
+  "sportBarStickyAncestors": []
+ },
+ "pills": {
+  "n": 128,
+  "withAriaLabel": 0,
+  "withTitle": 128
+ },
+ "focus": {
+  "keyboardOpen": {
+   "active": "BUTTON#closePortalBtn \"Esc\"",
+   "afterEscape": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (2\""
+  },
+  "mouseOpen": {
+   "active": "BUTTON#closePortalBtn \"Esc\"",
+   "afterEscape": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (2\""
+  },
+  "closeButton": {
+   "afterClick": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (2\""
+  }
+ },
+ "arrows": {
+  "fromDeskLeft": [
+   "streaming"
+  ],
+  "thenRight": [
+   "desk"
+  ]
+ },
+ "desktopAborted": [],
+ "mobile": {
+  "scrollW": 390,
+  "vw": 390,
+  "header": {
+   "w": 390,
+   "h": 227
+  },
+  "refreshBtn": {
+   "w": 208,
+   "h": 26
+  },
+  "pollLabel": "Live (21) · Slate (128) · 2s ago",
+  "dayButtons": [
+   {
+    "id": "prevDayBtn",
+    "visible": true
+   },
+   {
+    "id": "slateDateInput",
+    "visible": true
+   },
+   {
+    "id": "nextDayBtn",
+    "visible": true
+   }
+  ],
+  "sticky": {
+   "scrollY": 1800,
+   "headerTop": 0,
+   "stateChipTop": -1280,
+   "sportBarTop": -1188
+  }
+ },
+ "mobileAborted": []
+}

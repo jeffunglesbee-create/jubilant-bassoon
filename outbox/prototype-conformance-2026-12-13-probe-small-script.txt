@@ -1,0 +1,36 @@
+// Two enumerated-pair checks and one view check on the live /prototype (2026-12-13): isOtaNetwork input/output pairs; the Divisions view of the standings tab. GET only; app writes aborted.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const URL = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36' });
+  const page = await ctx.newPage();
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => r.abort());
+  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  await sleep(2000);
+  const R = { at: new Date().toISOString() };
+  R.ota = await page.evaluate(() => {
+    if (typeof isOtaNetwork !== 'function') return { error: 'typeof isOtaNetwork = ' + typeof isOtaNetwork };
+    const cases = [['CBSSN', false], ['BlazerVision', false], ['ION', true], ['CBS', true], ['Fox', true], ['ABC', true], ['NBC', true], ['CW', true], ['Univision', true], ['ESPN+', false], ['FS1', false], ['Peacock', false], ['NBCSN', false], ['CBS Sports Network', null], ['FOX Deportes', null], ['ABC News Live', null]];
+    return cases.map(([l, want]) => ({ label: l, want, got: isOtaNetwork(l), pass: want === null ? 'unruled' : isOtaNetwork(l) === want }));
+  });
+  await page.click('button.tab-btn[data-tab="groups"]'); await sleep(1500);
+  R.divisions = [];
+  for (const v of ['basketball/nba', 'hockey/nhl', 'football/nfl']) {
+    await page.selectOption('#standingsLeagueSelect', v); await sleep(1800);
+    await page.click('button[data-sview="division"]'); await sleep(2200);
+    const t = await page.evaluate(() => document.getElementById('standingsContainer')?.innerText || '');
+    const heads = (t.match(/^[A-Z][A-Z ]{3,40}(?:\s\d+ teams)?$/gm) || []).slice(0, 12);
+    R.divisions.push({ league: v, view: 'division', textLen: t.length, unavailable: /unavailable|failed/i.test(t), headings: heads, head: t.replace(/\s+/g, ' ').slice(0, 170) });
+    await page.click('button[data-sview="conference"]'); await sleep(900);
+  }
+  await browser.close();
+  fs.writeFileSync(out + '/small.json', JSON.stringify(R, null, 1));
+  console.log(JSON.stringify(R, null, 1));
+})().catch((e) => { console.error('PROBE ERROR', e && e.stack || e); process.exit(1); });

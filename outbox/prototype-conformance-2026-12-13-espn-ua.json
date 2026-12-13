@@ -1,0 +1,76 @@
+{
+ "chromium": "158.0.8127.107",
+ "at": "2026-12-13T21:51:10.392Z",
+ "legs": [
+  {
+   "label": "playwright-default-ua",
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+   "calls": {
+    "standings": {
+     "threw": "Failed to fetch",
+     "cdp": [
+      {
+       "ev": "loadingFailed",
+       "errorText": "net::ERR_FAILED",
+       "cors": {
+        "corsError": "MissingAllowOriginHeader",
+        "failedParameter": ""
+       },
+       "blockedReason": null
+      }
+     ]
+    },
+    "injuries": {
+     "threw": "Failed to fetch",
+     "cdp": [
+      {
+       "ev": "loadingFailed",
+       "errorText": "net::ERR_FAILED",
+       "cors": {
+        "corsError": "MissingAllowOriginHeader",
+        "failedParameter": ""
+       },
+       "blockedReason": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "normal-chrome-ua",
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+   "calls": {
+    "standings": {
+     "ok": true,
+     "status": 200,
+     "type": "cors",
+     "bytes": 165141,
+     "cdp": [
+      {
+       "ev": "responseReceived",
+       "url": "/apis/v2/sports/basketball/nba/standings",
+       "status": 200,
+       "acao": "*",
+       "server": null
+      }
+     ]
+    },
+    "injuries": {
+     "ok": true,
+     "status": 200,
+     "type": "cors",
+     "bytes": 1065556,
+     "cdp": [
+      {
+       "ev": "responseReceived",
+       "url": "/apis/site/v2/sports/basketball/nba/injuries",
+       "status": 200,
+       "acao": "*",
+       "server": null
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
