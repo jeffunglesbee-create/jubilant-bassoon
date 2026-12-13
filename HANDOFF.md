@@ -1,5 +1,13 @@
 # FIELD HANDOFF
 
+## 2026-12-12 (ET, part 20) — PL client verify reads 21/21 on a Premier League matchday (owner: "fix"; work started 21:13 ET)
+
+Session doc: outbox/cc-session-2026-12-12-pl-verify-label-collision.md. No CC-CMD (direct owner instruction). Changed: `c41a904` (`pl_client_verify.js`), `c3bfd27` (`src/legacy/field.js`, `index.html`, `sw.js`, `smoke.js`).
+
+- **What:** `_plVerify.pushAllDataSport` adds the test's game to a sport entry the slate already holds; before, it skipped the game, `openBottomSheet` returned at its `if (!game)` guard and the Key Moments checks read an empty sheet. `pl_client_verify.js` has a 21st check, "bottom sheet opened for the synthetic game", ahead of the checks that read the sheet. SW `2026-12-12c`. Smoke 1325 → 1333 (`PL-VERIFY-001`, 7 designed cases).
+- **Measured:** run 49056713383 after the deploy committed 21/21 (`outbox/pl-verify-summary-2026-12-13T02-33-00-521Z.json`); the same chain's slate manifest lists "Premier League". The new check read red on the unfixed page: 18/21 in run 49055697701. Mutation: 6 of 6 caught (`outbox/pl-verify-merge-mutation-2026-12-12.txt`).
+- **Not shown:** the branch for a sport the slate does not hold has not run live since the change (smoke cases C1, C5, C7 run it); its first live run is the next PL verify run on a day with no Premier League entry on the slate. The history join (57 fail / 10 pass with Premier League on the slate) is supporting evidence only.
+
 ## 2026-12-12 (ET, part 19) — Standalone live-data UI prototype (`prototype.html`) + CBBD/CFBD ratings integration
 
 Session docs:
