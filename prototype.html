@@ -712,16 +712,29 @@
       const date = state.date;
       document.getElementById('pollLabel').textContent = 'Syncing…';
 
+      const timedJson = (url, fallback = null, ms = 7000) => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms);
+        const onAbort = () => ctrl.abort();
+        signal.addEventListener('abort', onAbort, { once: true });
+        return fetch(url, { signal: ctrl.signal })
+          .then(r => r.ok ? r.json() : fallback)
+          .catch(() => fallback)
+          .finally(() => {
+            clearTimeout(timer);
+            signal.removeEventListener('abort', onAbort);
+          });
+      };
+
       try {
         const gamePromises = SPORTS_TO_FETCH.map(sport =>
-          fetch(`${RELAY_BASE}/v2/games?sport=${sport}&date=${date}`, { signal })
-            .then(r => r.ok ? r.json() : { games: [] }).catch(() => ({ games: [] }))
+          timedJson(`${RELAY_BASE}/v2/games?sport=${sport}&date=${date}`, { games: [] })
         );
-        const pgaPromise = fetch(`${RELAY_BASE}/v2/games?sport=pga&date=${date}`, { signal }).then(r => r.ok ? r.json() : null).catch(() => null);
-        const nhlPromise = fetch(`${RELAY_BASE}/nhl/v1/score/now`, { signal }).then(r => r.ok ? r.json() : null).catch(() => null);
-        const briefPromise = fetch(`${RELAY_BASE}/circadian/preview/${date}`, { signal }).then(r => r.ok ? r.json() : null).catch(() => null);
-        const tonightPromise = fetch(`${RELAY_BASE}/journalism/tonight`, { signal }).then(r => r.ok ? r.json() : null).catch(() => null);
-        const wikiPromise = fetch(`${RELAY_BASE}/wiki/trending`, { signal }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+        const pgaPromise = timedJson(`${RELAY_BASE}/v2/games?sport=pga&date=${date}`, null);
+        const nhlPromise = timedJson(`${RELAY_BASE}/nhl/v1/score/now`, null);
+        const briefPromise = timedJson(`${RELAY_BASE}/circadian/preview/${date}`, null);
+        const tonightPromise = timedJson(`${RELAY_BASE}/journalism/tonight`, null);
+        const wikiPromise = timedJson(`${RELAY_BASE}/wiki/trending`, {});
 
         const [pgaData, nhlNow, briefData, tonightData, wikiData, ...sportResults] = await Promise.all([
           pgaPromise, nhlPromise, briefPromise, tonightPromise, wikiPromise, ...gamePromises
@@ -987,7 +1000,9 @@
       }
       grid.className = state.density === 'compact' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5' : 'grid grid-cols-1 md:grid-cols-2 gap-3';
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-xl border border-[var(--f-edge)] bg-[#121224] p-6 text-center text-xs text-[#7e7ea0]">No games match the current Drama Dial / filters.</div>`;
+        grid.innerHTML = state.lastFetchMs
+          ? `<div class="col-span-full rounded-xl border border-[var(--f-edge)] bg-[#121224] p-6 text-center text-xs text-[#7e7ea0]">No games match the current Drama Dial / filters.</div>`
+          : `<div class="col-span-full rounded-xl border border-[var(--f-edge)] bg-[#121224] p-6 text-center text-xs text-[#7e7ea0]">Fetching live slate from FIELD relay…</div>`;
         return;
       }
 
