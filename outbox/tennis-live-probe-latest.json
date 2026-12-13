@@ -1,44 +1,64 @@
 {
-  "ts": "2026-12-12T12:18:10.620Z",
+  "ts": "2026-12-13T05:35:52.439Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "sw": "2026-12-10a",
+  "sw": "2026-12-12c",
   "triggered_by": "schedule",
   "relayReachable": true,
-  "relayLiveMatches": 2,
-  "relayLiveMatchesAllTiers": 130,
+  "relayLiveMatches": 5,
+  "relayLiveMatchesAllTiers": 134,
   "tiersSeen": [
     "challenger",
     "other",
-    "utr"
+    "utr",
+    "wta_250"
   ],
   "startedCards": 0,
-  "dayFeedCount": 130,
+  "dayFeedCount": 134,
   "dayFeedTruncated": false,
   "expectedTournaments": [
+    "Limoges, France",
     "Next Gen Finals"
   ],
   "pageLoaded": true,
   "tennisSectionPresent": true,
-  "tennisCardCount": 2,
+  "tennisCardCount": 5,
   "cardsWithSetScore": 0,
-  "cardsWithOpponent": 2,
+  "cardsWithOpponent": 5,
   "cardsMissingScore": [],
   "cardsMissingOpponent": [],
   "chips": [
     {
-      "home": "M. Landaluce v R. Sakamoto",
+      "home": "A. Kučmová v M. Liu",
       "chip": "(no chip)"
     },
     {
-      "home": "J. Kumstát v D. Blanch",
+      "home": "M. Hodžić v L. Boulard",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "A. Laboutkova v E. Kazionova",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "D. Martynov v T.  Smith",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "M. Landaluce v D. Blanch",
       "chip": "(no chip)"
     }
   ],
   "consoleErrors": [
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 400 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()"
@@ -46,18 +66,19 @@
   "failedRequests": [],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
-    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-12"
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-13"
   ],
   "renderedTournaments": [
+    "Limoges, France",
     "Next Gen Finals"
   ],
   "missingTournaments": [],
   "diagRan": true,
-  "feedLiveOutcome": "ok:11",
-  "feedByDateOutcome": "ok:130",
-  "rowsBeforeTier": 130,
-  "rowsAfterTier": 2,
-  "sectionReturned": 2,
+  "feedLiveOutcome": "ok:8",
+  "feedByDateOutcome": "ok:134",
+  "rowsBeforeTier": 134,
+  "rowsAfterTier": 5,
+  "sectionReturned": 5,
   "sectionInAllData": true,
   "producerThrew": null,
   "renderPipeline": {
@@ -68,7 +89,7 @@
   },
   "tennisSectionCount": 1,
   "tennisSectionParent": "main#main.main",
-  "tennisSectionHtmlLength": 12417,
+  "tennisSectionHtmlLength": 30265,
   "sectionsInModel": [
     "Bundesliga",
     "College Football",
@@ -99,7 +120,7 @@
     "Serie A",
     "Tennis"
   ],
-  "tennisGamesInModel": 2,
+  "tennisGamesInModel": 5,
   "tennisSectionAnatomy": {
     "tag": "div",
     "className": "sport-section",
@@ -109,7 +130,7 @@
       "div.section-head",
       "div.games-list"
     ],
-    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">2 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-preview\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"M. Landaluce v R. Sakamoto\" data-away=\"\" data-s"
+    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">5 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-preview\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"A. Kučmová v M. Liu\" data-away=\"\" data-starttim"
   },
   "domSectionCardCounts": [
     {
@@ -142,7 +163,7 @@
     },
     {
       "sport": "Bundesliga",
-      "cards": 5
+      "cards": 8
     },
     {
       "sport": "Ligue 1",
@@ -162,10 +183,10 @@
     },
     {
       "sport": "Tennis",
-      "cards": 2
+      "cards": 5
     }
   ],
-  "sampleCardText": "📌★ M. Landaluce v R. Sakamoto Next Gen Finals · Semifinals · hard + Multiview Next Gen Finals Scout's Pick $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 1:00 PM Tennis ChannelTV log",
+  "sampleCardText": "📌★ A. Kučmová v M. Liu Limoges, France · Qualification Round 1 · hard + Multiview Limoges, France ALONE ON SCREEN $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 4:30 AM Tennis Channe",
   "verdict": "PASS",
-  "reason": "relay 2 live, page 2 card(s), 0 of 0 STARTED with a set score (2 not yet under way, correctly chipless), 2 with an opponent; tournaments proven on the page: Next Gen Finals"
+  "reason": "relay 5 live, page 5 card(s), 0 of 0 STARTED with a set score (5 not yet under way, correctly chipless), 5 with an opponent; tournaments proven on the page: Limoges, France, Next Gen Finals"
 }
