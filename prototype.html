@@ -567,6 +567,47 @@
       return { awayColor, homeColor };
     }
 
+    const SOCCER_SPORTS = new Set(['epl', 'laliga', 'seriea', 'bundesliga', 'ligue1', 'mls', 'ucl', 'facup', 'eflcup']);
+
+    function computeWpTriple(sum, sport) {
+      const isSoccer = SOCCER_SPORTS.has(sport);
+      if (Array.isArray(sum?.winprobability) && sum.winprobability.length) {
+        const last = sum.winprobability[sum.winprobability.length - 1];
+        const rawH = Number(last.homeWinPercentage ?? 0.5);
+        const rawD = last.tiePercentage != null ? Number(last.tiePercentage) : null;
+        const rawA = last.awayWinPercentage != null ? Number(last.awayWinPercentage) : null;
+        if (isSoccer && (rawD != null || (rawA != null && rawH + rawA < 0.995))) {
+          const dVal = rawD != null ? rawD : Math.max(0, 1 - rawH - rawA);
+          const aVal = rawA != null ? rawA : Math.max(0, 1 - rawH - dVal);
+          const tot = rawH + aVal + dVal || 1;
+          const homePct = Math.max(1, Math.min(98, Math.round((rawH / tot) * 100)));
+          const drawPct = Math.max(1, Math.min(98 - homePct, Math.round((dVal / tot) * 100)));
+          const awayPct = Math.max(1, 100 - homePct - drawPct);
+          return { homePct, drawPct, awayPct };
+        }
+        const homePct = Math.max(1, Math.min(99, Math.round(rawH * 100)));
+        return { homePct, drawPct: 0, awayPct: 100 - homePct };
+      }
+      const pc = Array.isArray(sum?.pickcenter) ? sum.pickcenter[0] : null;
+      if (pc) {
+        const hp = mlToProb(pc.homeTeamOdds?.moneyLine);
+        const ap = mlToProb(pc.awayTeamOdds?.moneyLine);
+        const dp = isSoccer ? mlToProb(pc.drawOdds?.moneyLine ?? pc.drawMoneyLine) : null;
+        if (hp != null && ap != null && (hp + ap) > 0) {
+          if (dp != null && dp > 0) {
+            const tot = hp + ap + dp;
+            const homePct = Math.max(1, Math.min(98, Math.round((hp / tot) * 100)));
+            const drawPct = Math.max(1, Math.min(98 - homePct, Math.round((dp / tot) * 100)));
+            const awayPct = Math.max(1, 100 - homePct - drawPct);
+            return { homePct, drawPct, awayPct };
+          }
+          const homePct = Math.max(1, Math.min(99, Math.round((hp / (hp + ap)) * 100)));
+          return { homePct, drawPct: 0, awayPct: 100 - homePct };
+        }
+      }
+      return null;
+    }
+
     async function hydrateCardTelemetry(games) {
       const candidates = games.filter(g => !g.isFinal && g.espnEventId && ESPN_PATH_MAP[g.sport] && !state.wpCache[g.id]).slice(0, 8);
       if (!candidates.length) return;
@@ -576,25 +617,12 @@
           const r = await fetch(`${RELAY_BASE}/espn-summary/sports/${ESPN_PATH_MAP[g.sport]}/summary?event=${g.espnEventId}`);
           if (!r.ok) return;
           const sum = await r.json();
-          let homePct = null;
-          let midLabel = '';
-          if (Array.isArray(sum.winprobability) && sum.winprobability.length) {
-            homePct = Math.round(Number(sum.winprobability[sum.winprobability.length - 1].homeWinPercentage ?? 0.5) * 100);
-          }
+          const triple = computeWpTriple(sum, g.sport);
           const pc = Array.isArray(sum.pickcenter) ? sum.pickcenter[0] : null;
-          if (pc) {
-            midLabel = pc.details || (pc.overUnder != null ? `O/U ${pc.overUnder}` : '');
-            if (homePct == null) {
-              const hp = mlToProb(pc.homeTeamOdds?.moneyLine);
-              const ap = mlToProb(pc.awayTeamOdds?.moneyLine);
-              if (hp != null && ap != null && (hp + ap) > 0) {
-                homePct = Math.round((hp / (hp + ap)) * 100);
-              }
-            }
-          }
-          if (homePct != null) {
+          const midLabel = pc ? (pc.details || (pc.overUnder != null ? `O/U ${pc.overUnder}` : '')) : '';
+          if (triple) {
             const { awayColor, homeColor } = pickReadableTeamColors(sum);
-            state.wpCache[g.id] = { homePct: Math.max(1, Math.min(99, homePct)), midLabel, awayColor, homeColor };
+            state.wpCache[g.id] = { ...triple, midLabel, awayColor, homeColor };
             updated = true;
           }
         } catch {}
@@ -1090,12 +1118,13 @@
               ${wp && state.density !== 'compact' ? `
                 <div class="space-y-1 pt-0.5">
                   <div class="h-1.5 w-full rounded-full bg-[#1e1e38] overflow-hidden flex">
-                    <div style="width:${100 - wp.homePct}%;background:${wp.awayColor || '#4a9eff'}"></div>
+                    <div style="width:${wp.awayPct}%;background:${wp.awayColor || '#4a9eff'}"></div>
+                    ${wp.drawPct > 0 ? `<div style="width:${wp.drawPct}%;background:#7e7ea0"></div>` : ''}
                     <div style="width:${wp.homePct}%;background:${wp.homeColor || '#c9a84c'}"></div>
                   </div>
                   <div class="flex justify-between text-[11px] text-[#7e7ea0] tabular-nums">
-                    <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${wp.awayColor || '#4a9eff'}"></span>${escapeHtml(g.away?.abbr)} ${100 - wp.homePct}%</span>
-                    <span>${escapeHtml(wp.midLabel)}</span>
+                    <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${wp.awayColor || '#4a9eff'}"></span>${escapeHtml(g.away?.abbr)} ${wp.awayPct}%</span>
+                    <span>${wp.drawPct > 0 ? `Draw ${wp.drawPct}%` : escapeHtml(wp.midLabel)}</span>
                     <span class="inline-flex items-center gap-1">${escapeHtml(g.home?.abbr)} ${wp.homePct}%<span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${wp.homeColor || '#c9a84c'}"></span></span>
                   </div>
                 </div>
@@ -1623,19 +1652,27 @@
               }
               const lastPt = coords[coords.length - 1];
               const lastColor = lastPt.wp >= 0.5 ? homeColor : awayColor;
-              const lastPct = Math.max(1, Math.min(99, Math.round(lastPt.wp * 100)));
-              document.getElementById('portalWpText').innerHTML = `<span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${awayColor}"></span>${escapeHtml(g.away?.abbr)} ${100 - lastPct}%</span> · <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${homeColor}"></span>${escapeHtml(g.home?.abbr)} ${lastPct}%</span>`;
+              const triple = computeWpTriple(sum, g.sport);
+              const awayPct = triple ? triple.awayPct : Math.max(1, Math.min(99, Math.round((1 - lastPt.wp) * 100)));
+              const homePct = triple ? triple.homePct : (100 - awayPct);
+              const drawPart = triple && triple.drawPct > 0 ? ` · <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full bg-[#7e7ea0]"></span>Draw ${triple.drawPct}%</span>` : '';
+              document.getElementById('portalWpText').innerHTML = `<span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${awayColor}"></span>${escapeHtml(g.away?.abbr)} ${awayPct}%</span>${drawPart} · <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${homeColor}"></span>${escapeHtml(g.home?.abbr)} ${homePct}%</span>`;
               document.getElementById('portalWpChart').innerHTML = `<line x1="0" y1="${yMid}" x2="320" y2="${yMid}" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>${segs.join('')}<circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="3.5" fill="${lastColor}"/>`;
               document.getElementById('portalWpChart').classList.remove('hidden');
               wpBox.classList.remove('hidden');
-            } else if (Array.isArray(sum.pickcenter) && sum.pickcenter[0]) {
-              const pc = sum.pickcenter[0];
-              const hp = mlToProb(pc.homeTeamOdds?.moneyLine);
-              const ap = mlToProb(pc.awayTeamOdds?.moneyLine);
-              if (hp != null && ap != null && (hp + ap) > 0) {
-                const homePct = Math.max(1, Math.min(99, Math.round((hp / (hp + ap)) * 100)));
-                document.getElementById('portalWpText').innerHTML = `<span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${awayColor}"></span>${escapeHtml(g.away?.abbr)} ${100 - homePct}%</span> · <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${homeColor}"></span>${escapeHtml(g.home?.abbr)} ${homePct}%</span>`;
-                document.getElementById('portalWpChart').innerHTML = `<rect x="0" y="28" width="${((100 - homePct) * 3.2).toFixed(1)}" height="12" rx="6" fill="${awayColor}"/><rect x="${((100 - homePct) * 3.2).toFixed(1)}" y="28" width="${(homePct * 3.2).toFixed(1)}" height="12" rx="6" fill="${homeColor}"/>`;
+            } else {
+              const triple = computeWpTriple(sum, g.sport);
+              if (triple) {
+                const { awayPct, drawPct, homePct } = triple;
+                const wAway = (awayPct * 3.2).toFixed(1);
+                const wDraw = (drawPct * 3.2).toFixed(1);
+                const xDraw = Number(wAway).toFixed(1);
+                const xHome = (Number(wAway) + Number(wDraw)).toFixed(1);
+                const wHome = (homePct * 3.2).toFixed(1);
+                const drawText = drawPct > 0 ? ` · <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full bg-[#7e7ea0]"></span>Draw ${drawPct}%</span>` : '';
+                const drawRect = drawPct > 0 ? `<rect x="${xDraw}" y="28" width="${wDraw}" height="12" fill="#7e7ea0"/>` : '';
+                document.getElementById('portalWpText').innerHTML = `<span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${awayColor}"></span>${escapeHtml(g.away?.abbr)} ${awayPct}%</span>${drawText} · <span class="inline-flex items-center gap-1"><span class="inline-block h-1.5 w-1.5 rounded-full" style="background:${homeColor}"></span>${escapeHtml(g.home?.abbr)} ${homePct}%</span>`;
+                document.getElementById('portalWpChart').innerHTML = `<rect x="0" y="28" width="${wAway}" height="12" rx="${drawPct > 0 ? 0 : 6}" fill="${awayColor}"/>${drawRect}<rect x="${xHome}" y="28" width="${wHome}" height="12" rx="${drawPct > 0 ? 0 : 6}" fill="${homeColor}"/>`;
                 wpBox.classList.remove('hidden');
               }
             }
