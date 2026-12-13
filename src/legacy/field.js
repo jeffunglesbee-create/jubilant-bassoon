@@ -22931,7 +22931,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-12b';
+  const SW_VERSION = '2026-12-12c';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -42396,7 +42396,12 @@ if (location.search.includes('pl-verify')) {
       if (!allData) allData = { sports: [] };
       if (!allData.sports) allData.sports = [];
       const ex = allData.sports.find(s => s.sport === sport.sport);
-      if (!ex) allData.sports.push(sport);
+      if (!ex) { allData.sports.push(sport); return; }
+      // The slate already holds this sport (a real matchday). Skipping here left the test's games out of allData,
+      // openBottomSheet returned at "if (!game)" and pl_client_verify.js read an empty sheet: 21 of 21 runs on
+      // 2026-12-12, a Premier League matchday. Add each game to the existing entry, once. PL-VERIFY-001 in smoke.js.
+      if (!ex.games) ex.games = [];
+      for (const g of sport.games) if (!ex.games.some(x => x._id === g._id)) ex.games.push(g);
     },
     // Forward schedule window. _fieldDataCache is module-level, so a probe
     // reading window._fieldDataCache gets undefined by construction and every

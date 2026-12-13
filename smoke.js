@@ -10566,5 +10566,73 @@ for (const c of aeCases) {
 assert(`A767 — coverage: executed ${aeRun.results.length} of ${aeCases.length} designed cases over the real text of the cache, ESPN_ATHLETE_SPORT_MAP, _parseESPNStatLine and fetchESPNAthleteStats (fetch, localStorage, AbortSignal and console stubbed; one sport with data, one made-up player; the multi-name join and the other sports are not run here)`,
   !aeRun.error && aeRun.results.length === aeCases.length, aeRun.error);
 
+// ── PL-VERIFY-001 — _plVerify.pushAllDataSport adds a game to a sport the slate already holds ─────────────────────
+// The test API behind ?pl-verify lets a probe put a synthetic game into allData so openBottomSheet(gameId) can find
+// it. It looked the sport up by name and, when the slate already held that sport, did nothing: the game never
+// reached allData, openBottomSheet returned at "if (!game)", #bs-content stayed empty and pl_client_verify.js failed
+// its two Key Moments checks (21 of 21 runs on 2026-12-12, a Premier League matchday; 20/20 became 18/20). The real
+// text of the function runs here on designed cases: made-up sport and game names, no claim about a real slate.
+// Mutation first (Rule 90): outbox/pl-verify-merge-mutation-2026-12-12.txt (the merge taken out of a copy of index.html).
+const plvSandbox = (() => {
+  try {
+    const from = 'pushAllDataSport: (sport) => {';
+    const i = html.indexOf(from);
+    if (i < 0) throw new Error('anchor missing: ' + from);
+    if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+    const stop = '\n    },\n';
+    const j = html.indexOf(stop, i);
+    if (j < 0) throw new Error('end anchor missing: the closing "    }," of the property');
+    return { error: null, code: html.slice(i, j + '\n    }'.length) };
+  } catch (e) { return { error: e.message, code: null }; }
+})();
+const plvGame = { _id: 'g1', home: 'Alpha', away: 'Beta', start_time: '2025-05-25T16:00:00Z' };
+const plvCases = [
+  { id: 'C1', label: 'allData not built yet: it is created and the sport is added with its game',
+    start: null, push: { sport: 'Testball', games: [{ _id: 'g1' }] },
+    want: { sports: [{ sport: 'Testball', games: [{ _id: 'g1' }] }] } },
+  { id: 'C2', label: 'the slate already holds that sport with another game: the game is added to that entry, after the first, and no second entry is made',
+    start: { sports: [{ sport: 'Testball', games: [{ _id: 'g0' }] }] }, push: { sport: 'Testball', games: [{ _id: 'g1' }] },
+    want: { sports: [{ sport: 'Testball', games: [{ _id: 'g0' }, { _id: 'g1' }] }] } },
+  { id: 'C3', label: 'a game the entry already holds, pushed again: it stays in the entry once',
+    start: { sports: [{ sport: 'Testball', games: [{ _id: 'g0' }, { _id: 'g1' }] }] }, push: { sport: 'Testball', games: [{ _id: 'g1' }] },
+    want: { sports: [{ sport: 'Testball', games: [{ _id: 'g0' }, { _id: 'g1' }] }] } },
+  { id: 'C4', label: 'the slate holds that sport but the entry has no games list: the list is made and the game added',
+    start: { sports: [{ sport: 'Testball' }] }, push: { sport: 'Testball', games: [{ _id: 'g1' }] },
+    want: { sports: [{ sport: 'Testball', games: [{ _id: 'g1' }] }] } },
+  { id: 'C5', label: 'the slate holds only another sport: that entry is untouched and the new sport is appended after it',
+    start: { sports: [{ sport: 'Otherball', games: [{ _id: 'o1' }] }] }, push: { sport: 'Testball', games: [{ _id: 'g1' }] },
+    want: { sports: [{ sport: 'Otherball', games: [{ _id: 'o1' }] }, { sport: 'Testball', games: [{ _id: 'g1' }] }] } },
+  { id: 'C6', label: 'the game has other fields (home, away, start_time): they reach the existing entry whole',
+    start: { sports: [{ sport: 'Testball', games: [] }] }, push: { sport: 'Testball', games: [plvGame] },
+    want: { sports: [{ sport: 'Testball', games: [plvGame] }] } },
+  { id: 'C7', label: 'allData exists without a sports list: the list is made and the sport added',
+    start: {}, push: { sport: 'Testball', games: [{ _id: 'g1' }] },
+    want: { sports: [{ sport: 'Testball', games: [{ _id: 'g1' }] }] } },
+];
+const plvRun = (() => {
+  if (plvSandbox.error) return { error: plvSandbox.error, results: [] };
+  try {
+    const vm = require('vm');
+    const results = plvCases.map((c) => {
+      const ctx = vm.createContext({});
+      const got = vm.runInContext(
+        'var allData = ' + JSON.stringify(c.start) + ';\n' +
+        'var _api = { ' + plvSandbox.code + ' };\n' +
+        '_api.pushAllDataSport(' + JSON.stringify(c.push) + ');\n' +
+        'JSON.stringify(allData);', ctx, { timeout: 2000 });
+      return { id: c.id, got };
+    });
+    return { error: null, results };
+  } catch (e) { return { error: String((e && e.message) || e).slice(0, 400), results: [] }; }
+})();
+for (const c of plvCases) {
+  const r = plvRun.results.find((x) => x.id === c.id) || null;
+  assert(`PL-VERIFY-001/${c.id} — _plVerify.pushAllDataSport, ${c.label}`,
+    !!r && r.got === JSON.stringify(c.want),
+    plvRun.error ? 'sandbox: ' + plvRun.error : (r ? 'got ' + r.got + ', want ' + JSON.stringify(c.want) : 'case did not run'));
+}
+assert(`PL-VERIFY-001 — coverage: executed ${plvRun.results.length} of ${plvCases.length} designed cases over the real text of _plVerify.pushAllDataSport (the rest of the ?pl-verify test API is not run here)`,
+  !plvRun.error && plvRun.results.length === plvCases.length, plvRun.error);
+
 console.log(`\n── Results: ${pass} passed, ${fail} failed ──────────────\n`);
 if (fail > 0) process.exit(1);

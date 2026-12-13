@@ -1,0 +1,12 @@
+# PL-VERIFY-001 mutation run — 2026-12-12 21:25 ET
+# repo: jubilant-bassoon, HEAD c41a904 plus the uncommitted fix (src/legacy/field.js, index.html, sw.js) and the smoke pin
+# index.html sha256 (first 16 hex) of the file mutated and run: 415cbf5dc3098401
+# command: node outbox/pl-verify-merge-mutation-2026-12-12.mjs
+control (index.html unchanged): 1333 passed, 0 failed
+M1 the original function restored (skip when the sport exists)        applied: yes | PL-VERIFY-001 red: C2 C4 C6 | other red: 0 | CAUGHT
+M2 the once-only test removed (a repeat pushes a second copy)         applied: yes | PL-VERIFY-001 red: C3 | other red: 0 | CAUGHT
+M3 the games list is not made for an entry without one                applied: yes | PL-VERIFY-001 red: C1 C2 C3 C4 C5 C6 C7 coverage | other red: 0 | CAUGHT
+M4 the early return after appending a new sport removed               applied: yes | PL-VERIFY-001 red: C1 C2 C3 C4 C5 C6 C7 coverage | other red: 0 | CAUGHT
+M5 the game is put first in the entry instead of last                 applied: yes | PL-VERIFY-001 red: C2 | other red: 0 | CAUGHT
+M6 the once-only test reads the wrong key (g.id for g._id)            applied: yes | PL-VERIFY-001 red: C3 | other red: 0 | CAUGHT
+coverage: mutants applied 6 of 6, caught 6 of 6; control failed 0
