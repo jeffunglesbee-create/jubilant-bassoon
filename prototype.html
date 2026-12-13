@@ -1359,6 +1359,74 @@
           `;
         });
         box.innerHTML = `<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">${confBlocks.join('')}</div>`;
+        if (leaguePath === 'football/nfl') {
+          const nflWrap = document.createElement('div');
+          nflWrap.className = 'mt-5 space-y-4';
+          nflWrap.innerHTML = '<div class="text-xs text-[#7e7ea0]">Loading NFL playoff probabilities…</div>';
+          box.appendChild(nflWrap);
+          const renderNflProbSection = async (locksMap = {}, focusTeam = 'WSH') => {
+            const lockParam = Object.entries(locksMap).map(([id, w]) => `${id}:${w}`).join(',');
+            const projUrl = `${RELAY_BASE}/nfl/projections${lockParam ? `?locks=${encodeURIComponent(lockParam)}` : ''}`;
+            const [pr, sc] = await Promise.all([
+              fetch(projUrl).then(x => x.ok ? x.json() : null).catch(() => null),
+              fetch(`${RELAY_BASE}/nfl/scenarios?team=${encodeURIComponent(focusTeam)}${lockParam ? `&locks=${encodeURIComponent(lockParam)}` : ''}`).then(x => x.ok ? x.json() : null).catch(() => null),
+            ]);
+            if (!pr || !Array.isArray(pr.teams)) {
+              nflWrap.innerHTML = '<div class="text-xs text-[#7e7ea0]">NFL Monte Carlo projections unavailable.</div>';
+              return;
+            }
+            const pct = v => `${(Number(v || 0) * 100).toFixed(1)}%`;
+            const confTables = ['AFC', 'NFC'].map(c => {
+              const rows = pr.teams.filter(t => t.conf === c).sort((a, b) => b.projected.playoffProb - a.projected.playoffProb);
+              return `
+                <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf]">${c} Playoff Odds</span>
+                    <span class="text-[10px] text-[#7e7ea0]">${escapeHtml(pr.method)} · N=${pr.simulations}</span>
+                  </div>
+                  <table class="w-full text-xs tabular-nums">
+                    <thead><tr class="text-[#7e7ea0] border-b border-[var(--f-edge)]"><th class="text-left py-1">Team</th><th class="text-right">Rec</th><th class="text-right">Avg W</th><th class="text-right">PO%</th><th class="text-right">Div%</th><th class="text-right">#1%</th></tr></thead>
+                    <tbody>
+                      ${rows.map(t => `<tr class="border-b border-[var(--f-edge)]/40 ${t.abbr === focusTeam ? 'bg-[#e8c97a]/10' : ''}"><td class="py-1 font-semibold text-[#f2f2fa]">${escapeHtml(t.abbr)}</td><td class="text-right text-[#7e7ea0]">${t.current.w}-${t.current.l}${t.current.t ? '-' + t.current.t : ''}</td><td class="text-right">${t.projected.avgWins.toFixed(1)}</td><td class="text-right font-bold text-[#2dd4bf]">${pct(t.projected.playoffProb)}</td><td class="text-right">${pct(t.projected.divisionProb)}</td><td class="text-right">${pct(t.projected.byeProb)}</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>`;
+            }).join('');
+            const scenRows = (sc?.scenarios || []).map(s => `
+              <tr class="border-b border-[var(--f-edge)]/40">
+                <td class="py-1.5 font-medium text-[#f2f2fa]">Wk ${s.game.week}: ${escapeHtml(s.game.away)} @ ${escapeHtml(s.game.home)}</td>
+                <td class="text-right font-semibold text-[#e8c97a]">${(s.swingPlayoff * 100).toFixed(1)} pp</td>
+                <td class="text-right"><button type="button" data-lock-ev="${escapeHtml(s.game.id)}" data-lock-win="${escapeHtml(s.ifAwayWins.winner)}" class="underline decoration-dotted hover:text-[#2dd4bf]">${escapeHtml(s.ifAwayWins.winner)}: ${pct(s.ifAwayWins.playoffProb)} (${s.ifAwayWins.deltaPlayoff >= 0 ? '+' : ''}${(s.ifAwayWins.deltaPlayoff * 100).toFixed(1)})</button></td>
+                <td class="text-right"><button type="button" data-lock-ev="${escapeHtml(s.game.id)}" data-lock-win="${escapeHtml(s.ifHomeWins.winner)}" class="underline decoration-dotted hover:text-[#2dd4bf]">${escapeHtml(s.ifHomeWins.winner)}: ${pct(s.ifHomeWins.playoffProb)} (${s.ifHomeWins.deltaPlayoff >= 0 ? '+' : ''}${(s.ifHomeWins.deltaPlayoff * 100).toFixed(1)})</button></td>
+              </tr>`).join('');
+            nflWrap.innerHTML = `
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">${confTables}</div>
+              <div class="rounded-xl border border-[var(--f-edge)] bg-[#121224] p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-[#e8c97a]">Playoff Leverage &amp; Scenarios (${escapeHtml(focusTeam)})</span>
+                  <div class="flex items-center gap-2">
+                    <select id="nflScenTeamSel" class="rounded bg-[#181830] border border-[var(--f-edge)] px-2 py-1 text-xs text-[#f2f2fa]">
+                      ${pr.teams.map(t => `<option value="${escapeHtml(t.abbr)}" ${t.abbr === focusTeam ? 'selected' : ''}>${escapeHtml(t.abbr)} — ${escapeHtml(t.name)}</option>`).join('')}
+                    </select>
+                    ${Object.keys(locksMap).length ? '<button type="button" id="nflScenResetBtn" class="rounded border border-[var(--f-edge)] px-2 py-1 text-xs text-[#e8c97a]">Reset locks</button>' : ''}
+                  </div>
+                </div>
+                <table class="w-full text-xs tabular-nums">
+                  <thead><tr class="text-[#7e7ea0] border-b border-[var(--f-edge)]"><th class="text-left py-1">Game</th><th class="text-right">Swing</th><th class="text-right">If Away Wins (click to lock)</th><th class="text-right">If Home Wins (click to lock)</th></tr></thead>
+                  <tbody>${scenRows || '<tr><td colspan="4" class="py-2 text-[#7e7ea0]">No open scenarios.</td></tr>'}</tbody>
+                </table>
+              </div>`;
+            nflWrap.querySelector('#nflScenTeamSel')?.addEventListener('change', (e) => renderNflProbSection(locksMap, e.target.value));
+            nflWrap.querySelector('#nflScenResetBtn')?.addEventListener('click', () => renderNflProbSection({}, focusTeam));
+            nflWrap.querySelectorAll('[data-lock-ev]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const next = { ...locksMap, [btn.getAttribute('data-lock-ev')]: btn.getAttribute('data-lock-win') };
+                renderNflProbSection(next, focusTeam);
+              });
+            });
+          };
+          renderNflProbSection();
+        }
       } catch (err) {
         box.textContent = `Projections unavailable (${err.message}).`;
       }
