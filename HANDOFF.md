@@ -1,5 +1,13 @@
 # FIELD HANDOFF
 
+## 2026-12-13 (ET, part 1) — Prototype soccer 3-way WP (includes draws) + Ask FIELD AI fixes & mobile header polish
+
+Session docs:
+- `outbox/cc-session-2026-12-13-prototype-soccer-wp-draws.md`
+- `outbox/cc-session-2026-12-13-prototype-ask-field-ai.md`
+
+- **What:** Added 3-way Draw probability support (`computeWpTriple`) for soccer matches in `prototype.html` cards and Story Portal (`ee3d98c`, `deploy-gate.yml` `49119117263`). Fixed Ask FIELD AI (`CLAUDE_PROXY`) missing `model` and `[object Object]` error rendering, expanded scoped slate/odds context (`70` games + `state.date` + `state.tonightText`), added client-side ADR-002 output guardrail, and fixed 390px mobile header pill wrapping + day-scroll buttons (`7bd5796`, `deploy-gate.yml` `49120159997`).
+
 ## 2026-12-12 (ET, part 21) — The 12-12 `prototype.html` read against its spec, feeds, ADR-002 and LAB-FIRST-A (owner: "the prototype creation (today) was the crux of the original ask"; read-only)
 
 Session doc: outbox/cc-session-2026-12-12-prototype-analysis.md. No CC-CMD (direct owner instruction). Changed: documents and captures only (`outbox/prototype-analysis-2026-12-12-*`); no served file, no relay change.
