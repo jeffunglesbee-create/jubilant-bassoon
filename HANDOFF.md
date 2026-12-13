@@ -5,8 +5,9 @@
 Session docs:
 - `outbox/cc-session-2026-12-13-prototype-soccer-wp-draws.md`
 - `outbox/cc-session-2026-12-13-prototype-ask-field-ai.md`
+- `outbox/cc-session-2026-12-13-nfl-missing-circadian-and-slate-brief.md`
 
-- **What:** Added 3-way Draw probability support (`computeWpTriple`) for soccer matches in `prototype.html` cards and Story Portal (`ee3d98c`, `deploy-gate.yml` `49119117263`). Fixed Ask FIELD AI (`CLAUDE_PROXY`) missing `model` and `[object Object]` error rendering, expanded scoped slate/odds context (`70` games + `state.date` + `state.tonightText`), added client-side ADR-002 output guardrail, and fixed 390px mobile header pill wrapping + day-scroll buttons (`7bd5796`, `deploy-gate.yml` `49120159997`).
+- **What:** Added 3-way Draw probability support (`computeWpTriple`) for soccer matches in `prototype.html` cards and Story Portal (`ee3d98c`, `deploy-gate.yml` `49119117263`). Fixed Ask FIELD AI (`CLAUDE_PROXY`) missing `model` and `[object Object]` error rendering, expanded scoped slate/odds context (`70` games + `state.date` + `state.tonightText`), added client-side ADR-002 output guardrail, and fixed 390px mobile header pill wrapping + day-scroll buttons (`7bd5796`, `deploy-gate.yml` `49120159997`). Diagnosed why NFL (13 games on `2026-12-13`) is absent from `/circadian/preview` (`'nfl'` omitted from `PHASE9_SPORTS` + `games.slice(0, 16)` in `field-relay-nba/src/analytics-engine.js`) and `/journalism/tonight` (`NFL` at position ~21 of `LEAGUES` + no multi-league coverage rule in `handleJournalismCycle`).
 
 ## 2026-12-12 (ET, part 21) — The 12-12 `prototype.html` read against its spec, feeds, ADR-002 and LAB-FIRST-A (owner: "the prototype creation (today) was the crux of the original ask"; read-only)
 
