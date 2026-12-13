@@ -59,21 +59,26 @@
     <!-- Top Header -->
     <header class="sticky top-0 z-30 border-b border-[var(--f-edge)] bg-[#070710]/95 backdrop-blur px-3 sm:px-5 py-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <a href="/" class="flex items-center gap-2 hover:opacity-90" title="Back to main FIELD index">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <a href="/" class="flex items-center gap-2 hover:opacity-90 shrink-0" title="Back to main FIELD index">
             <span class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#c9a84c]/50 bg-[#121224] text-xs font-bold text-[#c9a84c]">F</span>
             <span class="font-bold tracking-wider text-sm text-[#f2f2fa]">FIELD</span>
           </a>
-          <span class="rounded border border-[#2dd4bf]/40 bg-[#2dd4bf]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#2dd4bf]">LIVE PROTOTYPE</span>
-          <!-- Date Picker -->
-          <input id="slateDateInput" type="date" aria-label="Slate date" class="rounded-lg border border-[var(--f-edge2)] bg-[#121224] px-2 py-1 text-xs text-[#f2f2fa] tabular-nums" />
+          <span class="rounded border border-[#2dd4bf]/40 bg-[#2dd4bf]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#2dd4bf] whitespace-nowrap shrink-0">LIVE PROTOTYPE</span>
+          <!-- Date Picker & Day Scrolling -->
+          <div class="inline-flex items-center rounded-lg border border-[var(--f-edge2)] bg-[#121224] p-0.5 shrink-0" role="group" aria-label="Slate day navigation">
+            <button id="prevDayBtn" type="button" class="px-2 py-0.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa] rounded-md transition" aria-label="Previous day" title="Previous day">‹</button>
+            <input id="slateDateInput" type="date" aria-label="Slate date" class="bg-transparent px-1.5 py-0.5 text-xs text-[#f2f2fa] tabular-nums focus:outline-none" />
+            <button id="nextDayBtn" type="button" class="px-2 py-0.5 text-xs text-[#7e7ea0] hover:text-[#f2f2fa] rounded-md transition" aria-label="Next day" title="Next day">›</button>
+            <button id="todayBtn" type="button" class="hidden ml-0.5 rounded-md bg-[#c9a84c]/15 border border-[#c9a84c]/40 px-2 py-0.5 text-[11px] font-semibold text-[#e8c97a] hover:bg-[#c9a84c]/25 transition" title="Jump to today">Today</button>
+          </div>
           <!-- Real Live Poll Status Pill -->
-          <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa] transition" title="Refresh live relay data now">
-            <span id="pollDot" class="h-1.5 w-1.5 rounded-full bg-[#2dd4bf]"></span>
+          <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa] transition" title="Refresh live relay data now">
+            <span id="pollDot" class="h-1.5 w-1.5 rounded-full bg-[#2dd4bf] shrink-0"></span>
             <span id="pollLabel" class="tabular-nums">Loading live slate…</span>
           </button>
-          <button id="pickemStatsPill" type="button" onclick="switchTab('picks')" class="inline-flex items-center rounded-full border border-[#8b5cf6]/35 bg-[#8b5cf6]/10 px-2.5 py-1 text-xs text-[#c4b5fd] hover:bg-[#8b5cf6]/20 transition tabular-nums" title="Open Picks surface">Picks: 0</button>
-          <button id="pushBtn" type="button" onclick="enablePushAlerts(this)" class="inline-flex items-center rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa] transition" title="Enable Web Push alerts (/push/subscribe)">Alerts</button>
+          <button id="pickemStatsPill" type="button" onclick="switchTab('picks')" class="inline-flex items-center whitespace-nowrap shrink-0 rounded-full border border-[#8b5cf6]/35 bg-[#8b5cf6]/10 px-2.5 py-1 text-xs text-[#c4b5fd] hover:bg-[#8b5cf6]/20 transition tabular-nums" title="Open Picks surface">Picks: 0</button>
+          <button id="pushBtn" type="button" onclick="enablePushAlerts(this)" class="inline-flex items-center whitespace-nowrap shrink-0 rounded-full border border-[var(--f-edge2)] bg-[#121224] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa] transition" title="Enable Web Push alerts (/push/subscribe)">Alerts</button>
         </div>
 
         <div class="flex items-center gap-2">
@@ -205,9 +210,10 @@
           </div>
           <form id="aiForm" class="flex flex-wrap gap-2">
             <input id="aiPromptInput" type="text" placeholder="e.g., Summarize tonight's closest NBA and NHL matchups…" class="flex-1 min-w-[200px] rounded-lg border border-[var(--f-edge2)] bg-[#181830] px-3 py-1.5 text-xs text-[#f2f2fa] placeholder-[#7e7ea0] focus:outline-none focus:border-[#c9a84c]" />
-            <button type="submit" class="rounded-lg bg-[#c9a84c]/20 border border-[#c9a84c]/40 px-3 py-1.5 text-xs font-semibold text-[#e8c97a] hover:bg-[#c9a84c]/30">Ask</button>
+            <button id="aiAskBtn" type="submit" class="rounded-lg bg-[#c9a84c]/20 border border-[#c9a84c]/40 px-3 py-1.5 text-xs font-semibold text-[#e8c97a] hover:bg-[#c9a84c]/30 disabled:opacity-50">Ask</button>
           </form>
-          <div id="aiAnswerBox" class="hidden rounded-lg bg-[#0d0d1c] p-3 text-xs text-[#f2f2fa] leading-relaxed"></div>
+          <div id="aiContextNote" class="hidden text-[11px] text-[#7e7ea0] tabular-nums"></div>
+          <div id="aiAnswerBox" class="hidden rounded-lg bg-[#0d0d1c] p-3 text-xs text-[#f2f2fa] leading-relaxed whitespace-pre-line"></div>
         </div>
 
         <div>
@@ -1921,23 +1927,47 @@
       const q = document.getElementById('aiPromptInput').value.trim();
       if (!q) return;
       const box = document.getElementById('aiAnswerBox');
+      const note = document.getElementById('aiContextNote');
+      const btn = document.getElementById('aiAskBtn');
+      const scoped = getScopedGames();
+      const contextGames = scoped.slice(0, 70);
+      if (btn) { btn.disabled = true; btn.textContent = 'Asking…'; }
+      if (note) {
+        note.textContent = `Context: ${state.date} · ${contextGames.length} of ${scoped.length} scoped games (${state.wholeField ? 'WHOLE FIELD' : 'ESSENTIALS'})`;
+        note.classList.remove('hidden');
+      }
       box.classList.remove('hidden');
       box.textContent = 'Querying FIELD AI…';
       try {
-        const slateSummary = state.games.slice(0, 25).map(g => `${g.league}: ${g.away?.name} (${g.away?.score ?? '-'}) @ ${g.home?.name} (${g.home?.score ?? '-'}) [${g.clockText}]`).join('\n');
+        const slateSummary = contextGames.map(g => {
+          const st = g.isLive ? 'LIVE' : g.isFinal ? 'FINAL' : 'PRE';
+          const sp = g.odds?.spread != null ? ` | Spread ${g.home?.abbr} ${g.odds.spread > 0 ? `+${g.odds.spread}` : g.odds.spread}` : '';
+          const ml = g.odds?.moneyline ? ` | ML ${g.away?.abbr} ${g.odds.moneyline.away ?? '—'} / ${g.home?.abbr} ${g.odds.moneyline.home ?? '—'}` : '';
+          return `[${st}] ${g.league}: ${g.away?.name} (${g.away?.score ?? '-'}) @ ${g.home?.name} (${g.home?.score ?? '-'}) [${g.clockText}]${sp}${ml}`;
+        }).join('\n');
+        const briefCtx = state.tonightText && !state.tonightText.startsWith('No ') ? `\n\nTonight Brief:\n${state.tonightText.slice(0, 800)}` : '';
         const r = await fetch(CLAUDE_PROXY, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            max_tokens: 400,
-            system: 'Answer concisely and factually using ONLY the provided live slate. Never use hype words or watch recommendations.',
-            messages: [{ role: 'user', content: `Slate:\n${slateSummary}\n\nQuestion: ${q}` }]
+            model: 'claude-haiku-4-5-20251001',
+            max_tokens: 450,
+            system: 'Answer concisely and factually using ONLY the provided slate and brief for the given date. Never use hype words, watch recommendations, or tell the user what to watch or skip.',
+            messages: [{ role: 'user', content: `Date: ${state.date}\nSlate (${contextGames.length} games):\n${slateSummary}${briefCtx}\n\nQuestion: ${q}` }]
           })
         });
         const d = await r.json();
-        box.textContent = d.content?.[0]?.text || d.error || 'No response';
+        if (!r.ok || d.error) {
+          const errMsg = d.error?.message || (typeof d.error === 'string' ? d.error : JSON.stringify(d.error || { status: r.status }));
+          box.textContent = `AI proxy error (${r.status}): ${errMsg}`;
+        } else {
+          const rawText = d.content?.[0]?.text || 'No response';
+          box.textContent = rawText.replace(/\b(you should watch|must[- ]watch|don't miss|tune in now|skip this)\b/gi, '[redacted]');
+        }
       } catch (err) {
         box.textContent = `AI request failed: ${err.message}`;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Ask'; }
       }
     });
 
