@@ -1,0 +1,392 @@
+{
+  "label": "fixed file 447850558e31 (commit 544782c)",
+  "at": "2026-12-13T23:27:23.030Z",
+  "chromium": "158.0.8127.107",
+  "source": {
+    "kind": "local file served at the live URL through a route",
+    "file": "proto-fixed.html",
+    "bytes": 150032,
+    "sha256": "447850558e313531af35a6bf1decfc8d6a0b7a47b5bf061044806da790541c91"
+  },
+  "viewports": [
+    {
+      "viewport": "desktop 1280x900",
+      "paths": {
+        "amnestyOpen": {
+          "openerGameId": "espn:401873119",
+          "container": "amnestyCardsGrid",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"Open Debrief & Odds Story →\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Open Debrief & Odds Story →",
+            "where": "amnestyCardsGrid",
+            "openerGameId": "espn:401873119",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "amnestyOpenAfterRenderAll": {
+          "openerGameId": "espn:401873119",
+          "container": "amnestyCardsGrid",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\"",
+            "tag": "BODY",
+            "id": null,
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Today Live (1",
+            "where": null,
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": false
+        },
+        "picksOpen": {
+          "openerGameId": "espn:401873122",
+          "container": "myPicksList",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"Portal\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Portal",
+            "where": "myPicksList",
+            "openerGameId": "espn:401873122",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "picksOpenAfterRenderAll": {
+          "openerGameId": "espn:401873122",
+          "container": "myPicksList",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\"",
+            "tag": "BODY",
+            "id": null,
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Today Live (1",
+            "where": null,
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": false
+        },
+        "otwBanner": {
+          "openerGameId": null,
+          "container": "otwPortalBtn",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "where": "otwPortalBtn",
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "otwBannerAfterRenderAll": {
+          "openerGameId": null,
+          "container": "otwPortalBtn",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "where": "otwPortalBtn",
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "cardPillAfterRenderAll": {
+          "openerGameId": "espn:401920712",
+          "container": "cardsGrid",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 2,
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "where": "cardsGrid",
+            "openerGameId": "espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        }
+      },
+      "cardsRendered": 80,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "servedBytesSeenByPage": {
+        "bytes": 150032,
+        "sha256": "447850558e313531af35a6bf1decfc8d6a0b7a47b5bf061044806da790541c91"
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 6,
+      "firstErrors": [
+        "console.error: Failed to load resource: the server responded with a status of 404 ()",
+        "console.error: Failed to load resource: net::ERR_FAILED",
+        "console.error: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "console.error: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ]
+    },
+    {
+      "viewport": "mobile 390x844",
+      "paths": {
+        "amnestyOpen": {
+          "openerGameId": "espn:401873119",
+          "container": "amnestyCardsGrid",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"Open Debrief & Odds Story →\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Open Debrief & Odds Story →",
+            "where": "amnestyCardsGrid",
+            "openerGameId": "espn:401873119",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "amnestyOpenAfterRenderAll": {
+          "openerGameId": "espn:401873119",
+          "container": "amnestyCardsGrid",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\"",
+            "tag": "BODY",
+            "id": null,
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Today Live (1",
+            "where": null,
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": false
+        },
+        "picksOpen": {
+          "openerGameId": "espn:401873122",
+          "container": "myPicksList",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"Portal\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Portal",
+            "where": "myPicksList",
+            "openerGameId": "espn:401873122",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "picksOpenAfterRenderAll": {
+          "openerGameId": "espn:401873122",
+          "container": "myPicksList",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\"",
+            "tag": "BODY",
+            "id": null,
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Today Live (1",
+            "where": null,
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": false
+        },
+        "otwBanner": {
+          "openerGameId": null,
+          "container": "otwPortalBtn",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "where": "otwPortalBtn",
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "otwBannerAfterRenderAll": {
+          "openerGameId": null,
+          "container": "otwPortalBtn",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "where": "otwPortalBtn",
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "cardPillAfterRenderAll": {
+          "openerGameId": "espn:401920712",
+          "container": "cardsGrid",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 2,
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "where": "cardsGrid",
+            "openerGameId": "espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        }
+      },
+      "cardsRendered": 80,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "servedBytesSeenByPage": {
+        "bytes": 150032,
+        "sha256": "447850558e313531af35a6bf1decfc8d6a0b7a47b5bf061044806da790541c91"
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 6,
+      "firstErrors": [
+        "console.error: Failed to load resource: the server responded with a status of 404 ()",
+        "console.error: Failed to load resource: net::ERR_FAILED",
+        "console.error: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "console.error: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ]
+    }
+  ],
+  "summary": {
+    "measured": "10 of 14 measured paths return focus to the control that opened the portal",
+    "byPath": {
+      "amnestyOpen": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ],
+      "amnestyOpenAfterRenderAll": [
+        "desktop=does not (BODY)",
+        "mobile=does not (BODY)"
+      ],
+      "picksOpen": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ],
+      "picksOpenAfterRenderAll": [
+        "desktop=does not (BODY)",
+        "mobile=does not (BODY)"
+      ],
+      "otwBanner": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ],
+      "otwBannerAfterRenderAll": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ],
+      "cardPillAfterRenderAll": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ]
+    },
+    "failing": [
+      "desktop: amnestyOpenAfterRenderAll -> BODY",
+      "desktop: picksOpenAfterRenderAll -> BODY",
+      "mobile: amnestyOpenAfterRenderAll -> BODY",
+      "mobile: picksOpenAfterRenderAll -> BODY"
+    ],
+    "skipped": [],
+    "coverage": "checked 14 paths across 2 viewports (amnestyOpen, amnestyOpenAfterRenderAll, picksOpen, picksOpenAfterRenderAll, otwBanner, otwBannerAfterRenderAll, cardPillAfterRenderAll); 0 skipped; not measured: the bracket team chip (bracketTeamTodayChip)"
+  }
+}

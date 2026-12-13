@@ -1,0 +1,27 @@
+{
+  "label": "live page before the deploy",
+  "at": "2026-12-13T23:39:01.183Z",
+  "chromium": "158.0.8127.107",
+  "source": {
+    "kind": "live page"
+  },
+  "beforeKeypress": {
+    "activeIsPill": true,
+    "activeIsConnected": true,
+    "renderCardsCalls": 0
+  },
+  "afterOpen": {
+    "portalOpen": true,
+    "renderCardsCalls": 1,
+    "triggerTag": "BUTTON",
+    "triggerIsPill": true,
+    "triggerIsConnected": false,
+    "openerKey": "not in this build",
+    "controlWithThatKeyInDocument": null
+  },
+  "attempt": 1,
+  "renderCardsCallsDuringOpen": 1,
+  "pageErrors": 0,
+  "abortedWrites": [],
+  "reading": "renderCards() ran 1 time(s) between the keypress and the read; the stored opener is NOTin the document"
+}

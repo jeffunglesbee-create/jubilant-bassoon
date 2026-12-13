@@ -1,0 +1,83 @@
+// Task 2, the cause (CC-CMD-2026-12-12-prototype-conformance, Task 2; spec row 29, defect D10): is the control that opened the Story Portal still in the document once the portal has opened?
+// Method: focus the first card's pill, press Enter, wait, then read the page's own variables: _portalTriggerEl (the element openStoryPortal stored from document.activeElement),
+// its isConnected, how many times renderCards() ran between the keypress and the read (a wrapper counts them), and, in a build that has it, _portalOpenerKey and whether a control with that key is in the document.
+// Page under test: HTML_FILE (a local file served at the live URL through a route) or the live page when HTML_FILE is unset. GET only: /user/event, /user/init and /push/subscribe are aborted.
+// Env: TW_CSS (path, required), HTML_FILE (optional), LABEL (optional). Argument 1: output JSON path.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const crypto = require('crypto');
+const URL_ = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const HTML_FILE = process.env.HTML_FILE || '';
+const LABEL = process.env.LABEL || (HTML_FILE ? 'local file' : 'live');
+const OUT = process.argv[2];
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// What holds focus right now, with the identity of the card it sits in.
+const SNAP = `(() => {
+  const a = document.activeElement;
+  const art = a && a.closest ? a.closest('article') : null;
+  const tog = art ? art.querySelector('[data-card-id]') : null;
+  const firstOpener = art ? art.querySelector('button[onclick*="openStoryPortal"]') : null;
+  const text = a ? (a.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40) : '';
+  return {
+    describe: a ? a.tagName + (a.id ? '#' + a.id : '') + ' "' + text + '"' : 'none',
+    tag: a ? a.tagName : null,
+    id: a && a.id ? a.id : null,
+    text,
+    gameIdOfActive: tog ? tog.dataset.cardId : null,
+    isPillOfItsCard: !!(a && firstOpener && a === firstOpener),
+    portalOpenerKey: a && a.dataset ? (a.dataset.portalOpener || null) : null,
+    portalHidden: document.getElementById('storyPortal').classList.contains('hidden'),
+  };
+})()`;
+
+async function load(browser, viewport) {
+  const ctx = await browser.newContext({ viewport, userAgent: UA });
+  const page = await ctx.newPage();
+  const aborted = [];
+  const errs = [];
+  page.on('pageerror', (e) => errs.push('pageerror: ' + String(e && e.message).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error') errs.push('console.error: ' + m.text().slice(0, 200)); });
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.setAttribute('data-local-tailwind','1');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => { aborted.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); r.abort(); });
+  if (HTML_FILE) await page.route(URL_, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(HTML_FILE) }));
+  await page.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  await sleep(2500);
+  return { ctx, page, aborted, errs };
+}
+
+const pill = (page) => page.locator('#cardsGrid article button[onclick*="openStoryPortal"]').first();
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const { ctx, page, aborted, errs } = await load(browser, { width: 1280, height: 900 });
+  await page.evaluate(() => { window.__rc = 0; const orig = window.renderCards; window.renderCards = function () { window.__rc++; return orig.apply(this, arguments); }; });
+  const out = { label: LABEL, at: new Date().toISOString(), chromium: browser.version(), source: HTML_FILE ? { kind: 'local file served at the live URL through a route', file: HTML_FILE.split('/').pop(), bytes: fs.statSync(HTML_FILE).size, sha256: crypto.createHash('sha256').update(fs.readFileSync(HTML_FILE)).digest('hex') } : { kind: 'live page' } };
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await pill(page).focus();
+    out.beforeKeypress = await page.evaluate(() => ({ activeIsPill: !!document.activeElement.matches('button[onclick*="openStoryPortal"]'), activeIsConnected: document.activeElement.isConnected, renderCardsCalls: window.__rc }));
+    await page.keyboard.press('Enter'); await sleep(900);
+    out.afterOpen = await page.evaluate(() => ({
+      portalOpen: !document.getElementById('storyPortal').classList.contains('hidden'),
+      renderCardsCalls: window.__rc,
+      triggerTag: typeof _portalTriggerEl !== 'undefined' && _portalTriggerEl ? _portalTriggerEl.tagName : null,
+      triggerIsPill: typeof _portalTriggerEl !== 'undefined' && !!_portalTriggerEl && _portalTriggerEl.matches('button[onclick*="openStoryPortal"]'),
+      triggerIsConnected: typeof _portalTriggerEl !== 'undefined' && _portalTriggerEl ? _portalTriggerEl.isConnected : null,
+      openerKey: typeof _portalOpenerKey !== 'undefined' ? _portalOpenerKey : 'not in this build',
+      controlWithThatKeyInDocument: typeof _portalOpenerKey !== 'undefined' && _portalOpenerKey ? !!document.querySelector('[data-portal-opener="' + CSS.escape(_portalOpenerKey) + '"]') : null,
+    }));
+    out.attempt = attempt;
+    const calls = out.afterOpen.renderCardsCalls - out.beforeKeypress.renderCardsCalls;
+    out.renderCardsCallsDuringOpen = calls;
+    if (out.afterOpen.portalOpen && calls === 1) break;   // exactly the one rebuild that openStoryPortal makes; otherwise a poll landed too, so try again
+    await page.keyboard.press('Escape'); await sleep(600);
+  }
+  out.pageErrors = errs.filter((e) => e.startsWith('pageerror')).length;
+  out.abortedWrites = aborted;
+  out.reading = `renderCards() ran ${out.renderCardsCallsDuringOpen} time(s) between the keypress and the read; the stored opener is ${out.afterOpen.triggerIsConnected === false ? 'NOT' : out.afterOpen.triggerIsConnected === true ? '' : '(unreadable) '}in the document`;
+  await ctx.close(); await browser.close();
+  fs.writeFileSync(OUT, JSON.stringify(out, null, 2));
+  console.log(JSON.stringify({ label: out.label, source: out.source.sha256 ? out.source.sha256.slice(0, 12) : 'live', beforeKeypress: out.beforeKeypress, afterOpen: out.afterOpen, renderCardsCallsDuringOpen: out.renderCardsCallsDuringOpen, attempt: out.attempt, reading: out.reading }, null, 1));
+})().catch((e) => { console.error('PROBE FAILED', e); process.exit(1); });

@@ -1,0 +1,57 @@
+commit 544782cb04583e1f4b2a1435a82f97b7b859299a
+author FIELD CI, 2026-12-13 18:17 ET
+subject prototype: return focus to the control that opened the Story Portal
+
+
+diff --git a/prototype.html b/prototype.html
+index 96c25a2..770b467 100644
+--- a/prototype.html
++++ b/prototype.html
+@@ -1095,7 +1095,7 @@
+               <div class="flex items-center gap-1.5 shrink-0">
+                 <button type="button" onclick="event.stopPropagation(); toggleMyTeam('${escapeHtml(starTarget)}')" title="${isStarred ? 'Unstar' : 'Star'} ${escapeHtml(starName)}"
+                   class="text-xs px-1 ${isStarred ? 'text-[#e8c97a]' : 'text-[#7e7ea0] hover:text-[#f2f2fa]'}">${isStarred ? '★' : '☆'}</button>
+-                <button type="button" onclick="event.stopPropagation(); openStoryPortal('${escapeHtml(g.id)}')" title="${escapeHtml(g.vibeRule)}"
++                <button type="button" onclick="event.stopPropagation(); openStoryPortal('${escapeHtml(g.id)}')" data-portal-opener="pill:${escapeHtml(g.id)}" title="${escapeHtml(g.vibeRule)}"
+                   class="inline-flex items-center gap-1 rounded-full border border-[#c9a84c]/40 bg-[#c9a84c]/15 px-2 py-0.5 text-[11px] font-bold text-[#e8c97a] hover:bg-[#c9a84c]/25 transition">
+                   <span>${escapeHtml(g.vibe)}</span><span aria-hidden="true">↗</span>
+                 </button>
+@@ -1164,7 +1164,7 @@
+                   </div>
+                 ` : ''}
+                 <div class="flex items-center justify-between gap-2 pt-1">
+-                  <button type="button" onclick="openStoryPortal('${escapeHtml(g.id)}')" class="text-[#e8c97a] font-semibold hover:underline">Open Story Portal / WP Arc</button>
++                  <button type="button" onclick="openStoryPortal('${escapeHtml(g.id)}')" data-portal-opener="detail:${escapeHtml(g.id)}" class="text-[#e8c97a] font-semibold hover:underline">Open Story Portal / WP Arc</button>
+                   ${watchUrl !== '#'
+                     ? `<a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" onclick="trackWatchOpen('${escapeHtml(g.id)}','${escapeHtml(g.sport)}')" class="rounded-md bg-[#2dd4bf]/15 border border-[#2dd4bf]/40 px-2.5 py-1 font-semibold text-[#2dd4bf] hover:bg-[#2dd4bf]/25">Watch (${escapeHtml(g.otaLabel || g.primaryStream)})</a>`
+                     : `<span class="text-[#7e7ea0]">${escapeHtml(g.primaryStream)}</span>`
+@@ -1626,10 +1626,12 @@
+     window.toggleService = (svc) => { state.myServices.has(svc) ? state.myServices.delete(svc) : state.myServices.add(svc); saveSet('field_my_services', state.myServices); renderStreamingDiscovery(); };
+ 
+     let _portalTriggerEl = null;
++    let _portalOpenerKey = null;
+     window.openStoryPortal = async (id) => {
+       const g = state.games.find(x => x.id === id);
+       if (!g) return;
+       _portalTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
++      _portalOpenerKey = _portalTriggerEl?.dataset?.portalOpener || null;
+       closeGameWs();
+       _activePortalId = id;
+       _portalSnapFull = false;
+@@ -2158,10 +2160,13 @@
+       _activePortalId = null;
+       document.getElementById('storyPortal').classList.add('hidden');
+       renderCards();
+-      if (_portalTriggerEl && document.contains(_portalTriggerEl)) {
+-        _portalTriggerEl.focus({ preventScroll: true });
+-      }
++      // openStoryPortal and closePortal both rebuild the grid, so a grid control that opened the portal is a new element by now: find it by its key. Any other opener is still the stored element.
++      const opener = _portalOpenerKey
++        ? document.querySelector(`[data-portal-opener="${CSS.escape(_portalOpenerKey)}"]`)
++        : (_portalTriggerEl && document.contains(_portalTriggerEl) ? _portalTriggerEl : null);
++      if (opener) opener.focus({ preventScroll: true });
+       _portalTriggerEl = null;
++      _portalOpenerKey = null;
+     };
+     document.getElementById('closePortalBtn').addEventListener('click', closePortal);
+     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePortal(); });

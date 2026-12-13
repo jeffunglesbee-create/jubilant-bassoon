@@ -1,0 +1,70 @@
+Relay deploy gate, step 'No new bare empty catch', reproduced against the relay's current main in a scratch clone.
+Captured 2026-12-13 18:41:18 ET (Rule 73 context: method = the relay's own command run by hand in a fresh clone outside both repositories; condition = relay main at the commit below; no relay file was changed).
+
+## relay main
+789497fc 18:19 ET jeffunglesbee-create | Remove || '' on locksRaw in /nfl/projections (Rule 99 ratchet)
+29a23e4f 18:08 ET jeffunglesbee-create | Replace .catch(() => null) with explicit error handling in /nfl/projections (Rule 99)
+24c8d370 17:58 ET FIELD CI | chore: record Drive-delivered outbox docs [skip-directive]
+84d90917 17:57 ET jeffunglesbee-create | Add pull-only NFL playoff Monte Carlo simulator (/nfl/projections, /nfl/scenarios)
+clone checked out at: 789497fc
+
+## the step, as written in the relay's .github/workflows/deploy.yml at that commit
+527:      - name: No new bare empty catch
+528-        run: |
+529-          # DUPLICATED FROM guards.yml ON PURPOSE. guards.yml carries
+530-          # `paths-ignore: src/**`, so on a src-only push it does not run — and
+531-          # a bare catch added to src/index.js is precisely a src-only push.
+532-          # The guard set's trigger has to cover the guard set's inputs; this
+533-          # file's own header records what happened the last time it did not.
+534-          python3 -m pip install --quiet tree-sitter tree-sitter-javascript
+535-          node scripts/check-empty-catches.mjs --self-test
+536-          node scripts/check-empty-catches.mjs src scripts \
+537-            --baseline=112 \
+538-            --require=src/ambient-do.js:377 \
+539-            --control
+
+## the command, run by hand (python3 -m pip install tree-sitter tree-sitter-javascript was run first)
+$ node scripts/check-empty-catches.mjs src scripts --baseline=112 --require=src/ambient-do.js:377 --control
+── control: scripts/audit-empty-catches.py, one process, the union ──
+  compared 727 of 727 comparable files (the UNION, not just nonzero ones), 0 disagreed
+  0 file(s) excluded as UNPARSED and named above
+
+require OK: src/ambient-do.js:377 flagged as bare
+
+FAIL — bare empty catches ROSE: 113 against a baseline of 112.
+Add a reason to the new one. The pragma is `// catch-ok: <why>` and a bare
+pragma is rejected. Lowering the baseline is the other way to go green.
+exit code: 1
+
+## the one bare empty catch added since the last green relay deploy (693d8444, 17:48 ET), found with: git diff 693d8444 HEAD -U3 -- src | grep -B6 -A2 'catch (_) {}'
++
++            const readNflR2OrGithub = async (file) => {
++                if (env.FIELD_DATA) {
++                    try {
++                        const obj = await env.FIELD_DATA.get(`nfl/${season}/${file}`);
++                        if (obj) return await obj.json();
++                    } catch (_) {}
++                }
++                const r = await relayFetch(`${NFLVERSE_RAW_BASE}/${file}`, { 'Accept': 'application/json' }, 3600, 'nflverse', ctx);
+
+## the commit that added it: 84d9091=1 29a23e4=0 789497f=0 (count of added 'catch (_) {}' lines per commit)
+
+## the relay's own runs of 'Deploy RELAY Worker' for these commits
+run 49175711080 84d9091: completed failure | deploy=failure, verify=skipped
+   failed step 57: No new bare empty catch
+run 49176864502 29a23e4: completed failure | deploy=failure, verify=skipped
+   failed step 57: No new bare empty catch
+run 49177986586 789497f: in_progress  | deploy=
+
+## the route the client needs
+/nfl/projections -> 403
+/nfl/scenarios?team=WSH -> 403
+
+## addendum, 2026-12-13 18:46:50 ET
+run 49177986586 (789497f) is now: completed failure
+   failed step 57: No new bare empty catch
+   log line: 2026-12-13T23:46:27.9545512Z FAIL — bare empty catches ROSE: 113 against a baseline of 112.
+relay main head: ace9b690 18:45 ET
+relay deploy runs in flight: 0
+/nfl/projections -> 403
+/nfl/scenarios?team=WSH -> 403

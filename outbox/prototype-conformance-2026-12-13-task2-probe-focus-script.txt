@@ -1,0 +1,195 @@
+// Task 2 probe (CC-CMD-2026-12-12-prototype-conformance, Task 2; spec row 29, defect D10):
+// where does keyboard focus go when the Story Portal closes?
+// Page under test: HTML_FILE (a local file served at the live URL through a route, so the origin and the relay calls are the real ones),
+// or the live page when HTML_FILE is unset. GET only: the app's own writes (/user/event, /user/init, /push/subscribe) are aborted.
+// CSS: a locally built Tailwind stands in for the Play CDN, which the sandbox cannot reach (layout is approximate; focus is not layout).
+// User agent: a normal Chrome string (ESPN's CDN refuses HeadlessChrome, see espn-ua-curl.txt).
+// Env: TW_CSS (path, required), HTML_FILE (optional), LABEL (optional). Argument 1: output JSON path.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const crypto = require('crypto');
+const URL_ = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const HTML_FILE = process.env.HTML_FILE || '';
+const LABEL = process.env.LABEL || (HTML_FILE ? 'local file' : 'live');
+const OUT = process.argv[2];
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// What holds focus right now, with the identity of the card it sits in.
+const SNAP = `(() => {
+  const a = document.activeElement;
+  const art = a && a.closest ? a.closest('article') : null;
+  const tog = art ? art.querySelector('[data-card-id]') : null;
+  const firstOpener = art ? art.querySelector('button[onclick*="openStoryPortal"]') : null;
+  const text = a ? (a.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40) : '';
+  return {
+    describe: a ? a.tagName + (a.id ? '#' + a.id : '') + ' "' + text + '"' : 'none',
+    tag: a ? a.tagName : null,
+    id: a && a.id ? a.id : null,
+    text,
+    gameIdOfActive: tog ? tog.dataset.cardId : null,
+    isPillOfItsCard: !!(a && firstOpener && a === firstOpener),
+    portalOpenerKey: a && a.dataset ? (a.dataset.portalOpener || null) : null,
+    portalHidden: document.getElementById('storyPortal').classList.contains('hidden'),
+  };
+})()`;
+
+async function load(browser, viewport) {
+  const ctx = await browser.newContext({ viewport, userAgent: UA });
+  const page = await ctx.newPage();
+  const aborted = [];
+  const errs = [];
+  page.on('pageerror', (e) => errs.push('pageerror: ' + String(e && e.message).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error') errs.push('console.error: ' + m.text().slice(0, 200)); });
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.setAttribute('data-local-tailwind','1');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => { aborted.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); r.abort(); });
+  if (HTML_FILE) await page.route(URL_, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(HTML_FILE) }));
+  await page.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  await sleep(2500);
+  return { ctx, page, aborted, errs };
+}
+
+const pill = (page) => page.locator('#cardsGrid article button[onclick*="openStoryPortal"]').first();
+const openerId = (page) => pill(page).evaluate((el) => el.closest('article').querySelector('[data-card-id]').dataset.cardId);
+const portalOpen = (page) => page.evaluate(() => !document.getElementById('storyPortal').classList.contains('hidden'));
+
+// Open the portal with doOpen(); a 20 s slate poll can rebuild the grid between steps, so retry up to 3 times and say how many it took.
+async function openWith(page, doOpen) {
+  for (let i = 1; i <= 3; i++) {
+    await doOpen(); await sleep(900);
+    if (await portalOpen(page)) return { opened: true, tries: i };
+    await page.keyboard.press('Escape').catch(() => {}); await sleep(500);
+  }
+  return { opened: false, tries: 3 };
+}
+async function closeWith(page, how) {
+  if (how === 'escape') await page.keyboard.press('Escape');
+  else if (how === 'button') await page.click('#closePortalBtn');
+  else if (how === 'backdrop') await page.mouse.click(40, 450);
+  await sleep(700);
+  return page.evaluate(SNAP);
+}
+const reset = (page) => page.evaluate(() => { if (!document.getElementById('storyPortal').classList.contains('hidden')) closePortal(); });
+
+async function runViewport(browser, name, viewport) {
+  const { ctx, page, aborted, errs } = await load(browser, viewport);
+  const V = { viewport: name, paths: {} };
+  V.cardsRendered = await page.evaluate(() => document.querySelectorAll('#cardsGrid article').length);
+  V.userAgent = await page.evaluate(() => navigator.userAgent);
+  const served = await page.evaluate(async (u) => { const r = await fetch(u, { cache: 'no-store' }); const b = await r.arrayBuffer(); const h = await crypto.subtle.digest('SHA-256', b); return { bytes: b.byteLength, sha256: [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('') }; }, URL_);
+  V.servedBytesSeenByPage = served;   // what the page's own fetch of its URL returns: the real live bytes in a live run, the routed file in a local-file run (see R.source)
+  const isPillOk = (a, id) => a.tag === 'BUTTON' && a.portalHidden && a.gameIdOfActive === id && a.isPillOfItsCard;
+
+  // 1. keyboard open (focus the pill, Enter), Escape
+  { const id = await openerId(page); const o = await openWith(page, async () => { await pill(page).focus(); await page.keyboard.press('Enter'); });
+    const active = await page.evaluate(SNAP); const after = await closeWith(page, 'escape');
+    V.paths.keyboardOpen = { openerGameId: id, opened: o, activeWhileOpen: active.describe, afterEscape: after, ok: o.opened && isPillOk(after, id) }; }
+  await reset(page);
+  // 2. mouse open (click the pill), Escape
+  { const id = await openerId(page); const o = await openWith(page, async () => { await pill(page).click(); });
+    const active = await page.evaluate(SNAP); const after = await closeWith(page, 'escape');
+    V.paths.mouseOpen = { openerGameId: id, opened: o, activeWhileOpen: active.describe, afterEscape: after, ok: o.opened && isPillOk(after, id) }; }
+  await reset(page);
+  // 3. mouse open, the portal's own close button
+  { const id = await openerId(page); const o = await openWith(page, async () => { await pill(page).click(); });
+    const after = await closeWith(page, 'button');
+    V.paths.closeButton = { openerGameId: id, opened: o, afterClick: after, ok: o.opened && isPillOk(after, id) }; }
+  await reset(page);
+  // 3b. keyboard open on the THIRD card: the returned focus must be that card's pill, not the first card's (identity, not position 0)
+  { const third = page.locator('#cardsGrid article').nth(2).locator('button[onclick*="openStoryPortal"]').first();
+    const id = await third.evaluate((el) => el.closest('article').querySelector('[data-card-id]').dataset.cardId);
+    const o = await openWith(page, async () => { await third.focus(); await page.keyboard.press('Enter'); });
+    const after = await closeWith(page, 'escape');
+    V.paths.thirdCard = { openerGameId: id, opened: o, afterEscape: after, ok: o.opened && isPillOk(after, id) }; }
+  await reset(page);
+  // 4. backdrop click (desktop only: the backdrop is `hidden sm:block`)
+  if (viewport.width >= 640) {
+    const id = await openerId(page); const o = await openWith(page, async () => { await pill(page).click(); });
+    const after = await closeWith(page, 'backdrop');
+    V.paths.backdropClick = { openerGameId: id, opened: o, afterClick: after, ok: o.opened && isPillOk(after, id) };
+    await reset(page);
+  } else V.paths.backdropClick = { skipped: 'viewport below sm: the backdrop is hidden' };
+  // 5. the "Open Story Portal / WP Arc" button inside an expanded card
+  {
+    const toggle = page.locator('#cardsGrid article').first().locator('[data-card-id]');
+    const id = await toggle.evaluate((el) => el.dataset.cardId);
+    await toggle.click(); await sleep(500);
+    const detail = () => page.locator('#cardsGrid article').first().locator('button', { hasText: 'Open Story Portal' });
+    const haveDetail = await detail().count();
+    if (!haveDetail) V.paths.detailButton = { skipped: 'no detail button in the first card after expanding it' };
+    else {
+      const idNow = await page.locator('#cardsGrid article').first().locator('[data-card-id]').evaluate((el) => el.dataset.cardId);
+      const o = await openWith(page, async () => { await detail().focus(); await page.keyboard.press('Enter'); });
+      const after = await closeWith(page, 'escape');
+      V.paths.detailButton = { openerGameId: idNow, opened: o, afterEscape: after, ok: o.opened && after.tag === 'BUTTON' && after.portalHidden && after.gameIdOfActive === idNow && /Open Story Portal/.test(after.text) };
+      await reset(page);
+    }
+    // collapse again
+    await page.locator('#cardsGrid article').first().locator('[data-card-id]').click().catch(() => {}); await sleep(400);
+  }
+  // 6. the OTW banner button (an opener outside the grid; observation, not part of the gate)
+  {
+    const vis = await page.locator('#otwPortalBtn').isVisible().catch(() => false);
+    if (!vis) V.paths.otwBanner = { skipped: '#otwPortalBtn not visible' };
+    else {
+      const o = await openWith(page, async () => { await page.locator('#otwPortalBtn').focus(); await page.keyboard.press('Enter'); });
+      const after = await closeWith(page, 'escape');
+      V.paths.otwBanner = { opened: o, afterEscape: after, ok: o.opened && after.id === 'otwPortalBtn' && after.portalHidden };
+      await reset(page);
+    }
+  }
+  // 7. the grid is rebuilt twice while the portal is open (what a slate poll does), then Escape
+  { const id = await openerId(page); const o = await openWith(page, async () => { await pill(page).click(); });
+    await page.evaluate(() => { renderCards(); renderCards(); }); await sleep(300);
+    const after = await closeWith(page, 'escape');
+    V.paths.rebuiltWhileOpen = { openerGameId: id, opened: o, afterEscape: after, ok: o.opened && isPillOk(after, id) }; }
+  await reset(page);
+  // 8. the opener's card stops being rendered while the portal is open: record what receives focus (CC-CMD Task 2: "record in the manifest what receives focus")
+  { const id = await openerId(page); const o = await openWith(page, async () => { await pill(page).click(); });
+    const hid = await page.evaluate((gid) => { const prev = state.filter; const g = state.games.find((x) => x.id === gid); state.filter = g && g.isFinal ? 'live' : 'final'; renderCards(); const stillRendered = !!document.querySelector('[data-card-id="' + CSS.escape(gid) + '"]'); return { prevFilter: prev, setFilter: state.filter, cardStillRendered: stillRendered }; }, id);
+    await sleep(300);
+    const after = await closeWith(page, 'escape');
+    V.paths.cardNotRendered = { openerGameId: id, opened: o, hid, afterEscape: after, recorded: after.describe, ok: null };
+    await page.evaluate((f) => { state.filter = f; renderCards(); }, hid.prevFilter); }
+  await sleep(300);
+  // 9. Escape with the portal CLOSED must not move focus (closePortal runs on every Escape): focus the search box, press Escape
+  { await page.locator('#teamSearch').focus(); await page.keyboard.press('Escape'); await sleep(500);
+    const after = await page.evaluate(SNAP);
+    V.paths.escapeWhileClosed = { afterEscape: after, ok: after.id === 'teamSearch' }; }
+  V.abortedWrites = aborted;
+  V.pageErrors = errs.filter((e) => e.startsWith('pageerror')).length;
+  V.consoleErrors = errs.filter((e) => e.startsWith('console.error')).length;
+  V.firstErrors = errs.slice(0, 4);
+  await ctx.close();
+  return V;
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const R = { label: LABEL, at: new Date().toISOString(), chromium: browser.version(), source: HTML_FILE ? { kind: 'local file served at the live URL through a route', file: HTML_FILE.split('/').pop(), bytes: fs.statSync(HTML_FILE).size, sha256: crypto.createHash('sha256').update(fs.readFileSync(HTML_FILE)).digest('hex') } : { kind: 'live page' }, viewports: [] };
+  R.viewports.push(await runViewport(browser, 'desktop 1280x900', { width: 1280, height: 900 }));
+  R.viewports.push(await runViewport(browser, 'mobile 390x844', { width: 390, height: 844 }));
+  await browser.close();
+  // Gate: the three paths of the CC-CMD at each viewport; additional paths are counted separately.
+  const gate = ['keyboardOpen', 'mouseOpen', 'closeButton'];
+  let gp = 0, gt = 0, ap = 0, at = 0, rec = [];
+  for (const V of R.viewports) {
+    for (const [k, p] of Object.entries(V.paths)) {
+      if (p.skipped) continue;
+      if (p.ok === null) { rec.push(`${V.viewport}: ${k} -> ${p.recorded}`); continue; }
+      if (gate.includes(k)) { gt++; if (p.ok) gp++; } else { at++; if (p.ok) ap++; }
+    }
+  }
+  const lead = (V, k, f) => { const p = V.paths[k]; return p && p[f] ? p[f].describe.split(' ')[0] : null; };
+  R.summary = {
+    gate: `${gp} of ${gt} gating paths return focus to the control that opened the portal (keyboardOpen, mouseOpen, closeButton; desktop and mobile)`,
+    additional: `${ap} of ${at} additional paths pass (thirdCard, backdropClick on desktop, detailButton, otwBanner, rebuiltWhileOpen, escapeWhileClosed; skipped paths are not counted)`,
+    leadingTag: R.viewports.map((V) => ({ viewport: V.viewport, keyboardOpen: lead(V, 'keyboardOpen', 'afterEscape'), mouseOpen: lead(V, 'mouseOpen', 'afterEscape'), closeButton: lead(V, 'closeButton', 'afterClick') })),
+    recorded: rec,
+    coverage: `checked ${gt + at + rec.length} paths across ${R.viewports.length} viewports (${gt} gating, ${at} additional, ${rec.length} recorded); the opener is the first rendered card (${R.viewports.map((V) => V.viewport.split(' ')[0] + ': ' + V.cardsRendered + ' cards rendered').join('; ')})`,
+  };
+  fs.writeFileSync(OUT, JSON.stringify(R, null, 2));
+  console.log(JSON.stringify(R.summary, null, 2));
+})().catch((e) => { console.error('PROBE FAILED', e); process.exit(1); });

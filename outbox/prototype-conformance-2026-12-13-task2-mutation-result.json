@@ -1,0 +1,116 @@
+{
+  "at": "2026-12-13T23:38:33.511Z",
+  "mutants": [
+    {
+      "name": "M1_old_closePortal",
+      "anchorCount": 1,
+      "mutantSha256": "281fb46422b83126fd5c7f40a7a132a45cde1a7950b208d82158a3e252551542",
+      "mutantBytes": 149785,
+      "fixedSha256": "886086d3f412f2c66adb88629f5e1272e4d8a4810ad13b0405f3eb279f820845",
+      "fixedBytes": 150169,
+      "inlineScriptSyntax": "ok",
+      "probe": "focus",
+      "gatingPassed": 0,
+      "gatingTotal": 6,
+      "leading": [
+        "desktop/keyboardOpen=BODY",
+        "desktop/mouseOpen=BODY",
+        "desktop/closeButton=BODY",
+        "mobile/keyboardOpen=BODY",
+        "mobile/mouseOpen=BODY",
+        "mobile/closeButton=BODY"
+      ],
+      "verdict": "CAUGHT"
+    },
+    {
+      "name": "M2_pill_without_key",
+      "anchorCount": 1,
+      "mutantSha256": "019182f28eb9bf633ed7beeb26b1cb2010673fb98028f6a2a0d49cf0583c0fa0",
+      "mutantBytes": 150123,
+      "fixedSha256": "886086d3f412f2c66adb88629f5e1272e4d8a4810ad13b0405f3eb279f820845",
+      "fixedBytes": 150169,
+      "inlineScriptSyntax": "ok",
+      "probe": "focus",
+      "gatingPassed": 0,
+      "gatingTotal": 6,
+      "leading": [
+        "desktop/keyboardOpen=BODY",
+        "desktop/mouseOpen=BODY",
+        "desktop/closeButton=BODY",
+        "mobile/keyboardOpen=BODY",
+        "mobile/mouseOpen=BODY",
+        "mobile/closeButton=BODY"
+      ],
+      "verdict": "CAUGHT"
+    },
+    {
+      "name": "M3_no_key_capture",
+      "anchorCount": 1,
+      "mutantSha256": "42d81327f262a255028840f29fe6ac69a551a0a086d1d9e28a95431f87f0ede3",
+      "mutantBytes": 150095,
+      "fixedSha256": "886086d3f412f2c66adb88629f5e1272e4d8a4810ad13b0405f3eb279f820845",
+      "fixedBytes": 150169,
+      "inlineScriptSyntax": "ok",
+      "probe": "focus",
+      "gatingPassed": 0,
+      "gatingTotal": 6,
+      "leading": [
+        "desktop/keyboardOpen=BODY",
+        "desktop/mouseOpen=BODY",
+        "desktop/closeButton=BODY",
+        "mobile/keyboardOpen=BODY",
+        "mobile/mouseOpen=BODY",
+        "mobile/closeButton=BODY"
+      ],
+      "verdict": "CAUGHT"
+    },
+    {
+      "name": "M4_amnesty_without_key",
+      "anchorCount": 1,
+      "mutantSha256": "de9a846f07f619e310de7bbfe4d11e52fd9e9db1203e8d13bb877c9a64d87ac6",
+      "mutantBytes": 150120,
+      "fixedSha256": "886086d3f412f2c66adb88629f5e1272e4d8a4810ad13b0405f3eb279f820845",
+      "fixedBytes": 150169,
+      "inlineScriptSyntax": "ok",
+      "probe": "other",
+      "passed": 12,
+      "total": 14,
+      "failing": [
+        "desktop/amnestyOpenAfterRenderAll",
+        "mobile/amnestyOpenAfterRenderAll"
+      ],
+      "expectedFailing": [
+        "desktop/amnestyOpenAfterRenderAll",
+        "mobile/amnestyOpenAfterRenderAll"
+      ],
+      "verdict": "CAUGHT"
+    },
+    {
+      "name": "M5_picks_without_key",
+      "anchorCount": 1,
+      "mutantSha256": "6587ea1cf7816261491e4a89514be7d58b9e2bc5b5b4baaffa41b81fd71e7109",
+      "mutantBytes": 150122,
+      "fixedSha256": "886086d3f412f2c66adb88629f5e1272e4d8a4810ad13b0405f3eb279f820845",
+      "fixedBytes": 150169,
+      "inlineScriptSyntax": "ok",
+      "probe": "other",
+      "passed": 12,
+      "total": 14,
+      "failing": [
+        "desktop/picksOpenAfterRenderAll",
+        "mobile/picksOpenAfterRenderAll"
+      ],
+      "expectedFailing": [
+        "desktop/picksOpenAfterRenderAll",
+        "mobile/picksOpenAfterRenderAll"
+      ],
+      "verdict": "CAUGHT"
+    }
+  ],
+  "unmutated": {
+    "name": "fixed (unmutated)",
+    "focusGating": "6 of 6",
+    "otherOpeners": "14 of 14",
+    "verdict": "GREEN"
+  }
+}

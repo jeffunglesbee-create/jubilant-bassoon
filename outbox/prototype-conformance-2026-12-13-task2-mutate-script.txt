@@ -1,0 +1,116 @@
+// Mutation check for CC-CMD-2026-12-12-prototype-conformance Task 2 (Rule 90: an assertion is not trusted until it has failed on purpose).
+// Each mutant removes ONE piece of the fix from a scratch copy of the fixed prototype.html, and the probe that measures that piece must then fail.
+//   probe "focus"  (probe-task2-focus.cjs):        the three gating paths must fall from 6 of 6.
+//   probe "other"  (probe-task2-other-openers.cjs): exactly the named paths must fail at both viewports and every other path must still pass.
+// Before any probe runs, the harness asserts for each mutant: the anchor occurs exactly once in the fixed file, the mutant differs from it,
+// the anchor is gone from the mutant, and the mutant's inline script still passes `node --check` (so a red result cannot be a syntax error).
+// A mutant whose anchor is not unique or not applied aborts with exit 2 and prints no verdict.
+// It also runs the fixed file itself through both probes first: a harness whose unmutated file is not green proves nothing.
+// Usage: node mutate-task2.v2.cjs <fixed.html> <outdir> <probe-focus.cjs> <probe-other.cjs> [mutant names...]   (env for the probes: TW_CSS, CHROME_PATH, NODE_PATH)
+const fs = require('fs');
+const cp = require('child_process');
+const crypto = require('crypto');
+const [FIXED, OUTDIR, PROBE_FOCUS, PROBE_OTHER, ...ONLY] = process.argv.slice(2);
+fs.mkdirSync(OUTDIR, { recursive: true });
+const src = fs.readFileSync(FIXED, 'utf8');
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+
+const NEW_CLOSE = [
+  '      // The slate poll (renderAll), openStoryPortal and closePortal all rebuild the surface the opener sits in, so an opener that has a key is a new element by now: find it by its key. An opener without one is still the stored element.',
+  '      const opener = _portalOpenerKey',
+  '        ? document.querySelector(`[data-portal-opener="${CSS.escape(_portalOpenerKey)}"]`)',
+  '        : (_portalTriggerEl && document.contains(_portalTriggerEl) ? _portalTriggerEl : null);',
+  '      if (opener) opener.focus({ preventScroll: true });',
+  '      _portalTriggerEl = null;',
+  '      _portalOpenerKey = null;',
+].join('\n');
+const OLD_CLOSE = [
+  '      if (_portalTriggerEl && document.contains(_portalTriggerEl)) {',
+  '        _portalTriggerEl.focus({ preventScroll: true });',
+  '      }',
+  '      _portalTriggerEl = null;',
+  '      _portalOpenerKey = null;',
+].join('\n');
+const AMNESTY_KEY = ' data-portal-opener="amnesty:${escapeHtml(g.id)}"';
+const PICKS_KEY = ' data-portal-opener="picks:${escapeHtml(g.id)}"';
+
+const MUTANTS = {
+  // The CC-CMD's own mutation: restore the old closePortal (no lookup by key).
+  M1_old_closePortal: { probe: 'focus', anchor: NEW_CLOSE, replacement: OLD_CLOSE },
+  // The pill markup loses its key: nothing for the lookup to find, and nothing to capture.
+  M2_pill_without_key: { probe: 'focus', anchor: ' data-portal-opener="pill:${escapeHtml(g.id)}"', replacement: '' },
+  // openStoryPortal stops capturing the key: closePortal has nothing to look up.
+  M3_no_key_capture: { probe: 'focus', anchor: '      _portalOpenerKey = _portalTriggerEl?.dataset?.portalOpener || null;\n', replacement: '' },
+  // The Amnesty button loses its key: only the paths that rebuild the Journal surface while the portal is open may fail.
+  M4_amnesty_without_key: { probe: 'other', anchor: AMNESTY_KEY, replacement: '', mustFail: ['amnestyOpenAfterRenderAll'] },
+  // The Picks button loses its key: only the paths that rebuild the Picks surface while the portal is open may fail.
+  M5_picks_without_key: { probe: 'other', anchor: PICKS_KEY, replacement: '', mustFail: ['picksOpenAfterRenderAll'] },
+};
+
+function runProbe(kind, file, out, label) {
+  const probe = kind === 'focus' ? PROBE_FOCUS : PROBE_OTHER;
+  const run = cp.spawnSync(process.execPath, [probe, out], { env: { ...process.env, HTML_FILE: file, LABEL: label }, encoding: 'utf8', timeout: 170000 });
+  if (run.status !== 0 || !fs.existsSync(out)) { console.error(`${label}: probe ${kind} did not finish (status ${run.status}) ${String(run.stderr).slice(0, 300)}`); process.exit(2); }
+  return JSON.parse(fs.readFileSync(out, 'utf8'));
+}
+// focus probe: how many of the three gating paths pass; other probe: which paths fail
+function readFocus(R) {
+  const gate = ['keyboardOpen', 'mouseOpen', 'closeButton'];
+  let gp = 0, gt = 0; const lead = [];
+  for (const V of R.viewports) for (const k of gate) { const p = V.paths[k]; gt++; if (p.ok) gp++; const a = p.afterEscape || p.afterClick; lead.push(`${V.viewport.split(' ')[0]}/${k}=${a.describe.split(' ')[0]}`); }
+  return { passed: gp, total: gt, lead };
+}
+function readOther(R) {
+  let p = 0, t = 0; const failing = [];
+  for (const V of R.viewports) for (const [k, v] of Object.entries(V.paths)) { if (v.skipped) continue; t++; if (v.ok) p++; else failing.push(`${V.viewport.split(' ')[0]}/${k}`); }
+  return { passed: p, total: t, failing };
+}
+
+const results = [];
+// 0. the unmutated file through both probes
+{
+  const f = readFocus(runProbe('focus', FIXED, `${OUTDIR}/fixed.focus.json`, 'fixed (unmutated)'));
+  const o = readOther(runProbe('other', FIXED, `${OUTDIR}/fixed.other.json`, 'fixed (unmutated)'));
+  const green = f.passed === f.total && o.passed === o.total;
+  console.log(`fixed (unmutated): focus probe gating ${f.passed} of ${f.total}; other-openers probe ${o.passed} of ${o.total} -> ${green ? 'GREEN' : 'NOT GREEN, no mutant verdict means anything'}`);
+  results.push({ name: 'fixed (unmutated)', focusGating: `${f.passed} of ${f.total}`, otherOpeners: `${o.passed} of ${o.total}`, verdict: green ? 'GREEN' : 'NOT GREEN' });
+  if (!green) { fs.writeFileSync(`${OUTDIR}/mutation-result.json`, JSON.stringify({ at: new Date().toISOString(), mutants: results }, null, 2)); process.exit(2); }
+}
+for (const [name, m] of Object.entries(MUTANTS)) {
+  if (ONLY.length && !ONLY.includes(name)) continue;
+  const n = src.split(m.anchor).length - 1;
+  if (n !== 1) { console.error(`${name}: ANCHOR COUNT ${n}, expected exactly 1. No mutation applied; no verdict.`); process.exit(2); }
+  const mutant = src.replace(m.anchor, () => m.replacement);
+  if (mutant === src) { console.error(`${name}: mutant equals the fixed file. No mutation applied; no verdict.`); process.exit(2); }
+  if (mutant.split(m.anchor).length - 1 !== 0 && m.replacement.indexOf(m.anchor) === -1) { console.error(`${name}: anchor still present after replacement. No verdict.`); process.exit(2); }
+  const file = `${OUTDIR}/${name}.html`;
+  fs.writeFileSync(file, mutant);
+  const inline = [...mutant.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+  const jsFile = `${OUTDIR}/${name}.inline.js`;
+  fs.writeFileSync(jsFile, inline);
+  const chk = cp.spawnSync(process.execPath, ['--check', jsFile], { encoding: 'utf8' });
+  if (chk.status !== 0) { console.error(`${name}: mutant script has a syntax error, so a red probe would prove nothing. ${chk.stderr.slice(0, 200)}`); process.exit(2); }
+  console.log(`${name}: anchor found once and replaced; mutant ${Buffer.byteLength(mutant)} bytes sha256 ${sha(mutant).slice(0, 12)} (fixed ${Buffer.byteLength(src)} bytes sha256 ${sha(src).slice(0, 12)}); inline script passes node --check`);
+  const out = `${OUTDIR}/${name}.json`;
+  const R = runProbe(m.probe, file, out, name);
+  let verdict, detail, rec = {};
+  if (m.probe === 'focus') {
+    const f = readFocus(R);
+    verdict = f.passed < f.total ? 'CAUGHT' : 'NOT CAUGHT';
+    detail = `focus probe: gating paths passing ${f.passed} of ${f.total}  [${f.lead.join(' ')}]`;
+    rec = { probe: 'focus', gatingPassed: f.passed, gatingTotal: f.total, leading: f.lead };
+  } else {
+    const o = readOther(R);
+    const want = m.mustFail.flatMap((k) => ['desktop', 'mobile'].map((v) => `${v}/${k}`)).sort();
+    const got = o.failing.slice().sort();
+    verdict = JSON.stringify(want) === JSON.stringify(got) ? 'CAUGHT' : (got.length ? 'CAUGHT, BUT NOT ONLY WHERE EXPECTED' : 'NOT CAUGHT');
+    detail = `other-openers probe: ${o.passed} of ${o.total} paths pass; failing [${got.join(' ')}]; expected exactly [${want.join(' ')}]`;
+    rec = { probe: 'other', passed: o.passed, total: o.total, failing: got, expectedFailing: want };
+  }
+  console.log(`${name}: ${detail}  -> ${verdict}`);
+  results.push({ name, anchorCount: n, mutantSha256: sha(mutant), mutantBytes: Buffer.byteLength(mutant), fixedSha256: sha(src), fixedBytes: Buffer.byteLength(src), inlineScriptSyntax: 'ok', ...rec, verdict });
+}
+fs.writeFileSync(`${OUTDIR}/mutation-result.json`, JSON.stringify({ at: new Date().toISOString(), mutants: results.slice(1), unmutated: results[0] }, null, 2));
+const bad = results.slice(1).filter((r) => r.verdict !== 'CAUGHT');
+console.log(`mutation summary: ${results.length - 1 - bad.length} of ${results.length - 1} mutants caught exactly where expected`);
+process.exit(bad.length ? 1 : 0);

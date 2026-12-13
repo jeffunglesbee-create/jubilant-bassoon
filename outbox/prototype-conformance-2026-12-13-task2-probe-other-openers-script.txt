@@ -1,0 +1,180 @@
+// Task 2, the Story Portal's openers outside the card grid (CC-CMD-2026-12-12-prototype-conformance, Task 2; spec row 29, defect D10).
+// probe-task2-focus.cjs measures the card pill and the card's detail button. This file measures the other buttons that call openStoryPortal:
+// the Amnesty "Open Debrief & Odds Story" button (#surface-journal), the Picks "Portal" button (#surface-picks) and the OTW banner button (#otwPortalBtn).
+// Each is opened by keyboard (focus, Enter) and closed with Escape, twice: as is, and after renderAll() ran while the portal was open.
+// renderAll() is what fetchLiveSlate() calls once a slate read finishes, and a timer calls fetchLiveSlate() every 20 s while the page shows today (prototype.html).
+// A wrapper counts every renderAll() call; a path in which the count moved by anything other than its own explicit call is repeated (up to 3 tries) and says how many it took.
+// Page under test: HTML_FILE (a local file served at the live URL through a route, so the origin and the relay calls are the real ones), or the live page when HTML_FILE is unset.
+// GET only: the app's own writes (/user/event, /user/init, /push/subscribe) are aborted. CSS: a locally built Tailwind stands in for the Play CDN, which the sandbox cannot reach.
+// User agent: a normal Chrome string (ESPN's CDN refuses HeadlessChrome, see espn-ua-curl.txt).
+// Env: TW_CSS (path, required), HTML_FILE (optional), LABEL (optional). Argument 1: output JSON path.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const crypto = require('crypto');
+const URL_ = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const HTML_FILE = process.env.HTML_FILE || '';
+const LABEL = process.env.LABEL || (HTML_FILE ? 'local file' : 'live');
+const OUT = process.argv[2];
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// What holds focus right now, with the identity of the card it sits in.
+const SNAP = `(() => {
+  const a = document.activeElement;
+  const art = a && a.closest ? a.closest('article') : null;
+  const tog = art ? art.querySelector('[data-card-id]') : null;
+  const firstOpener = art ? art.querySelector('button[onclick*="openStoryPortal"]') : null;
+  const text = a ? (a.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40) : '';
+  return {
+    describe: a ? a.tagName + (a.id ? '#' + a.id : '') + ' "' + text + '"' : 'none',
+    tag: a ? a.tagName : null,
+    id: a && a.id ? a.id : null,
+    text,
+    gameIdOfActive: tog ? tog.dataset.cardId : null,
+    isPillOfItsCard: !!(a && firstOpener && a === firstOpener),
+    portalOpenerKey: a && a.dataset ? (a.dataset.portalOpener || null) : null,
+    portalHidden: document.getElementById('storyPortal').classList.contains('hidden'),
+  };
+})()`;
+
+async function load(browser, viewport) {
+  const ctx = await browser.newContext({ viewport, userAgent: UA });
+  const page = await ctx.newPage();
+  const aborted = [];
+  const errs = [];
+  page.on('pageerror', (e) => errs.push('pageerror: ' + String(e && e.message).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error') errs.push('console.error: ' + m.text().slice(0, 200)); });
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.setAttribute('data-local-tailwind','1');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => { aborted.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); r.abort(); });
+  if (HTML_FILE) await page.route(URL_, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(HTML_FILE) }));
+  await page.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  await sleep(2500);
+  return { ctx, page, aborted, errs };
+}
+
+const pill = (page) => page.locator('#cardsGrid article button[onclick*="openStoryPortal"]').first();
+const openerId = (page) => pill(page).evaluate((el) => el.closest('article').querySelector('[data-card-id]').dataset.cardId);
+const portalOpen = (page) => page.evaluate(() => !document.getElementById('storyPortal').classList.contains('hidden'));
+
+// Open the portal with doOpen(); a 20 s slate poll can rebuild the grid between steps, so retry up to 3 times and say how many it took.
+async function openWith(page, doOpen) {
+  for (let i = 1; i <= 3; i++) {
+    await doOpen(); await sleep(900);
+    if (await portalOpen(page)) return { opened: true, tries: i };
+    await page.keyboard.press('Escape').catch(() => {}); await sleep(500);
+  }
+  return { opened: false, tries: 3 };
+}
+async function closeWith(page, how) {
+  if (how === 'escape') await page.keyboard.press('Escape');
+  else if (how === 'button') await page.click('#closePortalBtn');
+  else if (how === 'backdrop') await page.mouse.click(40, 450);
+  await sleep(700);
+  return page.evaluate(SNAP);
+}
+const reset = (page) => page.evaluate(() => { if (!document.getElementById('storyPortal').classList.contains('hidden')) closePortal(); });
+
+async function runViewport(browser, name, viewport) {
+  const { ctx, page, aborted, errs } = await load(browser, viewport);
+  const V = { viewport: name, paths: {} };
+  V.cardsRendered = await page.evaluate(() => document.querySelectorAll('#cardsGrid article').length);
+  V.userAgent = await page.evaluate(() => navigator.userAgent);
+  const served = await page.evaluate(async (u) => { const r = await fetch(u, { cache: 'no-store' }); const b = await r.arrayBuffer(); const h = await crypto.subtle.digest('SHA-256', b); return { bytes: b.byteLength, sha256: [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('') }; }, URL_);
+  V.servedBytesSeenByPage = served;   // what the page's own fetch of its URL returns: the real live bytes in a live run, the routed file in a local-file run (see R.source)
+  // The buttons of this file are not all in the grid, so the snapshot names the container the focused control sits in and the game id its onclick opens.
+  const SNAP2 = `(() => {
+    const a = document.activeElement;
+    const oc = a && a.getAttribute ? (a.getAttribute('onclick') || '') : '';
+    const m = oc.match(/openStoryPortal\\('([^']+)'\\)/);
+    const where = !a ? null : a.id === 'otwPortalBtn' ? 'otwPortalBtn' : (a.closest && a.closest('#amnestyCardsGrid')) ? 'amnestyCardsGrid' : (a.closest && a.closest('#myPicksList')) ? 'myPicksList' : (a.closest && a.closest('#cardsGrid')) ? 'cardsGrid' : null;
+    const text = a ? (a.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40) : '';
+    return { describe: a ? a.tagName + (a.id ? '#' + a.id : '') + ' "' + text + '"' : 'none', tag: a ? a.tagName : null, id: a && a.id ? a.id : null, text, where, openerGameId: m ? m[1] : null, portalHidden: document.getElementById('storyPortal').classList.contains('hidden') };
+  })()`;
+  await page.evaluate(() => { window.__raCalls = 0; const orig = window.renderAll; window.renderAll = function () { window.__raCalls++; return orig.apply(this, arguments); }; });
+  const raCalls = () => page.evaluate(() => window.__raCalls);
+  const escapeAndSnap = async () => { await page.keyboard.press('Escape'); await sleep(700); return page.evaluate(SNAP2); };
+  const idOf = (loc) => loc.evaluate((el) => { const m = (el.getAttribute('onclick') || '').match(/openStoryPortal\('([^']+)'\)/); return m ? m[1] : null; });
+  const tab = async (t) => { await page.evaluate((x) => switchTab(x), t); await sleep(500); };
+  // One measurement: open `getBtn()` with the keyboard, optionally run renderAll() while the portal is open, press Escape, read what holds focus.
+  async function measure(key, where, getBtn, rebuild) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if (!(await getBtn().count())) { V.paths[key] = { skipped: 'no opener button rendered for ' + where }; return; }
+      await getBtn().scrollIntoViewIfNeeded().catch(() => {});
+      const id = where === 'otwPortalBtn' ? null : await idOf(getBtn());
+      const c0 = await raCalls();
+      const o = await openWith(page, async () => { await getBtn().focus(); await page.keyboard.press('Enter'); });
+      if (rebuild && o.opened) { await page.evaluate(() => { renderAll(); }); await sleep(400); }
+      const after = await escapeAndSnap();
+      const c1 = await raCalls();
+      const extra = (c1 - c0) - (rebuild && o.opened ? 1 : 0);
+      await reset(page); await sleep(300);
+      const sameControl = where === 'otwPortalBtn' ? after.id === 'otwPortalBtn' : (after.where === where && after.openerGameId === id);
+      const rec = { openerGameId: id, container: where, rebuiltWith: rebuild ? 'renderAll()' : null, opened: o, renderAllCallsFromPolls: extra, attempts: attempt, afterEscape: after, ok: o.opened && after.tag === 'BUTTON' && after.portalHidden && sameControl };
+      if (extra === 0 || attempt === 3) { V.paths[key] = rec; return; }
+    }
+  }
+  // 1. the Amnesty button (the Journal tab lists finished games; it is empty when the slate has none)
+  await tab('journal');
+  const amn = () => page.locator('#amnestyCardsGrid button[onclick*="openStoryPortal"]').first();
+  await measure('amnestyOpen', 'amnestyCardsGrid', amn, false);
+  await measure('amnestyOpenAfterRenderAll', 'amnestyCardsGrid', amn, true);
+  // 2. the Picks button (needs one pick: the first upcoming game in the Picks tab)
+  await tab('picks');
+  const pickBtn = page.locator('#pickableSlateList button[onclick*="makePick"]').first();
+  if (await pickBtn.count()) { await pickBtn.click(); await sleep(500); }
+  const pk = () => page.locator('#myPicksList button[onclick*="openStoryPortal"]').first();
+  await measure('picksOpen', 'myPicksList', pk, false);
+  await measure('picksOpenAfterRenderAll', 'myPicksList', pk, true);
+  // 3. the OTW banner on the desk (its element is assigned an onclick by renderOTW and has an id)
+  await tab('desk');
+  const otw = () => page.locator('#otwPortalBtn');
+  if (await otw().isVisible().catch(() => false)) {
+    await measure('otwBanner', 'otwPortalBtn', otw, false);
+    await measure('otwBannerAfterRenderAll', 'otwPortalBtn', otw, true);
+  } else { V.paths.otwBanner = { skipped: '#otwPortalBtn not visible' }; V.paths.otwBannerAfterRenderAll = { skipped: '#otwPortalBtn not visible' }; }
+  // 4. control: the card pill, with renderAll() while the portal is open (what a real poll does)
+  { const pillLoc = () => page.locator('#cardsGrid article button[onclick*="openStoryPortal"]').first();
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const id = await idOf(pillLoc()); const c0 = await raCalls();
+      const o = await openWith(page, async () => { await pillLoc().focus(); await page.keyboard.press('Enter'); });
+      if (o.opened) { await page.evaluate(() => { renderAll(); }); await sleep(400); }
+      const after = await escapeAndSnap(); const c1 = await raCalls(); const extra = (c1 - c0) - (o.opened ? 1 : 0);
+      await reset(page); await sleep(300);
+      const rec = { openerGameId: id, container: 'cardsGrid', rebuiltWith: 'renderAll()', opened: o, renderAllCallsFromPolls: extra, attempts: attempt, afterEscape: after, ok: o.opened && after.tag === 'BUTTON' && after.portalHidden && after.where === 'cardsGrid' && after.openerGameId === id };
+      if (extra === 0 || attempt === 3) { V.paths.cardPillAfterRenderAll = rec; break; }
+    } }
+  V.abortedWrites = aborted;
+  V.pageErrors = errs.filter((e) => e.startsWith('pageerror')).length;
+  V.consoleErrors = errs.filter((e) => e.startsWith('console.error')).length;
+  V.firstErrors = errs.slice(0, 4);
+  await ctx.close();
+  return V;
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const R = { label: LABEL, at: new Date().toISOString(), chromium: browser.version(), source: HTML_FILE ? { kind: 'local file served at the live URL through a route', file: HTML_FILE.split('/').pop(), bytes: fs.statSync(HTML_FILE).size, sha256: crypto.createHash('sha256').update(fs.readFileSync(HTML_FILE)).digest('hex') } : { kind: 'live page' }, viewports: [] };
+  R.viewports.push(await runViewport(browser, 'desktop 1280x900', { width: 1280, height: 900 }));
+  R.viewports.push(await runViewport(browser, 'mobile 390x844', { width: 390, height: 844 }));
+  await browser.close();
+  // Every path of this file is reported; none is part of the CC-CMD's three-path gate. A skipped path is named, not counted.
+  let p = 0, t = 0; const skipped = [], failing = [], byPath = {};
+  for (const V of R.viewports) {
+    for (const [k, v] of Object.entries(V.paths)) {
+      if (v.skipped) { skipped.push(`${V.viewport.split(' ')[0]}: ${k} (${v.skipped})`); continue; }
+      t++; if (v.ok) p++; else failing.push(`${V.viewport.split(' ')[0]}: ${k} -> ${v.afterEscape.describe.split(' ')[0]}`);
+      (byPath[k] = byPath[k] || []).push(`${V.viewport.split(' ')[0]}=${v.ok ? 'returns focus to the opener' : 'does not (' + v.afterEscape.describe.split(' ')[0] + ')'}`);
+    }
+  }
+  R.summary = {
+    measured: `${p} of ${t} measured paths return focus to the control that opened the portal`,
+    byPath,
+    failing,
+    skipped,
+    coverage: `checked ${t} paths across ${R.viewports.length} viewports (amnestyOpen, amnestyOpenAfterRenderAll, picksOpen, picksOpenAfterRenderAll, otwBanner, otwBannerAfterRenderAll, cardPillAfterRenderAll); ${skipped.length} skipped; not measured: the bracket team chip (bracketTeamTodayChip)`,
+  };
+  fs.writeFileSync(OUT, JSON.stringify(R, null, 2));
+  console.log(JSON.stringify(R.summary, null, 2));
+})().catch((e) => { console.error('PROBE FAILED', e); process.exit(1); });

@@ -1,0 +1,12 @@
+fixed (unmutated): focus probe gating 6 of 6; other-openers probe 14 of 14 -> GREEN
+M1_old_closePortal: anchor found once and replaced; mutant 149785 bytes sha256 281fb46422b8 (fixed 150169 bytes sha256 886086d3f412); inline script passes node --check
+M1_old_closePortal: focus probe: gating paths passing 0 of 6  [desktop/keyboardOpen=BODY desktop/mouseOpen=BODY desktop/closeButton=BODY mobile/keyboardOpen=BODY mobile/mouseOpen=BODY mobile/closeButton=BODY]  -> CAUGHT
+M2_pill_without_key: anchor found once and replaced; mutant 150123 bytes sha256 019182f28eb9 (fixed 150169 bytes sha256 886086d3f412); inline script passes node --check
+M2_pill_without_key: focus probe: gating paths passing 0 of 6  [desktop/keyboardOpen=BODY desktop/mouseOpen=BODY desktop/closeButton=BODY mobile/keyboardOpen=BODY mobile/mouseOpen=BODY mobile/closeButton=BODY]  -> CAUGHT
+M3_no_key_capture: anchor found once and replaced; mutant 150095 bytes sha256 42d81327f262 (fixed 150169 bytes sha256 886086d3f412); inline script passes node --check
+M3_no_key_capture: focus probe: gating paths passing 0 of 6  [desktop/keyboardOpen=BODY desktop/mouseOpen=BODY desktop/closeButton=BODY mobile/keyboardOpen=BODY mobile/mouseOpen=BODY mobile/closeButton=BODY]  -> CAUGHT
+M4_amnesty_without_key: anchor found once and replaced; mutant 150120 bytes sha256 de9a846f07f6 (fixed 150169 bytes sha256 886086d3f412); inline script passes node --check
+M4_amnesty_without_key: other-openers probe: 12 of 14 paths pass; failing [desktop/amnestyOpenAfterRenderAll mobile/amnestyOpenAfterRenderAll]; expected exactly [desktop/amnestyOpenAfterRenderAll mobile/amnestyOpenAfterRenderAll]  -> CAUGHT
+M5_picks_without_key: anchor found once and replaced; mutant 150122 bytes sha256 6587ea1cf781 (fixed 150169 bytes sha256 886086d3f412); inline script passes node --check
+M5_picks_without_key: other-openers probe: 12 of 14 paths pass; failing [desktop/picksOpenAfterRenderAll mobile/picksOpenAfterRenderAll]; expected exactly [desktop/picksOpenAfterRenderAll mobile/picksOpenAfterRenderAll]  -> CAUGHT
+mutation summary: 5 of 5 mutants caught exactly where expected

@@ -1,0 +1,419 @@
+{
+  "label": "fixed file 886086d3f412 (commit 1 + Picks and Amnesty keys)",
+  "at": "2026-12-13T23:31:39.494Z",
+  "chromium": "158.0.8127.107",
+  "source": {
+    "kind": "local file served at the live URL through a route",
+    "file": "proto-fixed2.html",
+    "bytes": 150169,
+    "sha256": "886086d3f412f2c66adb88629f5e1272e4d8a4810ad13b0405f3eb279f820845"
+  },
+  "viewports": [
+    {
+      "viewport": "desktop 1280x900",
+      "paths": {
+        "keyboardOpen": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "activeWhileOpen": "BUTTON#closePortalBtn \"Esc\"",
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "mouseOpen": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "activeWhileOpen": "BUTTON#closePortalBtn \"Esc\"",
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "closeButton": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterClick": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "thirdCard": {
+          "openerGameId": "espn:401920352",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920352",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920352",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "backdropClick": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterClick": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "detailButton": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterEscape": {
+            "describe": "BUTTON \"Open Story Portal / WP Arc\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Open Story Portal / WP Arc",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": false,
+            "portalOpenerKey": "detail:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "otwBanner": {
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "gameIdOfActive": null,
+            "isPillOfItsCard": false,
+            "portalOpenerKey": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "rebuiltWhileOpen": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "cardNotRendered": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "hid": {
+            "prevFilter": "all",
+            "setFilter": "final",
+            "cardStillRendered": false
+          },
+          "afterEscape": {
+            "describe": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\"",
+            "tag": "BODY",
+            "id": null,
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Today Live (1",
+            "gameIdOfActive": null,
+            "isPillOfItsCard": false,
+            "portalOpenerKey": null,
+            "portalHidden": true
+          },
+          "recorded": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\"",
+          "ok": null
+        },
+        "escapeWhileClosed": {
+          "afterEscape": {
+            "describe": "INPUT#teamSearch \"\"",
+            "tag": "INPUT",
+            "id": "teamSearch",
+            "text": "",
+            "gameIdOfActive": null,
+            "isPillOfItsCard": false,
+            "portalOpenerKey": null,
+            "portalHidden": true
+          },
+          "ok": true
+        }
+      },
+      "cardsRendered": 80,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "servedBytesSeenByPage": {
+        "bytes": 150169,
+        "sha256": "886086d3f412f2c66adb88629f5e1272e4d8a4810ad13b0405f3eb279f820845"
+      },
+      "abortedWrites": [],
+      "pageErrors": 0,
+      "consoleErrors": 1,
+      "firstErrors": [
+        "console.error: Failed to load resource: the server responded with a status of 404 ()"
+      ]
+    },
+    {
+      "viewport": "mobile 390x844",
+      "paths": {
+        "keyboardOpen": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "activeWhileOpen": "BUTTON#closePortalBtn \"Esc\"",
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "mouseOpen": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "activeWhileOpen": "BUTTON#closePortalBtn \"Esc\"",
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "closeButton": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterClick": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "thirdCard": {
+          "openerGameId": "espn:401920352",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920352",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920352",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "backdropClick": {
+          "skipped": "viewport below sm: the backdrop is hidden"
+        },
+        "detailButton": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterEscape": {
+            "describe": "BUTTON \"Open Story Portal / WP Arc\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Open Story Portal / WP Arc",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": false,
+            "portalOpenerKey": "detail:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "otwBanner": {
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "gameIdOfActive": null,
+            "isPillOfItsCard": false,
+            "portalOpenerKey": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "rebuiltWhileOpen": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "gameIdOfActive": "espn:401920712",
+            "isPillOfItsCard": true,
+            "portalOpenerKey": "pill:espn:401920712",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "cardNotRendered": {
+          "openerGameId": "espn:401920712",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "hid": {
+            "prevFilter": "all",
+            "setFilter": "final",
+            "cardStillRendered": false
+          },
+          "afterEscape": {
+            "describe": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\"",
+            "tag": "BODY",
+            "id": null,
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Today Live (1",
+            "gameIdOfActive": null,
+            "isPillOfItsCard": false,
+            "portalOpenerKey": null,
+            "portalHidden": true
+          },
+          "recorded": "BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\"",
+          "ok": null
+        },
+        "escapeWhileClosed": {
+          "afterEscape": {
+            "describe": "INPUT#teamSearch \"\"",
+            "tag": "INPUT",
+            "id": "teamSearch",
+            "text": "",
+            "gameIdOfActive": null,
+            "isPillOfItsCard": false,
+            "portalOpenerKey": null,
+            "portalHidden": true
+          },
+          "ok": true
+        }
+      },
+      "cardsRendered": 80,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "servedBytesSeenByPage": {
+        "bytes": 150169,
+        "sha256": "886086d3f412f2c66adb88629f5e1272e4d8a4810ad13b0405f3eb279f820845"
+      },
+      "abortedWrites": [],
+      "pageErrors": 0,
+      "consoleErrors": 1,
+      "firstErrors": [
+        "console.error: Failed to load resource: the server responded with a status of 404 ()"
+      ]
+    }
+  ],
+  "summary": {
+    "gate": "6 of 6 gating paths return focus to the control that opened the portal (keyboardOpen, mouseOpen, closeButton; desktop and mobile)",
+    "additional": "11 of 11 additional paths pass (thirdCard, backdropClick on desktop, detailButton, otwBanner, rebuiltWhileOpen, escapeWhileClosed; skipped paths are not counted)",
+    "leadingTag": [
+      {
+        "viewport": "desktop 1280x900",
+        "keyboardOpen": "BUTTON",
+        "mouseOpen": "BUTTON",
+        "closeButton": "BUTTON"
+      },
+      {
+        "viewport": "mobile 390x844",
+        "keyboardOpen": "BUTTON",
+        "mouseOpen": "BUTTON",
+        "closeButton": "BUTTON"
+      }
+    ],
+    "recorded": [
+      "desktop 1280x900: cardNotRendered -> BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\"",
+      "mobile 390x844: cardNotRendered -> BODY \"F FIELD LIVE PROTOTYPE ‹ › Today Live (1\""
+    ],
+    "coverage": "checked 19 paths across 2 viewports (6 gating, 11 additional, 2 recorded); the opener is the first rendered card (desktop: 80 cards rendered; mobile: 80 cards rendered)"
+  }
+}
