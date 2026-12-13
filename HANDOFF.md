@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-13 (ET, part 2) — the prototype conformance CC-CMD is filed and its defect list re-measured on the live build (owner: "file the doc"); D1's mechanism in the 12-12 analysis is withdrawn
+
+Session doc: none new. The record is `docs/CC-CMD-2026-12-12-prototype-conformance.md`; `outbox/cc-session-2026-12-12-prototype-analysis.md` carries a dated correction block above its section 1. Changed: documents and captures only (the CC-CMD and 16 files `outbox/prototype-conformance-2026-12-13-*`); no served file, no relay change, no edit to `prototype.html`.
+
+- **What:** the CC-CMD named in section 9 of the 12-12 analysis. It holds the 30-row spec table at filing, a BUILD-ON-A search of the three repos (no CC-CMD governs the 12-12 prototype), a premises table, Tasks 1 to 5, rulings R1 to R8, a not-built table, a done condition and a coverage section. Measured on `prototype.html` sha256 `964c4d70…` (commit `7bd5796`); the live file and the repo file hashed equal at 16:50 and again at 17:18 ET.
+- **Defects now:** D1 to D9 read fixed, each with a live artifact: D4 by `7bd5796`, the other eight by `8a29010`. D10 is partial (focus returns to `BODY` after the portal closes, 3 of 3 paths). Spec row 10 is still not met: the sport pills and state chips scroll away, and the 390 px header is 227 px tall, so that fix waits on R6. D11 is new: the NBA Divisions Rec column prints `—` because 30 of 30 entries have no `overall` stat.
+- **Withdrawn:** the 12-12 analysis said the page's direct ESPN calls were blocked by CORS and the Standings tab failed for users. The probes ran as `HeadlessChrome`, which ESPN's CDN refuses with a 403 and no CORS header; a normal Chrome agent gets 200 with `access-control-allow-origin: *` (`outbox/prototype-conformance-2026-12-13-espn-ua.json`). The three direct call sites existed, and `8a29010` routed them through the relay.
+- **For the owner (no verdicts):** R1 to R8 are open: dial steps and names, the `ESSENTIAL_SPORTS` set, ADR-002 flags A to D (facts only), LAB-FIRST-A placement of the file, portal form, mobile header height, the relay-held items (JQ Gate badges, `/user/init`), and five spec names the page does not contain.
+- **Not started:** Tasks 1 to 5, and every hold in force is unchanged. Next step on the owner's word is Task 2 (focus returns to the control that opened the portal): one commit to `prototype.html`, a manual deploy-gate dispatch, a re-probe.
+
 ## 2026-12-13 (ET, part 1) — Prototype soccer 3-way WP (includes draws) + Ask FIELD AI fixes & mobile header polish
 
 Session docs:
