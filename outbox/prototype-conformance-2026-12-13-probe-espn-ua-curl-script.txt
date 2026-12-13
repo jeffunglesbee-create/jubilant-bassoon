@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# ESPN user-agent probe by curl (2026-12-13). Two URLs x two user agents = four requests.
+# Question: what do ESPN's CDN and its CORS header do for Playwright's default user agent
+# (HeadlessChrome) and for a normal Chrome user agent, on the two URLs the 12-12 prototype
+# called straight from the browser?
+# Each request carries the page's Origin, as the page's fetch does. The status is taken from curl's
+# %{http_code} and from the header lines after the LAST "HTTP/" line of the -D dump, because
+# the agent proxy's own "HTTP/1.1 200 Connection Established" comes first in the dump and is
+# not ESPN's response.
+TZ=America/New_York
+export TZ
+UA_H='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36'
+UA_N='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36'
+ORIGIN='https://jubilant-bassoon.jeffunglesbee.workers.dev'
+HDR=$(mktemp)
+BODY=$(mktemp)
+echo "ESPN user-agent probe by curl. Run $(date '+%Y-%m-%d %H:%M:%S ET') ($(date -u '+%Y-%m-%dT%H:%M:%SZ'))."
+echo "Each request sends Origin: $ORIGIN, as the page's fetch does."
+echo "Coverage: 2 URLs x 2 user agents = 4 requests. Nothing else was requested."
+echo
+for URL in 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings' 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries'; do
+  for LEG in headless normal; do
+    if [ "$LEG" = headless ]; then UA="$UA_H"; else UA="$UA_N"; fi
+    W=$(curl -s --max-time 40 -A "$UA" -H "Origin: $ORIGIN" -D "$HDR" -o "$BODY" -w '%{http_code} %{size_download}' "$URL")
+    LAST=$(tr -d '\r' < "$HDR" | awk '/^HTTP\//{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}')
+    echo "--- $LEG UA | ${URL#https://site.api.espn.com}"
+    echo "curl http_code and body bytes: $W"
+    echo "origin status line:  $(printf '%s\n' "$LAST" | head -1)"
+    echo "server header:       $(printf '%s\n' "$LAST" | grep -i '^server:' | head -1 | cut -d: -f2- | sed 's/^ //')"
+    echo "content-type:        $(printf '%s\n' "$LAST" | grep -i '^content-type:' | head -1 | cut -d: -f2- | sed 's/^ //')"
+    echo "access-control-allow-origin: $(printf '%s\n' "$LAST" | grep -i '^access-control-allow-origin:' | head -1 | cut -d: -f2- | sed 's/^ //')"
+    if [ "${W%% *}" = 200 ]; then N=120; else N=600; fi
+    echo "body (first $N bytes): $(head -c $N "$BODY" | tr -d '\r' | tr '\n' ' ')"
+    echo
+  done
+done
+rm -f "$HDR" "$BODY"

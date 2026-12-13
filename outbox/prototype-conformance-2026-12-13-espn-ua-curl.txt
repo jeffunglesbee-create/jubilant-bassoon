@@ -1,0 +1,36 @@
+ESPN user-agent probe by curl. Run 2026-12-13 17:29:31 ET (2026-12-13T22:29:31Z).
+Each request sends Origin: https://jubilant-bassoon.jeffunglesbee.workers.dev, as the page's fetch does.
+Coverage: 2 URLs x 2 user agents = 4 requests. Nothing else was requested.
+
+--- headless UA | /apis/v2/sports/basketball/nba/standings
+curl http_code and body bytes: 403 434
+origin status line:  HTTP/2 403 
+server header:       AkamaiGHost
+content-type:        text/html
+access-control-allow-origin: 
+body (first 600 bytes): <HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access "http&#58;&#47;&#47;site&#46;api&#46;espn&#46;com&#47;apis&#47;v2&#47;sports&#47;basketball&#47;nba&#47;standings" on this server.<P> Reference&#32;&#35;18&#46;93e84217&#46;1797200971&#46;26224b67 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;93e84217&#46;1797200971&#46;26224b67</P> </BODY> </HTML> 
+
+--- normal UA | /apis/v2/sports/basketball/nba/standings
+curl http_code and body bytes: 200 165141
+origin status line:  HTTP/2 200 
+server header:       
+content-type:        application/json;charset=UTF-8
+access-control-allow-origin: *
+body (first 120 bytes): {"uid":"s:40~l:46~g:7","id":"7","name":"National Basketball Association","abbreviation":"NBA","shortName":"NBA","childre
+
+--- headless UA | /apis/site/v2/sports/basketball/nba/injuries
+curl http_code and body bytes: 403 440
+origin status line:  HTTP/2 403 
+server header:       AkamaiGHost
+content-type:        text/html
+access-control-allow-origin: 
+body (first 600 bytes): <HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access "http&#58;&#47;&#47;site&#46;api&#46;espn&#46;com&#47;apis&#47;site&#47;v2&#47;sports&#47;basketball&#47;nba&#47;injuries" on this server.<P> Reference&#32;&#35;18&#46;9fe84217&#46;1797200971&#46;ae9dd9e <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;9fe84217&#46;1797200971&#46;ae9dd9e</P> </BODY> </HTML> 
+
+--- normal UA | /apis/site/v2/sports/basketball/nba/injuries
+curl http_code and body bytes: 200 1076957
+origin status line:  HTTP/2 200 
+server header:       
+content-type:        application/json;charset=UTF-8
+access-control-allow-origin: *
+body (first 120 bytes): {"timestamp":"2026-12-13T22:29:21Z","status":"success","season":{"year":2027,"type":2,"name":"Regular Season","displayNa
+
