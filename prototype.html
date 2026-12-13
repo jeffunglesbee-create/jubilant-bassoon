@@ -348,34 +348,46 @@
       </div>
     </aside>
 
-    <!-- ==================== STORY PORTAL SHEET / MODAL ==================== -->
-    <div id="storyPortal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="portalTitle">
-      <div class="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-[var(--f-edge2)] bg-[#121224] p-4 sm:p-5 space-y-3 max-h-[85vh] overflow-y-auto">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
+    <!-- ==================== STORY PORTAL: RIGHT DRAWER (DESKTOP) / 2-STEP SHEET (MOBILE) ==================== -->
+    <div id="storyPortal" class="hidden fixed inset-0 z-50 flex flex-col justify-end sm:flex-row sm:items-stretch sm:justify-end bg-black/70 sm:bg-black/35 backdrop-blur-sm sm:backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="portalTitle" onclick="if(event.target===this) closePortal()">
+      <div class="hidden sm:block flex-1" onclick="closePortal()"></div>
+      <div id="portalPanel" class="w-full sm:w-[440px] h-[62vh] sm:h-full max-h-[92vh] sm:max-h-full rounded-t-2xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-[var(--f-edge2)] bg-[#121224] flex flex-col overflow-hidden shadow-2xl transition-[height] duration-200">
+        <!-- Mobile Grab Handle -->
+        <div id="portalGrabBar" onclick="togglePortalSnap()" class="sm:hidden cursor-pointer pt-2 pb-1.5 flex flex-col items-center gap-1 border-b border-[var(--f-edge)] bg-[#121224] shrink-0 select-none" title="Tap to expand or collapse sheet">
+          <span class="h-1 w-10 rounded-full bg-[#7e7ea0]/60"></span>
+          <span id="portalSnapHint" class="text-[10px] text-[#7e7ea0]">Tap handle: Expand to 90vh ↑</span>
+        </div>
+
+        <!-- Sticky Header -->
+        <div class="px-4 py-3 border-b border-[var(--f-edge)] bg-[#121224] flex items-start justify-between gap-3 shrink-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
               <span id="portalStatePill" class="inline-block rounded px-2 py-0.5 text-xs font-bold uppercase bg-[#c9a84c]/20 text-[#e8c97a]">LIVE</span>
               <span id="portalWsBadge" class="hidden rounded px-2 py-0.5 text-[11px] font-semibold bg-[#2dd4bf]/15 text-[#2dd4bf]">WS: Live</span>
             </div>
-            <h3 id="portalTitle" class="mt-1 text-base font-bold text-[#f2f2fa]">Game Story Portal</h3>
+            <h3 id="portalTitle" class="mt-1 text-base font-bold text-[#f2f2fa] truncate">Game Story Portal</h3>
             <p id="portalSubtitle" class="text-xs text-[#7e7ea0]"></p>
           </div>
-          <button id="closePortalBtn" type="button" class="rounded-lg border border-[var(--f-edge2)] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa]" aria-label="Close Story Portal">Esc</button>
+          <button id="closePortalBtn" type="button" class="rounded-lg border border-[var(--f-edge2)] px-2.5 py-1 text-xs text-[#7e7ea0] hover:text-[#f2f2fa] shrink-0" aria-label="Close Story Portal">Esc</button>
         </div>
 
-        <div id="portalWeather" class="hidden rounded-lg border border-[var(--f-edge)] bg-[#181830] px-3 py-2 text-xs text-[#2dd4bf]"></div>
-        <div id="portalLinescores" class="rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 text-xs overflow-x-auto"></div>
-        <div id="portalWpBox" class="hidden rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 space-y-1.5">
-          <div class="flex justify-between text-xs"><span class="font-semibold text-[#e8c97a]">Win Probability</span><span id="portalWpText" class="tabular-nums text-[#2dd4bf]"></span></div>
-          <svg id="portalWpChart" viewBox="0 0 320 70" class="w-full h-16 overflow-visible"></svg>
+        <!-- Scrollable Body -->
+        <div class="p-4 space-y-3 overflow-y-auto flex-1">
+          <div id="portalWeather" class="hidden rounded-lg border border-[var(--f-edge)] bg-[#181830] px-3 py-2 text-xs text-[#2dd4bf]"></div>
+          <div id="portalLinescores" class="rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 text-xs overflow-x-auto"></div>
+          <div id="portalWpBox" class="hidden rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 space-y-1.5">
+            <div class="flex justify-between text-xs"><span class="font-semibold text-[#e8c97a]">Win Probability</span><span id="portalWpText" class="tabular-nums text-[#2dd4bf]"></span></div>
+            <svg id="portalWpChart" viewBox="0 0 320 70" class="w-full h-16 overflow-visible"></svg>
+          </div>
+          <div id="portalOddsBox" class="hidden rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 text-xs space-y-1"></div>
+          <div id="portalLeadersBox" class="hidden rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 text-xs space-y-1"></div>
+          <div id="portalEvents" class="space-y-1.5 text-xs"></div>
         </div>
-        <div id="portalOddsBox" class="hidden rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 text-xs space-y-1"></div>
-        <div id="portalLeadersBox" class="hidden rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 text-xs space-y-1"></div>
-        <div id="portalEvents" class="space-y-1.5 text-xs"></div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-[var(--f-edge)]">
-          <span id="portalVenue" class="text-xs text-[#7e7ea0]"></span>
-          <span id="portalStreams" class="text-xs font-semibold text-[#2dd4bf]"></span>
+        <!-- Sticky Footer -->
+        <div class="px-4 py-2.5 border-t border-[var(--f-edge)] bg-[#0d0d1c] flex items-center justify-between gap-2 shrink-0">
+          <span id="portalVenue" class="text-xs text-[#7e7ea0] truncate"></span>
+          <span id="portalStreams" class="text-xs font-semibold text-[#2dd4bf] shrink-0"></span>
         </div>
       </div>
     </div>
@@ -964,7 +976,7 @@
               : (g.round && /cup|playoff|quarter|semi|final|bowl/i.test(g.round) ? `${g.round} matchup.` : '');
 
         return `
-          <article class="rounded-xl border border-[var(--f-edge)] border-l-4 ${borderAccent} bg-[#121224] p-3.5 transition ${dimClass}">
+          <article class="rounded-xl border border-[var(--f-edge)] border-l-4 ${borderAccent} ${_activePortalId === g.id ? 'ring-1 ring-[#2dd4bf]' : ''} bg-[#121224] p-3.5 transition ${dimClass}">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="inline-block h-2 w-2 rounded-full shrink-0" style="background:${sportColor}"></span>
@@ -1389,11 +1401,23 @@
     }
 
     let _activeGameWs = null;
+    let _activePortalId = null;
+    let _portalSnapFull = false;
     function closeGameWs() {
       if (_activeGameWs) { try { _activeGameWs.close(); } catch {} _activeGameWs = null; }
       const b = document.getElementById('portalWsBadge');
       if (b) b.classList.add('hidden');
     }
+    window.togglePortalSnap = () => {
+      _portalSnapFull = !_portalSnapFull;
+      const panel = document.getElementById('portalPanel');
+      const hint = document.getElementById('portalSnapHint');
+      if (panel) {
+        panel.classList.toggle('h-[90vh]', _portalSnapFull);
+        panel.classList.toggle('h-[62vh]', !_portalSnapFull);
+      }
+      if (hint) hint.textContent = _portalSnapFull ? 'Tap handle: Collapse to 62vh ↓' : 'Tap handle: Expand to 90vh ↑';
+    };
 
     window.setSportFilter = (s) => { state.sportFilter = s; renderSportPills(); renderPGA(); renderCards(); };
     window.toggleExpand = (id) => { state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id); renderCards(); };
@@ -1404,6 +1428,13 @@
       const g = state.games.find(x => x.id === id);
       if (!g) return;
       closeGameWs();
+      _activePortalId = id;
+      _portalSnapFull = false;
+      const panel = document.getElementById('portalPanel');
+      const hint = document.getElementById('portalSnapHint');
+      if (panel) { panel.classList.remove('h-[90vh]'); panel.classList.add('h-[62vh]'); }
+      if (hint) hint.textContent = 'Tap handle: Expand to 90vh ↑';
+      renderCards();
       document.getElementById('portalStatePill').textContent = g.vibe;
       document.getElementById('portalTitle').textContent = `${g.away?.name} @ ${g.home?.name}`;
       document.getElementById('portalSubtitle').textContent = `${g.league} · ${g.clockText} · ${g.vibeRule}`;
@@ -1845,7 +1876,9 @@
 
     const closePortal = () => {
       closeGameWs();
+      _activePortalId = null;
       document.getElementById('storyPortal').classList.add('hidden');
+      renderCards();
     };
     document.getElementById('closePortalBtn').addEventListener('click', closePortal);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePortal(); });
