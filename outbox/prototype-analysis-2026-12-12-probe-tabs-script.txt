@@ -1,0 +1,75 @@
+// Second live probe: the six role=tab views, My Teams star, a CFB portal, ESSENTIALS vs WHOLE FIELD sport counts. Writes to the relay are aborted.
+const { chromium } = require('@playwright/test');
+const fs = require('fs'), path = require('path');
+const URL = process.env.PROTO_URL || 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const R = {};
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const reqs = [], aborted = [];
+  await page.route('https://cdn.tailwindcss.com/**', (route) => route.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (route) => { aborted.push(route.request().method() + ' ' + new globalThis.URL(route.request().url()).pathname); route.abort(); });
+  page.on('request', (r) => { const u = new globalThis.URL(r.url()); reqs.push(u.host + u.pathname); });
+  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await sleep(13000);
+
+  // sport pill counts, WHOLE FIELD vs ESSENTIALS
+  const pills = () => page.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => /^(All Sports|[A-Z0-9]+ \(\d+\))$/.test(t) && !/^(All|Live|Free OTA|My Teams|My Picks|Final)/.test(t)));
+  const pillsAll = () => page.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => /^(All Sports|[A-Z0-9]+ \(\d+\))$/.test(t)));
+  R.pillsWholeField = await pillsAll();
+  const mode = page.locator('button:has-text("Mode:")').first();
+  await mode.click(); await sleep(800);
+  R.modeLabel = await mode.innerText();
+  R.pillsEssentials = await pillsAll();
+  R.stateFilterEssentials = await page.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => /^(All|Live|Free OTA|My Teams|My Picks|Final \/ Amnesty) \(\d+\)/.test(t)));
+  await mode.click(); await sleep(500);
+
+  // tabs by role
+  R.tabNames = await page.evaluate(() => [...document.querySelectorAll('[role=tab]')].map((t) => ({ text: t.textContent.trim(), selected: t.getAttribute('aria-selected') })));
+  R.tabs = {};
+  for (const t of R.tabNames.map((x) => x.text)) {
+    const before = reqs.length;
+    try {
+      await page.getByRole('tab', { name: t, exact: true }).click({ timeout: 5000 }); await sleep(4000);
+      R.tabs[t] = await page.evaluate(() => {
+        const vis = (e) => e.offsetParent !== null;
+        const h2 = [...document.querySelectorAll('h2')].filter(vis).map((h) => h.textContent.trim());
+        const panel = document.querySelector('[role=tabpanel]');
+        return { h2, tabpanelText: panel ? panel.innerText.replace(/\s+/g, ' ').slice(0, 1100) : null,
+                 selected: [...document.querySelectorAll('[role=tab][aria-selected="true"]')].map((x) => x.textContent.trim()) };
+      });
+      R.tabs[t].newRequests = [...new Set(reqs.slice(before))].slice(0, 14);
+      await page.screenshot({ path: path.join(out, 'tab-' + t.replace(/[^A-Za-z]+/g, '_') + '.png') });
+    } catch (e) { R.tabs[t] = { error: String(e.message).slice(0, 140) }; }
+  }
+  await page.getByRole('tab', { name: 'Desk', exact: true }).click().catch(() => {}); await sleep(600);
+
+  // My Teams star
+  try {
+    const live = page.locator('#cardsGrid > *').filter({ hasText: /LIVE|CRUNCH|VOLATILE/ }).first();
+    const star = live.locator('button:has-text("☆")').first();
+    const cardTxt = (await live.innerText()).replace(/\s+/g, ' ').slice(0, 90);
+    await star.click({ timeout: 4000 }); await sleep(700);
+    R.myTeams = { card: cardTxt, starAria: await star.getAttribute('aria-label'), stripHidden: await page.evaluate(() => document.getElementById('myTeamsStrip').classList.contains('hidden')), stripText: await page.evaluate(() => (document.getElementById('myTeamsStrip').innerText || '').replace(/\s+/g, ' ').slice(0, 200)), filterLabel: await page.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.textContent.trim()).find((t) => /^My Teams \(/.test(t))), stored: await page.evaluate(() => localStorage.getItem('field_my_teams')) };
+  } catch (e) { R.myTeams = { error: String(e.message).slice(0, 140) }; }
+
+  // CFB portal
+  try {
+    const idx = await page.evaluate(() => [...document.getElementById('cardsGrid').children].findIndex((k) => /^\s*(NCAAF|CFB)\b/.test(k.innerText)));
+    R.cfbCardIndex = idx;
+    if (idx >= 0) {
+      const before = reqs.length;
+      await page.locator('#cardsGrid > *').nth(idx).locator('button:has-text("↗")').first().click({ timeout: 4000 }); await sleep(5000);
+      R.cfbPortal = { card: (await page.locator('#cardsGrid > *').nth(idx).innerText()).replace(/\s+/g, ' ').slice(0, 90), requests: [...new Set(reqs.slice(before))].slice(0, 12), text: await page.evaluate(() => document.getElementById('storyPortal').innerText.replace(/\s+/g, ' ').slice(0, 900)) };
+      await page.screenshot({ path: path.join(out, 'portal-cfb.png') });
+    }
+  } catch (e) { R.cfbPortal = { error: String(e.message).slice(0, 140) }; }
+  R.aborted = aborted;
+  await browser.close();
+  fs.writeFileSync(path.join(out, 'tabs.json'), JSON.stringify(R, null, 1));
+  console.log('done; tabs:', Object.keys(R.tabs).join(' | '));
+})().catch((e) => { console.error('PROBE ERROR', e && e.stack || e); fs.writeFileSync(path.join(out, 'tabs-partial.json'), JSON.stringify(R, null, 1)); process.exit(1); });

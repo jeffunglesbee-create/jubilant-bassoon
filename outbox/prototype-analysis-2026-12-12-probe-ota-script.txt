@@ -1,0 +1,27 @@
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => r.abort());
+  await page.goto('https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await new Promise((r) => setTimeout(r, 12000));
+  const R = await page.evaluate(() => {
+    const soccer = ['mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1'];
+    const ota = state.games.filter((g) => g.ota);
+    const NET = OTA_NETWORKS;
+    const exact = (lbl) => NET.some((n) => String(lbl || '').toUpperCase().split(/[^A-Z0-9]+/).includes(n));
+    return {
+      at: new Date().toISOString(), total: state.games.length,
+      otaLabels: ota.map((g) => `${g.otaLabel}|${g.isFinal ? 'final' : g.isLive ? 'live' : 'pre'}`),
+      otaSubstringOnly: ota.filter((g) => !exact(g.otaLabel)).map((g) => g.otaLabel),
+      soccerLive: state.games.filter((g) => g.isLive && soccer.includes(g.sport)).map((g) => ({ sport: g.sport, periodLabel: g.periodLabel, clock: g.clock, clockText: g.clockText })),
+      soccerAll: state.games.filter((g) => soccer.includes(g.sport)).map((g) => `${g.sport} ${g.state} [${g.periodLabel}|${g.clock}] => "${g.clockText}"`).slice(0, 12),
+      sortedFirst5: state.games.slice(0, 5).map((g) => `${g.vibe}/${g.sport}/${g.clockText}`)
+    };
+  });
+  console.log(JSON.stringify(R, null, 1));
+  fs.writeFileSync(process.argv[2] + '/ota.json', JSON.stringify(R, null, 1));
+  await browser.close();
+})().catch((e) => { console.error('PROBE ERROR', e); process.exit(1); });

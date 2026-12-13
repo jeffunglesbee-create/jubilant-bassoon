@@ -1,0 +1,315 @@
+{
+ "startedAt": "2026-12-13T02:50:39.011Z",
+ "model": {
+  "total": 147,
+  "bySport": {
+   "nba": 8,
+   "nhl": 13,
+   "cbb": 102,
+   "mls": 2,
+   "epl": 4,
+   "laliga": 4,
+   "bundesliga": 5,
+   "seriea": 3,
+   "ligue1": 5,
+   "cfb": 1
+  },
+  "byVibe": {
+   "VOLATILE": 3,
+   "CRUNCH TIME": 3,
+   "LIVE": 11,
+   "SCHEDULED": 9,
+   "AMNESTY": 121
+  },
+  "byDial": {
+   "0": 130,
+   "1": 11,
+   "2": 6
+  },
+  "liveCount": 17,
+  "finalCount": 121,
+  "preCount": 9,
+  "curatedRank": {
+   "teamSlotsWithRank": 206,
+   "rank99": 190,
+   "rank1to25": 16,
+   "other": 0,
+   "gamesWithAnyRank99": 101,
+   "bySport99": {
+    "__none__": 46,
+    "cbb": 100,
+    "cfb": 1
+   }
+  },
+  "volatile": {
+   "n": 3,
+   "inFirstPeriod": 1,
+   "scoreless": 1,
+   "sample": [
+    "nba Q3 2:40 76-77",
+    "nhl P2 13:12 3-4",
+    "nhl P1 09:22 0-0"
+   ]
+  },
+  "crunch": {
+   "n": 3,
+   "cbbH2": [
+    "H2 3:19 88-84"
+   ],
+   "nonCbb": [
+    "nhl P3 04:11 2-3",
+    "nhl OT 01:14 4-4"
+   ]
+  },
+  "ota": {
+   "n": 16,
+   "finals": 10,
+   "live": 2,
+   "pre": 4
+  },
+  "sortHead": [
+   "VOLATILE|nba|Q3 2:40",
+   "CRUNCH TIME|nhl|P3 04:11",
+   "CRUNCH TIME|nhl|OT 01:14",
+   "VOLATILE|nhl|P2 13:12",
+   "VOLATILE|nhl|P1 09:22",
+   "CRUNCH TIME|cbb|H2 3:19"
+  ],
+  "wikiRatios": [
+   2.4,
+   1.92,
+   1.73,
+   1.58,
+   1.35,
+   1.3,
+   1.27,
+   1.23
+  ],
+  "keys": [
+   "id",
+   "espnEventId",
+   "sport",
+   "league",
+   "state",
+   "start",
+   "home",
+   "away",
+   "periodNum",
+   "periodLabel",
+   "clock",
+   "venue",
+   "situation",
+   "linescores",
+   "round",
+   "streams",
+   "isLive",
+   "isFinal",
+   "isPre",
+   "vibe",
+   "vibeRule",
+   "dialLevel",
+   "ota",
+   "otaLabel",
+   "primaryStream",
+   "clockText",
+   "microText",
+   "wikiSpike",
+   "isMy"
+  ]
+ },
+ "cardCap": {
+  "rendered": 80,
+  "matchCounter": "147 of 147 games match your dial",
+  "note": 0
+ },
+ "cbbFilterCap": {
+  "rendered": 80,
+  "counter": "102 of 147 games match your dial",
+  "pill": "CBB (102)"
+ },
+ "rankBadgesDom": {
+  "badgesRendered": 72,
+  "badge99": 63,
+  "badgeReal": 9,
+  "cardsRendered": 80
+ },
+ "tabularNums": {
+  "numericLeafElements": 88,
+  "withTabularNums": 88,
+  "without": 0,
+  "sampleWithout": []
+ },
+ "borders": {
+  "live rgb(255, 59, 59)": 17,
+  "pre rgb(201, 168, 76)": 9,
+  "final rgb(126, 126, 160)": 54
+ },
+ "pillHoverRules": {
+  "pills": 80,
+  "withTitle": 80,
+  "withAriaLabel": 0,
+  "sampleTitle": [
+   "VOLATILE↗ => title=\"Margin ≤ 1 · Live\" aria-label=\"null\"",
+   "CRUNCH TIME↗ => title=\"Late period · Close margin\" aria-label=\"null\"",
+   "CRUNCH TIME↗ => title=\"Late period · Close margin\" aria-label=\"null\"",
+   "VOLATILE↗ => title=\"Margin ≤ 1 · Live\" aria-label=\"null\""
+  ]
+ },
+ "wikiPills": {
+  "n": 4,
+  "min": 1.27,
+  "max": 1.58
+ },
+ "wpBarColors": {
+  "cardsWithWpBar": 19,
+  "pairs": [
+   "rgb(253, 185, 39) | rgb(188, 148, 92) dist=92",
+   "rgb(133, 40, 61) | rgb(137, 141, 143) dist=130",
+   "rgb(1, 80, 181) | rgb(224, 18, 52) dist=265",
+   "rgb(29, 66, 138) | rgb(193, 102, 130) dist=168",
+   "rgb(38, 96, 146) | rgb(229, 96, 32) dist=222",
+   "rgb(254, 197, 36) | rgb(121, 163, 220) dist=230",
+   "rgb(236, 20, 88) | rgb(255, 255, 255) dist=289",
+   "rgb(0, 81, 186) | rgb(162, 170, 173) dist=185"
+  ],
+  "nearIdentical_lt60": 0
+ },
+ "stickyScroll": {
+  "headerPosition": "sticky",
+  "filterTopBeforeScroll": 270,
+  "scrollY": 1800,
+  "filterTop": -1530,
+  "headerTop": -1800,
+  "sportPillTop": -1492,
+  "vh": 900,
+  "stickyElements": [
+   "HEADER"
+  ]
+ },
+ "keyboard": {
+  "tabOrderFirst14": [
+   "button \"All Sports\" outline=auto/1px shadow=no",
+   "button \"CBB (102)\" outline=auto/1px shadow=no",
+   "button \"NHL (13)\" outline=auto/1px shadow=no",
+   "button \"NBA (8)\" outline=auto/1px shadow=no",
+   "button \"BUNDESLIGA (5)\" outline=auto/1px shadow=no",
+   "button \"LIGUE1 (5)\" outline=auto/1px shadow=no",
+   "button \"EPL (4)\" outline=auto/1px shadow=no",
+   "button \"LALIGA (4)\" outline=auto/1px shadow=no",
+   "button \"SERIEA (3)\" outline=auto/1px shadow=no",
+   "button \"MLS (2)\" outline=auto/1px shadow=no",
+   "button \"CFB (1)\" outline=auto/1px shadow=no",
+   "input#teamSearch \"\" outline=solid/2px shadow=no",
+   "button \"☆\" outline=auto/1px shadow=no",
+   "button \"VOLATILE↗\" outline=auto/1px shadow=no"
+  ],
+  "cardInteractiveChildren": [
+   "button[role=null][tabindex=null][aria-expanded=null]",
+   "button[role=null][tabindex=null][aria-expanded=null]",
+   "div[role=button][tabindex=0][aria-expanded=false]"
+  ],
+  "arrowRightOnTab": {
+   "selected": [
+    "Desk"
+   ],
+   "active": "Desk"
+  },
+  "enterOnPill": {
+   "portalOpen": true,
+   "focusInsidePortal": false,
+   "active": "BUTTON VOLATILE↗"
+  },
+  "afterEscape": {
+   "portalOpen": false,
+   "active": "BUTTON VOLATILE↗"
+  }
+ },
+ "myTeams": {
+  "card": "NBA Q3 2:40 Wiki 1.3x ☆ VOLATILE ↗ Golden State Warriors @ Cleveland Cavaliers 7",
+  "starNow": "★",
+  "strip": {
+   "hidden": false,
+   "text": "MY TEAMS · 1 LIVE GS 76–77 CLE (Q3 2:40)"
+  },
+  "chip": "My Teams (1)",
+  "storedKeys": [
+   "field_drama_dial",
+   "field_my_teams",
+   "field_user_id"
+  ],
+  "myTeamsRaw": "[\"CLE\"]"
+ },
+ "portalWpChartLive": {
+  "present": true,
+  "rects": 0,
+  "pathsLines": 336,
+  "distinctFills": [],
+  "distinctStrokes": [
+   "rgba(255,255,255,0.14)",
+   "#bc945c",
+   "#fdb927"
+  ],
+  "hidden": false,
+  "portalText": "VOLATILE GameDO WS: Connected Golden State Warriors @ Cleveland Cavaliers NBA · Q3 2:40 · Margin ≤ 1 · Live Esc Team 1 2 3 T GS 23 28 25 76 CLE 31 26 20 77 Win Probability GS 43% · CLE 57% Market Odds (DraftKings) Line: CLE -3.5 · O/U: 235.5 Debrief Opening (draftkings): 2026-12-12T10:01 Records: GS 13-10 (10-10 Conf) · CLE 10-14 (8-11 Conf) Team Box Score Stat GS CLE FG 26-55 29-61 Field Goal % 47 48 3PT 12-29 7-28 Three Point % 41 25 FT 12-16 12-17 Free Throw % 75 71 Rebounds 29 28 Offensive Rebounds 5 6 Stat Lea"
+ },
+ "portalFinal": {
+  "text": "AMNESTY Milwaukee Bucks @ Memphis Grizzlies NBA · Final (F) · Post-game · Outside live constraints Esc Team 1 2 3 4 T MIL 21 22 37 23 103 MEM 28 39 31 38 136 Win Probability MIL 1% · MEM 99% Market Odds (DraftKings) Line: MEM -8.5 · O/U: 227.5 Debrief Opening (draftkings): 2026-12-12T10:01 Records: MIL 5-21 (0-0 Conf) · MEM 17-9 (0-0 Conf) Team Box Score Stat MIL MEM FG 38-87 50-90 Field Goal % 44 56 3PT 18-46 19-38 Three Point % 39 50 FT 9-11 17-23 Free Throw % 82 74 Rebounds 30 53 Offensive Rebounds 5 12 Stat Leaders MEM: Points: Cedric Coward (25) · Assists: Javon Small (9) · Rebounds: Cedric Coward (11) MIL: Points: Jaime Jaquez Jr. (22) · Assists: Ousmane Dieng (5) · Rebounds: Kel'el Ware (9) FedExForum NBA TV · MyMi · Bucks App",
+  "hasLinescoreWord": false,
+  "wpSvgRects": 0
+ },
+ "surfaces": {},
+ "surface_groups": {
+  "len": 318,
+  "text": "STANDINGS, DIVISIONS & TOURNAMENT GROUPS Conference playoff races, divisions, and tournament group cutlines Playoff Race Divisions NBA (Conferences / Play-In) NHL (Conferences / Wild Card) NFL (Conferences / Seeds) Premier League (Table) LaLiga (Table) UCL (Tournament Phase) Standings unavailable (Failed to fetch).",
+  "badges": []
+ },
+ "surface_projections": {
+  "len": 509,
+  "text": "LIVE PLAYOFF BRACKET & PROJECTIONS Projected matchups computed live from current standings seeds NBA Playoff & Play-In Picture NHL Stanley Cup Bracket NFL Playoff & Wild Card UCL Knockout & Playoff Seeds BracketDO Archive (/wc/bracket) Projections unavailable (Failed to fetch). TODAY’S CUP / KNOCKOUT / BOWL MATCHUPS MLS · MLS, Western Conference - Final St. Louis CITY SC @ Vancouver Whitecaps 36' 36' · Apple TV MLS · MLS, Eastern Conference - Final Charlotte FC @ New England Revolution Final · Apple TV",
+  "badges": []
+ },
+ "surface_journal": {
+  "len": 2939,
+  "text": "FIELD BRIEF, TONIGHT & NIGHT OWL Live circadian + journalism feeds + Post-game Amnesty Zone 2026-12-12 CIRCADIAN PREVIEW /circadian/preview The marquee matchup features the undefeated Cleveland Cavaliers testing their momentum against the high-octane Golden State Warriors in a clash of contrasting offensive philosophies. Meanwhile, the Toronto Maple Leafs and Vegas Golden Knights headline a crowded NHL slate, promising a high-stakes battle between two perennial championship contenders. TONIGHT’S SLATE BRIEF /journalism/tonight # FIELD BRIEF — TONIGHT'S SLATE Memphis obliterated Milwaukee 136–103, Cedric Coward's 25 points and 11 rebounds carrying the 17–9 Grizzlies over the 5–21 Bucks in a game that was decided by halftime — 39 points through the second quarter alone. The Bucks' 1–11 road record now looks worse. Orlando held Philadelphia 72–60 at halftime with a 75 DRTG in clutch moments (Philadelphia mustered only 95 DRTG there), a defensive canyon that explains why early leads hold. The Magic's clutch defense was suffocating; the 76ers' offense couldn't breathe. Golden State trailed Cleveland 48–57 at halftime, Donovan Mitchell's 22 points this season powering the Cavaliers while the Warriors' 3–8 road mark continues to unravel. Minnesota leads Phoenix 51–29 at halftime in a game that stopped being competitive in the first quarter — the Timberwolves' 18–7 season record and 8–3 road form are facing a Suns team at 10–13. Denver visits Utah as favorites; Nikola Jokic and Jamal",
+  "badges": []
+ },
+ "surface_picks": {
+  "len": 896,
+  "text": "PICK’EM & USERDO TRACKER Your pre-game winner picks synced via UserDO (/user/event + /user/state) UserDO ID: e4506624… TODAY’S PICKS 0 SETTLED TODAY 0–0 USERDO LIFETIME 0 pending YOUR PICKS (ACTIVE & SETTLED) No picks made for today yet. Pick any upcoming matchup below. UPCOMING PICKABLE SLATE NBA · 10:00 PM Atlanta Hawks @ Portland Trail Blazers ATL POR NHL · 10:00 PM Vancouver Canucks @ Los Angeles Kings VAN LAK NHL · 10:00 PM Nashville Predators @ Seattle Kraken NSH SEA NCAAM · 10:00 PM Winthrop Eagles @ Utah State Aggies WIN USU NCAAM · 10:00 PM North Dakota Fighting Hawks @ Cal State Northridge Matadors UND CSUN NCAAM · 10:00 PM Sam Houston Bearkats @ Nevada Wolf Pack SHSU NEV NCAAM · 10:00 PM Gonzaga Bulldogs @ Creighton Bluejays GONZ CREI NCAAM · 11:59 PM SE Louisiana Lions @ Hawai'i Rainbow Warriors SELA HAW NCAAM · 11:59 PM Santa Clara Broncos @ Murray State Racers SCU MUR",
+  "badges": []
+ },
+ "surface_streaming": {
+  "len": 1293,
+  "text": "WATCH FREE TONIGHT & SERVICE ARBITRAGE Select your active services to calculate live slate coverage & Best Single Add My Services: OTA Antenna ESPN+ ESPN Peacock Paramount+ TNT / Max FS1 / FOX NBA TV Prime Video Apple TV+ FREE TONIGHT (OTA) 16 Games COVERED BY MY SERVICES 20 Games BEST SINGLE ADD ESPN+ (+53) New York Knicks @ Miami Heat (NBA) ABC · Q2 Kansas Jayhawks @ UConn Huskies (NCAAM) Fox · H2 11:44 Atlanta Hawks @ Portland Trail Blazers (NBA) BlazerVision · 10:00 PM Winthrop Eagles @ Utah State Aggies (NCAAM) CW · 10:00 PM Gonzaga Bulldogs @ Creighton Bluejays (NCAAM) Fox · 10:00 PM Santa Clara Broncos @ Murray State Racers (NCAAM) CW · 11:59 PM Chelsea @ Manchester City (EPL) NBC · Final Navy Midshipmen @ Army Black Knights (NCAAF) CBS · Final (F) Wisconsin Badgers @ Villanova Wildcats (NCAAM) Fox · Final (F) Minnesota Golden Gophers @ SMU Mustangs (NCAAM) CW · Final (F) Tennessee Tech Golden Eagles @ Arizona Wildcats (NCAAM) CBSSN · Final (F) Washington State Cougars @ UNLV Rebels (NCAAM) CW · Final (F) Louisville Cardinals @ Kentucky Wildcats (NCAAM) ABC · Final (F) Cal State Fullerton Titans @ BYU Cougars (NCAAM) CBSSN · Final (F) Northwestern Wildcats @ Michigan Wolverines (NCAAM) Fox · Final (F) Saint Mary's Gaels @ New Mexico Lobos (NCAAM) CBSSN · Final (F)",
+  "badges": []
+ },
+ "aiBox": [
+  {
+   "q": "Which live game should I watch right now?",
+   "a": "[object Object]"
+  },
+  {
+   "q": "Is the closest live game worth watching?",
+   "a": "[object Object]"
+  },
+  {
+   "q": "What is the score of the closest live game?",
+   "a": "[object Object]"
+  }
+ ],
+ "wsUrls": [
+  "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/nhl/nhl%3A2026020523",
+  "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/nba/espn%3A401910093"
+ ],
+ "aborted": [],
+ "nonRelayResponses": {
+  "GET cdn.tailwindcss.com/": [
+   200
+  ],
+  "POST field-claude-proxy.jeffunglesbee.workers.dev/": [
+   400,
+   400,
+   400
+  ]
+ }
+}

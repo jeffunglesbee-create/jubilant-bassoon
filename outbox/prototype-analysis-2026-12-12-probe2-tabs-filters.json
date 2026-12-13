@@ -1,0 +1,150 @@
+{
+ "pillsWholeField": [
+  "All Sports",
+  "CBB (102)",
+  "NHL (13)",
+  "NBA (8)",
+  "BUNDESLIGA (5)",
+  "LIGUE1 (5)",
+  "EPL (4)",
+  "LALIGA (4)",
+  "SERIEA (3)",
+  "MLS (2)",
+  "CFB (1)"
+ ],
+ "modeLabel": "Mode: ESSENTIALS",
+ "pillsEssentials": [
+  "All Sports",
+  "CBB (102)",
+  "NHL (13)",
+  "NBA (8)",
+  "BUNDESLIGA (5)",
+  "LIGUE1 (5)",
+  "EPL (4)",
+  "LALIGA (4)",
+  "SERIEA (3)",
+  "MLS (2)",
+  "CFB (1)"
+ ],
+ "stateFilterEssentials": [
+  "Live (147) · 12s ago",
+  "All (147)",
+  "Live (18)",
+  "Free OTA (16)",
+  "My Teams (0)",
+  "My Picks (0)",
+  "Final / Amnesty (120)"
+ ],
+ "tabNames": [
+  {
+   "text": "Desk",
+   "selected": "true"
+  },
+  {
+   "text": "Picks",
+   "selected": "false"
+  },
+  {
+   "text": "Journal",
+   "selected": "false"
+  },
+  {
+   "text": "Standings & Groups",
+   "selected": "false"
+  },
+  {
+   "text": "Projections",
+   "selected": "false"
+  },
+  {
+   "text": "Streaming Discovery",
+   "selected": "false"
+  }
+ ],
+ "tabs": {
+  "Desk": {
+   "h2": [],
+   "tabpanelText": null,
+   "selected": [
+    "Desk"
+   ],
+   "newRequests": []
+  },
+  "Picks": {
+   "h2": [
+    "Pick’em & UserDO Tracker"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Picks"
+   ],
+   "newRequests": [
+    "field-relay-nba.jeffunglesbee.workers.dev/v2/games",
+    "field-relay-nba.jeffunglesbee.workers.dev/nhl/v1/score/now",
+    "field-relay-nba.jeffunglesbee.workers.dev/circadian/preview/2026-12-12",
+    "field-relay-nba.jeffunglesbee.workers.dev/journalism/tonight",
+    "field-relay-nba.jeffunglesbee.workers.dev/wiki/trending",
+    "field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/mens-college-basketball/summary"
+   ]
+  },
+  "Journal": {
+   "h2": [
+    "FIELD Brief, Tonight & Night Owl"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Journal"
+   ],
+   "newRequests": []
+  },
+  "Standings & Groups": {
+   "h2": [
+    "Standings, Divisions & Tournament Groups"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Standings & Groups"
+   ],
+   "newRequests": [
+    "site.api.espn.com/apis/v2/sports/basketball/nba/standings"
+   ]
+  },
+  "Projections": {
+   "h2": [
+    "Live Playoff Bracket & Projections"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Projections"
+   ],
+   "newRequests": [
+    "site.api.espn.com/apis/v2/sports/basketball/nba/standings"
+   ]
+  },
+  "Streaming Discovery": {
+   "h2": [
+    "Watch Free Tonight & Service Arbitrage"
+   ],
+   "tabpanelText": null,
+   "selected": [
+    "Streaming Discovery"
+   ],
+   "newRequests": []
+  }
+ },
+ "myTeams": {
+  "error": "locator.getAttribute: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#cardsGrid > *').filter({ hasText: /LIVE|CRUNCH|VOLAT"
+ },
+ "cfbCardIndex": 58,
+ "cfbPortal": {
+  "card": "NCAAF Final (F) ☆ AMNESTY ↗ #99Navy Midshipmen @ #99Army Black Knights 24–27 SP+ #80 vs #7",
+  "requests": [
+   "api.open-meteo.com/v1/forecast",
+   "air-quality-api.open-meteo.com/v1/air-quality",
+   "field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/football/college-football/summary",
+   "field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401862844"
+  ],
+  "text": "AMNESTY Navy Midshipmen @ Army Black Knights NCAAF · Final (F) · Post-game · Outside live constraints Esc Score: NAVY 24 – 27 ARMY Win Probability NAVY 1% · ARMY 99% Market Odds (DraftKings) Line: NAVY -3 · O/U: 40.5 CFBD Ratings (Elo · SRS · SP+ · FPI · Core · WEPA) Model NAVY ARMY Conf American Athletic American Athletic Elo 1482 1500 SP+ #80 · -2.4 #77 · -1.8 FPI / SOR -4.3 (SOR #97) -3.1 (SOR #92) SRS #92 · -5.5 #76 · -1.1 Core 1.93 (O 6.7 / D 4.7) -7.24 (O 8.1 / D 15.4) WEPA EPA 0.16 · SR 45% EPA 0.18 · SR 45% Records: NAVY 5-7 (4-5 Conf) · ARMY 7-5 (6-3 Conf) Team Box Score Stat NAVY ARMY Total Yds 352 353 Pass Yds 173 (12/20) 68 (4/5) Rush Yds 179 (41 car) 285 (48 car) 1st Downs 20 17 3rd Down 5-11 4-11 Turnovers 1 0 Penalties 4-35 1-5 Possession 29:05 30:55 Stat Leaders ARMY: Passing Yards: Cale Hellums (4/4, 68 YDS, 2 TD) · Rushing Yards: Bryson Luter (19 CAR, 188 YDS, 1 TD) · R"
+ },
+ "aborted": []
+}

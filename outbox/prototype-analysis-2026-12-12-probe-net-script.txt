@@ -1,0 +1,61 @@
+// Fourth live probe: raw network outcome of the ESPN standings fetch and the AI proxy call as the browser saw them, sticky ancestors, Enter/Space on the card body, final-portal WP chart.
+// Writes to the relay are aborted in the browser.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const URL = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const R = {};
+const step = async (name, fn) => { try { R[name] = await fn(); } catch (e) { R[name] = { error: String(e && e.message || e).slice(0, 240) }; } };
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  R.chromiumVersion = browser.version();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const net = [];
+  await page.route('https://cdn.tailwindcss.com/**', (route) => route.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (route) => route.abort());
+  page.on('requestfailed', (r) => { if (/espn|open-meteo|claude-proxy/.test(r.url())) net.push({ kind: 'failed', url: r.url().slice(0, 120), err: r.failure() && r.failure().errorText }); });
+  page.on('response', async (r) => {
+    if (!/site\.api\.espn\.com|field-claude-proxy/.test(r.url())) return;
+    let body = ''; try { body = (await r.text()).slice(0, 300); } catch (e) { body = '[unreadable: ' + String(e.message).slice(0, 60) + ']'; }
+    const h = r.headers(); net.push({ kind: 'response', url: r.url().slice(0, 120), method: r.request().method(), status: r.status(), acao: h['access-control-allow-origin'] || null, ctype: h['content-type'] || null, reqBodyKeys: (() => { try { return Object.keys(JSON.parse(r.request().postData() || '{}')); } catch { return null; } })(), body });
+  });
+  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await sleep(12000);
+
+  await step('standingsClick', async () => { await page.locator('[role=tab][data-tab="groups"]').click(); await sleep(6000); return (await page.locator('#surface-groups').innerText()).replace(/\s+/g, ' ').slice(0, 330); });
+  await step('projectionsClick', async () => { await page.locator('[role=tab][data-tab="projections"]').click(); await sleep(6000); return (await page.locator('#surface-projections').innerText()).replace(/\s+/g, ' ').slice(0, 330); });
+  await step('aiBox', async () => {
+    await page.locator('[role=tab][data-tab="journal"]').click(); await sleep(400);
+    await page.fill('#aiPromptInput', 'What is the score of the closest live game?');
+    await page.locator('#aiForm button').first().click();
+    await page.waitForFunction(() => document.getElementById('aiAnswerBox').textContent !== 'Querying FIELD AI…', null, { timeout: 30000 }).catch(() => {});
+    return (await page.locator('#aiAnswerBox').textContent()).slice(0, 200);
+  });
+  R.network = net;
+
+  await step('stickyAncestors', () => page.evaluate(() => { const h = document.querySelector('header'); const chain = []; let e = h.parentElement; while (e) { const cs = getComputedStyle(e); chain.push(`${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.className && typeof e.className === 'string' ? '.' + e.className.split(/\s+/).slice(0, 2).join('.') : ''} overflow=${cs.overflowX}/${cs.overflowY} h=${Math.round(e.getBoundingClientRect().height)}`); e = e.parentElement; } return { chain, bodyScrollH: document.body.scrollHeight, htmlScrollH: document.documentElement.scrollHeight, vh: innerHeight }; }));
+
+  await step('cardBodyKeys', async () => {
+    await page.locator('[role=tab][data-tab="desk"]').click(); await sleep(400);
+    const body = page.locator('#cardsGrid > *').nth(3).locator('div[role=button]').first();
+    const before = await body.getAttribute('aria-expanded');
+    await body.focus(); await page.keyboard.press('Enter'); await sleep(300);
+    const afterEnter = await body.getAttribute('aria-expanded');
+    await page.keyboard.press('Space'); await sleep(300);
+    const afterSpace = await body.getAttribute('aria-expanded');
+    return { before, afterEnter, afterSpace };
+  });
+
+  await step('finalPortalChart', async () => {
+    const idx = await page.evaluate(() => [...document.getElementById('cardsGrid').children].findIndex((k) => /^\s*(NBA|NCAAM)\b/.test(k.innerText) && /AMNESTY/.test(k.innerText)));
+    if (idx < 0) return { note: 'no final NBA/NCAAM card rendered' };
+    await page.locator('#cardsGrid > *').nth(idx).locator('button:has-text("↗")').first().click(); await sleep(5000);
+    return await page.evaluate(() => { const svg = document.getElementById('portalWpChart'); const vis = svg && !svg.closest('.hidden'); return { svgPresent: !!svg, visible: !!vis, paths: svg ? svg.querySelectorAll('path,polyline,line').length : 0, strokes: svg ? [...new Set([...svg.querySelectorAll('path,polyline,line')].map((x) => x.getAttribute('stroke')))].slice(0, 5) : [], linescoreHeader: /Team\s+1\s+2\s+3/.test(document.getElementById('storyPortal').innerText) }; });
+  });
+  await browser.close();
+  fs.writeFileSync(out + '/net.json', JSON.stringify(R, null, 1));
+  console.log(JSON.stringify(R, null, 1).slice(0, 7000));
+})().catch((e) => { console.error('PROBE ERROR', e && e.stack || e); process.exit(1); });

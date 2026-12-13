@@ -1,0 +1,75 @@
+// Seventh live probe of /prototype: the Story Portal on the build after commit 0d0f892
+// (right-side drawer on desktop, two-step bottom sheet on mobile). The six earlier probes ran on the build before that commit.
+// Writes to the relay (/user/event, /user/init, /push/subscribe) are aborted in the browser. Tailwind CDN replaced by locally built CSS (built from the new markup).
+const { chromium } = require('@playwright/test');
+const fs = require('fs'), path = require('path');
+const URL = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const R = { startedAt: new Date().toISOString() };
+
+const portalInfo = (page) => page.evaluate(() => {
+  const sp = document.getElementById('storyPortal'), pn = document.getElementById('portalPanel');
+  const rect = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; };
+  const ae = document.activeElement;
+  return {
+    hiddenClass: sp ? sp.classList.contains('hidden') : null,
+    portal: rect(sp), panel: rect(pn), vw: innerWidth, vh: innerHeight,
+    panelComputed: pn ? { height: getComputedStyle(pn).height, maxHeight: getComputedStyle(pn).maxHeight } : null,
+    role: sp && sp.getAttribute('role'), ariaModal: sp && sp.getAttribute('aria-modal'), ariaLabelledby: sp && sp.getAttribute('aria-labelledby'),
+    activeElement: ae ? `${ae.tagName}#${ae.id} "${(ae.textContent || '').trim().slice(0, 30)}"` : null,
+    focusInsidePortal: !!(pn && ae && pn.contains(ae)),
+    grabBar: rect(document.getElementById('portalGrabBar')), grabBarDisplay: document.getElementById('portalGrabBar') ? getComputedStyle(document.getElementById('portalGrabBar')).display : null,
+    grabHint: (document.getElementById('portalSnapHint') || {}).textContent || null,
+    ringCards: document.querySelectorAll('#cardsGrid article[class*="ring-1"]').length,
+    title: (document.getElementById('portalTitle') || {}).textContent || null,
+    bodyScrollW: document.documentElement.scrollWidth
+  };
+});
+const hit = (page, x, y) => page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); if (!e) return null; const chain = []; for (let n = e; n && chain.length < 4; n = n.parentElement) chain.push(`${n.tagName}${n.id ? '#' + n.id : ''}`); return chain.join(' < '); }, [x, y]);
+
+async function run(tag, vp) {
+  const T = {};
+  const step = async (name, fn) => { try { T[name] = await fn(); } catch (e) { T[name] = { error: String(e && e.message || e).slice(0, 220) }; } };
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: vp });
+  const page = await ctx.newPage();
+  const aborted = [];
+  await page.route('https://cdn.tailwindcss.com/**', (route) => route.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (route) => { aborted.push(route.request().method() + ' ' + new globalThis.URL(route.request().url()).pathname); route.abort(); });
+  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await sleep(14000);
+  await step('slate', () => page.evaluate(() => ({ total: state.games.length, live: state.games.filter((g) => g.isLive).length, cardsRendered: document.querySelectorAll('#cardsGrid article').length })));
+  await step('closedState', () => portalInfo(page));
+  const pill = page.locator('#cardsGrid button', { hasText: '↗' }).first();
+  await step('firstPill', async () => (await pill.textContent()).trim());
+  await step('open', async () => { await pill.click(); await sleep(1500); return portalInfo(page); });
+  if (tag === 'desktop') {
+    await step('hitTest', async () => ({ leftOfDrawer_300_450: await hit(page, 300, 450), insideDrawer_1100_450: await hit(page, 1100, 450) }));
+    await page.screenshot({ path: path.join(out, `${tag}-portal-open.png`) });
+    await step('afterEscape', async () => { await page.keyboard.press('Escape'); await sleep(600); return portalInfo(page); });
+    await step('reopen', async () => { await pill.click(); await sleep(1200); return portalInfo(page); });
+    await step('afterBackdropClick', async () => { await page.mouse.click(300, 450); await sleep(600); return portalInfo(page); });
+    await step('bodyClickKeepsPortalClosed', async () => { const body = page.locator('#cardsGrid article div[role=button]').first(); await body.click(); await sleep(600); const i = await portalInfo(page); i.bodyAriaExpanded = await body.getAttribute('aria-expanded'); return i; });
+  } else {
+    await page.screenshot({ path: path.join(out, `${tag}-portal-peek.png`) });
+    await step('afterGrabTap', async () => { await page.locator('#portalGrabBar').click(); await sleep(900); return portalInfo(page); });
+    await page.screenshot({ path: path.join(out, `${tag}-portal-expanded.png`) });
+    await step('afterSecondGrabTap', async () => { await page.locator('#portalGrabBar').click(); await sleep(900); return portalInfo(page); });
+    await step('afterEscape', async () => { await page.keyboard.press('Escape'); await sleep(600); return portalInfo(page); });
+    await step('reopen', async () => { await pill.click(); await sleep(1200); return portalInfo(page); });
+    await step('afterTapAboveSheet', async () => { await page.mouse.click(195, 100); await sleep(600); return portalInfo(page); });
+  }
+  T.aborted = aborted;
+  await browser.close();
+  return T;
+}
+
+(async () => {
+  R.desktop = await run('desktop', { width: 1280, height: 900 });
+  R.mobile = await run('mobile', { width: 390, height: 844 });
+  R.finishedAt = new Date().toISOString();
+  fs.writeFileSync(path.join(out, 'portal2.json'), JSON.stringify(R, null, 1));
+  console.log(JSON.stringify(R).slice(0, 6000));
+})().catch((e) => { console.error('FATAL', e && e.stack || e); process.exit(1); });

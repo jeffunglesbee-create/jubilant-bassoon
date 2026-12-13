@@ -1,0 +1,63 @@
+{
+ "chromiumVersion": "158.0.8127.107",
+ "standingsClick": "STANDINGS, DIVISIONS & TOURNAMENT GROUPS Conference playoff races, divisions, and tournament group cutlines Playoff Race Divisions NBA (Conferences / Play-In) NHL (Conferences / Wild Card) NFL (Conferences / Seeds) Premier League (Table) LaLiga (Table) UCL (Tournament Phase) Standings unavailable (Failed to fetch).",
+ "projectionsClick": "LIVE PLAYOFF BRACKET & PROJECTIONS Projected matchups computed live from current standings seeds NBA Playoff & Play-In Picture NHL Stanley Cup Bracket NFL Playoff & Wild Card UCL Knockout & Playoff Seeds BracketDO Archive (/wc/bracket) Projections unavailable (Failed to fetch). TODAY’S CUP / KNOCKOUT / BOWL MATCHUPS MLS · MLS, W",
+ "aiBox": "[object Object]",
+ "network": [
+  {
+   "kind": "failed",
+   "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings",
+   "err": "net::ERR_FAILED"
+  },
+  {
+   "kind": "failed",
+   "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings",
+   "err": "net::ERR_FAILED"
+  },
+  {
+   "kind": "response",
+   "url": "https://field-claude-proxy.jeffunglesbee.workers.dev/",
+   "method": "POST",
+   "status": 400,
+   "acao": "https://jubilant-bassoon.jeffunglesbee.workers.dev",
+   "ctype": "application/json",
+   "reqBodyKeys": [
+    "max_tokens",
+    "system",
+    "messages"
+   ],
+   "body": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"model: Field required\"},\"request_id\":\"req_011ChxyKDxeqP2v5DbHhh4sn\"}"
+  },
+  {
+   "kind": "failed",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
+   "err": "net::ERR_FAILED"
+  }
+ ],
+ "stickyAncestors": {
+  "chain": [
+   "div#app.field-root.text-sm overflow=hidden/auto h=1609",
+   "body.m-0.p-0 overflow=visible/visible h=1609",
+   "html overflow=visible/visible h=1609"
+  ],
+  "bodyScrollH": 1609,
+  "htmlScrollH": 1609,
+  "vh": 900
+ },
+ "cardBodyKeys": {
+  "before": "false",
+  "afterEnter": "true",
+  "afterSpace": "true"
+ },
+ "finalPortalChart": {
+  "svgPresent": true,
+  "visible": true,
+  "paths": 467,
+  "strokes": [
+   "rgba(255,255,255,0.14)",
+   "#00471b",
+   "#5d76a9"
+  ],
+  "linescoreHeader": true
+ }
+}

@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-12 (ET, part 21) — The 12-12 `prototype.html` read against its spec, feeds, ADR-002 and LAB-FIRST-A (owner: "the prototype creation (today) was the crux of the original ask"; read-only)
+
+Session doc: outbox/cc-session-2026-12-12-prototype-analysis.md. No CC-CMD (direct owner instruction). Changed: documents and captures only (`outbox/prototype-analysis-2026-12-12-*`); no served file, no relay change.
+
+- **What:** the build at `f544440` measured in a real browser (Chrome 158, desktop and mobile, 6 scripted passes, 21:41 to 21:58 ET) against the 30-item list its shell doc says it demonstrates: 10 met, 15 partial, 4 not met, 1 not verifiable here (Open-Meteo is refused by the sandbox proxy). Ten defects are verified and none is named as a defect in the 9 session docs; the largest is that Standings, Projections and the NBA injuries box call ESPN from the browser, which CORS blocks, while production routes it through the relay for that reason. Of the file's 26 network call sites: 15 seen, 4 failed in the browser, 2 unverified, 5 not seen.
+- **Moved under it:** another session pushed `0d0f892` at 22:07 ET (Story Portal as a right-side drawer on desktop, a two-step bottom sheet on mobile; its doc is `outbox/cc-session-2026-12-12-prototype-story-portal-right-drawer.md`). A 7th pass at 22:18 ET re-measured the portal on the live build: drawer 440×900, sheet 62vh and 90vh, focus left on `BODY` after a mouse-click open. Row 21 now differs from the spec's wording (9, 16, 4, 1 if held to). Every other row is as measured on `f544440`.
+- **Measured:** the Standings tab reads `Standings unavailable (Failed to fetch)` with the CORS line captured; the relay route returns 200 with 30 entries in the same browser. 63 of 72 rank badges read `#99`. 80 of 147 matching games render with no notice. The AI box got HTTP 400 `model: Field required` on 4 of 4 requests. The header is not sticky (`overflow-x-hidden` on `#app`). 4 of 16 "OTA" rows are substring hits. The deploy gate never reads `prototype.html`; all gate runs that match a prototype commit were manual dispatches.
+- **For the owner (no verdicts):** the same label names (VOLATILE, MISSION, CRUNCH TIME) carry different rules than production's; `dialLevel` orders the list and picks the OTW game for every user; the file is new client-repo computation after the 2026-10-18 LAB-FIRST-A order and no record shows a ruling placing it there.
+- **Not shown:** picks, watch-open and push (they write production state), weather and AQI (blocked here; a runner can settle it), a long portal on mobile, NFL and MLB telemetry (no games), an offline run. Next step on the owner's word is in section 9 of the session doc; read `git log origin/main -- prototype.html` first, because the file is still moving.
+
 ## 2026-12-12 (ET, part 20) — PL client verify reads 21/21 on a Premier League matchday (owner: "fix"; work started 21:13 ET)
 
 Session doc: outbox/cc-session-2026-12-12-pl-verify-label-collision.md. No CC-CMD (direct owner instruction). Changed: `c41a904` (`pl_client_verify.js`), `c3bfd27` (`src/legacy/field.js`, `index.html`, `sw.js`, `smoke.js`).

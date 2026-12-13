@@ -1,0 +1,27 @@
+// Fifth probe: WHY the direct ESPN standings fetch fails in this browser (CORS block vs network), with a control through the relay route production uses. GET requests only.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const URL = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => r.abort());
+  const cdp = await ctx.newCDPSession(page); await cdp.send('Network.enable');
+  const failed = [], consoleMsgs = [];
+  cdp.on('Network.loadingFailed', (e) => failed.push({ errorText: e.errorText, blockedReason: e.blockedReason || null, cors: e.corsErrorStatus || null, canceled: e.canceled || false }));
+  page.on('console', (m) => { const t = m.text(); if (/espn|CORS|Access-Control/i.test(t)) consoleMsgs.push(t.slice(0, 260)); });
+  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await new Promise((r) => setTimeout(r, 6000));
+  failed.length = 0; consoleMsgs.length = 0;
+  const R = { chromium: browser.version() };
+  R.directEspn = await page.evaluate(async () => { try { const r = await fetch('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings'); return { ok: r.ok, status: r.status, type: r.type }; } catch (e) { return { threw: String(e && e.message) }; } });
+  R.directEspnCdp = failed.slice(); R.directEspnConsole = consoleMsgs.slice();
+  R.relayControl = await page.evaluate(async () => { try { const r = await fetch('https://field-relay-nba.jeffunglesbee.workers.dev/espn-standings/basketball/nba/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed%3Aasc'); const j = await r.json(); const entries = (j.children || []).reduce((n, c) => n + ((c.standings && c.standings.entries) ? c.standings.entries.length : 0), 0); return { ok: r.ok, status: r.status, topKeys: Object.keys(j).slice(0, 6), children: (j.children || []).length, entries }; } catch (e) { return { threw: String(e && e.message) }; } });
+  R.relayControlSameUrlShapeAsPrototype = await page.evaluate(async () => { try { const r = await fetch('https://field-relay-nba.jeffunglesbee.workers.dev/espn-standings/basketball/nba/standings'); const j = await r.json(); return { ok: r.ok, status: r.status, topKeys: Object.keys(j).slice(0, 6), children: (j.children || []).length }; } catch (e) { return { threw: String(e && e.message) }; } });
+  await browser.close();
+  fs.writeFileSync(out + '/espn.json', JSON.stringify(R, null, 1));
+  console.log(JSON.stringify(R, null, 1));
+})().catch((e) => { console.error('PROBE ERROR', e && e.stack || e); process.exit(1); });

@@ -1,0 +1,245 @@
+{
+ "styleApplied": {
+  "bodyBg": "rgb(7, 7, 16)",
+  "rootBg": "rgb(7, 7, 16)",
+  "localTailwind": true
+ },
+ "pollLabel": [
+  {
+   "s": 0,
+   "text": "Live (147) · 12s ago"
+  },
+  {
+   "s": 5,
+   "text": "Live (147) · 17s ago"
+  },
+  {
+   "s": 10,
+   "text": "Live (147) · 3s ago"
+  },
+  {
+   "s": 15,
+   "text": "Live (147) · 8s ago"
+  },
+  {
+   "s": 20,
+   "text": "Live (147) · 13s ago"
+  },
+  {
+   "s": 25,
+   "text": "Live (147) · 18s ago"
+  }
+ ],
+ "ambient": {
+  "w": 380,
+  "h": 839,
+  "left": 900,
+  "position": "fixed",
+  "text": "AMBIENT PANEL SSE: Connected FIELD Brief Circadian The marquee matchup features the undefeated Cleveland Cavaliers testing their momentum against the high-octane Golden State Warriors in a clash of contrasting offensive philosophies. Meanwhile, the Toronto Maple Leafs and Vegas Golden Knights headline a crowded NHL slate, promising a high-stakes battle between two perennial championship contenders. Live Now 19 VGK 2–"
+ },
+ "density": {
+  "Compact": {
+   "cards": 80,
+   "h": 123,
+   "w": 275
+  },
+  "Featured": {
+   "cards": 80,
+   "h": 187,
+   "w": 416
+  },
+  "Standard": {
+   "cards": 80,
+   "h": 114,
+   "w": 416
+  }
+ },
+ "dial": [
+  {
+   "step": 1,
+   "label": "Active & Close",
+   "match": "137 of 147 games match your dial",
+   "cards": 80,
+   "stored": "1"
+  },
+  {
+   "step": 2,
+   "label": "Crunch / Volatile Only",
+   "match": "124 of 147 games match your dial",
+   "cards": 80,
+   "stored": "2"
+  },
+  {
+   "step": 0,
+   "label": "All Games",
+   "match": "147 of 147 games match your dial",
+   "cards": 80,
+   "stored": "0"
+  }
+ ],
+ "dialSteps": [
+  "All Games",
+  "Active & Close",
+  "Crunch / Volatile Only"
+ ],
+ "mode": {
+  "before": "Mode: WHOLE FIELD",
+  "after": "Mode: ESSENTIALS",
+  "cardsBefore": 80,
+  "cardsAfter": 80
+ },
+ "stickyAndAria": {
+  "stickyAncestorOfSportPills": null,
+  "tablist": 1,
+  "tabs": 6,
+  "ariaSelectedTrue": 1,
+  "ariaExpanded": 80,
+  "dialogs": 1,
+  "ariaLabels": 10,
+  "buttons": 260,
+  "buttonsWithoutName": 0
+ },
+ "twoTarget": {
+  "card": "NHL P2 03:41 ☆ VOLATILE ↗ St. Louis Blues @ Dallas Stars 3–4 SOG 15–23 · America",
+  "portalOpenAfterBodyClick": false,
+  "expandedAfterBodyClick": {
+   "ariaExpanded": [
+    "true"
+   ],
+   "textLen": 167
+  },
+  "portalOpenAfterPillClick": true
+ },
+ "portal": {
+  "innerW": 512,
+  "innerH": 279,
+  "vw": 1280,
+  "vh": 900,
+  "title": "St. Louis Blues @ Dallas Stars",
+  "textHead": "VOLATILE GameDO WS: Connected St. Louis Blues @ Dallas Stars NHL · P2 03:41 · Margin ≤ 1 · Live Esc Score: STL 3 – 4 DAL NHL Goalie GSAx Jake Oettinger (DAL: -3.1) American Airlines Center No stream listed",
+  "headings": [
+   "St. Louis Blues @ Dallas Stars"
+  ]
+ },
+ "escapeClosesPortal": true,
+ "afterPortalOpen": {
+  "wss": [
+   "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/nhl/nhl%3A2026020523"
+  ],
+  "blocked": []
+ },
+ "tabs": {
+  "Standings & Groups": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Standings & Groups', "
+  },
+  "Projections": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Projections', exact: "
+  },
+  "Journal": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Journal', exact: true"
+  },
+  "Streaming Discovery": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Streaming Discovery',"
+  },
+  "Picks": {
+   "error": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Picks', exact: true }"
+  }
+ },
+ "portalFeeds": {
+  "NBA": {
+   "card": "NBA Q1 11:27 ☆ VOLATILE ↗ Denver Nuggets @ Utah Jazz 0–0 Delta Center ",
+   "requests": [
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/nba/summary",
+    "GET site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/nba-clutch/clutch_playoffs.json",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910096"
+   ],
+   "newWebSockets": [
+    "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/nba/espn%3A401910096"
+   ],
+   "portalHeadings": [
+    "Denver Nuggets @ Utah Jazz"
+   ]
+  },
+  "EPL": {
+   "card": "EPL Final ☆ AMNESTY ↗ Brentford @ Fulham 2–0 English Premier League Pe",
+   "requests": [
+    "GET api.open-meteo.com/v1/forecast",
+    "GET air-quality-api.open-meteo.com/v1/air-quality",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/eng.1/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/fpl/bootstrap-static",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/soccer-fbref/epl.json",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401879206"
+   ],
+   "newWebSockets": [],
+   "portalHeadings": [
+    "Brentford @ Fulham"
+   ]
+  },
+  "MLS": {
+   "card": "MLS 27' 27' ☆ LIVE ↗ St. Louis CITY SC @ Vancouver Whitecaps 0–1 MLS, ",
+   "requests": [
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/soccer/usa.1/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/soccer-fbref/mls.json",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401938810"
+   ],
+   "newWebSockets": [
+    "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/mls/espn%3A401938810"
+   ],
+   "portalHeadings": [
+    "St. Louis CITY SC @ Vancouver Whitecaps"
+   ]
+  },
+  "NHL": {
+   "card": "NHL P3 09:04 ☆ CRUNCH TIME ↗ Vegas Golden Knights @ Toronto Maple Leaf",
+   "requests": [
+    "GET site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/nhl-gsax/playoffs.json",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020519",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/v2/games",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/nhl/v1/score/now",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/circadian/preview/2026-12-12",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/journalism/tonight",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/wiki/trending",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/mens-college-basketball/summary"
+   ],
+   "newWebSockets": [
+    "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/nhl/nhl%3A2026020519"
+   ],
+   "portalHeadings": [
+    "Vegas Golden Knights @ Toronto Maple Leafs"
+   ]
+  },
+  "NCAAM": {
+   "card": "NCAAM H2 8:16 ☆ CRUNCH TIME ↗ #99IU Indianapolis Jaguars @ #99Loyola C",
+   "requests": [
+    "GET field-relay-nba.jeffunglesbee.workers.dev/espn-summary/sports/basketball/mens-college-basketball/summary",
+    "GET field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401921178"
+   ],
+   "newWebSockets": [
+    "wss://field-relay-nba.jeffunglesbee.workers.dev/ws/game/cbb/espn%3A401921178"
+   ],
+   "portalHeadings": [
+    "IU Indianapolis Jaguars @ Loyola Chicago Ramblers"
+   ]
+  },
+  "CFB": "no card of this sport in the first-level text"
+ },
+ "userDoWritesAttemptedAndAborted": [],
+ "mobile": {
+  "scrollW": 390,
+  "vw": 390,
+  "hOverflow": false,
+  "ambientVisible": true,
+  "ambientW": 390,
+  "ambientPosition": "static"
+ },
+ "mobilePortal": {
+  "open": true,
+  "innerW": 390,
+  "innerH": 193,
+  "top": 651,
+  "vh": 844,
+  "ratio": 0.23
+ }
+}

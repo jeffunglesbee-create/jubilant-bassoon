@@ -1,0 +1,141 @@
+// Live conformance probe of /prototype against docs/ADR-002-UI-IMPROVEMENTS-30.md. READ-ONLY in effect: writes to the relay
+// (POST /user/event, /user/init, /push/subscribe) are aborted in the browser. Tailwind (blocked CDN) is replaced by CSS built from
+// the page's own source with tailwindcss 3.4.17, so layout findings are approximate and labelled as such.
+const { chromium } = require('@playwright/test');
+const fs = require('fs'), path = require('path');
+const URL = process.env.PROTO_URL || 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const R = {};   // evidence by probe name
+
+async function newPage(browser, viewport) {
+  const ctx = await browser.newContext({ viewport });
+  const page = await ctx.newPage();
+  const blocked = [], wss = [], reqs = [];
+  await page.route('https://cdn.tailwindcss.com/**', (route) => route.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.setAttribute('data-local-tailwind','3.4.17');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (route) => { blocked.push(route.request().method() + ' ' + new globalThis.URL(route.request().url()).pathname); route.abort(); });
+  page.on('websocket', (ws) => wss.push(ws.url()));
+  page.on('request', (r) => { const u = new globalThis.URL(r.url()); reqs.push({ t: Date.now(), host: u.host, path: u.pathname, method: r.method() }); });
+  return { ctx, page, blocked, wss, reqs };
+}
+const txt = async (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim() : null; }, sel);
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+
+  // ---------- DESKTOP ----------
+  const D = await newPage(browser, { width: 1280, height: 900 });
+  const page = D.page;
+  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await sleep(14000);
+  await page.screenshot({ path: path.join(out, 'desktop-styled.png') });
+  R.styleApplied = await page.evaluate(() => ({ bodyBg: getComputedStyle(document.body).backgroundColor, rootBg: getComputedStyle(document.querySelector('.field-root') || document.body).backgroundColor, localTailwind: !!document.querySelector('style[data-local-tailwind]') }));
+
+  // #28 poll pill over time
+  R.pollLabel = [];
+  for (let i = 0; i < 6; i++) { R.pollLabel.push({ s: i * 5, text: await txt(page, '#pollLabel') }); await sleep(5000); }
+
+  // #13 ambient panel geometry + content
+  R.ambient = await page.evaluate(() => { const a = document.querySelector('.field-ambient-panel'); if (!a) return null; const r = a.getBoundingClientRect(); const cs = getComputedStyle(a); return { w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), position: cs.position, text: (a.innerText || '').replace(/\s+/g, ' ').slice(0, 420) }; });
+
+  // #6 density
+  R.density = {};
+  for (const name of ['Compact', 'Featured', 'Standard']) {
+    await page.getByRole('button', { name, exact: true }).first().click();
+    await sleep(400);
+    R.density[name] = await page.evaluate(() => { const g = document.getElementById('cardsGrid'); const c = g && g.children[2]; return { cards: g ? g.children.length : 0, h: c ? Math.round(c.getBoundingClientRect().height) : null, w: c ? Math.round(c.getBoundingClientRect().width) : null }; });
+  }
+
+  // #8/#9 dial
+  R.dial = [];
+  for (const d of [1, 2, 0]) {
+    await page.locator(`.dial-preset[data-dial="${d}"]`).click();
+    await sleep(500);
+    R.dial.push({ step: d, label: await txt(page, `.dial-preset[data-dial="${d}"]`), match: await txt(page, '#dialMatchCount'), cards: await page.evaluate(() => document.getElementById('cardsGrid').children.length), stored: await page.evaluate(() => localStorage.getItem('field_drama_dial')) });
+  }
+  R.dialSteps = await page.evaluate(() => [...document.querySelectorAll('.dial-preset')].map((b) => b.textContent.trim()));
+
+  // #16 mode toggle
+  const modeBtn = page.locator('button:has-text("Mode:")').first();
+  const m0 = await modeBtn.innerText();
+  const c0 = await page.evaluate(() => document.getElementById('cardsGrid').children.length);
+  await modeBtn.click(); await sleep(600);
+  R.mode = { before: m0, after: await modeBtn.innerText(), cardsBefore: c0, cardsAfter: await page.evaluate(() => document.getElementById('cardsGrid').children.length) };
+  await modeBtn.click(); await sleep(400);
+
+  // #10 sticky/ARIA facts
+  R.stickyAndAria = await page.evaluate(() => {
+    const pill = [...document.querySelectorAll('button')].find((b) => /^All Sports/.test(b.textContent.trim()));
+    let e = pill, sticky = null; while (e && e !== document.body) { const p = getComputedStyle(e).position; if (p === 'sticky' || p === 'fixed') { sticky = { tag: e.tagName, id: e.id, position: p }; break; } e = e.parentElement; }
+    return { stickyAncestorOfSportPills: sticky,
+      tablist: document.querySelectorAll('[role=tablist]').length, tabs: document.querySelectorAll('[role=tab]').length, ariaSelectedTrue: document.querySelectorAll('[aria-selected="true"]').length,
+      ariaExpanded: document.querySelectorAll('[aria-expanded]').length, dialogs: document.querySelectorAll('[role=dialog]').length, ariaLabels: document.querySelectorAll('[aria-label]').length,
+      buttons: document.querySelectorAll('button').length, buttonsWithoutName: [...document.querySelectorAll('button')].filter((b) => !(b.textContent.trim() || b.getAttribute('aria-label'))).length };
+  });
+
+  // #1 two-target + #21 portal + #29 Escape
+  const card = page.locator('#cardsGrid > *').nth(3);
+  const cardText0 = (await card.innerText()).replace(/\s+/g, ' ').slice(0, 80);
+  const portalHidden = () => page.evaluate(() => document.getElementById('storyPortal').classList.contains('hidden'));
+  R.twoTarget = { card: cardText0 };
+  await card.locator('text=/^[A-Za-z].* @ /').first().click({ timeout: 4000 }).catch((e) => { R.twoTarget.bodyClickError = String(e.message).slice(0, 100); });
+  await sleep(500);
+  R.twoTarget.portalOpenAfterBodyClick = !(await portalHidden());
+  R.twoTarget.expandedAfterBodyClick = await card.evaluate((c) => ({ ariaExpanded: [...c.querySelectorAll('[aria-expanded]')].map((e) => e.getAttribute('aria-expanded')), textLen: c.innerText.length }));
+  const pill = card.locator('button:has-text("↗")').first();
+  await pill.click({ timeout: 4000 }).catch((e) => { R.twoTarget.pillClickError = String(e.message).slice(0, 100); });
+  await sleep(2500);
+  R.twoTarget.portalOpenAfterPillClick = !(await portalHidden());
+  R.portal = await page.evaluate(() => { const p = document.getElementById('storyPortal'); const inner = p.firstElementChild; const r = inner.getBoundingClientRect(); return { innerW: Math.round(r.width), innerH: Math.round(r.height), vw: innerWidth, vh: innerHeight, title: (document.getElementById('portalTitle') || {}).textContent, textHead: p.innerText.replace(/\s+/g, ' ').slice(0, 600), headings: [...p.querySelectorAll('h2,h3,h4')].map((h) => h.textContent.trim()).slice(0, 14) }; });
+  await page.screenshot({ path: path.join(out, 'desktop-portal-live.png') });
+  await page.keyboard.press('Escape'); await sleep(500);
+  R.escapeClosesPortal = await portalHidden();
+  R.afterPortalOpen = { wss: D.wss.slice(), blocked: D.blocked.slice() };
+
+  // tabs: Standings, Projections, Journal, Streaming Discovery
+  R.tabs = {};
+  for (const name of ['Standings & Groups', 'Projections', 'Journal', 'Streaming Discovery', 'Picks']) {
+    const before = D.reqs.length;
+    try {
+      await page.getByRole('button', { name, exact: true }).first().click({ timeout: 4000 }); await sleep(3500);
+      R.tabs[name] = await page.evaluate(() => { const vis = [...document.querySelectorAll('section,div')].filter((e) => e.offsetParent && e.querySelector('h2')).slice(0, 6); return { h2: [...document.querySelectorAll('h2')].filter((h) => h.offsetParent).map((h) => h.textContent.trim()), text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 0) }; });
+      R.tabs[name].newRequests = D.reqs.slice(before).map((q) => q.host + q.path).filter((v, i, a) => a.indexOf(v) === i).slice(0, 12);
+      R.tabs[name].bodySample = await page.evaluate(() => { const vis = [...document.querySelectorAll('main, section, div')].filter((e) => e.offsetParent); return document.body.innerText.replace(/\s+/g, ' ').slice(0, 1400); });
+    } catch (e) { R.tabs[name] = { error: String(e.message).slice(0, 120) }; }
+  }
+  await page.getByRole('button', { name: 'Desk', exact: true }).first().click().catch(() => {});
+  await sleep(500);
+
+  // #24/#25: portal on a final NBA/CBB game and on a soccer game: which feeds fire
+  R.portalFeeds = {};
+  for (const sport of ['NBA', 'EPL', 'MLS', 'NHL', 'NCAAM', 'CFB']) {
+    const idx = await page.evaluate((s) => { const kids = [...document.getElementById('cardsGrid').children]; const i = kids.findIndex((k) => new RegExp('^\\s*' + s + '\\b').test(k.innerText)); return i; }, sport);
+    if (idx < 0) { R.portalFeeds[sport] = 'no card of this sport in the first-level text'; continue; }
+    const before = D.reqs.length; const wb = D.wss.length;
+    await page.locator('#cardsGrid > *').nth(idx).locator('button:has-text("↗")').first().click({ timeout: 4000 }).catch(() => {});
+    await sleep(5000);
+    R.portalFeeds[sport] = { card: (await page.locator('#cardsGrid > *').nth(idx).innerText()).replace(/\s+/g, ' ').slice(0, 70),
+      requests: D.reqs.slice(before).map((q) => q.method + ' ' + q.host + q.path).filter((v, i, a) => a.indexOf(v) === i).slice(0, 14), newWebSockets: D.wss.slice(wb),
+      portalHeadings: await page.evaluate(() => [...document.getElementById('storyPortal').querySelectorAll('h2,h3,h4')].map((h) => h.textContent.trim()).slice(0, 16)) };
+    if (sport === 'NBA' || sport === 'EPL') await page.screenshot({ path: path.join(out, `desktop-portal-${sport}.png`) });
+    await page.keyboard.press('Escape'); await sleep(400);
+  }
+  R.userDoWritesAttemptedAndAborted = D.blocked.slice();
+  await D.ctx.close();
+
+  // ---------- MOBILE ----------
+  const M = await newPage(browser, { width: 390, height: 844 });
+  await M.page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await sleep(14000);
+  await M.page.screenshot({ path: path.join(out, 'mobile-styled.png') });
+  R.mobile = await M.page.evaluate(() => { const a = document.querySelector('.field-ambient-panel'); const ar = a ? a.getBoundingClientRect() : null; return { scrollW: document.documentElement.scrollWidth, vw: innerWidth, hOverflow: document.documentElement.scrollWidth > innerWidth, ambientVisible: !!(ar && ar.width > 0 && getComputedStyle(a).display !== 'none'), ambientW: ar ? Math.round(ar.width) : null, ambientPosition: a ? getComputedStyle(a).position : null }; });
+  await M.page.locator('#cardsGrid > *').nth(3).locator('button:has-text("↗")').first().click({ timeout: 4000 }).catch(() => {});
+  await sleep(2500);
+  R.mobilePortal = await M.page.evaluate(() => { const p = document.getElementById('storyPortal'); const inner = p.firstElementChild; const r = inner.getBoundingClientRect(); return { open: !p.classList.contains('hidden'), innerW: Math.round(r.width), innerH: Math.round(r.height), top: Math.round(r.top), vh: innerHeight, ratio: +(r.height / innerHeight).toFixed(2) }; });
+  await M.page.screenshot({ path: path.join(out, 'mobile-portal.png') });
+  await M.ctx.close();
+  await browser.close();
+  fs.writeFileSync(path.join(out, 'conform.json'), JSON.stringify(R, null, 1));
+  console.log(JSON.stringify(R, null, 1).slice(0, 9000));
+})().catch((e) => { console.error('PROBE ERROR', e && e.stack || e); fs.writeFileSync(path.join(out, 'conform-partial.json'), JSON.stringify(R, null, 1)); process.exit(1); });
