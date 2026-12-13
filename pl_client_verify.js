@@ -151,6 +151,19 @@ function fail(name, detail) { results.push({ name, ok: false, detail }); console
     } else {
       pass('bs-content element exists');
 
+      // Precondition for every check below: the sheet opened for the synthetic game. openBottomSheet sets
+      // window._currentBottomSheetGameId only after it finds the game in allData.sports, and returns before that
+      // (leaving #bs-content empty) when it does not. Measured 2026-12-12: on a day whose slate already had a
+      // "Premier League" entry, _plVerify.pushAllDataSport skipped the synthetic game, and the two Key Moments
+      // checks below failed on an empty sheet while "bs-pl-inject anchor replaced" passed (an absent anchor in an
+      // empty #bs-content). See outbox/cc-session-2026-12-12-pl-verify-label-collision.md.
+      const sheetGameId = await page.evaluate(() => window._currentBottomSheetGameId ?? null);
+      if (sheetGameId === 'pl-verify-game') {
+        pass('bottom sheet opened for the synthetic game');
+      } else {
+        fail('bottom sheet opened for the synthetic game', `window._currentBottomSheetGameId=${JSON.stringify(sheetGameId)} — pl-verify-game was not in allData.sports, so openBottomSheet returned at "if (!game)" and every check below reads an empty sheet`);
+      }
+
       // bs-pl-inject should be gone (replaced) OR Key Moments section should be present
       const plInjectGone = await page.evaluate(() => !document.getElementById('bs-pl-inject'));
       if (plInjectGone) {
