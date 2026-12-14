@@ -387,6 +387,7 @@
           </div>
           <div id="portalOddsBox" class="hidden rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 text-xs space-y-1"></div>
           <div id="portalLeadersBox" class="hidden rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 text-xs space-y-1"></div>
+          <div id="portalGioBox" class="hidden rounded-xl border border-[var(--f-edge)] bg-[#0d0d1c] p-3 text-xs space-y-1.5"></div>
           <div id="portalEvents" class="space-y-1.5 text-xs"></div>
         </div>
 
@@ -662,8 +663,27 @@
       pill.textContent = state.userStats ? `Picks: ${cnt} (${state.userStats.correct ?? 0}-${state.userStats.wrong ?? 0})` : `Picks: ${cnt}`;
     }
     async function fetchUserState() {
-      const st = await userDoRelay('/user/state', 'GET');
-      if (st?.stats) { state.userStats = st.stats; updatePickemPill(); renderPicksSurface(); }
+      const uid = getFieldUserId();
+      if (!uid) return;
+      try {
+        let r = await fetch(`${RELAY_BASE}/user/state?userId=${encodeURIComponent(uid)}`);
+        if (r.status === 404) {
+          await userDoRelay('/user/init', 'POST', {});
+          r = await fetch(`${RELAY_BASE}/user/state?userId=${encodeURIComponent(uid)}`);
+        }
+        const st = r.ok ? await r.json() : null;
+        if (st?.picks) {
+          const made = Number(st.picks.totalMade ?? 0);
+          const correct = Number(st.picks.totalCorrect ?? 0);
+          state.userStats = { correct, wrong: Math.max(0, made - correct), totalMade: made, accuracyRate: st.picks.accuracyRate ?? null };
+          updatePickemPill();
+          renderPicksSurface();
+        } else if (st?.stats) {
+          state.userStats = st.stats;
+          updatePickemPill();
+          renderPicksSurface();
+        }
+      } catch {}
     }
 
     function getScopedGames() {
@@ -752,8 +772,8 @@
         const onAbort = () => ctrl.abort();
         signal.addEventListener('abort', onAbort, { once: true });
         return fetch(url, { signal: ctrl.signal })
-          .then(r => r.ok ? r.json() : fallback)
-          .catch(() => fallback)
+          .then(async r => r.ok ? { ok: true, status: r.status, data: await r.json() } : { ok: false, status: r.status, data: fallback })
+          .catch(() => ({ ok: false, status: 0, data: fallback }))
           .finally(() => {
             clearTimeout(timer);
             signal.removeEventListener('abort', onAbort);
@@ -770,9 +790,15 @@
         const tonightPromise = timedJson(`${RELAY_BASE}/journalism/tonight`, null);
         const wikiPromise = timedJson(`${RELAY_BASE}/wiki/trending`, {});
 
-        const [pgaData, nhlNow, briefData, tonightData, wikiData, ...sportResults] = await Promise.all([
+        const [pgaRes, nhlRes, briefRes, tonightRes, wikiRes, ...sportResList] = await Promise.all([
           pgaPromise, nhlPromise, briefPromise, tonightPromise, wikiPromise, ...gamePromises
         ]);
+        const pgaData = pgaRes.data;
+        const nhlNow = nhlRes.data;
+        const briefData = briefRes.data;
+        const tonightData = tonightRes.data;
+        const wikiData = wikiRes.data;
+        state.failedSports = SPORTS_TO_FETCH.filter((_, idx) => !sportResList[idx]?.ok);
 
         const nhlSogMap = {};
         (nhlNow?.games || []).forEach(ng => {
@@ -784,7 +810,7 @@
 
         state.pga = pgaData?.active ? pgaData : null;
         state.wiki = wikiData || {};
-        const rawGames = sportResults.flatMap(d => Array.isArray(d.games) ? d.games : []);
+        const rawGames = sportResList.flatMap(r => Array.isArray(r?.data?.games) ? r.data.games : []);
         state.games = rawGames.map(g => {
           const cg = classifyGame(g);
           if (cg.sport === 'nhl') {
@@ -803,16 +829,21 @@
           return (a.start || '').localeCompare(b.start || '');
         });
 
-        state.briefText = briefData?.ok && briefData.text ? briefData.text : 'No circadian preview stored for this date.';
-        state.tonightText = tonightData?.brief || 'No nightly brief available yet.';
+        state.briefText = briefData?.ok && briefData.text ? briefData.text : (briefRes.ok ? 'No circadian preview stored for this date.' : 'Circadian preview unavailable.');
+        state.tonightText = tonightData?.brief || (tonightRes.ok ? 'No nightly brief available yet.' : 'Nightly brief unavailable.');
         document.getElementById('briefBody').textContent = state.briefText;
         document.getElementById('tonightBriefBody').textContent = state.tonightText;
         document.getElementById('ambientBriefText').textContent = state.briefText;
         document.getElementById('journalDateBadge').textContent = `${date}`;
 
         state.lastFetchMs = Date.now();
-        document.getElementById('pollDot').className = 'h-1.5 w-1.5 rounded-full bg-[#2dd4bf]';
-        updatePollStamp();
+        if (state.failedSports.length > 0) {
+          document.getElementById('pollDot').className = 'h-1.5 w-1.5 rounded-full bg-[#e8a020]';
+          document.getElementById('pollLabel').textContent = `${SPORTS_TO_FETCH.length - state.failedSports.length}/${SPORTS_TO_FETCH.length} feeds ok (${state.failedSports.length} unavailable)`;
+        } else {
+          document.getElementById('pollDot').className = 'h-1.5 w-1.5 rounded-full bg-[#2dd4bf]';
+          updatePollStamp();
+        }
         renderAll();
       } catch (e) {
         if (e.name === 'AbortError') return;
@@ -1561,7 +1592,14 @@
               ${sorted.map((e, i) => {
                 const seed = getStat(e, 'playoffSeed');
                 const rank = (!isDivision && seed !== '—') ? seed : (i + 1);
-                const rec = isSoccer ? getStat(e, 'gamesPlayed') : getStat(e, 'overall', 'total');
+                const wStat = getStat(e, 'wins');
+                const lStat = getStat(e, 'losses');
+                const rec = isSoccer
+                  ? getStat(e, 'gamesPlayed')
+                  : (() => {
+                      const ov = getStat(e, 'overall', 'total', 'Division Standings');
+                      return ov !== '—' ? ov : ((wStat !== '—' && lStat !== '—') ? `${wStat}-${lStat}` : '—');
+                    })();
                 const col3 = (isSoccer || isNhl) ? getStat(e, 'points') : getStat(e, 'gamesBehind');
                 const diff = getStat(e, 'pointDifferential', 'differential');
                 const badge = getCutlineBadge(leaguePath, i, e, isDivision);
@@ -1665,6 +1703,7 @@
       const wpBox = document.getElementById('portalWpBox'); wpBox.classList.add('hidden');
       const oddsBox = document.getElementById('portalOddsBox'); oddsBox.classList.add('hidden'); oddsBox.innerHTML = '';
       const leadersBox = document.getElementById('portalLeadersBox'); leadersBox.classList.add('hidden'); leadersBox.innerHTML = '';
+      const gioBox = document.getElementById('portalGioBox'); if (gioBox) { gioBox.classList.add('hidden'); gioBox.innerHTML = ''; }
 
       const ls = g.linescores || { away: [], home: [] };
       const lsBox = document.getElementById('portalLinescores');
@@ -1721,10 +1760,34 @@
         });
       }
 
+      const gioParts = { ctx: null, ctxOk: false, sum: null, sumOk: false };
+      const updatePortalGio = () => {
+        if (!gioBox) return;
+        const cg = gioParts.ctx?.game || null;
+        const vInfo = gioParts.sum?.gameInfo?.venue || null;
+        const venueStr = vInfo ? `${vInfo.fullName || g.venue || ''}${vInfo.address?.city ? ` (${vInfo.address.city}, ${vInfo.address.state || ''})` : ''}${vInfo.grass === false ? ' · Indoor' : ''}` : (g.venue || cg?.venue || '');
+        const brief = gioParts.ctx?.archive?.briefs?.[0]?.brief_text || cg?.note || null;
+        const seriesStr = Array.isArray(gioParts.sum?.seasonseries) && gioParts.sum.seasonseries[0]?.summary ? gioParts.sum.seasonseries[0].summary : null;
+        const injCount = Array.isArray(gioParts.sum?.injuries) ? gioParts.sum.injuries.reduce((acc, grp) => acc + (Array.isArray(grp?.injuries) ? grp.injuries.length : 0), 0) : 0;
+        const ctxState = !gioParts.ctxOk ? 'unavailable' : (gioParts.ctx?.resolved ? 'ok' : 'not_archived');
+        const sumState = gioParts.sumOk ? 'ok' : 'unavailable';
+        const rows = [];
+        if (venueStr) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Venue:</span> ${escapeHtml(venueStr)}</div>`);
+        if (brief) rows.push(`<div class="text-[#e8e8f4] leading-relaxed">${escapeHtml(brief)}</div>`);
+        if (seriesStr) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Series:</span> ${escapeHtml(seriesStr)}</div>`);
+        if (injCount > 0) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Listed Injuries:</span> ${injCount}</div>`);
+        if (!rows.length && ctxState === 'unavailable' && sumState === 'unavailable') return;
+        rows.push(`<div class="text-[#7e7ea0] pt-1 border-t border-[var(--f-edge)]">GIO v1 · context: ${escapeHtml(ctxState)} · summary: ${escapeHtml(sumState)}</div>`);
+        gioBox.innerHTML = `<div class="font-semibold text-[#e8c97a]">Game Intelligence</div>${rows.join('')}`;
+        gioBox.classList.remove('hidden');
+      };
+
       const espnPath = ESPN_PATH_MAP[g.sport];
       if (espnPath && g.espnEventId) {
         fetch(`${RELAY_BASE}/espn-summary/sports/${espnPath}/summary?event=${g.espnEventId}`)
-          .then(r => r.ok ? r.json() : null).then(sum => {
+          .then(r => { gioParts.sumOk = r.ok; return r.ok ? r.json() : null; }).then(sum => {
+            gioParts.sum = sum;
+            updatePortalGio();
             if (!sum) return;
             const { awayColor, homeColor } = pickReadableTeamColors(sum);
             if (Array.isArray(sum.winprobability) && sum.winprobability.length > 1) {
@@ -1988,7 +2051,9 @@
       }
 
       fetch(`${RELAY_BASE}/context/game/${encodeURIComponent(g.id)}`)
-        .then(r => r.ok ? r.json() : null).then(ctx => {
+        .then(r => { gioParts.ctxOk = r.ok; return r.ok ? r.json() : null; }).then(ctx => {
+          gioParts.ctx = ctx;
+          updatePortalGio();
           if (!ctx?.ok || !ctx.game) return;
           const cg = ctx.game;
           if (cg.opening_odds) {
@@ -2004,7 +2069,7 @@
             oddsBox.innerHTML += `<div class="text-[#a8a8c0] mt-1">${cg.note ? escapeHtml(cg.note) : ''} ${cg.crew ? `· Crew: ${escapeHtml(cg.crew)}` : ''}</div>`;
             oddsBox.classList.remove('hidden');
           }
-        }).catch(() => {});
+        }).catch(() => { gioParts.ctxOk = false; updatePortalGio(); });
     };
 
     // AI Q&A Handler
