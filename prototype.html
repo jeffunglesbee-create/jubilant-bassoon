@@ -868,7 +868,16 @@
       });
     }
 
+    // Focus identity across re-renders (CC-CMD-2026-12-12-prototype-conformance, Task 2). A control that opens the Story Portal carries data-portal-opener="<kind>:<game id>". Re-rendering its surface replaces the node, so the render reads the key first and focuses the rebuilt control afterwards, as renderCards already does for data-card-id.
+    function portalOpenerFocusKey() { return document.activeElement?.dataset?.portalOpener || null; }
+    function restorePortalOpenerFocus(key) {
+      if (!key) return;
+      const el = document.querySelector(`[data-portal-opener="${CSS.escape(key)}"]`);
+      if (el) el.focus({ preventScroll: true });
+    }
+
     function renderPicksSurface() {
+      const openerKey = portalOpenerFocusKey();
       const uidTag = document.getElementById('picksUserIdTag');
       if (uidTag) uidTag.textContent = `UserDO ID: ${(getFieldUserId() || '').slice(0, 8)}…`;
       const pickedGames = state.games.filter(g => Boolean(state.picks[g.id]));
@@ -940,6 +949,7 @@
             }).join('')
           : '<div class="col-span-full text-xs text-[#7e7ea0]">No upcoming pre-game matchups left on this date.</div>';
       }
+      restorePortalOpenerFocus(openerKey);
     }
 
     function renderSportPills() {
@@ -1010,6 +1020,7 @@
     function renderCards() {
       const grid = document.getElementById('cardsGrid');
       const activeCardId = document.activeElement?.dataset?.cardId || null;
+      const activeOpenerKey = portalOpenerFocusKey();
       const scoped = getScopedGames();
       const q = state.search.trim().toLowerCase();
       const filtered = scoped.filter(g => {
@@ -1184,6 +1195,7 @@
         const el = grid.querySelector(`[data-card-id="${CSS.escape(activeCardId)}"]`);
         if (el) el.focus({ preventScroll: true });
       }
+      restorePortalOpenerFocus(activeOpenerKey);
       hydrateCardTelemetry(filtered);
     }
 
@@ -1214,6 +1226,7 @@
     }
 
     function renderJournalAmnesty() {
+      const openerKey = portalOpenerFocusKey();
       const finals = state.games.filter(g => g.isFinal).slice(0, 12);
       document.getElementById('amnestyCardsGrid').innerHTML = finals.length
         ? finals.map(g => `
@@ -1224,6 +1237,7 @@
             </div>
           `).join('')
         : '<div class="col-span-full text-xs text-[#7e7ea0]">No completed games on this date yet (pick yesterday in the date bar to browse full Amnesty Zone).</div>';
+      restorePortalOpenerFocus(openerKey);
     }
 
     function renderTournamentMatches() {
