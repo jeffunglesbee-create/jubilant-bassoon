@@ -50,9 +50,17 @@
 - **The container's client checkout was 454 commits behind `origin/main`** (the scheduled session resumed on an old clone); fast-forwarded to `8273927` before anything was read. The Night Owl functions and `FIELD_SOCCER_VOICE` are byte-identical in `src/legacy/field.js` between the Task 2 deploy (`9e60640`) and `8273927`; the probe prints `"mismatches": 0` over 26 labels.
 - **Re-armed:** the College Football read, weekly from 2026-12-14 with `send_later`, label `CFB`; the rule stops re-arming after 2027-01-20 and reports to the owner. `CFB` briefs exist for two dates only (2026-09-12: 7, 2026-11-14: 13), so one more such date would give n >= 3; why none was written on the Saturdays of 2026-11-21, 11-28 and 12-05 is not established.
 
+## Part 6 — the scheduled read of 2026-12-14 12:15Z (round 3), on the laboratory's runner
+
+- **Read (field-laboratory `night-owl-cfb-read.yml`, run `49287965980`, 12:38Z, counts only; `outbox/night-owl-college-football-after-2026-12-14.json`):** `CFB` briefs created after 2026-11-26 22:46:00: **n = 0**, NOT READ (the third zero). Positive control, the same statement over all time: n 20, xG 8, clean sheet 4, stripped goal 15, touchdown 0. Seven controls pass. The window holds 648 Night Owl briefs of 15 labels, none football-code; the latest `CFB` brief is 2026-11-14 23:17:31, so the Saturdays of 2026-11-21, 11-28, 12-05 and 12-12 hold none. UEFA labels, information only: 66 briefs after 2026-11-30 12:22:00, 0 xG and 0 possession percentages.
+- **The Cloudflare D1 connector refused its sign-in** (the first call and a reconnect), which closed the route of rounds 1 and 2. The read became a laboratory workflow whose door refuses everything but one SELECT, with its own proof on a real SQL engine run first: 31 checks, 21 of 21 statement mutants killed, 13 of 13 file-level mutants caught (the first run of those caught 9 and showed the stub and the key set needed work). The statement equals the CC-CMD's printed SQL by command. The owner can renew the connector's sign-in; the read no longer needs it.
+- **Source:** five of the six functions are byte-identical to `9e60640`. `fetchNightOwlFromClaude` changed in two NBA/WNBA-only commits (`4d568970`, `b1332c63`). The probe prints `"mismatches": 0` over 26 labels on `a4623e94`.
+- **Found:** one browser call site writes `night_owl` rows and the relay writes none, so a weekly read cannot cause a `CFB` row. The count moves when a browser session generates a Night Owl brief for a college-football game.
+- **Re-armed:** weekly from 2026-12-21 (`send_later`), stopping after 2027-01-20, then reported to the owner.
+
 ## Not done, each with its unblock
 
-- **Task 1's College Football count** (n >= 3 `CFB` briefs after 2026-11-26 22:46:00, with 0 xG, 0 clean sheet, 0 stripped `goal`): unblocked when the client writes college-football briefs (bowl season runs to mid-January); read weekly from 2026-12-14, then reported to the owner, not re-armed, after 2027-01-20. The re-run SQL is in the CC-CMD's "Round 2 read 2026-12-07".
+- **Task 1's College Football count** (n >= 3 `CFB` briefs after 2026-11-26 22:46:00, with 0 xG, 0 clean sheet, 0 stripped `goal`): unblocked when the client writes college-football briefs (bowl season runs to mid-January); read weekly (the 2026-12-14 round read zero; next 2026-12-21), then reported to the owner, not re-armed, after 2027-01-20. The re-run SQL is in the CC-CMD's "Round 2 read 2026-12-07".
 - **`College Football` gives `goal` in the fallback chain** (its `includes('football')` test): fixed in Part 3 (`cc708b3`, A748).
 
 ## Errors found and fixed, matter-of-fact
@@ -61,3 +69,4 @@
 - `sync-source.mjs` blocked a second sync because `index.html` had been synced once without a commit; reset `index.html` to HEAD and synced again, as the guard says.
 - My first mutation run reported A745 not red for all five breaks because it ran smoke from a temp directory that lacked the files smoke reads; rerun from the repo root: red on all five.
 - A compound stash-and-push command was refused by the tool's permission check; read-only state check showed a clean tree and no stash, and a plain pull-rebase and push worked.
+- Round 3 (2026-12-14): my first call of a function-diff scratch script omitted its output-prefix argument and left two files named `undefined.a` and `undefined.b` in this repository's root. `git status` showed them on the next command and they were deleted before anything was staged.

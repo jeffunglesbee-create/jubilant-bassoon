@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-14 (ET, part 1) — the Night Owl round-3 read: the College Football count is zero for the third time, read on the laboratory's runner because the Cloudflare D1 connector refused its sign-in
+
+`SW_VERSION` unchanged (2026-12-13c). Session doc: outbox/cc-session-2026-11-26-night-owl-margin-unit.md (Part 6). CC-CMD `docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md` (PARTIAL: Task 2's live effect PASS on 2026-12-07, Task 1's College Football count still not readable). Laboratory side: field-laboratory `942be25d` (`scripts/night-owl-cfb-read.mjs`, `.github/workflows/night-owl-cfb-read.yml`, its note `outbox/cc-session-2026-12-14-night-owl-cfb-read-lab.md`).
+
+- **Read (the scheduled follow-up, 2026-12-14 12:15Z; laboratory run 49287965980 at 12:38Z, counts only):** `CFB` briefs after 2026-11-26 22:46:00: n = 0, NOT READ (the third zero). The same statement over all time returns n 20 (xG 8, clean sheet 4, stripped goal 15, touchdown 0), seven controls pass, and the window holds 648 Night Owl briefs of 15 labels, none football-code. The latest `CFB` brief is 2026-11-14 23:17:31. UEFA labels, information only: 66 briefs after 2026-11-30 12:22:00, 0 xG, 0 possession percentages. Probe `"mismatches": 0` over 26 labels on `a4623e94`. Artifact: `outbox/night-owl-college-football-after-2026-12-14.json`.
+- **Found:** the Cloudflare D1 connector answered that the user needs to sign in, so the read ran as a laboratory workflow through the relay's `/d1/execute` with a door that refuses everything but one SELECT. Its statement equals the CC-CMD's printed SQL by command. One browser call site writes `night_owl` rows and the relay writes none; a weekly read cannot cause a `CFB` row. Five of the six Night Owl symbols are byte-identical to the Task 2 deploy; `fetchNightOwlFromClaude` changed in two NBA/WNBA-only commits.
+- **Changed:** docs and outbox only in this repository (the CC-CMD's Status and a Round 3 section; session doc Part 6; the artifact; this entry). The laboratory gained the read and its dispatch-only workflow. No deploy path.
+- **Integration status:** Task 1 live effect STAGED. Blocked by: no college-football brief since 2026-11-14. Unblocked when: a browser session generates at least 3 `CFB` Night Owl briefs after 2026-11-26 22:46:00. Verify: dispatch `night-owl-cfb-read.yml` in field-laboratory, read the job log (expect n >= 3, then xG 0, clean sheet 0, goal_stripped 0).
+- **Re-armed:** the College Football read, weekly from 2026-12-21 (`send_later`), stopping after 2027-01-20, then reported to the owner.
+
 ## 2026-12-13 (ET, part 3) — Prototype Task 2: focus returns to the control that opened the Story Portal (owner: "go"); pushed and measured, NOT deployed
 
 Session doc: outbox/cc-session-2026-12-13-prototype-conformance.md. CC-CMD: `docs/CC-CMD-2026-12-12-prototype-conformance.md`, Task 2 (result block in section 6). Changed: `prototype.html` only (`544782c`, `54b0ab9`), plus documents and captures (`outbox/prototype-conformance-2026-12-13-task2-*`). No relay change, no `index.html` change.

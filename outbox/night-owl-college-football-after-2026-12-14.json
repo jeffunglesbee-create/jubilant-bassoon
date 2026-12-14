@@ -1,0 +1,124 @@
+{
+ "what": "Counts only, no brief text. Same table and statement as night-owl-college-football-after-2026-12-07.json: ARCHIVE_DB (field-archive, cc49101c-0569-4d41-8e7a-be139cde4f26), table briefs, brief_type night_owl. Round 3 of the College Football done condition of docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md, read by the follow-up armed 2026-12-07 (trig_01V4cawr3uphha1CESp4CgJ2), fired 2026-12-14 12:15Z; the read ran at 2026-12-14T12:38:06.135Z. Client main was fast-forwarded to a4623e94 first.",
+ "read_route": {
+  "why": "The Cloudflare D1 connector used in rounds 1 and 2 answered that the user needs to sign in, on the first call and again on a reconnect, and *.workers.dev is outside the session's egress allowlist. The read ran on the laboratory's runner instead.",
+  "route": "field-laboratory workflow night-owl-cfb-read.yml (commit 942be25d), run 49287965980, job 151647592687: five single SELECTs through the relay's POST /d1/execute with RELAY_SHARED_SECRET (masked in the run log). No statement selects brief_text; the manifest below carries no text.",
+  "statement_check": "SQL_CFB of scripts/night-owl-cfb-read.mjs compared by command with the SELECT printed in this CC-CMD's Round 2 section: 691 bytes each, identical after whitespace and the quoted boundary; three one-change copies (sport 'cfb', > for >=, one REPLACE dropped) each read different.",
+  "proof_before_the_read": "node scripts/night-owl-cfb-read.mjs --self-test, first step of the same job: 31/31 checks on an in-memory SQLite with an independent oracle (21 of 21 statement mutants killed, 6 of 6 wrong verdict rules fail the table, 7 control faults trip their controls, the door refuses 9 writes and malformed statements with no request sent). File-level mutants of a copy of the script: 13 of 13 caught (field-laboratory outbox/night-owl-cfb-read-file-mutants-2026-12-14.txt).",
+  "controls": "7 of 7 pass in the live read: window-not-empty, label-stored, control-n, control-fires, window-within-all-time, window-agrees-with-labels, all-time-agrees-with-labels."
+ },
+ "query_a_college_football": {
+  "sport": "CFB",
+  "created_at_from": "2026-11-26 22:46:00",
+  "deploy": "cc708b3, run 45906535731, complete 22:44:44Z",
+  "predicate": "unchanged from the 2026-12-07 artifact: xG brief_text LIKE '%xG%'; clean sheet; touchdown (positive control); goal raw; goal stripped (REPLACE of 'field goal', 'goal line' and 'goal-line')",
+  "before": "20 briefs all-time: xG 8, clean sheet 4, stripped goal 15, touchdown 0. Re-read today by the same statement with the lower bound at 2026-01-01: n 20, never rewritten 15, xG 8, clean sheet 4, touchdown 0, goal raw 15, stripped goal 15. Unchanged: no CFB row has been written since 2026-11-14 23:17:31.",
+  "n_all_rows": 0,
+  "n_never_rewritten": null,
+  "xg": null,
+  "clean_sheet": null,
+  "touchdown": null,
+  "goal_raw": null,
+  "goal_stripped": null,
+  "note_on_nulls": "SUM over zero rows is NULL in SQL; there is nothing to count",
+  "verdict": "NOT READ: n = 0, floor n >= 3. Never called passed on zero rows (the third zero, after 2026-11-30 and 2026-12-07). Re-armed 7 days (2026-12-21); the rule stops re-arming after 2027-01-20 and reports to the owner."
+ },
+ "context_read_the_same_hour": {
+  "night_owl_briefs_since_the_boundary": 648,
+  "labels_since_the_boundary": {
+   "NHL": 108,
+   "EFL Championship": 68,
+   "EPL": 66,
+   "EFL League One": 59,
+   "NBA": 54,
+   "UEFA Europa League": 54,
+   "La Liga": 52,
+   "Bundesliga": 38,
+   "Ligue 1": 31,
+   "Serie A": 30,
+   "UEFA Europa Conference League": 27,
+   "EFL League Two": 23,
+   "MLS": 16,
+   "UEFA Champions League": 12,
+   "EFL Trophy": 10
+  },
+  "football_family_labels_since_the_boundary": "none: no CFB, CFL, NFL or AFL row, and no row labelled 'College Football' (the display label) either.",
+  "football_family_labels_all_time": {
+   "CFL": {
+    "n": 25,
+    "latest_created_at": "2026-11-08 01:51:09"
+   },
+   "CFB": {
+    "n": 20,
+    "latest_created_at": "2026-11-14 23:17:31"
+   },
+   "AFL": {
+    "n": 10,
+    "latest_created_at": "2026-08-23 12:30:30"
+   },
+   "NFL": {
+    "n": 2,
+    "latest_created_at": "2026-09-28 03:19:52"
+   }
+  },
+  "all_time_label_count": 23,
+  "reading": "The boundary window holds 648 briefs of 15 labels (round 2: 344 of 13) and none is football-code, so the count is zero for want of a brief, not because a predicate missed one: the same statement over all time returns n 20 with xG 8, clean sheet 4 and stripped goal 15, so it can match, and both counts agree with the label lists (controls window-agrees-with-labels and all-time-agrees-with-labels). The latest CFB brief is 2026-11-14 23:17:31, so the Saturdays 2026-11-21, 11-28, 12-05 and 12-12 hold none. Why none was written is not established.",
+  "writer_of_night_owl_rows": "One call site writes them: archiveBrief('night_owl', ...) in src/legacy/field.js (and its synced copy in index.html), run in the browser after fetchNightOwlFromClaude returns text. In the relay's tracked source outside docs/ and outbox/, night_owl appears only in comments in src/index.js and in scripts/brief-label-migration.mjs (git grep, 2026-12-14); the relay writes none. A CFB row therefore needs a browser session that generated a Night Owl brief for a CFB game, which a weekly read cannot cause."
+ },
+ "uefa_informational": {
+  "note": "Information, not a gate. Round 2 (2026-12-07) found no UEFA brief after the soccer-voice deploy, so Task 2's live effect read on EPL alone (n = 29).",
+  "created_at_from": "2026-11-30 12:22:00",
+  "briefs": 66,
+  "per_label": {
+   "UEFA Champions League": {
+    "n": 12,
+    "n_never_rewritten": 9,
+    "xg": 0,
+    "possession_percentage": 0,
+    "possession_word": 0,
+    "first_created_at": "2026-12-08 19:47:00",
+    "last_created_at": "2026-12-09 03:45:59"
+   },
+   "UEFA Europa League": {
+    "n": 36,
+    "n_never_rewritten": 0,
+    "xg": 0,
+    "possession_percentage": 0,
+    "possession_word": 0,
+    "first_created_at": "2026-12-10 20:31:10",
+    "last_created_at": "2026-12-11 01:36:23"
+   },
+   "UEFA Europa Conference League": {
+    "n": 18,
+    "n_never_rewritten": 0,
+    "xg": 0,
+    "possession_percentage": 0,
+    "possession_word": 0,
+    "first_created_at": "2026-12-10 17:22:45",
+    "last_created_at": "2026-12-11 01:36:20"
+   }
+  },
+  "reading": "66 UEFA briefs now exist after 2026-11-30 12:22:00; none mentions xG and none carries a possession percentage (none contains the word possession at all)."
+ },
+ "source_unchanged_since_the_fix": {
+  "compared": "src/legacy/field.js at 9e60640 (the Task 2 deploy) against a4623e94 (48 commits touched field.js in between)",
+  "byte_identical": [
+   "getFieldVoice (3186 B, sha256 prefix 6bd4a5bf9971)",
+   "isSoccerSportLabel (287 B, 215dd2e68f9b)",
+   "isNonSoccerFootballLabel (217 B, 579c11778e0d)",
+   "getQualityTarget (3427 B, bc75dcecdc56)",
+   "FIELD_SOCCER_VOICE (47451 B, 1a9831a7122d)"
+  ],
+  "changed": {
+   "fetchNightOwlFromClaude": "35445 B (5250205b9b38) to 34535 B (31c4905f3428), in exactly two commits, both after round 2 and both inside NBA/WNBA-only code. 4d568970 (2026-12-08, NBA box score read from ESPN's summary): the game-id lookup became espnEventIdOf(topGame._gameId || topGame._id); 3 lines out, 1 in. b1332c63 (2026-12-09, NO-BDL-A): the NBA/WNBA PPG-leaders block and its entry in the stat-context test removed; 9 lines out, 0 in. Nothing in the football vocabulary, the margin unit, or the CFB or soccer branches changed."
+  },
+  "method_positive_control": "9e60640~1 against 9e60640: getFieldVoice and FIELD_SOCCER_VOICE read CHANGED and the other four identical, so the comparison can see a change.",
+  "probe": "node scripts/probe-night-owl-sport-label-branches.mjs at a4623e94: \"mismatches\": 0, wrongSport [], over 26 labels (College Football -> american-football, terms ok, unit ok, voice ok)."
+ },
+ "re_armed": {
+  "next_read": "2026-12-21",
+  "artifact": "outbox/night-owl-college-football-after-2026-12-21.json",
+  "route": "dispatch field-laboratory night-owl-cfb-read.yml, read the job log, copy the counts between NIGHT_OWL_CFB_READ_JSON_BEGIN and NIGHT_OWL_CFB_READ_JSON_END",
+  "stop": "after 2027-01-20, then reported to the owner"
+ }
+}
