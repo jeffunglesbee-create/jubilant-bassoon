@@ -1,0 +1,124 @@
+{
+  "ts": "2026-12-14T10:40:10.813Z",
+  "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "sw": "2026-12-13c",
+  "triggered_by": "schedule",
+  "relayReachable": true,
+  "relayLiveMatches": 6,
+  "relayLiveMatchesAllTiers": 161,
+  "tiersSeen": [
+    "challenger",
+    "utr",
+    "wta_250"
+  ],
+  "startedCards": 0,
+  "dayFeedCount": 161,
+  "dayFeedTruncated": false,
+  "expectedTournaments": [
+    "Limoges, France"
+  ],
+  "pageLoaded": true,
+  "tennisSectionPresent": true,
+  "tennisCardCount": 6,
+  "cardsWithSetScore": 0,
+  "cardsWithOpponent": 6,
+  "cardsMissingScore": [],
+  "cardsMissingOpponent": [],
+  "chips": [
+    {
+      "home": "E. Lene v M. Timofeeva",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "J. Lim v L. Stefanini",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "J. Garland v L. Nguyen Tan",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "M. Bolkvadze v L. Boulard",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "L. Pigato v A. Laboutkova",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "B. Cengiz v A. Kučmová",
+      "chip": "(no chip)"
+    }
+  ],
+  "consoleErrors": [
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 400 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failedRequests": [],
+  "relayCallsFromPage": [
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-14"
+  ],
+  "renderedTournaments": [
+    "Limoges, France"
+  ],
+  "missingTournaments": [],
+  "diagRan": true,
+  "feedLiveOutcome": "ok:8",
+  "feedByDateOutcome": "ok:161",
+  "rowsBeforeTier": 161,
+  "rowsAfterTier": 6,
+  "sectionReturned": 6,
+  "sectionInAllData": true,
+  "producerThrew": null,
+  "renderPipeline": {
+    "absent": false,
+    "scheduled": 2,
+    "structuralRenders": 1,
+    "skippedStructuralRenders": 0
+  },
+  "tennisSectionCount": 1,
+  "tennisSectionParent": "main#main.main",
+  "tennisSectionHtmlLength": 36349,
+  "sectionsInModel": [
+    "College Football",
+    "La Liga",
+    "NBA",
+    "NFL",
+    "NHL",
+    "Premier League",
+    "Serie A",
+    "Tennis"
+  ],
+  "sectionsInDom": [
+    "Tennis"
+  ],
+  "tennisGamesInModel": 6,
+  "tennisSectionAnatomy": {
+    "tag": "div",
+    "className": "sport-section",
+    "id": "(none)",
+    "heading": "(no heading)",
+    "childTags": [
+      "div.section-head",
+      "div.games-list"
+    ],
+    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">6 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact live espn-live circadian-preview\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"E. Lene v M. Timofeeva\" data-away=\"\" data"
+  },
+  "domSectionCardCounts": [
+    {
+      "sport": "Tennis",
+      "cards": 6
+    }
+  ],
+  "sampleCardText": "📌★ E. Lene v M. Timofeeva Limoges, France · Round of 32 · hard + Multiview In progress · 5m in Limoges, France ALONE ON SCREEN $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › LIVE Ten",
+  "verdict": "PASS",
+  "reason": "relay 6 live, page 6 card(s), 0 of 0 STARTED with a set score (6 not yet under way, correctly chipless), 6 with an opponent; tournaments proven on the page: Limoges, France"
+}
