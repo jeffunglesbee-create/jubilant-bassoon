@@ -1,5 +1,13 @@
 # FIELD HANDOFF
 
+## 2026-12-14 (ET, part 2) — the NFL playoff-projections session's doc indexed here (owner: "Index it for them"); the Task 2 deploy follows
+
+Session doc: outbox/cc-session-2026-12-13-prototype-nfl-playoff-projections.md (written 2026-12-13 by the session that added NFL playoff odds and scenarios to `prototype.html`, commit `33e78ce`). `SW_VERSION` unchanged.
+
+- **Why this entry exists:** that session wrote no HANDOFF entry (none on main and none on any remote branch at 09:28 ET), so `deploy-gate.yml`'s "every recent session doc is named in HANDOFF" step failed on its doc and held the deploy of the Task 2 focus fix. The owner chose, when asked at 07:36 ET, to have the Task 2 session index it. This entry records where the doc is and nothing about the feature's state: the HEAD progression, smoke counts and verification claims are that session's, and I did not re-verify them.
+- **What the Task 2 session measured about that feature (relay side only):** at 20:25 ET on 2026-12-13, `/nfl/projections` and `/nfl/scenarios?team=WSH` answered 200 and carried every field `prototype.html` reads (268 of 268 assertions, 3 of 3 mutants caught; `outbox/prototype-conformance-2026-12-13-task2-relay-ready-check.txt`). One scenarios response (WSH) was fetched, not all 32 teams'.
+- **Next:** the deploy-gate dispatch for main HEAD, which also ships the four waiting `prototype.html` commits (`33e78ce`, `b937993`, `544782c`, `54b0ab9`). Its record will be `outbox/cc-session-2026-12-14-prototype-conformance-deploy.md`, named in the entry that adds it.
+
 ## 2026-12-14 (ET, part 1) — the Night Owl round-3 read: the College Football count is zero for the third time, read on the laboratory's runner because the Cloudflare D1 connector refused its sign-in
 
 `SW_VERSION` unchanged (2026-12-13c). Session doc: outbox/cc-session-2026-11-26-night-owl-margin-unit.md (Part 6). CC-CMD `docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md` (PARTIAL: Task 2's live effect PASS on 2026-12-07, Task 1's College Football count still not readable). Laboratory side: field-laboratory `942be25d` (`scripts/night-owl-cfb-read.mjs`, `.github/workflows/night-owl-cfb-read.yml`, its note `outbox/cc-session-2026-12-14-night-owl-cfb-read-lab.md`).
