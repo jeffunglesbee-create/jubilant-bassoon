@@ -14351,11 +14351,26 @@ function buildTodaySchedule(){
     const targets = games.filter(g => g.bsdEventId && ['in','post'].includes(findESPNScore?.(g)?.state));
     await Promise.all(targets.map(async g => {
       try {
-        const r = await fetch(`${V2_RELAY_BASE}/bsd/events/${g.bsdEventId}/shotmap`);
-        if (!r.ok) return;
-        const {stats:{home:h,away:a}={}} = await r.json();
-        if (h?.expected_goals!=null && a?.expected_goals!=null) g.bsdXG = {home:h.expected_goals, away:a.expected_goals};
-        if (h?.ball_possession!=null && a?.ball_possession!=null) g.bsdPossession = {home:h.ball_possession, away:a.ball_possession};
+        const [r, mr] = await Promise.all([
+          fetch(`${V2_RELAY_BASE}/bsd/events/${g.bsdEventId}/shotmap`),
+          fetch(`${V2_RELAY_BASE}/bsd/events/${g.bsdEventId}/metadata`).catch(() => null),
+        ]);
+        if (r && r.ok) {
+          const {stats:{home:h,away:a}={}} = await r.json();
+          if (h?.expected_goals!=null && a?.expected_goals!=null) g.bsdXG = {home:h.expected_goals, away:a.expected_goals};
+          if (h?.ball_possession!=null && a?.ball_possession!=null) g.bsdPossession = {home:h.ball_possession, away:a.ball_possession};
+        }
+        if (mr && mr.ok) {
+          const md = await mr.json();
+          if (md?.jerseys) {
+            g.bsdJerseys = md.jerseys;
+            const hc = _bsdValidKitHex(md.jerseys?.home?.player);
+            let ac = _bsdValidKitHex(md.jerseys?.away?.player);
+            if (hc && ac && hc.toLowerCase() === ac.toLowerCase()) ac = null;
+            if (hc || ac) g.bsdKitColors = { home: hc, away: ac };
+          }
+          if (Array.isArray(md?.funfacts) && md.funfacts.length) g.bsdFunfacts = md.funfacts;
+        }
       } catch (e) {}
     }));
   }
@@ -37888,6 +37903,8 @@ function renderStatsSection() {
         _tgBsdHtml = `<div class="bs-section"><div class="bs-section-label">Pitch</div><div id="bsd-pitch" style="width:100%;min-height:200px"></div></div>`;
         if (_tgEData?.state === 'in') _bsdActivate(_tgBsdId);
         if (_tgEData?.state === 'post' || _tgEData?.state === 'final') {
+          _bsdKitColors = null;
+          _bsdFetchMetadata(_tgBsdId).then(m => { if (m) { _bsdKitColors = { home: m.home, away: m.away }; _bsdRepaint(); } });
           const _r2Sp = _tgEData?._sport || '';
           const _r2K = `bsd/${_r2Sp}/${_tgBsdId}/stats.json`;
           const _rl = (typeof V2_RELAY_BASE !== 'undefined') ? V2_RELAY_BASE : '';
@@ -37960,9 +37977,36 @@ function renderStatsSection() {
 // Track active BSD subscription
 var _bsdActiveId = null;
 var _bsdShotData = [];
+var _bsdKitColors = null;  // { home: '#...', away: '#...' } from /bsd/events/:id/metadata
+var _bsdMetaCache = {};
 var _bsdBallPos  = null;   // {x, y} on the shared pitch, or null
 var _bsdBallAt   = 0;      // performance.now() when the frame that carried _bsdBallPos arrived
 var _bsdBallTimer = null;  // repaints the moment the dot goes stale, so it does not wait for the next frame
+
+function _bsdValidKitHex(k) {
+  if (!k || k.real !== true || typeof k.base !== 'string') return null;
+  var b = k.base.trim();
+  return /^[0-9a-fA-F]{6}$/.test(b) ? '#' + b : null;
+}
+
+function _bsdFetchMetadata(eventId) {
+  if (!eventId) return Promise.resolve(null);
+  var key = String(eventId);
+  if (_bsdMetaCache[key]) return _bsdMetaCache[key];
+  var base = (typeof V2_RELAY_BASE !== 'undefined') ? V2_RELAY_BASE : '';
+  _bsdMetaCache[key] = fetch(base + '/bsd/events/' + encodeURIComponent(key) + '/metadata')
+    .then(function(r) { return r && r.ok ? r.json() : null; })
+    .then(function(d) {
+      if (!d || !d.jerseys) return null;
+      var hc = _bsdValidKitHex(d.jerseys.home && d.jerseys.home.player);
+      var ac = _bsdValidKitHex(d.jerseys.away && d.jerseys.away.player);
+      if (hc && ac && hc.toLowerCase() === ac.toLowerCase()) ac = null;
+      if (!hc && !ac && !(d.funfacts && d.funfacts.length)) return null;
+      return { home: hc, away: ac, funfacts: d.funfacts || [] };
+    })
+    .catch(function() { return null; });
+  return _bsdMetaCache[key];
+}
 
 // How old the dot may be. Measured 2026-10-28 on 273 gaps between consecutive frames that carry a
 // point (4 captures, 3 matches, field-relay-nba outbox/bsd-ws-frames-*.jsonl): median 5 s, p90 17 s,
@@ -38004,6 +38048,12 @@ function _bsdOnSSEFrame(type, data) {
 function _bsdActivate(eventId) {
   if (_bsdActiveId === eventId) return;
   _bsdActiveId = eventId;
+  _bsdKitColors = null;
+  _bsdFetchMetadata(eventId).then(function(m) {
+    if (String(_bsdActiveId) !== String(eventId) || !m) return;
+    _bsdKitColors = { home: m.home, away: m.away };
+    _bsdRepaint();
+  });
   var base = (typeof V2_RELAY_BASE !== 'undefined') ? V2_RELAY_BASE : '';
   fetch(base + '/ambient/bsd/subscribe', {
     method: 'POST',
@@ -38022,6 +38072,7 @@ function _bsdDeactivate() {
     body: JSON.stringify({ event_id: _bsdActiveId }),
   }).catch(function() {});
   _bsdActiveId = null;
+  _bsdKitColors = null;
   _bsdBallPos  = null;
   clearTimeout(_bsdBallTimer);
   _bsdShotData = [];
@@ -38083,6 +38134,8 @@ function _bsdRepaint() {
   if (!el) return;
   var W = el.clientWidth  || 300;
   var H = Math.round(W * 0.667);
+  var homeCol = (_bsdKitColors && _bsdKitColors.home) ? _bsdKitColors.home : 'rgba(99,179,237,0.75)';
+  var awayCol = (_bsdKitColors && _bsdKitColors.away) ? _bsdKitColors.away : 'rgba(252,129,74,0.75)';
   var shots = (_bsdShotData || []).map(function(s) {
     var p = _bsdShotPoint(s);
     if (!p) return '';
@@ -38090,7 +38143,7 @@ function _bsdRepaint() {
     var cx = c.cx;
     var cy = c.cy;
     var r  = 3 + (s.xg || 0) * 10;
-    var col = s.home === true ? 'rgba(99,179,237,0.75)' : 'rgba(252,129,74,0.75)';
+    var col = s.home === true ? homeCol : awayCol;
     return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+col+'" stroke="rgba(255,255,255,0.4)" stroke-width="0.8"/>';
   }).join('');
   var ball = '';
