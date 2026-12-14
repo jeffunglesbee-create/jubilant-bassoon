@@ -58,9 +58,17 @@
 - **Found:** one browser call site writes `night_owl` rows and the relay writes none, so a weekly read cannot cause a `CFB` row. The count moves when a browser session generates a Night Owl brief for a college-football game.
 - **Re-armed:** weekly from 2026-12-21 (`send_later`), stopping after 2027-01-20, then reported to the owner.
 
+## Part 7 — the owner's reply to round 3 ("Cfb games were played, archiving failed"), 2026-12-14
+
+- **Tested as a claim, not taken as an order.** Records: field-laboratory `1fdc6a1b` (`outbox/cfb-final-word-page-test-2026-12-14.txt` and the script that made its four runs, beside it) and Part 2 of field-laboratory `outbox/cc-session-2026-12-14-night-owl-cfb-read-lab.md`; field-relay-nba `cf699e3` (the owner-gated decision). The CC-CMD's "Owner reply 2026-12-14" section holds the table.
+- **Found:** the relay serves a finished college-football game as `post`; `mapV2ToESPN` reads only `final`, so the game is held as live, `checkForNewFinals` never fires and `archiveBrief('night_owl', …)` is never called. On the real page, one word apart: `final` writes the row (1 POST), `post` does not (0); a late ESPN answer under `post` writes one (25 s of `post`, then back to live at the next V2 poll). The relay serves the NFL as `post` too (13 of 13 on 2026-12-13).
+- **Where the owner's words hold:** the games were played (58 and 53 `CFB` games on 11-21 and 11-28 in `regular_season_games`) and the client's `night_owl` write is never attempted for a `post` game. The relay's own archive wrote its `CFB` rows on all four dates, so the archive itself did not fail.
+- **Owner-gated, not built:** field-relay-nba `docs/CC-CMD-2026-10-24-v2-final-word.md` (Status PARTIAL): (a) the relay says `final` everywhere (recommended; Rule 60), or (b) the client reads both words (two lines; Rule 64 calls it a compensation). No code changed in this repository.
+- **Weekly read:** the armed prompt (`trig_012tAW791WnG6YqenhkndfzQ`, next 2026-12-21) now says a zero before a fix deploys is expected, and how to tell whether one has; its next session-doc part is Part 8.
+
 ## Not done, each with its unblock
 
-- **Task 1's College Football count** (n >= 3 `CFB` briefs after 2026-11-26 22:46:00, with 0 xG, 0 clean sheet, 0 stripped `goal`): unblocked when the client writes college-football briefs (bowl season runs to mid-January); read weekly (the 2026-12-14 round read zero; next 2026-12-21), then reported to the owner, not re-armed, after 2027-01-20. The re-run SQL is in the CC-CMD's "Round 2 read 2026-12-07".
+- **Task 1's College Football count** (n >= 3 `CFB` briefs after 2026-11-26 22:46:00, with 0 xG, 0 clean sheet, 0 stripped `goal`): blocked by the owner's final-word decision (Part 7). Unblocked when (a) or (b) deploys and a college-football game finishes with a browser session open (bowl season runs to mid-January); read weekly (the 2026-12-14 round read zero; next 2026-12-21; a zero before the deploy is expected), then reported to the owner, not re-armed, after 2027-01-20. The re-run SQL is in the CC-CMD's "Round 2 read 2026-12-07".
 - **`College Football` gives `goal` in the fallback chain** (its `includes('football')` test): fixed in Part 3 (`cc708b3`, A748).
 
 ## Errors found and fixed, matter-of-fact
@@ -70,3 +78,5 @@
 - My first mutation run reported A745 not red for all five breaks because it ran smoke from a temp directory that lacked the files smoke reads; rerun from the repo root: red on all five.
 - A compound stash-and-push command was refused by the tool's permission check; read-only state check showed a clean tree and no stash, and a plain pull-rebase and push worked.
 - Round 3 (2026-12-14): my first call of a function-diff scratch script omitted its output-prefix argument and left two files named `undefined.a` and `undefined.b` in this repository's root. `git status` showed them on the next command and they were deleted before anything was staged.
+- Owner reply (2026-12-14): the first page run did not boot (no relay requests, empty `espnScores`): the source `index.html` is a module that imports the `../utils/*.js` files and needs the esbuild bundle. Fixed by running a bundled scratch copy (`scripts/build-bundle.mjs`, built outside the checkout; `git status` printed nothing).
+- Owner reply (2026-12-14): a premise I held during the read, that the 2026-12-12 `CFB` row was the Celebration Bowl, was wrong. The database read showed Army-Navy there, with the Celebration Bowl under 2026-12-13 until relay `dd92ee0`. Caught before it reached any record.
