@@ -1,0 +1,48 @@
+{
+  "at": "2026-12-14T14:45:16.287Z",
+  "chromium": "158.0.8127.107",
+  "loads": [
+    {
+      "load": 1,
+      "gridFirstSeenAtMs": 2117,
+      "totalCalls": 13,
+      "callTimesMs": [
+        2062,
+        2697,
+        3289,
+        3846,
+        4160,
+        4537,
+        4884,
+        5240,
+        5565,
+        5920,
+        6182,
+        21217,
+        41363
+      ],
+      "byImmediateCaller": {
+        "renderAll (<page>:846:7)": 3,
+        "hydrateCardTelemetry (<page>:636:20)": 10
+      },
+      "firstFiveStacks": [
+        [
+          "at renderAll (<page>:846:7)",
+          "at fetchLiveSlate (<page>:816:9)"
+        ],
+        [
+          "at hydrateCardTelemetry (<page>:636:20)"
+        ],
+        [
+          "at hydrateCardTelemetry (<page>:636:20)"
+        ],
+        [
+          "at hydrateCardTelemetry (<page>:636:20)"
+        ],
+        [
+          "at hydrateCardTelemetry (<page>:636:20)"
+        ]
+      ]
+    }
+  ]
+}

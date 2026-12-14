@@ -1,0 +1,98 @@
+{
+  "label": "candidate-followup",
+  "at": "2026-12-14T15:04:32.405Z",
+  "chromium": "158.0.8127.107",
+  "source": {
+    "kind": "local file served at the live URL through a route",
+    "file": "proto-cand.html"
+  },
+  "viewports": [
+    {
+      "viewport": "1280x900",
+      "trials": {
+        "pillThenEscapeWhilePortalClosed": {
+          "before": {
+            "tag": "BUTTON",
+            "portalOpener": "pill:espn:401873123",
+            "id": null,
+            "isBody": false,
+            "portalHidden": true
+          },
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "pill:espn:401873123",
+            "id": null,
+            "isBody": false,
+            "portalHidden": true
+          },
+          "renderCardsCallsDuringTrial": 1,
+          "focusStayedOnOpener": true
+        },
+        "searchBoxThenEscapeWhilePortalClosed_control": {
+          "before": {
+            "tag": "INPUT",
+            "portalOpener": null,
+            "id": "teamSearch",
+            "isBody": false,
+            "portalHidden": true
+          },
+          "after": {
+            "tag": "INPUT",
+            "portalOpener": null,
+            "id": "teamSearch",
+            "isBody": false,
+            "portalHidden": true
+          },
+          "renderCardsCallsDuringTrial": 1,
+          "focusStayedOnOpener": true
+        }
+      },
+      "abortedWrites": [],
+      "pageErrors": 0
+    },
+    {
+      "viewport": "390x844",
+      "trials": {
+        "pillThenEscapeWhilePortalClosed": {
+          "before": {
+            "tag": "BUTTON",
+            "portalOpener": "pill:espn:401873123",
+            "id": null,
+            "isBody": false,
+            "portalHidden": true
+          },
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "pill:espn:401873123",
+            "id": null,
+            "isBody": false,
+            "portalHidden": true
+          },
+          "renderCardsCallsDuringTrial": 1,
+          "focusStayedOnOpener": true
+        },
+        "searchBoxThenEscapeWhilePortalClosed_control": {
+          "before": {
+            "tag": "INPUT",
+            "portalOpener": null,
+            "id": "teamSearch",
+            "isBody": false,
+            "portalHidden": true
+          },
+          "after": {
+            "tag": "INPUT",
+            "portalOpener": null,
+            "id": "teamSearch",
+            "isBody": false,
+            "portalHidden": true
+          },
+          "renderCardsCallsDuringTrial": 1,
+          "focusStayedOnOpener": true
+        }
+      },
+      "abortedWrites": [],
+      "pageErrors": 0
+    }
+  ],
+  "coverage": "checked 4 trials across 2 viewports (1 opener trial + 1 search-box control per viewport); focus stayed on the control in 4 of 4"
+}

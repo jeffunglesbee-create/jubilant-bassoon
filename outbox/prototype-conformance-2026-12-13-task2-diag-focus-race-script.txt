@@ -1,0 +1,93 @@
+// Diagnostic for the intermittent gating failures seen after the deploy (live run 1: desktop keyboardOpen and mouseOpen -> BODY; local file run: mobile keyboardOpen -> BODY).
+// Question: when focus ends on BODY, was it ever on the opener right after closePortal() (a later rebuild destroyed it), or was it never restored?
+// Method: fresh page load per round; on the first paths after load (keyboardOpen, mouseOpen, closeButton) record, around each close:
+//   - every call to renderCards / renderAll / fetchLiveSlate and every childList mutation of #cardsGrid, with a timestamp,
+//   - what holds focus at 0, 50, 150, 300 and 600 ms after the Escape / click returned (tag, the opener key if it has one, isConnected),
+//   - the page's own closePortal() return state when it is invoked through the global name.
+// Page under test: HTML_FILE (a local file served at the live URL through a route) or the live page. GET only: the app's writes are aborted.
+// Env: TW_CSS (required), CHROME_PATH, HTML_FILE (optional), LABEL, ROUNDS (default 6). Argument 1: output JSON path.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const URL_ = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const HTML_FILE = process.env.HTML_FILE || '';
+const LABEL = process.env.LABEL || (HTML_FILE ? 'local file' : 'live');
+const ROUNDS = Number(process.env.ROUNDS || 6);
+const OUT = process.argv[2];
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function load(browser, viewport) {
+  const ctx = await browser.newContext({ viewport, userAgent: UA });
+  const page = await ctx.newPage();
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.setAttribute('data-local-tailwind','1');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => r.abort());
+  if (HTML_FILE) await page.route(URL_, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(HTML_FILE) }));
+  await page.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  await sleep(2500);   // the same settle wait the gating probe uses
+  const wrapped = await page.evaluate(() => {
+    window.__ev = []; const T = () => Math.round(performance.now());
+    const wrap = (name) => { const o = window[name]; if (typeof o !== 'function') return false; window[name] = function () { window.__ev.push({ t: T(), k: name }); return o.apply(this, arguments); }; return true; };
+    const w = { renderCards: wrap('renderCards'), renderAll: wrap('renderAll'), fetchLiveSlate: wrap('fetchLiveSlate') };
+    new MutationObserver(() => window.__ev.push({ t: T(), k: 'grid-mutation' })).observe(document.getElementById('cardsGrid'), { childList: true });
+    window.__sample = (d) => setTimeout(() => { const a = document.activeElement; window.__ev.push({ t: T(), k: 'focus@+' + d, tag: a ? a.tagName : 'none', key: a && a.dataset ? (a.dataset.portalOpener || null) : null, connected: a ? a.isConnected : null }); }, d);
+    window.__pageAgeMs = () => T();
+    return w;
+  });
+  return { ctx, page, wrapped };
+}
+
+const pill = (page) => page.locator('#cardsGrid article button[onclick*="openStoryPortal"]').first();
+const portalOpen = (page) => page.evaluate(() => !document.getElementById('storyPortal').classList.contains('hidden'));
+
+async function onePath(page, name) {
+  const key = await pill(page).evaluate((el) => el.dataset.portalOpener || null);
+  const age = await page.evaluate(() => window.__pageAgeMs());
+  let opened = false;
+  for (let i = 0; i < 3 && !opened; i++) {
+    if (name === 'keyboardOpen') { await pill(page).focus(); await page.keyboard.press('Enter'); } else { await pill(page).click(); }
+    await sleep(900);
+    opened = await portalOpen(page);
+    if (!opened) { await page.keyboard.press('Escape').catch(() => {}); await sleep(500); }
+  }
+  if (!opened) return { name, openerKey: key, pageAgeMsAtStart: age, opened: false };
+  await page.evaluate(() => { window.__ev.length = 0; window.__mark = performance.now(); });
+  if (name === 'closeButton') await page.click('#closePortalBtn'); else await page.keyboard.press('Escape');
+  const afterPress = await page.evaluate(() => Math.round(performance.now() - window.__mark));
+  await page.evaluate(() => { [0, 50, 150, 300, 600].forEach((d) => window.__sample(d)); });
+  await sleep(900);
+  const r = await page.evaluate(() => ({ ev: window.__ev.slice(), mark: window.__mark }));
+  const rel = r.ev.map((e) => Object.assign({}, e, { t: Math.round(e.t - r.mark) }));
+  const finalFocus = rel.filter((e) => e.k.startsWith('focus@+')).map((e) => e.tag + (e.key ? '[' + e.key + ']' : '') + (e.connected === false ? '(detached)' : ''));
+  return { name, openerKey: key, pageAgeMsAtStart: age, opened: true, ms_from_press_to_return_of_press_call: afterPress, rebuildsAfterClose: rel.filter((e) => ['renderCards', 'renderAll', 'fetchLiveSlate', 'grid-mutation'].includes(e.k)).map((e) => e.k + '@' + e.t + 'ms'), focusAt_0_50_150_300_600: finalFocus, endsOnOpener: finalFocus.length === 5 && finalFocus[4].startsWith('BUTTON[' + key + ']') };
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const out = { label: LABEL, at: new Date().toISOString(), chromium: browser.version(), source: HTML_FILE ? 'local file ' + HTML_FILE.split('/').pop() : 'live', rounds: [] };
+  for (const [vname, viewport] of [['desktop 1280x900', { width: 1280, height: 900 }], ['mobile 390x844', { width: 390, height: 844 }]]) {
+    for (let round = 1; round <= ROUNDS; round++) {
+      const { ctx, page, wrapped } = await load(browser, viewport);
+      const R = { viewport: vname, round, wrapped, paths: [] };
+      for (const name of ['keyboardOpen', 'mouseOpen', 'closeButton']) {
+        R.paths.push(await onePath(page, name));
+        await page.evaluate(() => { if (!document.getElementById('storyPortal').classList.contains('hidden')) closePortal(); });
+        await sleep(300);
+      }
+      out.rounds.push(R);
+      await ctx.close();
+    }
+  }
+  await browser.close();
+  const all = out.rounds.flatMap((r) => r.paths.map((p) => Object.assign({ viewport: r.viewport, round: r.round }, p)));
+  const failed = all.filter((p) => p.opened && !p.endsOnOpener);
+  out.summary = {
+    pathsMeasured: all.filter((p) => p.opened).length, pathsNotOpened: all.filter((p) => !p.opened).length,
+    endedOnOpener: all.filter((p) => p.opened && p.endsOnOpener).length, endedElsewhere: failed.length,
+    failures: failed.map((p) => ({ viewport: p.viewport, round: p.round, name: p.name, pageAgeMsAtStart: p.pageAgeMsAtStart, focus: p.focusAt_0_50_150_300_600, rebuildsAfterClose: p.rebuildsAfterClose })),
+    coverage: `${ROUNDS} fresh page loads per viewport, 3 paths each (keyboardOpen, mouseOpen, closeButton), 2 viewports; each path sampled at 5 delays after the close`,
+  };
+  fs.writeFileSync(OUT, JSON.stringify(out, null, 2));
+  console.log(JSON.stringify(out.summary, null, 2));
+})().catch((e) => { console.error('DIAG FAILED', e); process.exit(1); });

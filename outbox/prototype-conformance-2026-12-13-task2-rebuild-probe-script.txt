@@ -1,0 +1,158 @@
+// Task 2 follow-up measurement (CC-CMD-2026-12-12-prototype-conformance, Task 2; spec row 29, defect D10).
+// Question: once the Story Portal's opener holds focus again after a close, does the next re-render of its surface take focus away?
+// Method: one atomic page.evaluate per trial (focus the control, call the surface's own render function once, read what holds focus), so no timer
+// or fetch callback can run between the focus and the read. Nothing is retried, and the result does not depend on timing.
+// Trials (each: control found? old node detached by the render? focus still on the same control afterwards?):
+//   pill     card pill, renderCards()            pill     card pill, renderAll() (what the 20 s slate poll calls)
+//   header   card header [data-card-id], renderCards()   (control: the existing focus restore in renderCards)
+//   detail   expanded card's detail button, renderCards()
+//   amnesty  Journal tab button, renderJournalAmnesty()  picks    Picks tab button, renderPicksSurface()
+//   otw      #otwPortalBtn, renderOTW()           (control: the banner button is not replaced by its render)
+// POLL=1 adds one timed run on the first viewport: focus the pill, wait POLL_MS (default 26000) and record when focus is lost and which render calls preceded it.
+// Page under test: HTML_FILE (a local file served at the live URL through a route) or the live page when unset. GET only: the app's writes are aborted.
+// Env: TW_CSS (required), CHROME_PATH, HTML_FILE, LABEL, POLL, POLL_MS. Argument 1: output JSON path.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const URL_ = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const HTML_FILE = process.env.HTML_FILE || '';
+const LABEL = process.env.LABEL || (HTML_FILE ? 'local file' : 'live');
+const POLL = process.env.POLL === '1';
+const POLL_MS = Number(process.env.POLL_MS || 26000);
+const OUT = process.argv[2];
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Runs inside the page, synchronously: nothing else can run between the focus and the reads.
+const TRIAL = ({ sel, render }) => {
+  const el = document.querySelector(sel);
+  if (!el) return { skipped: 'no element matches ' + sel };
+  const snap = () => {
+    const a = document.activeElement;
+    return {
+      tag: a ? a.tagName : null,
+      text: a ? (a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30) : '',
+      portalOpener: a && a.dataset ? (a.dataset.portalOpener || null) : null,
+      cardId: a && a.dataset ? (a.dataset.cardId || null) : null,
+      id: a && a.id ? a.id : null,
+      isBody: a === document.body,
+    };
+  };
+  el.focus({ preventScroll: true });
+  const before = snap();
+  if (document.activeElement !== el) return { skipped: 'the element did not take focus', before };
+  window[render]();
+  const after = snap();
+  const same = !!((before.portalOpener && after.portalOpener === before.portalOpener) || (before.cardId && after.cardId === before.cardId) || (before.id && after.id === before.id));
+  return { selector: sel, render, before, after, oldNodeDetached: !el.isConnected, focusOnSameControl: same };
+};
+
+async function load(browser, viewport) {
+  const ctx = await browser.newContext({ viewport, userAgent: UA });
+  const page = await ctx.newPage();
+  const aborted = [];
+  const errs = [];
+  page.on('pageerror', (e) => errs.push('pageerror: ' + String(e && e.message).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error') errs.push('console.error: ' + m.text().slice(0, 200)); });
+  await page.addInitScript(() => {
+    window.__log = [];
+    const hook = () => {
+      const names = ['renderCards', 'renderAll'];
+      if (names.some((n) => typeof window[n] !== 'function')) return false;
+      if (window.renderCards.__hooked) return true;
+      for (const n of names) { const o = window[n]; const w = function () { window.__log.push({ fn: n, t: Math.round(performance.now()) }); return o.apply(this, arguments); }; w.__hooked = true; window[n] = w; }
+      return true;
+    };
+    const iv = setInterval(() => { if (hook()) clearInterval(iv); }, 5);
+  });
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.setAttribute('data-local-tailwind','1');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => { aborted.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); r.abort(); });
+  if (HTML_FILE) await page.route(URL_, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(HTML_FILE) }));
+  await page.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  return { ctx, page, aborted, errs };
+}
+
+// Wait until no render call has been logged for quietMs (the load-time hydration cascade has ended), at most maxMs.
+async function settle(page, quietMs, maxMs) {
+  const t0 = Date.now();
+  for (;;) {
+    const last = await page.evaluate(() => { const l = window.__log; return { n: l.length, lastT: l.length ? l[l.length - 1].t : 0, now: Math.round(performance.now()) }; });
+    if (last.n > 0 && last.now - last.lastT >= quietMs) return { settled: true, waitedMs: Date.now() - t0, renderCallsSoFar: last.n, pageAgeMs: last.now };
+    if (Date.now() - t0 > maxMs) return { settled: false, waitedMs: Date.now() - t0, renderCallsSoFar: last.n, pageAgeMs: last.now };
+    await sleep(250);
+  }
+}
+
+async function runViewport(browser, name, viewport, withPoll) {
+  const { ctx, page, aborted, errs } = await load(browser, viewport);
+  const V = { viewport: name, trials: {} };
+  V.userAgent = await page.evaluate(() => navigator.userAgent);
+  V.cardsRendered = await page.evaluate(() => document.querySelectorAll('#cardsGrid article').length);
+  V.settle = await settle(page, 2500, 30000);
+  const run = async (key, sel, render) => { V.trials[key] = await page.evaluate(TRIAL, { sel, render }); };
+  await run('pill_renderCards', '#cardsGrid [data-portal-opener^="pill:"]', 'renderCards');
+  await run('pill_renderAll', '#cardsGrid [data-portal-opener^="pill:"]', 'renderAll');
+  await run('header_renderCards', '#cardsGrid [data-card-id]', 'renderCards');
+  // the detail button lives in an expanded card
+  const firstId = await page.evaluate(() => { const h = document.querySelector('#cardsGrid [data-card-id]'); return h ? h.dataset.cardId : null; });
+  if (firstId) { await page.evaluate((id) => { toggleExpand(id); }, firstId); await sleep(300); }
+  await run('detail_renderCards', '#cardsGrid [data-portal-opener^="detail:"]', 'renderCards');
+  await page.evaluate((id) => { if (id && document.querySelector('#cardsGrid [data-card-id="' + id + '"][aria-expanded="true"]')) toggleExpand(id); }, firstId);
+  await sleep(200);
+  await page.evaluate(() => { switchTab('journal'); }); await sleep(500);
+  await run('amnesty_renderJournalAmnesty', '#amnestyCardsGrid [data-portal-opener^="amnesty:"]', 'renderJournalAmnesty');
+  await page.evaluate(() => { switchTab('picks'); }); await sleep(500);
+  const pickBtn = page.locator('#pickableSlateList button[onclick*="makePick"]').first();
+  if (await pickBtn.count()) { await pickBtn.click(); await sleep(500); }
+  await run('picks_renderPicksSurface', '#myPicksList [data-portal-opener^="picks:"]', 'renderPicksSurface');
+  await page.evaluate(() => { switchTab('desk'); }); await sleep(500);
+  if (await page.locator('#otwPortalBtn').isVisible().catch(() => false)) await run('otw_renderOTW', '#otwPortalBtn', 'renderOTW');
+  else V.trials.otw_renderOTW = { skipped: '#otwPortalBtn not visible' };
+  if (withPoll) {
+    // one timed run: focus the pill, then watch for POLL_MS
+    V.pollExposure = await page.evaluate(async ({ ms }) => {
+      const el = document.querySelector('#cardsGrid [data-portal-opener^="pill:"]');
+      if (!el) return { skipped: 'no pill' };
+      const key = el.dataset.portalOpener;
+      el.focus({ preventScroll: true });
+      const startAge = Math.round(performance.now());
+      const logStart = window.__log.length;
+      let lostAt = null;
+      let lostTo = null;
+      const iv = setInterval(() => {
+        const cur = document.querySelector('[data-portal-opener="' + CSS.escape(key) + '"]');
+        if (lostAt === null && document.activeElement !== cur) { lostAt = Math.round(performance.now()); lostTo = document.activeElement ? document.activeElement.tagName : null; }
+      }, 50);
+      await new Promise((r) => setTimeout(r, ms));
+      clearInterval(iv);
+      const calls = window.__log.slice(logStart);
+      const stillFocused = document.activeElement === document.querySelector('[data-portal-opener="' + CSS.escape(key) + '"]');
+      return { key, startPageAgeMs: startAge, watchedMs: ms, renderAllCalls: calls.filter((c) => c.fn === 'renderAll').map((c) => c.t), renderCardsCalls: calls.filter((c) => c.fn === 'renderCards').map((c) => c.t), focusLostAtPageAgeMs: lostAt, focusLostTo: lostTo, focusStillOnPillAtEnd: stillFocused };
+    }, { ms: POLL_MS });
+  }
+  V.abortedWrites = aborted;
+  V.pageErrors = errs.filter((e) => e.startsWith('pageerror')).length;
+  V.consoleErrors = errs.filter((e) => e.startsWith('console.error')).length;
+  await ctx.close();
+  return V;
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const R = { label: LABEL, at: new Date().toISOString(), chromium: browser.version(), source: HTML_FILE ? { kind: 'local file served at the live URL through a route', file: HTML_FILE.split('/').pop() } : { kind: 'live page' }, viewports: [] };
+  R.viewports.push(await runViewport(browser, '1280x900', { width: 1280, height: 900 }, POLL));
+  if (process.env.ONLY_DESKTOP !== '1') R.viewports.push(await runViewport(browser, '390x844', { width: 390, height: 844 }, false));
+  await browser.close();
+  let total = 0; let kept = 0; let skipped = 0; let detached = 0;
+  for (const V of R.viewports) for (const t of Object.values(V.trials)) { if (t.skipped) { skipped++; continue; } total++; if (t.focusOnSameControl) kept++; if (t.oldNodeDetached) detached++; }
+  R.coverage = { trialsPossible: R.viewports.length * 7, trialsMeasured: total, trialsSkipped: skipped, focusKept: kept, focusLost: total - kept, oldNodeDetachedByRender: detached };
+  fs.writeFileSync(OUT, JSON.stringify(R, null, 2));
+  for (const V of R.viewports) {
+    console.log(`-- ${V.viewport}: ${V.cardsRendered} cards, settle ${JSON.stringify(V.settle)}`);
+    for (const [k, t] of Object.entries(V.trials)) console.log(`  ${k.padEnd(30)} ${t.skipped ? 'SKIPPED: ' + t.skipped : `detached=${t.oldNodeDetached} sameControl=${t.focusOnSameControl} after=${t.after.tag}${t.after.portalOpener ? ' ' + t.after.portalOpener : ''}${t.after.isBody ? ' (BODY)' : ''}`}`);
+    if (V.pollExposure) console.log('  pollExposure ' + JSON.stringify(V.pollExposure));
+    console.log(`  pageErrors=${V.pageErrors} consoleErrors=${V.consoleErrors} abortedWrites=${JSON.stringify(V.abortedWrites)}`);
+  }
+  console.log('COVERAGE ' + JSON.stringify(R.coverage));
+})().catch((e) => { console.error('PROBE FAILED', e); process.exit(1); });

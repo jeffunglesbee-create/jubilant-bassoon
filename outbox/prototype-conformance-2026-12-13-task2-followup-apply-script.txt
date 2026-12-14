@@ -1,0 +1,46 @@
+// Builds the Task 2 follow-up candidate from the current prototype.html (base) and prints what changed.
+// Every edit asserts that its anchor occurs exactly once in the input and that the output differs from the input (Rule 90: a harness that cannot tell it applied nothing is worse than none).
+// Usage: node apply-candidate.cjs <base.html> <out.html>
+const fs = require('fs');
+const [base, out] = process.argv.slice(2);
+let src = fs.readFileSync(base, 'utf8');
+const log = [];
+function replaceOnce(label, anchor, replacement) {
+  const n = src.split(anchor).length - 1;
+  if (n !== 1) { console.error(`ANCHOR NOT UNIQUE (${n} matches) for edit "${label}"`); process.exit(2); }
+  const next = src.replace(anchor, () => replacement);
+  if (next === src) { console.error(`EDIT "${label}" CHANGED NOTHING`); process.exit(3); }
+  src = next; log.push(label);
+}
+
+const HELPERS = `    // Focus identity across re-renders (CC-CMD-2026-12-12-prototype-conformance, Task 2). A control that opens the Story Portal carries data-portal-opener="<kind>:<game id>". Re-rendering its surface replaces the node, so the render reads the key first and focuses the rebuilt control afterwards, as renderCards already does for data-card-id.
+    function portalOpenerFocusKey() { return document.activeElement?.dataset?.portalOpener || null; }
+    function restorePortalOpenerFocus(key) {
+      if (!key) return;
+      const el = document.querySelector(\`[data-portal-opener="\${CSS.escape(key)}"]\`);
+      if (el) el.focus({ preventScroll: true });
+    }
+
+`;
+
+replaceOnce('picks: helpers + capture',
+  "    function renderPicksSurface() {\n      const uidTag = document.getElementById('picksUserIdTag');\n",
+  HELPERS + "    function renderPicksSurface() {\n      const openerKey = portalOpenerFocusKey();\n      const uidTag = document.getElementById('picksUserIdTag');\n");
+replaceOnce('picks: restore',
+  "No upcoming pre-game matchups left on this date.</div>';\n      }\n    }\n",
+  "No upcoming pre-game matchups left on this date.</div>';\n      }\n      restorePortalOpenerFocus(openerKey);\n    }\n");
+replaceOnce('cards: capture',
+  "      const activeCardId = document.activeElement?.dataset?.cardId || null;\n",
+  "      const activeCardId = document.activeElement?.dataset?.cardId || null;\n      const activeOpenerKey = portalOpenerFocusKey();\n");
+replaceOnce('cards: restore',
+  "        if (el) el.focus({ preventScroll: true });\n      }\n      hydrateCardTelemetry(filtered);\n",
+  "        if (el) el.focus({ preventScroll: true });\n      }\n      restorePortalOpenerFocus(activeOpenerKey);\n      hydrateCardTelemetry(filtered);\n");
+replaceOnce('amnesty: capture',
+  "    function renderJournalAmnesty() {\n      const finals = state.games.filter(g => g.isFinal).slice(0, 12);\n",
+  "    function renderJournalAmnesty() {\n      const openerKey = portalOpenerFocusKey();\n      const finals = state.games.filter(g => g.isFinal).slice(0, 12);\n");
+replaceOnce('amnesty: restore',
+  "browse full Amnesty Zone).</div>';\n    }\n",
+  "browse full Amnesty Zone).</div>';\n      restorePortalOpenerFocus(openerKey);\n    }\n");
+
+fs.writeFileSync(out, src);
+console.log('applied ' + log.length + ' of 6 edits: ' + log.join(' | '));

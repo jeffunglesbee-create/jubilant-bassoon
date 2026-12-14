@@ -1,0 +1,143 @@
+{
+  "at": "2026-12-14T14:55:56.621Z",
+  "candidate": "proto-cand.html",
+  "viewport": "1280x900 only",
+  "trialsPerMutant": 7,
+  "mutantsRun": 7,
+  "allAsExpected": true,
+  "results": [
+    {
+      "id": "M0-control-unmutated",
+      "note": "the candidate itself",
+      "applied": null,
+      "expectLost": [],
+      "observedLost": [],
+      "skipped": [],
+      "matchesExpectation": true
+    },
+    {
+      "id": "M1-cards-restore-removed",
+      "note": "renderCards no longer restores the opener",
+      "applied": {
+        "anchorMatches": 1,
+        "bytesDelta": -49
+      },
+      "expectLost": [
+        "pill_renderCards",
+        "pill_renderAll",
+        "detail_renderCards"
+      ],
+      "observedLost": [
+        "pill_renderCards",
+        "pill_renderAll",
+        "detail_renderCards"
+      ],
+      "skipped": [],
+      "matchesExpectation": true
+    },
+    {
+      "id": "M2-picks-restore-removed",
+      "note": "renderPicksSurface no longer restores the opener",
+      "applied": {
+        "anchorMatches": 1,
+        "bytesDelta": -43
+      },
+      "expectLost": [
+        "picks_renderPicksSurface"
+      ],
+      "observedLost": [
+        "picks_renderPicksSurface"
+      ],
+      "skipped": [],
+      "matchesExpectation": true
+    },
+    {
+      "id": "M3-amnesty-restore-removed",
+      "note": "renderJournalAmnesty no longer restores the opener",
+      "applied": {
+        "anchorMatches": 1,
+        "bytesDelta": -43
+      },
+      "expectLost": [
+        "amnesty_renderJournalAmnesty"
+      ],
+      "observedLost": [
+        "amnesty_renderJournalAmnesty"
+      ],
+      "skipped": [],
+      "matchesExpectation": true
+    },
+    {
+      "id": "M4-key-capture-always-null",
+      "note": "portalOpenerFocusKey returns null",
+      "applied": {
+        "anchorMatches": 1,
+        "bytesDelta": -49
+      },
+      "expectLost": [
+        "pill_renderCards",
+        "pill_renderAll",
+        "detail_renderCards",
+        "amnesty_renderJournalAmnesty",
+        "picks_renderPicksSurface"
+      ],
+      "observedLost": [
+        "pill_renderCards",
+        "pill_renderAll",
+        "detail_renderCards",
+        "amnesty_renderJournalAmnesty",
+        "picks_renderPicksSurface"
+      ],
+      "skipped": [],
+      "matchesExpectation": true
+    },
+    {
+      "id": "M5-selector-misspelled",
+      "note": "the restore looks for data-portal-openr",
+      "applied": {
+        "anchorMatches": 1,
+        "bytesDelta": -1
+      },
+      "expectLost": [
+        "pill_renderCards",
+        "pill_renderAll",
+        "detail_renderCards",
+        "amnesty_renderJournalAmnesty",
+        "picks_renderPicksSurface"
+      ],
+      "observedLost": [
+        "pill_renderCards",
+        "pill_renderAll",
+        "detail_renderCards",
+        "amnesty_renderJournalAmnesty",
+        "picks_renderPicksSurface"
+      ],
+      "skipped": [],
+      "matchesExpectation": true
+    },
+    {
+      "id": "M6-focus-call-removed",
+      "note": "the restore finds the control but never focuses it",
+      "applied": {
+        "anchorMatches": 1,
+        "bytesDelta": -34
+      },
+      "expectLost": [
+        "pill_renderCards",
+        "pill_renderAll",
+        "detail_renderCards",
+        "amnesty_renderJournalAmnesty",
+        "picks_renderPicksSurface"
+      ],
+      "observedLost": [
+        "pill_renderCards",
+        "pill_renderAll",
+        "detail_renderCards",
+        "amnesty_renderJournalAmnesty",
+        "picks_renderPicksSurface"
+      ],
+      "skipped": [],
+      "matchesExpectation": true
+    }
+  ]
+}

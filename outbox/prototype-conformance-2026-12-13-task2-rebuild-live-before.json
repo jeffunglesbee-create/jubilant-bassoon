@@ -1,0 +1,376 @@
+{
+  "label": "live-before-fix",
+  "at": "2026-12-14T14:50:46.101Z",
+  "chromium": "158.0.8127.107",
+  "source": {
+    "kind": "live page"
+  },
+  "viewports": [
+    {
+      "viewport": "1280x900",
+      "trials": {
+        "pill_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "pill_renderAll": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderAll",
+          "before": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "header_renderCards": {
+          "selector": "#cardsGrid [data-card-id]",
+          "render": "renderCards",
+          "before": {
+            "tag": "DIV",
+            "text": "Pittsburgh Steelers @ Jacksonv",
+            "portalOpener": null,
+            "cardId": "espn:401873123",
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "DIV",
+            "text": "Pittsburgh Steelers @ Jacksonv",
+            "portalOpener": null,
+            "cardId": "espn:401873123",
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "detail_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"detail:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "amnesty_renderJournalAmnesty": {
+          "selector": "#amnestyCardsGrid [data-portal-opener^=\"amnesty:\"]",
+          "render": "renderJournalAmnesty",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Debrief & Odds Story →",
+            "portalOpener": "amnesty:espn:401874421",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "picks_renderPicksSurface": {
+          "selector": "#myPicksList [data-portal-opener^=\"picks:\"]",
+          "render": "renderPicksSurface",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "otw_renderOTW": {
+          "selector": "#otwPortalBtn",
+          "render": "renderOTW",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "oldNodeDetached": false,
+          "focusOnSameControl": true
+        }
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "cardsRendered": 80,
+      "settle": {
+        "settled": true,
+        "waitedMs": 6594,
+        "renderCallsSoFar": 12,
+        "pageAgeMs": 8897
+      },
+      "pollExposure": {
+        "key": "pill:espn:401873123",
+        "startPageAgeMs": 11688,
+        "watchedMs": 26000,
+        "renderAllCalls": [
+          21443
+        ],
+        "renderCardsCalls": [
+          21443
+        ],
+        "focusLostAtPageAgeMs": 21470,
+        "focusLostTo": "BODY",
+        "focusStillOnPillAtEnd": false
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 2
+    },
+    {
+      "viewport": "390x844",
+      "trials": {
+        "pill_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "pill_renderAll": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderAll",
+          "before": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "header_renderCards": {
+          "selector": "#cardsGrid [data-card-id]",
+          "render": "renderCards",
+          "before": {
+            "tag": "DIV",
+            "text": "Pittsburgh Steelers @ Jacksonv",
+            "portalOpener": null,
+            "cardId": "espn:401873123",
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "DIV",
+            "text": "Pittsburgh Steelers @ Jacksonv",
+            "portalOpener": null,
+            "cardId": "espn:401873123",
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "detail_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"detail:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "amnesty_renderJournalAmnesty": {
+          "selector": "#amnestyCardsGrid [data-portal-opener^=\"amnesty:\"]",
+          "render": "renderJournalAmnesty",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Debrief & Odds Story →",
+            "portalOpener": "amnesty:espn:401874421",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "picks_renderPicksSurface": {
+          "selector": "#myPicksList [data-portal-opener^=\"picks:\"]",
+          "render": "renderPicksSurface",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BODY",
+            "text": "F FIELD LIVE PROTOTYPE ‹ › Tod",
+            "portalOpener": null,
+            "cardId": null,
+            "id": null,
+            "isBody": true
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": false
+        },
+        "otw_renderOTW": {
+          "selector": "#otwPortalBtn",
+          "render": "renderOTW",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "oldNodeDetached": false,
+          "focusOnSameControl": true
+        }
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "cardsRendered": 80,
+      "settle": {
+        "settled": true,
+        "waitedMs": 6301,
+        "renderCallsSoFar": 12,
+        "pageAgeMs": 7980
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 2
+    }
+  ],
+  "coverage": {
+    "trialsPossible": 14,
+    "trialsMeasured": 14,
+    "trialsSkipped": 0,
+    "focusKept": 4,
+    "focusLost": 10,
+    "oldNodeDetachedByRender": 12
+  }
+}

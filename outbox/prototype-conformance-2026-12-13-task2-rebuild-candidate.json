@@ -1,0 +1,377 @@
+{
+  "label": "candidate-followup",
+  "at": "2026-12-14T14:53:40.090Z",
+  "chromium": "158.0.8127.107",
+  "source": {
+    "kind": "local file served at the live URL through a route",
+    "file": "proto-cand.html"
+  },
+  "viewports": [
+    {
+      "viewport": "1280x900",
+      "trials": {
+        "pill_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "pill_renderAll": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderAll",
+          "before": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "header_renderCards": {
+          "selector": "#cardsGrid [data-card-id]",
+          "render": "renderCards",
+          "before": {
+            "tag": "DIV",
+            "text": "Pittsburgh Steelers @ Jacksonv",
+            "portalOpener": null,
+            "cardId": "espn:401873123",
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "DIV",
+            "text": "Pittsburgh Steelers @ Jacksonv",
+            "portalOpener": null,
+            "cardId": "espn:401873123",
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "detail_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"detail:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "amnesty_renderJournalAmnesty": {
+          "selector": "#amnestyCardsGrid [data-portal-opener^=\"amnesty:\"]",
+          "render": "renderJournalAmnesty",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Debrief & Odds Story →",
+            "portalOpener": "amnesty:espn:401874421",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Open Debrief & Odds Story →",
+            "portalOpener": "amnesty:espn:401874421",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "picks_renderPicksSurface": {
+          "selector": "#myPicksList [data-portal-opener^=\"picks:\"]",
+          "render": "renderPicksSurface",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "otw_renderOTW": {
+          "selector": "#otwPortalBtn",
+          "render": "renderOTW",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "oldNodeDetached": false,
+          "focusOnSameControl": true
+        }
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "cardsRendered": 80,
+      "settle": {
+        "settled": true,
+        "waitedMs": 5816,
+        "renderCallsSoFar": 12,
+        "pageAgeMs": 6899
+      },
+      "pollExposure": {
+        "key": "pill:espn:401873123",
+        "startPageAgeMs": 9679,
+        "watchedMs": 26000,
+        "renderAllCalls": [
+          20493
+        ],
+        "renderCardsCalls": [
+          20493
+        ],
+        "focusLostAtPageAgeMs": null,
+        "focusLostTo": null,
+        "focusStillOnPillAtEnd": true
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 2
+    },
+    {
+      "viewport": "390x844",
+      "trials": {
+        "pill_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "pill_renderAll": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderAll",
+          "before": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "SCHEDULED↗",
+            "portalOpener": "pill:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "header_renderCards": {
+          "selector": "#cardsGrid [data-card-id]",
+          "render": "renderCards",
+          "before": {
+            "tag": "DIV",
+            "text": "Pittsburgh Steelers @ Jacksonv",
+            "portalOpener": null,
+            "cardId": "espn:401873123",
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "DIV",
+            "text": "Pittsburgh Steelers @ Jacksonv",
+            "portalOpener": null,
+            "cardId": "espn:401873123",
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "detail_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"detail:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "amnesty_renderJournalAmnesty": {
+          "selector": "#amnestyCardsGrid [data-portal-opener^=\"amnesty:\"]",
+          "render": "renderJournalAmnesty",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Debrief & Odds Story →",
+            "portalOpener": "amnesty:espn:401874421",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Open Debrief & Odds Story →",
+            "portalOpener": "amnesty:espn:401874421",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "picks_renderPicksSurface": {
+          "selector": "#myPicksList [data-portal-opener^=\"picks:\"]",
+          "render": "renderPicksSurface",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "otw_renderOTW": {
+          "selector": "#otwPortalBtn",
+          "render": "renderOTW",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "oldNodeDetached": false,
+          "focusOnSameControl": true
+        }
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "cardsRendered": 80,
+      "settle": {
+        "settled": true,
+        "waitedMs": 7582,
+        "renderCallsSoFar": 12,
+        "pageAgeMs": 8666
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 2
+    }
+  ],
+  "coverage": {
+    "trialsPossible": 14,
+    "trialsMeasured": 14,
+    "trialsSkipped": 0,
+    "focusKept": 14,
+    "focusLost": 0,
+    "oldNodeDetachedByRender": 12
+  }
+}

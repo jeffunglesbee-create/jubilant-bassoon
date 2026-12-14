@@ -1,0 +1,47 @@
+// Mutation check for the Task 2 follow-up (Rule 90). Takes the candidate, applies one mutation at a time, runs probe-task2-rebuild.cjs (desktop viewport)
+// and compares the set of trials that LOST focus with the set that mutation is expected to cause.
+// Each mutation asserts that its anchor occurs exactly once and that the output differs from the input; a mutation that applied nothing aborts the run.
+// Usage: node run-mutants.cjs <candidate.html> <probe.cjs> <out.json>   (env TW_CSS, CHROME_PATH, NODE_PATH as for the probe)
+const fs = require('fs');
+const cp = require('child_process');
+const [cand, probe, outPath] = process.argv.slice(2);
+const base = fs.readFileSync(cand, 'utf8');
+const ALL = ['pill_renderCards', 'pill_renderAll', 'header_renderCards', 'detail_renderCards', 'amnesty_renderJournalAmnesty', 'picks_renderPicksSurface', 'otw_renderOTW'];
+const MUTANTS = [
+  { id: 'M0-control-unmutated', note: 'the candidate itself', edit: null, expectLost: [] },
+  { id: 'M1-cards-restore-removed', note: 'renderCards no longer restores the opener', anchor: "      restorePortalOpenerFocus(activeOpenerKey);\n", repl: '', expectLost: ['pill_renderCards', 'pill_renderAll', 'detail_renderCards'] },
+  { id: 'M2-picks-restore-removed', note: 'renderPicksSurface no longer restores the opener', anchor: "      }\n      restorePortalOpenerFocus(openerKey);\n    }\n\n    function renderSportPills() {", repl: "      }\n    }\n\n    function renderSportPills() {", expectLost: ['picks_renderPicksSurface'] },
+  { id: 'M3-amnesty-restore-removed', note: 'renderJournalAmnesty no longer restores the opener', anchor: "      restorePortalOpenerFocus(openerKey);\n    }\n\n    function renderTournamentMatches() {", repl: "    }\n\n    function renderTournamentMatches() {", expectLost: ['amnesty_renderJournalAmnesty'] },
+  { id: 'M4-key-capture-always-null', note: 'portalOpenerFocusKey returns null', anchor: "function portalOpenerFocusKey() { return document.activeElement?.dataset?.portalOpener || null; }", repl: "function portalOpenerFocusKey() { return null; }", expectLost: ['pill_renderCards', 'pill_renderAll', 'detail_renderCards', 'amnesty_renderJournalAmnesty', 'picks_renderPicksSurface'] },
+  { id: 'M5-selector-misspelled', note: 'the restore looks for data-portal-openr', anchor: "document.querySelector(`[data-portal-opener=\"${CSS.escape(key)}\"]`)", repl: "document.querySelector(`[data-portal-openr=\"${CSS.escape(key)}\"]`)", expectLost: ['pill_renderCards', 'pill_renderAll', 'detail_renderCards', 'amnesty_renderJournalAmnesty', 'picks_renderPicksSurface'] },
+  { id: 'M6-focus-call-removed', note: 'the restore finds the control but never focuses it', anchor: "      if (el) el.focus({ preventScroll: true });\n    }\n\n    function renderPicksSurface() {", repl: "      void el;\n    }\n\n    function renderPicksSurface() {", expectLost: ['pill_renderCards', 'pill_renderAll', 'detail_renderCards', 'amnesty_renderJournalAmnesty', 'picks_renderPicksSurface'] },
+];
+const results = [];
+let allMatch = true;
+for (const m of MUTANTS) {
+  let html = base;
+  let applied = null;
+  if (m.anchor !== undefined) {
+    const n = html.split(m.anchor).length - 1;
+    if (n !== 1) { console.error(`${m.id}: ANCHOR NOT UNIQUE (${n} matches); aborting, nothing was mutated`); process.exit(2); }
+    const next = html.replace(m.anchor, () => m.repl);
+    if (next === html) { console.error(`${m.id}: MUTATION CHANGED NOTHING; aborting`); process.exit(3); }
+    html = next; applied = { anchorMatches: n, bytesDelta: next.length - base.length };
+  }
+  const file = `/home/claude/scratch-131/followup/${m.id}.html`;
+  fs.writeFileSync(file, html);
+  const json = `/home/claude/scratch-131/followup/${m.id}.result.json`;
+  const r = cp.spawnSync('node', [probe, json], { env: { ...process.env, HTML_FILE: file, LABEL: m.id, ONLY_DESKTOP: '1' }, encoding: 'utf8', timeout: 150000 });
+  if (r.status !== 0) { console.error(`${m.id}: probe exited ${r.status}\n${(r.stderr || '').slice(0, 400)}`); process.exit(4); }
+  const R = JSON.parse(fs.readFileSync(json, 'utf8'));
+  const T = R.viewports[0].trials;
+  const lost = ALL.filter((k) => T[k] && !T[k].skipped && !T[k].focusOnSameControl);
+  const skipped = ALL.filter((k) => !T[k] || T[k].skipped);
+  const same = lost.length === m.expectLost.length && lost.every((k) => m.expectLost.includes(k)) && skipped.length === 0;
+  if (!same) allMatch = false;
+  results.push({ id: m.id, note: m.note, applied, expectLost: m.expectLost, observedLost: lost, skipped, matchesExpectation: same });
+  console.log(`${m.id.padEnd(30)} ${same ? 'AS EXPECTED' : 'MISMATCH   '} lost=[${lost.join(', ')}]  expected=[${m.expectLost.join(', ')}]  skipped=${skipped.length}`);
+}
+fs.writeFileSync(outPath, JSON.stringify({ at: new Date().toISOString(), candidate: cand.split('/').pop(), viewport: '1280x900 only', trialsPerMutant: ALL.length, mutantsRun: MUTANTS.length, allAsExpected: allMatch, results }, null, 2));
+console.log(`SUMMARY: ${results.filter((r) => r.matchesExpectation).length} of ${results.length} runs as expected (1 control + ${results.length - 1} mutants); ${ALL.length} trials per run, 1280x900 only`);
+process.exit(allMatch ? 0 : 1);

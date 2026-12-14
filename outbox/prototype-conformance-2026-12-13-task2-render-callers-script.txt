@@ -1,0 +1,41 @@
+// Who calls renderCards() in the first seconds after a fresh load of the live page? (the burst that follows a Portal close)
+// Records the immediate callers (stack frames 2 and 3) of every renderCards() call for LOOK_MS after the grid first renders. GET only.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const URL_ = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const LOOK_MS = Number(process.env.LOOK_MS || 16000);
+const LOADS = Number(process.env.LOADS || 2);
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const out = { at: new Date().toISOString(), chromium: browser.version(), loads: [] };
+  for (let i = 1; i <= LOADS; i++) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: UA });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      window.__calls = [];
+      const hook = () => {
+        const o = window.renderCards; if (typeof o !== 'function' || o.__hooked) return false;
+        const w = function () { const st = (new Error().stack || '').split('\n').slice(2, 5).map((s) => s.trim().replace(/https:\/\/[^ )]+\/prototype/, '<page>')); window.__calls.push({ t: Math.round(performance.now()), st }); return o.apply(this, arguments); };
+        w.__hooked = true; window.renderCards = w; return true;
+      };
+      const iv = setInterval(() => { if (hook()) clearInterval(iv); }, 5);
+    });
+    await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+    await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => r.abort());
+    await page.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+    const t0 = await page.evaluate(() => Math.round(performance.now()));
+    await sleep(LOOK_MS);
+    const calls = await page.evaluate(() => window.__calls);
+    const byCaller = {};
+    for (const c of calls) { const k = (c.st[0] || '?').replace(/^at /, ''); byCaller[k] = (byCaller[k] || 0) + 1; }
+    out.loads.push({ load: i, gridFirstSeenAtMs: t0, totalCalls: calls.length, callTimesMs: calls.map((c) => c.t), byImmediateCaller: byCaller, firstFiveStacks: calls.slice(0, 5).map((c) => c.st) });
+    await ctx.close();
+  }
+  await browser.close();
+  fs.writeFileSync(process.argv[2], JSON.stringify(out, null, 2));
+  for (const l of out.loads) { console.log(`load ${l.load}: grid first seen at ${l.gridFirstSeenAtMs} ms; ${l.totalCalls} renderCards() calls in the look window; call times (ms): ${l.callTimesMs.join(' ')}`); console.log('  by immediate caller:', JSON.stringify(l.byImmediateCaller)); }
+})().catch((e) => { console.error('DIAG FAILED', e); process.exit(1); });
