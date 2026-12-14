@@ -68,3 +68,24 @@ relay main head: ace9b690 18:45 ET
 relay deploy runs in flight: 0
 /nfl/projections -> 403
 /nfl/scenarios?team=WSH -> 403
+
+## addendum, 2026-12-13 18:59:03 ET — the relay's fix landed ten seconds after the previous addendum's read
+relay main newest three (read 18:59:03 ET):
+   97b7873d 2026-12-13T23:47:00Z Log R2 read error instead of bare empty catch in /nfl/projections
+   ace9b690 2026-12-13T23:45:41Z chore: odds coverage census [skip-directive]
+   789497fc 2026-12-13T23:19:22Z Remove || '' on locksRaw in /nfl/projections (Rule 99 ratchet)
+relay 97b7873d, src/index.js +1 -1 (the whole change):
+   -                    } catch (_) {}
+   +                    } catch (err) { console.error('[NFL-PROJ] R2 read failed:', file, err?.message || err); }
+step 57's command, run in a scratch clone of the relay at 97b7873d (the relay repository was not touched):
+   node scripts/check-empty-catches.mjs src scripts --baseline=112 --require=src/ambient-do.js:377 --control
+   exit=0; count line: bare 112 (the step failed at 113 before the fix); last line of its output: bare holds at the baseline of 112.
+   control line: compared 727 of 727 comparable files (the UNION, not just nonzero ones), 0 disagreed
+   require line: require OK: src/ambient-do.js:377 flagged as bare
+relay run 49180813980 (97b7873), read 18:59:03 ET:
+   in_progress , created 2026-12-13T23:47:04Z
+   running: step 29 since 2026-12-13T23:49:35Z
+   step 57 No new bare empty catch: pending 
+   /nfl/projections -> 403
+   /nfl/scenarios?team=WSH -> 403
+what this does not show: the run's own step 57 and every step after it (the deploy is step 159) are unread; a local pass predicts step 57, nothing more.
