@@ -1,0 +1,31 @@
+// Asserts that two relay responses carry every field the prototype's NFL playoff section reads
+// (prototype.html, renderNflProbSection). Usage: node relay-shape-assert.cjs <projections.json> <scenarios.json>
+// Prints the assertion count and the failures; exits 1 on any failure.
+const fs = require('fs');
+const [prPath, scPath] = process.argv.slice(2);
+const pr = JSON.parse(fs.readFileSync(prPath, 'utf8'));
+const sc = JSON.parse(fs.readFileSync(scPath, 'utf8'));
+let n = 0; const bad = [];
+const need = (ok, what) => { n++; if (!ok) bad.push(what); };
+need(typeof pr.method === 'string', 'pr.method');
+need(typeof pr.simulations === 'number', 'pr.simulations');
+need(Array.isArray(pr.teams) && pr.teams.length > 0, 'pr.teams');
+for (const t of (pr.teams || [])) {
+  need(t.conf === 'AFC' || t.conf === 'NFC', 'team.conf ' + t.abbr);
+  need(typeof t.abbr === 'string' && typeof t.name === 'string', 'team.abbr/name');
+  need(typeof t.current?.w === 'number' && typeof t.current?.l === 'number', 'team.current.w/l ' + t.abbr);
+  for (const k of ['playoffProb', 'avgWins', 'divisionProb', 'byeProb']) need(typeof t.projected?.[k] === 'number', 'team.projected.' + k + ' ' + t.abbr);
+}
+need(Array.isArray(sc.scenarios), 'sc.scenarios');
+for (const s of (sc.scenarios || [])) {
+  need(typeof s.game?.week === 'number' && typeof s.game?.away === 'string' && typeof s.game?.home === 'string' && s.game?.id != null, 'scenario.game.*');
+  need(typeof s.swingPlayoff === 'number', 'scenario.swingPlayoff');
+  for (const side of ['ifAwayWins', 'ifHomeWins']) {
+    need(typeof s[side]?.winner === 'string', 'scenario.' + side + '.winner');
+    need(typeof s[side]?.playoffProb === 'number', 'scenario.' + side + '.playoffProb');
+    need(typeof s[side]?.deltaPlayoff === 'number', 'scenario.' + side + '.deltaPlayoff');
+  }
+}
+console.log('assertions run: ' + n + '  failed: ' + bad.length + (bad.length ? '  first: ' + bad.slice(0, 3).join(' | ') : ''));
+console.log('teams checked: ' + (pr.teams || []).length + '  scenarios checked: ' + (sc.scenarios || []).length);
+process.exit(bad.length ? 1 : 0);

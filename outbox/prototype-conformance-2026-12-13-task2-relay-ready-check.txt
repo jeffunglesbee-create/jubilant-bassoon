@@ -1,0 +1,41 @@
+relay-ready check for the held Task 2 deploy (CC-CMD-2026-12-12-prototype-conformance), second and final check-in
+clock: 2026-12-13 20:25:21 ET   jubilant-bassoon main at 8c1152a
+
+## relay routes (the ATOMIC-A condition)
+  /nfl/projections -> 200
+  /nfl/scenarios?team=WSH -> 200
+  headers of /nfl/projections: x-field-manifest: 2026-12-14T00:16:07.270Z x-field-route: /nfl/projections 
+
+## the relay run that put those routes live
+  run 49183905891 (fd8cfae): completed failure, created 2026-12-14T00:16:30Z, updated 2026-12-14T00:58:03Z
+  job deploy: success
+  job verify: failure
+     step 159 Deploy to Cloudflare Workers: success
+     step 193 the routes this deploy touched still answer: success
+     step 16 every archived game is dated on the ET day of its own kickoff: failure
+  reading: the deploy job succeeded, including step 159 (Deploy to Cloudflare Workers) and step 193 (the routes this deploy touched still answer). The red conclusion comes from the separate verify job, step 16, a check named for archived-game dates; I did not read it further. Not this session's to change.
+
+## the fields the client reads, asserted on the live responses (script: ...-task2-relay-shape-assert-script.txt)
+  fetched at 20:25:27 ET; sha256 prefixes: projections 078760a6200368c7, scenarios b593e3fb6e1a7405
+  live:      assertions run: 268  failed: 0
+  live:      teams checked: 32  scenarios checked: 5
+  node exit status on the live pair: 0
+  mutant 1 (one team without projected.byeProb): assertions run: 268  failed: 1  first: team.projected.byeProb BUF
+  mutant 2 (a scenario without ifAwayWins.winner): assertions run: 268  failed: 1  first: scenario.ifAwayWins.winner
+  mutant 3 (teams emptied): assertions run: 44  failed: 1  first: pr.teams
+  coverage: 32 of 32 teams (16 AFC, 16 NFC, WSH present) and 5 of 5 scenarios in the one response fetched for team=WSH. Other teams' scenario responses were not fetched.
+
+## the deploy gate's other steps that could be run here, against relay main 570612d
+  Rule 99 absence-collapse ratchet, the step's own command: exit 0 -- ratchet OK: no op in jubilant-bassoon, field-relay-nba rose above docs/absence-collapse-baseline.json + /home/claude/scratch-131/ratchet-final/field-r
+  no-BDL guard, the step's own command: exit 0
+  not run here: smoke(source), esbuild bundle, strip comments, wrangler deploy, the live confirm step.
+
+## the step that still fails
+  checked 47 session doc(s) from the last 14 day(s) (of 199 in outbox/ overall) against HANDOFF.md
+  FAIL — 1 session doc(s) exist and are NOT named in HANDOFF.md:
+    cc-session-2026-12-13-prototype-nfl-playoff-projections.md
+  Rule 67: the HANDOFF write must include "Session doc: outbox/<file>".
+
+## the live page
+  live /prototype sha256 964c4d703c636bc7ed6e506023ef130b647bbc6f2b031409814e2a8abd1395a3 (142692 bytes) = the old build; repo prototype.html 886086d3f412f2c66adb88629f5e1272e4d8a4810ad13b0405f3eb279f820845
+  prototype.html commits waiting on main since the live build (7bd5796): 54b0ab9 544782c b937993 33e78ce 
