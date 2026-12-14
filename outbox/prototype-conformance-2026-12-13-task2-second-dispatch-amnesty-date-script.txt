@@ -1,0 +1,80 @@
+// Task 2 supplementary live measurement: the Amnesty "Open Debrief & Odds Story" opener on a day that has finished games.
+// Why this exists: on 2026-12-14 at 12:25 ET today's slate had no finished game, so the standard probes could not reach #amnestyCardsGrid openers
+// (rebuild probe: 2 trials skipped; other-openers probe: 4 paths skipped). This probe switches the page to another date through the page's own
+// window.setSlateDate(), the same call the date bar makes, and measures the Amnesty paths there. It is a different page state from the standard probes
+// (the 20 s poll does not run for a date other than today), so it supplements them and does not replace them. GET only: the app's writes are aborted.
+// Trials per viewport:
+//   rebuildWhileFocused      focus the Amnesty button, call renderJournalAmnesty() once, read what holds focus (one synchronous evaluate)
+//   keyboardOpenThenEscape   focus it, Enter, wait for the portal, Escape, read focus 600 ms later
+//   renderAllWhileOpen       focus it, Enter, call renderAll() while the portal is open (replaces the button), Escape, read focus 600 ms later
+//   rebuildAfterClose        after the previous close, call renderJournalAmnesty() once more and read focus (what the follow-up added)
+// Env: TW_CSS (required), CHROME_PATH, DATE (default 2026-12-13), HTML_FILE (optional), LABEL. Argument 1: output JSON path.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const URL_ = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const DATE = process.env.DATE || '2026-12-13';
+const HTML_FILE = process.env.HTML_FILE || '';
+const LABEL = process.env.LABEL || (HTML_FILE ? 'local file' : 'live');
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const SEL = '#amnestyCardsGrid [data-portal-opener^="amnesty:"]';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SNAP = () => { const a = document.activeElement; return { tag: a ? a.tagName : null, portalOpener: a && a.dataset ? (a.dataset.portalOpener || null) : null, isBody: a === document.body, portalHidden: document.getElementById('storyPortal').classList.contains('hidden') }; };
+async function quiet(page, quietMs, maxMs) { const t0 = Date.now(); for (;;) { const s = await page.evaluate(() => ({ n: window.__n, last: window.__last || 0, now: Math.round(performance.now()) })); if (s.n > 0 && s.now - s.last >= quietMs) return true; if (Date.now() - t0 > maxMs) return false; await sleep(250); } }
+async function runViewport(browser, name, viewport) {
+  const ctx = await browser.newContext({ viewport, userAgent: UA });
+  const page = await ctx.newPage();
+  const aborted = []; const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e && e.message).slice(0, 200)));
+  await page.addInitScript(() => { window.__n = 0; const iv = setInterval(() => { const o = window.renderCards; if (typeof o === 'function' && !o.__h) { const w = function () { window.__n++; window.__last = Math.round(performance.now()); return o.apply(this, arguments); }; w.__h = true; window.renderCards = w; clearInterval(iv); } }, 5); });
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => { aborted.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); r.abort(); });
+  if (HTML_FILE) await page.route(URL_, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(HTML_FILE) }));
+  await page.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  await quiet(page, 2500, 30000);
+  const V = { viewport: name, trials: {} };
+  await page.evaluate((d) => { window.setSlateDate(d); window.switchTab('journal'); }, DATE);
+  const found = await page.waitForFunction((sel) => document.querySelectorAll(sel).length > 0, SEL, { timeout: 25000 }).then(() => true).catch(() => false);
+  V.dateSwitch = await page.evaluate(() => ({ stateDate: state.date, finals: state.games.filter((g) => g.isFinal).length, amnestyButtons: document.querySelectorAll('#amnestyCardsGrid [data-portal-opener^="amnesty:"]').length }));
+  if (!found) { V.skipped = 'no Amnesty opener after switching the date to ' + DATE; V.abortedWrites = aborted; await ctx.close(); return V; }
+  await quiet(page, 2500, 25000);
+  const el = page.locator(SEL).first();
+  // 1. atomic rebuild while focused
+  V.trials.rebuildWhileFocused = await page.evaluate((sel) => {
+    const b = document.querySelector(sel); b.focus({ preventScroll: true }); const before = SNAP0(); window.renderJournalAmnesty(); const after = SNAP0();
+    function SNAP0() { const a = document.activeElement; return { tag: a.tagName, portalOpener: a.dataset ? (a.dataset.portalOpener || null) : null, isBody: a === document.body }; }
+    return { before, after, oldNodeDetached: !b.isConnected, focusOnSameControl: !!(before.portalOpener && after.portalOpener === before.portalOpener) };
+  }, SEL);
+  // 2. keyboard open then Escape
+  const openAndWait = async () => { await el.focus(); await page.keyboard.press('Enter'); await page.waitForFunction(() => !document.getElementById('storyPortal').classList.contains('hidden'), null, { timeout: 10000 }); await sleep(300); };
+  await openAndWait();
+  const key0 = await page.evaluate((sel) => document.querySelector(sel) ? document.querySelector(sel).dataset.portalOpener : null, SEL);
+  await page.keyboard.press('Escape'); await sleep(600);
+  const a2 = await page.evaluate(SNAP);
+  V.trials.keyboardOpenThenEscape = { opened: true, after: a2, focusOnSameControl: !!(a2.portalOpener && a2.portalOpener === key0 && a2.portalHidden) };
+  // 3. renderAll while the portal is open, then Escape
+  await openAndWait();
+  await page.evaluate(() => { window.renderAll(); }); await sleep(300);
+  await page.keyboard.press('Escape'); await sleep(600);
+  const a3 = await page.evaluate(SNAP);
+  V.trials.renderAllWhileOpen = { opened: true, after: a3, focusOnSameControl: !!(a3.portalOpener && a3.portalOpener === key0 && a3.portalHidden) };
+  // 4. one more rebuild after the close
+  V.trials.rebuildAfterClose = await page.evaluate(() => { const before = SNAP1(); window.renderJournalAmnesty(); const after = SNAP1(); function SNAP1() { const a = document.activeElement; return { tag: a.tagName, portalOpener: a.dataset ? (a.dataset.portalOpener || null) : null, isBody: a === document.body }; } return { before, after, focusOnSameControl: !!(before.portalOpener && after.portalOpener === before.portalOpener) }; });
+  V.abortedWrites = aborted; V.pageErrors = errs.length;
+  await ctx.close();
+  return V;
+}
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const R = { label: LABEL, at: new Date().toISOString(), chromium: browser.version(), date: DATE, source: HTML_FILE ? { kind: 'local file served at the live URL through a route', file: HTML_FILE.split('/').pop() } : { kind: 'live page' }, viewports: [] };
+  R.viewports.push(await runViewport(browser, '1280x900', { width: 1280, height: 900 }));
+  R.viewports.push(await runViewport(browser, '390x844', { width: 390, height: 844 }));
+  await browser.close();
+  let t = 0; let kept = 0; let skippedVp = 0;
+  for (const V of R.viewports) { if (V.skipped) { skippedVp++; continue; } for (const x of Object.values(V.trials)) { t++; if (x.focusOnSameControl) kept++; } }
+  R.coverage = `checked ${t} trials across ${R.viewports.length - skippedVp} of ${R.viewports.length} viewports on the page switched to ${DATE} (4 trials per viewport); focus ended on the Amnesty opener in ${kept} of ${t}`;
+  fs.writeFileSync(process.argv[2], JSON.stringify(R, null, 2));
+  for (const V of R.viewports) { console.log(`-- ${V.viewport}: ${V.skipped ? 'SKIPPED ' + V.skipped : 'dateSwitch ' + JSON.stringify(V.dateSwitch)}`); if (!V.skipped) for (const [k, x] of Object.entries(V.trials)) console.log(`   ${k.padEnd(26)} sameControl=${x.focusOnSameControl} after=${x.after.tag}${x.after.portalOpener ? ' ' + x.after.portalOpener : ''}${x.after.isBody ? ' (BODY)' : ''}${x.oldNodeDetached !== undefined ? ' oldNodeDetached=' + x.oldNodeDetached : ''}`); }
+  console.log(R.coverage);
+})().catch((e) => { console.error('PROBE FAILED', e); process.exit(1); });

@@ -1,0 +1,33 @@
+// Task 2 supplementary live reading (2026-12-14): does today's slate have a finished game, and does the Journal tab render an Amnesty opener on it?
+// Why this exists: at 12:25 ET the standard probes skipped every Amnesty trial with "no opener button rendered for amnestyCardsGrid". The date-switch probe
+// then found 78 finals and 12 Amnesty buttons on 2026-12-13. This reads the same two numbers on the standard page state (no date switch), so the cause of the
+// skip is measured and not inferred. GET only: the app's writes are aborted. Env: TW_CSS (required), CHROME_PATH. Argument 1: output JSON path.
+const { chromium } = require('@playwright/test');
+const fs = require('fs');
+const URL_ = 'https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype';
+const CSS = fs.readFileSync(process.env.TW_CSS, 'utf8');
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
+const SEL = '#amnestyCardsGrid [data-portal-opener^="amnesty:"]';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
+  const R = { at: new Date().toISOString(), chromium: browser.version(), source: { kind: 'live page' }, viewport: '1280x900' };
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: UA });
+  const page = await ctx.newPage();
+  const aborted = []; const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e && e.message).slice(0, 200)));
+  await page.route('https://cdn.tailwindcss.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(CSS)};document.head.appendChild(s);})();` }));
+  await page.route(/\/(user\/(event|init)|push\/subscribe)/, (r) => { aborted.push(r.request().method() + ' ' + new URL(r.request().url()).pathname); r.abort(); });
+  await page.goto(URL_, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cardsGrid article').length > 0, null, { timeout: 40000 });
+  await sleep(6000);
+  R.slate = await page.evaluate(() => ({ stateDate: state.date, todayET: typeof getTodayET === 'function' ? getTodayET() : null, games: state.games.length, finals: state.games.filter((g) => g.isFinal).length, cardsRendered: document.querySelectorAll('#cardsGrid article').length }));
+  await page.evaluate(() => window.switchTab('journal'));
+  const found = await page.waitForFunction((sel) => document.querySelectorAll(sel).length > 0, SEL, { timeout: 10000 }).then(() => true).catch(() => false);
+  R.journal = await page.evaluate((sel) => { const g = document.getElementById('amnestyCardsGrid'); return { gridPresent: !!g, amnestyButtons: document.querySelectorAll(sel).length, gridTextHead: g ? g.innerText.trim().slice(0, 120) : null }; }, SEL);
+  R.abortedWrites = aborted; R.pageErrors = errs.length;
+  R.coverage = `1 page load at 1280x900, standard page state (no date switch): ${R.slate.finals} finished game(s) of ${R.slate.games} on ${R.slate.stateDate}; ${R.journal.amnestyButtons} Amnesty opener(s) after switching to the Journal tab (waited up to 10 s: ${found ? 'found' : 'none appeared'})`;
+  fs.writeFileSync(process.argv[2], JSON.stringify(R, null, 1));
+  console.log(R.coverage);
+  await browser.close();
+})().catch((e) => { console.error('probe failed:', e && e.message); process.exit(1); });

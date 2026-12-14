@@ -1,0 +1,338 @@
+{
+  "label": "live-after-second-dispatch",
+  "at": "2026-12-14T17:24:24.380Z",
+  "chromium": "158.0.8127.107",
+  "source": {
+    "kind": "live page"
+  },
+  "viewports": [
+    {
+      "viewport": "1280x900",
+      "trials": {
+        "pill_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "LIVE↗",
+            "portalOpener": "pill:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "LIVE↗",
+            "portalOpener": "pill:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "pill_renderAll": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderAll",
+          "before": {
+            "tag": "BUTTON",
+            "text": "LIVE↗",
+            "portalOpener": "pill:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "LIVE↗",
+            "portalOpener": "pill:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "header_renderCards": {
+          "selector": "#cardsGrid [data-card-id]",
+          "render": "renderCards",
+          "before": {
+            "tag": "DIV",
+            "text": "Queens University Royals @ Sac",
+            "portalOpener": null,
+            "cardId": "espn:401922235",
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "DIV",
+            "text": "Queens University Royals @ Sac",
+            "portalOpener": null,
+            "cardId": "espn:401922235",
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "detail_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"detail:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "amnesty_renderJournalAmnesty": {
+          "skipped": "no element matches #amnestyCardsGrid [data-portal-opener^=\"amnesty:\"]"
+        },
+        "picks_renderPicksSurface": {
+          "selector": "#myPicksList [data-portal-opener^=\"picks:\"]",
+          "render": "renderPicksSurface",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "otw_renderOTW": {
+          "selector": "#otwPortalBtn",
+          "render": "renderOTW",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "oldNodeDetached": false,
+          "focusOnSameControl": true
+        }
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "cardsRendered": 37,
+      "settle": {
+        "settled": true,
+        "waitedMs": 4550,
+        "renderCallsSoFar": 7,
+        "pageAgeMs": 6253
+      },
+      "pollExposure": {
+        "key": "pill:espn:401922235",
+        "startPageAgeMs": 8982,
+        "watchedMs": 26000,
+        "renderAllCalls": [
+          21190
+        ],
+        "renderCardsCalls": [
+          21191
+        ],
+        "focusLostAtPageAgeMs": null,
+        "focusLostTo": null,
+        "focusStillOnPillAtEnd": true
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 2
+    },
+    {
+      "viewport": "390x844",
+      "trials": {
+        "pill_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "LIVE↗",
+            "portalOpener": "pill:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "LIVE↗",
+            "portalOpener": "pill:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "pill_renderAll": {
+          "selector": "#cardsGrid [data-portal-opener^=\"pill:\"]",
+          "render": "renderAll",
+          "before": {
+            "tag": "BUTTON",
+            "text": "LIVE↗",
+            "portalOpener": "pill:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "LIVE↗",
+            "portalOpener": "pill:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "header_renderCards": {
+          "selector": "#cardsGrid [data-card-id]",
+          "render": "renderCards",
+          "before": {
+            "tag": "DIV",
+            "text": "Queens University Royals @ Sac",
+            "portalOpener": null,
+            "cardId": "espn:401922235",
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "DIV",
+            "text": "Queens University Royals @ Sac",
+            "portalOpener": null,
+            "cardId": "espn:401922235",
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "detail_renderCards": {
+          "selector": "#cardsGrid [data-portal-opener^=\"detail:\"]",
+          "render": "renderCards",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Open Story Portal / WP Arc",
+            "portalOpener": "detail:espn:401922235",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "amnesty_renderJournalAmnesty": {
+          "skipped": "no element matches #amnestyCardsGrid [data-portal-opener^=\"amnesty:\"]"
+        },
+        "picks_renderPicksSurface": {
+          "selector": "#myPicksList [data-portal-opener^=\"picks:\"]",
+          "render": "renderPicksSurface",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Portal",
+            "portalOpener": "picks:espn:401873123",
+            "cardId": null,
+            "id": null,
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "otw_renderOTW": {
+          "selector": "#otwPortalBtn",
+          "render": "renderOTW",
+          "before": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "text": "Inspect",
+            "portalOpener": null,
+            "cardId": null,
+            "id": "otwPortalBtn",
+            "isBody": false
+          },
+          "oldNodeDetached": false,
+          "focusOnSameControl": true
+        }
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "cardsRendered": 37,
+      "settle": {
+        "settled": true,
+        "waitedMs": 4041,
+        "renderCallsSoFar": 7,
+        "pageAgeMs": 5534
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 2
+    }
+  ],
+  "coverage": {
+    "trialsPossible": 14,
+    "trialsMeasured": 12,
+    "trialsSkipped": 2,
+    "focusKept": 12,
+    "focusLost": 0,
+    "oldNodeDetachedByRender": 10
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "label": "live-after-second-dispatch",
+  "at": "2026-12-14T17:25:21.156Z",
+  "chromium": "158.0.8127.107",
+  "source": {
+    "kind": "live page"
+  },
+  "viewports": [
+    {
+      "viewport": "desktop 1280x900",
+      "paths": {
+        "amnestyOpen": {
+          "skipped": "no opener button rendered for amnestyCardsGrid"
+        },
+        "amnestyOpenAfterRenderAll": {
+          "skipped": "no opener button rendered for amnestyCardsGrid"
+        },
+        "picksOpen": {
+          "openerGameId": "espn:401873123",
+          "container": "myPicksList",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"Portal\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Portal",
+            "where": "myPicksList",
+            "openerGameId": "espn:401873123",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "picksOpenAfterRenderAll": {
+          "openerGameId": "espn:401873123",
+          "container": "myPicksList",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"Portal\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Portal",
+            "where": "myPicksList",
+            "openerGameId": "espn:401873123",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "otwBanner": {
+          "openerGameId": null,
+          "container": "otwPortalBtn",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "where": "otwPortalBtn",
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "otwBannerAfterRenderAll": {
+          "openerGameId": null,
+          "container": "otwPortalBtn",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "where": "otwPortalBtn",
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "cardPillAfterRenderAll": {
+          "openerGameId": "espn:401922235",
+          "container": "cardsGrid",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "where": "cardsGrid",
+            "openerGameId": "espn:401922235",
+            "portalHidden": true
+          },
+          "ok": true
+        }
+      },
+      "cardsRendered": 37,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "servedBytesSeenByPage": {
+        "bytes": 151111,
+        "sha256": "6547c71567d2a8110386563b6a5b215bc5d8eaa3790670a911dc1bedcaa6e24f"
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 2,
+      "firstErrors": [
+        "console.error: Failed to load resource: the server responded with a status of 404 ()",
+        "console.error: Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "viewport": "mobile 390x844",
+      "paths": {
+        "amnestyOpen": {
+          "skipped": "no opener button rendered for amnestyCardsGrid"
+        },
+        "amnestyOpenAfterRenderAll": {
+          "skipped": "no opener button rendered for amnestyCardsGrid"
+        },
+        "picksOpen": {
+          "openerGameId": "espn:401873123",
+          "container": "myPicksList",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"Portal\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Portal",
+            "where": "myPicksList",
+            "openerGameId": "espn:401873123",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "picksOpenAfterRenderAll": {
+          "openerGameId": "espn:401873123",
+          "container": "myPicksList",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"Portal\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "Portal",
+            "where": "myPicksList",
+            "openerGameId": "espn:401873123",
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "otwBanner": {
+          "openerGameId": null,
+          "container": "otwPortalBtn",
+          "rebuiltWith": null,
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "where": "otwPortalBtn",
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "otwBannerAfterRenderAll": {
+          "openerGameId": null,
+          "container": "otwPortalBtn",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON#otwPortalBtn \"Inspect\"",
+            "tag": "BUTTON",
+            "id": "otwPortalBtn",
+            "text": "Inspect",
+            "where": "otwPortalBtn",
+            "openerGameId": null,
+            "portalHidden": true
+          },
+          "ok": true
+        },
+        "cardPillAfterRenderAll": {
+          "openerGameId": "espn:401922235",
+          "container": "cardsGrid",
+          "rebuiltWith": "renderAll()",
+          "opened": {
+            "opened": true,
+            "tries": 1
+          },
+          "renderAllCallsFromPolls": 0,
+          "attempts": 1,
+          "afterEscape": {
+            "describe": "BUTTON \"CRUNCH TIME↗\"",
+            "tag": "BUTTON",
+            "id": null,
+            "text": "CRUNCH TIME↗",
+            "where": "cardsGrid",
+            "openerGameId": "espn:401922235",
+            "portalHidden": true
+          },
+          "ok": true
+        }
+      },
+      "cardsRendered": 37,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "servedBytesSeenByPage": {
+        "bytes": 151111,
+        "sha256": "6547c71567d2a8110386563b6a5b215bc5d8eaa3790670a911dc1bedcaa6e24f"
+      },
+      "abortedWrites": [
+        "POST /user/event"
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 2,
+      "firstErrors": [
+        "console.error: Failed to load resource: the server responded with a status of 404 ()",
+        "console.error: Failed to load resource: net::ERR_FAILED"
+      ]
+    }
+  ],
+  "summary": {
+    "measured": "10 of 10 measured paths return focus to the control that opened the portal",
+    "byPath": {
+      "picksOpen": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ],
+      "picksOpenAfterRenderAll": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ],
+      "otwBanner": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ],
+      "otwBannerAfterRenderAll": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ],
+      "cardPillAfterRenderAll": [
+        "desktop=returns focus to the opener",
+        "mobile=returns focus to the opener"
+      ]
+    },
+    "failing": [],
+    "skipped": [
+      "desktop: amnestyOpen (no opener button rendered for amnestyCardsGrid)",
+      "desktop: amnestyOpenAfterRenderAll (no opener button rendered for amnestyCardsGrid)",
+      "mobile: amnestyOpen (no opener button rendered for amnestyCardsGrid)",
+      "mobile: amnestyOpenAfterRenderAll (no opener button rendered for amnestyCardsGrid)"
+    ],
+    "coverage": "checked 10 paths across 2 viewports (amnestyOpen, amnestyOpenAfterRenderAll, picksOpen, picksOpenAfterRenderAll, otwBanner, otwBannerAfterRenderAll, cardPillAfterRenderAll); 4 skipped; not measured: the bracket team chip (bracketTeamTodayChip)"
+  }
+}

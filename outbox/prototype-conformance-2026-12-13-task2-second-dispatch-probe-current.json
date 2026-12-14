@@ -1,0 +1,239 @@
+{
+ "at": "2026-12-14T17:31:42.397Z",
+ "chromium": "158.0.8127.107",
+ "protoBytes": 364013,
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+ "leagues": {
+  "standings": [
+   {
+    "value": "basketball/nba",
+    "textLen": 976,
+    "unavailable": false,
+    "rows": 32,
+    "head": "EASTERN CONFERENCE 15 teams # Team Rec GB Diff Race 1 76ers 18-8 - +4 Playoffs 2 Celtics 17-8 0.5 +216 Playoffs 3 Heat 16-8 1 +58 Playoffs 4 Hawks 15-"
+   },
+   {
+    "value": "hockey/nhl",
+    "textLen": 1330,
+    "unavailable": false,
+    "rows": 34,
+    "head": "EASTERN CONFERENCE 16 teams # Team Rec Pts Diff Race 1 Hurricanes 25-4-3, 53 PTS 53 +63 Playoffs 2 Devils 25-8-0, 50 PTS 50 +45 Playoffs 3 Senators 22"
+   },
+   {
+    "value": "football/nfl",
+    "textLen": 974,
+    "unavailable": false,
+    "rows": 34,
+    "head": "AMERICAN FOOTBALL CONFERENCE 16 teams # Team Rec GB Diff Race 1 Bills 11-2 - +109 In Hunt 2 Broncos 10-3 1 +37 In Hunt 3 Bengals 9-4 2 +86 In Hunt 4 J"
+   },
+   {
+    "value": "soccer/eng.1",
+    "textLen": 607,
+    "unavailable": false,
+    "rows": 21,
+    "head": "2026-27 ENGLISH PREMIER LEAGUE 20 teams # Team GP Pts Diff Race 1 Arsenal 15 34 +13 Champions League 2 Man City 15 28 +10 Champions League 3 Brighton "
+   },
+   {
+    "value": "soccer/esp.1",
+    "textLen": 641,
+    "unavailable": false,
+    "rows": 21,
+    "head": "2026-27 LALIGA 20 teams # Team GP Pts Diff Race 1 Barcelona 17 48 +50 Champions League 2 Real Madrid 17 40 +30 Champions League 3 Atlético 17 35 +15 C"
+   },
+   {
+    "value": "soccer/uefa.champions",
+    "textLen": 1624,
+    "unavailable": false,
+    "rows": 37,
+    "head": "LEAGUE PHASE 36 teams # Team GP Pts Diff Race 1 Real Madrid 6 18 +12 Qualifies for round of 16 2 Barcelona 6 15 +12 Qualifies for round of 16 3 PSG 6 "
+   }
+  ],
+  "projections": [
+   {
+    "value": "basketball/nba",
+    "textLen": 1103,
+    "unavailable": false,
+    "head": "EASTERN CONFERENCE ROUND 1 · 1 VS 8 #1 76ers Today @ ORL · 7:00 PM ↗ 18-8 #8 Raptors Today @ CHA · 7:00 PM ↗ 10-14 ROUND 1 · 4 VS 5 #4 Hawks Today @ P"
+   },
+   {
+    "value": "hockey/nhl",
+    "textLen": 750,
+    "unavailable": false,
+    "head": "EASTERN CONFERENCE ROUND 1 · 1 VS 8 #1 Hurricanes 25-4-3, 53 PTS #8 Rangers 17-14-2, 36 PTS ROUND 1 · 4 VS 5 #4 Panthers Today @ PHI · 7:00 PM ↗ 20-10"
+   },
+   {
+    "value": "football/nfl",
+    "textLen": 514,
+    "unavailable": false,
+    "head": "AMERICAN FOOTBALL CONFERENCE TOP SEED #1 Bills 11-2 First-Round Bye WILD CARD · 2 VS 7 #2 Broncos 10-3 #7 Browns 8-5 WILD CARD · 3 VS 6 #3 Bengals 9-4"
+   },
+   {
+    "value": "soccer/uefa.champions",
+    "textLen": 600,
+    "unavailable": false,
+    "head": "R16 DIRECT QUALIFIERS (SEEDS 1–8) #1 Real Madrid #2 Barcelona #3 PSG #4 Como #5 Betis #6 Dortmund #7 Liverpool #8 Sporting KNOCKOUT PLAYOFF SEEDED MAT"
+   },
+   {
+    "value": "bracketdo",
+    "textLen": 1628,
+    "unavailable": false,
+    "head": "R32_75_B Morocco 100% prob R32_76_A Brazil 100% prob R32_77_A France 100% prob R32_79_A Mexico 100% prob R32_80_A England 100% prob R32_84_A Spain 100"
+   }
+  ]
+ },
+ "clockFn": [
+  {
+   "sport": "mls",
+   "state": "live",
+   "periodLabel": "42'",
+   "clock": "42'",
+   "want": "42'",
+   "got": "42'",
+   "pass": true
+  },
+  {
+   "sport": "epl",
+   "state": "live",
+   "periodLabel": "2H",
+   "clock": "67'",
+   "want": "2H 67'",
+   "got": "2H 67'",
+   "pass": true
+  },
+  {
+   "sport": "nba",
+   "state": "live",
+   "periodLabel": "Q3",
+   "clock": "10:11",
+   "want": "Q3 10:11",
+   "got": "Q3 10:11",
+   "pass": true
+  },
+  {
+   "sport": "nba",
+   "state": "live",
+   "periodLabel": "Q3",
+   "clock": "0.0",
+   "want": "Q3",
+   "got": "Q3",
+   "pass": true
+  },
+  {
+   "sport": "nhl",
+   "state": "live",
+   "periodLabel": "P2",
+   "clock": "05:40",
+   "want": "P2 05:40",
+   "got": "P2 05:40",
+   "pass": true
+  },
+  {
+   "sport": "epl",
+   "state": "post",
+   "periodLabel": "FT",
+   "clock": "",
+   "want": "Final",
+   "got": "Final",
+   "pass": true
+  },
+  {
+   "sport": "nba",
+   "state": "post",
+   "periodLabel": "OT",
+   "clock": "",
+   "want": "Final (OT)",
+   "got": "Final (OT)",
+   "pass": true
+  }
+ ],
+ "offline": {
+  "navigatorOnLine": false,
+  "pollLabel": "Offline · Cached (37)",
+  "otw": "OTW · LIVE"
+ },
+ "online": {
+  "navigatorOnLine": true,
+  "pollLabel": "Live (4) · Slate (37) · 7s ago"
+ },
+ "cap": {
+  "before": {
+   "counter": "37 of 37 games match your dial",
+   "articles": 37,
+   "footer": null
+  },
+  "after": {
+   "counter": "37 of 37 games match your dial",
+   "articles": 37
+  }
+ },
+ "stickyDesktop": {
+  "scrollY": 1800,
+  "headerTop": 0,
+  "headerH": 91,
+  "stateChipTop": -1530,
+  "sportBarTop": -1492,
+  "stateChipStickyAncestors": [],
+  "sportBarStickyAncestors": []
+ },
+ "pills": {
+  "n": 37,
+  "withAriaLabel": 0,
+  "withTitle": 37
+ },
+ "focus": {
+  "keyboardOpen": {
+   "active": "BUTTON#closePortalBtn \"Esc\"",
+   "afterEscape": "BUTTON \"LIVE↗\""
+  },
+  "mouseOpen": {
+   "active": "BUTTON#closePortalBtn \"Esc\"",
+   "afterEscape": "BUTTON \"LIVE↗\""
+  },
+  "closeButton": {
+   "afterClick": "BUTTON \"LIVE↗\""
+  }
+ },
+ "arrows": {
+  "fromDeskLeft": [
+   "streaming"
+  ],
+  "thenRight": [
+   "desk"
+  ]
+ },
+ "desktopAborted": [],
+ "mobile": {
+  "scrollW": 390,
+  "vw": 390,
+  "header": {
+   "w": 390,
+   "h": 227
+  },
+  "refreshBtn": {
+   "w": 192,
+   "h": 26
+  },
+  "pollLabel": "Live (4) · Slate (37) · 2s ago",
+  "dayButtons": [
+   {
+    "id": "prevDayBtn",
+    "visible": true
+   },
+   {
+    "id": "slateDateInput",
+    "visible": true
+   },
+   {
+    "id": "nextDayBtn",
+    "visible": true
+   }
+  ],
+  "sticky": {
+   "scrollY": 1800,
+   "headerTop": 0,
+   "stateChipTop": -1300,
+   "sportBarTop": -1208
+  }
+ },
+ "mobileAborted": []
+}

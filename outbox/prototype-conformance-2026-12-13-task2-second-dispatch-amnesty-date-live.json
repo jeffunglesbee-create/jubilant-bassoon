@@ -1,0 +1,130 @@
+{
+  "label": "live-after-second-dispatch",
+  "at": "2026-12-14T17:29:51.061Z",
+  "chromium": "158.0.8127.107",
+  "date": "2026-12-13",
+  "source": {
+    "kind": "live page"
+  },
+  "viewports": [
+    {
+      "viewport": "1280x900",
+      "trials": {
+        "rebuildWhileFocused": {
+          "before": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "keyboardOpenThenEscape": {
+          "opened": true,
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false,
+            "portalHidden": true
+          },
+          "focusOnSameControl": true
+        },
+        "renderAllWhileOpen": {
+          "opened": true,
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false,
+            "portalHidden": true
+          },
+          "focusOnSameControl": true
+        },
+        "rebuildAfterClose": {
+          "before": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false
+          },
+          "focusOnSameControl": true
+        }
+      },
+      "dateSwitch": {
+        "stateDate": "2026-12-13",
+        "finals": 78,
+        "amnestyButtons": 12
+      },
+      "abortedWrites": [],
+      "pageErrors": 0
+    },
+    {
+      "viewport": "390x844",
+      "trials": {
+        "rebuildWhileFocused": {
+          "before": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false
+          },
+          "oldNodeDetached": true,
+          "focusOnSameControl": true
+        },
+        "keyboardOpenThenEscape": {
+          "opened": true,
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false,
+            "portalHidden": true
+          },
+          "focusOnSameControl": true
+        },
+        "renderAllWhileOpen": {
+          "opened": true,
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false,
+            "portalHidden": true
+          },
+          "focusOnSameControl": true
+        },
+        "rebuildAfterClose": {
+          "before": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false
+          },
+          "after": {
+            "tag": "BUTTON",
+            "portalOpener": "amnesty:espn:401873119",
+            "isBody": false
+          },
+          "focusOnSameControl": true
+        }
+      },
+      "dateSwitch": {
+        "stateDate": "2026-12-13",
+        "finals": 78,
+        "amnestyButtons": 12
+      },
+      "abortedWrites": [],
+      "pageErrors": 0
+    }
+  ],
+  "coverage": "checked 8 trials across 2 of 2 viewports on the page switched to 2026-12-13 (4 trials per viewport); focus ended on the Amnesty opener in 8 of 8"
+}
