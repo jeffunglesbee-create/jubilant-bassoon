@@ -4,6 +4,7 @@
 #
 # rows: scripts/check-prototype-gio.mjs against a mocked relay (the real /v2/games capture, the real served field.gio.v1 shape): 18 rows over 9 scenarios, and with
 #       --mutate each of 10 faults must turn its declared rows red (Rule 90). Runs on a push that touches the page or the check.
+# deployed: dispatch only (deployed=true). Reads /prototype.html from the site (prototype.html ships only by a deploy-gate.yml dispatch) and compares it with the repository's.
 # live: dispatch only. The same page against the REAL deployed relay for one game, evidence committed to outbox/ (Rule 61: source -> relay -> page -> DOM).
 #       *.workers.dev is not reachable from the agent sandbox, so a runner is the only place this can be asked.
 name: prototype-gio-check
@@ -20,6 +21,10 @@ on:
     inputs:
       live:
         description: 'also run the live row against the deployed relay and commit the evidence'
+        required: false
+        default: 'false'
+      deployed:
+        description: 'also read the page the SITE serves and commit the evidence'
         required: false
         default: 'false'
       sport:
@@ -105,4 +110,45 @@ jobs:
         if: steps.live.outcome != 'success'
         run: |
           echo "prototype-gio-check live: the check's outcome was ${{ steps.live.outcome }}. The committed .txt says which row."
+          exit 1
+
+  deployed:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deployed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The page the site serves
+        id: deployed
+        continue-on-error: true
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          node scripts/check-prototype-deployed.mjs --url https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype.html --out "outbox/prototype-deployed-${stamp}"
+          rc=$?
+          cat "outbox/prototype-deployed-${stamp}.txt" >> "$GITHUB_STEP_SUMMARY" || true
+          exit "${rc}"
+      - name: Commit the evidence
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          shopt -s nullglob
+          files=(outbox/prototype-deployed-*T*Z.txt)
+          git add -- "${files[@]}"
+          git diff --staged --quiet && { echo "FAIL: no evidence file was staged"; exit 1; }
+          git commit -m "probe: the prototype.html the site serves, run ${GITHUB_RUN_ID}"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 5))
+          done
+          git fetch -q origin "${GITHUB_REF_NAME}"
+          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
+      - name: Fail when a row was red
+        if: steps.deployed.outcome != 'success'
+        run: |
+          echo "prototype-gio-check deployed: the check's outcome was ${{ steps.deployed.outcome }}. The committed .txt says which row."
           exit 1
