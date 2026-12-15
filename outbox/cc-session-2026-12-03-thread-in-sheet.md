@@ -89,3 +89,33 @@ Deploy gate run 47109181204, step "Absence-collapse ratchet (Rule 99)": `jubilan
 **STAGED.**
 - Not seen on the live site with real data. Unblocked when a runner loads the deployed page in a live NBA window. Verify: a live NBA card has `.game-time .gt-clock` and no `.score-wrap .score-block`; `.game-time` text is `a–h Qn`/`OT`.
 - Other sports, and the screen-reader decision (the clock is no longer reachable on demand): `docs/CC-CMD-2026-12-03-live-card-one-block-other-sports.md`.
+
+## Commit C: NHL, NFL and college football join the one score/clock block (2026-12-14 ET, 2026-12-15 UTC)
+`SW_VERSION` 2026-12-14d. Dates in this section are the ET date unless marked UTC; the owner's message and the relay's `date` field read 2026-12-15 (UTC) while the ET clock read 2026-12-14 21:54, so the SW letter follows ET (the deploy gate's dated-today step) and the file names carry the UTC date. HEAD progression: `cc501bb` (commit B) to `3191806` (fast-forward over 901 bot and other-session commits; smoke 1333/0 there, so GAME-PILL-1..4 still held) to `cda55bc`. Smoke 1333 to 1349 (+16: GAME-PILL-5/C1..C15 and its coverage line); units 140/0.
+
+**The owner's message and my reply.** The owner wrote "go with your recommendation on the other sports". My close of commit B had asked the question and stated no recommendation, so the recommendation is stated in the CC-CMD (RULING lines) with what it rests on, and the reply said so.
+
+**Premises, each tried with one command (Rule 100).**
+| premise | command | result |
+|---|---|---|
+| a live card of another sport is observable today | `probe_relay_route /v2/games?sport=nhl|nba|nfl|epl|mlb` | no: NHL and NBA hold tomorrow's pre-game cards, EPL, NFL and MLB return `games:[]`. No live capture is possible; frames are shaped from the relay's adapters (`adaptNhle`, `adaptESPNFootball`, `adaptESPNWCSoccer`) at `90c122e` |
+| the soccer pill is home-first (the 12-03 CC-CMD said so, from reading `buildCardTimeDisplay`) | instrument a scratch build: push `[_sport, homeFirst, scores]` on every call | refuted: `_sport` is absent on every card's score object (`findScore` returns the source-tagged witness), so `homeFirst` was false for all of them and the soccer pill reads away-home with a period of `'2`; the wrap reads home-first and `2H 63'` |
+| NHL and NFL overtime read correctly in the pill | probe on the pre-change build | refuted: NHL overtime reads `P4`, NFL `Q5`, while the wrap reads `OT`; the drama line repeats `P4 3:05` and `Q5 4:11` |
+| the NFL down-and-distance badge lives in the wrap | read `renderESPNScores` | no: `.situation-badge` is inserted `afterend` of `.game-meta`, beside the wrap, so the score row leaving the wrap does not touch it |
+| `isNFL` means the NFL | run the real `classifySport` on labels | no: it is true for any label holding "football" and not "afl", so it is true for "Canadian Football (CFL)", "Australian Football" and "College Football"; GAME-PILL-5 runs it on those labels and the predicate excludes CFL and AFL by name |
+| a smoke check I wrote can match the code it is aimed at | 20 mutants of the predicate and its callers | all caught; one smoke case first did not exercise its exclusion (C10 used "Australian Football (AFL)", where `isNFL` is already false), so it was changed to a label where both flags are true |
+| my harness control passes on the pre-change build | run it there | it did not: row 7 compared a boolean to a string (`scorePeriod`), a defect in the check and not the build; fixed to read the period text, then green |
+
+**Built.** `liveNbaScoreInPill` renamed `liveScoreInPill` and widened: `isNBA`, or (`isNHL` or `isNFL`) and not soccer, AFL or CFL, live, with a score present. Its two callers and the `opts.periodLabel` path are the ones commit B built, so NHL (`P2`, `OT`) and NFL/CFB (`Q4`, `OT`) take their label from `espnPeriodLabel` in the pill and the drama line stops repeating period and clock. SW 2026-12-14d. Smoke GAME-PILL-1 and -4 follow the rename; GAME-PILL-5 runs the real `_gameSport`, `classifySport` and `liveScoreInPill` on 15 designed cases and states its coverage.
+
+**Verified.**
+- Harness on the pre-change build (HEAD `3191806`): 28 pass, 21 fail, every failure an NHL, NFL or CFB one-block row; NBA rows 1-4, the soccer control (row 7) and the NBA final (row 8) pass.
+- Harness on the post-change build: 49/49 at 1440 and at 390 px, on the built page and on the stripped deploy artifact (`strip-comments.js` writes `index.deploy.html`; it was swapped in as `index.html`): four runs.
+- Harness mutants: 6 of 6 caught, each turning exactly its named rows red and leaving its named rows green. Smoke mutants: 20 of 20 caught. Record: `outbox/live-card-pill-mutations-2026-12-15.txt`.
+- What each sport showed before: `outbox/live-card-sport-probe-2026-12-15.cjs` and `.txt`.
+
+**Held, with the CC-CMD that builds it (`docs/CC-CMD-2026-12-15-live-card-one-block-held-sports.md`).** Soccer (the pill reads `1–2 '2`; fixing it changes every soccer final, which needs the owner's word, so four questions each carry my answer), MLB (off season; Task 3 has the unblock command), the screen-reader clock (decision (a) accept; (b) is Task 4).
+
+**STAGED.** A live NHL, NFL or college football card on the deployed site. Blocked by: no live game in any of those leagues on 2026-12-14 ET, and the sandbox cannot reach the relay. Unblocked when `/v2/games?sport=nhl` (or `nfl`, `cfb`) returns a game with `state:"live"`. Verify: load `https://jubilant-bassoon.jeffunglesbee.workers.dev/` in a browser during that game and read the card: `.game-time` text is `away–home Pn`/`Qn` with one `.gt-clock` span (`aria-hidden="true"`), and `.score-wrap` holds no `.score-block`. The harness shapes are adapter-derived, not captured; a real frame that differs (for example an NHL intermission with an empty `clock`, which renders no clock span) is what this check would find.
+
+**Residuals, stated.** `isNBA` also matches any label holding "basketball" (commit B), so a live NCAA basketball card, if one is on the slate, would take the pill path with a `Q` label for a game played in halves; no V2 poll for it was seen on 2026-12-15 and nothing was measured. NHL shootout reads `2OT` in the pill as it did in the wrap (`espnPeriodLabel` has no shootout branch). Both are recorded in the CC-CMD's RULING lines.

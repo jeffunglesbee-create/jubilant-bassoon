@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-14 (ET, part 6) — NHL, NFL and college football live cards show score, period and clock once, in the pill (owner: "go with your recommendation on the other sports")
+
+`SW_VERSION` 2026-12-14d, commit `cda55bc`. Session doc: `outbox/cc-session-2026-12-03-thread-in-sheet.md` (section "Commit C"). CC-CMDs: `docs/CC-CMD-2026-12-03-live-card-one-block-other-sports.md` (now ruled, with a RULING line per sport) and `docs/CC-CMD-2026-12-15-live-card-one-block-held-sports.md` (new, holds what is not built). Evidence: `outbox/live-card-pill-mutations-2026-12-15.txt`, `outbox/live-card-sport-probe-2026-12-15.txt`, harness `outbox/live-card-pill-harness-2026-12-03.cjs`.
+
+- **Built.** `liveNbaScoreInPill` is now `liveScoreInPill`: NBA, NHL, NFL and college football (live, a score present; CFL, AFL and soccer excluded by name). NHL reads `P2` and `OT` (it read `P4` in overtime), NFL `Q4` and `OT` (it read `Q5`), each with the clock in its own `aria-hidden` span; the wrap keeps only the status line and the drama line stops repeating period and clock.
+- **Verified.** Smoke 1349/0 (GAME-PILL-5 runs the real `classifySport` on 15 labels); units 140/0; harness 49/49 at 1440 and 390 px on the built page and the stripped deploy artifact; 21 new rows red on the pre-change build; 6 of 6 harness mutants and 20 of 20 smoke mutants caught.
+- **Held on purpose.** Soccer: its pill reads `1–2 '2` (away-home, and a period instead of the minute, because `_sport` is not on the pill's score object, measured), so moving the only score there would make the card worse and the fix changes every soccer final; four owner questions, each with my answer, are in the second CC-CMD. MLB: off season, unblock command in the second CC-CMD. Screen-reader clock: decision (a) accept, (b) is Task 4 of the second CC-CMD.
+- **STAGED.** A live NHL, NFL or college football card on the deployed site (no live game in any of them today; frames were shaped from the relay adapters, not captured). Unblock and verify command: session doc, section "Commit C", STAGED.
+- **Next.** Answer the four soccer questions (or say "go with your recommendation" again) and the second CC-CMD builds soccer; or the runner probe in `docs/CC-CMD-2026-12-03-thread-room-key.md`.
+
 ## 2026-12-14 (ET, part 5) — Prototype Task 2 follow-up `0221b33` deployed and re-probed live (owner: "Go"); focus stays on the opener
 
 Session doc: outbox/cc-session-2026-12-14-prototype-conformance-second-dispatch.md. CC-CMD: `docs/CC-CMD-2026-12-12-prototype-conformance.md`, Task 2 (the paragraph "Task 2 second dispatch and live re-probe, 2026-12-14" in section 6). Changed: documents and captures only (`outbox/prototype-conformance-2026-12-13-task2-second-dispatch-*`, 12 files); no `prototype.html` change (its last commit is `0221b33`), no relay change. `SW_VERSION` is `2026-12-14c`, unchanged: the gate's sync step committed nothing.
