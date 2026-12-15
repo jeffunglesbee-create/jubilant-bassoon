@@ -1,0 +1,106 @@
+# prototype.html's Story Portal "Game Intelligence" block shows the relay's field.gio.v1 (GET /v2/gio, CONTRACTS.md "field.gio.v1").
+# docs/CC-CMD-2026-12-14-prototype-gio-and-baseline.md, Status 2026-12-15: the block had been assembled in the page from /context/game and /espn-summary
+# (with the wrong archive key and the game row's note standing in for a brief); the owner ruled "Serve from the relay", so the page now only renders the served object.
+#
+# rows: scripts/check-prototype-gio.mjs against a mocked relay (the real /v2/games capture, the real served field.gio.v1 shape): 18 rows over 9 scenarios, and with
+#       --mutate each of 10 faults must turn its declared rows red (Rule 90). Runs on a push that touches the page or the check.
+# live: dispatch only. The same page against the REAL deployed relay for one game, evidence committed to outbox/ (Rule 61: source -> relay -> page -> DOM).
+#       *.workers.dev is not reachable from the agent sandbox, so a runner is the only place this can be asked.
+name: prototype-gio-check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - prototype.html
+      - scripts/check-prototype-gio.mjs
+      - outbox/fixture-nba-board-20261031.json
+      - .github/workflows/prototype-gio-check.yml
+  workflow_dispatch:
+    inputs:
+      live:
+        description: 'also run the live row against the deployed relay and commit the evidence'
+        required: false
+        default: 'false'
+      sport:
+        description: 'live: sport param'
+        required: false
+        default: 'nba'
+      date:
+        description: 'live: slate date (YYYY-MM-DD)'
+        required: false
+        default: '2026-12-13'
+      event:
+        description: 'live: ESPN event id'
+        required: false
+        default: '401910098'
+
+permissions:
+  contents: write
+
+jobs:
+  rows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: The portal block against a mocked relay, and each mutant
+        run: node scripts/check-prototype-gio.mjs --mutate
+
+  live:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.live == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: The portal block against the real relay
+        id: live
+        continue-on-error: true
+        env:
+          SPORT: ${{ inputs.sport }}
+          DATE: ${{ inputs.date }}
+          EVENT: ${{ inputs.event }}
+        run: |
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          base="outbox/prototype-gio-live-${EVENT}-${stamp}"
+          rc=0
+          node scripts/check-prototype-gio.mjs --live --sport "${SPORT}" --date "${DATE}" --event "${EVENT}" --out "${base}" || rc=$?
+          cat "${base}.txt" >> "$GITHUB_STEP_SUMMARY" || true
+          exit "${rc}"
+      - name: Commit the evidence
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          # `git add` with a pathspec that matches nothing adds nothing: expand the globs in the shell and fail loudly when empty.
+          shopt -s nullglob
+          files=(outbox/prototype-gio-live-*T*Z.json outbox/prototype-gio-live-*T*Z.txt)
+          git add -- "${files[@]}"
+          git diff --staged --quiet && { echo "FAIL: no evidence file was staged"; exit 1; }
+          git commit -m "probe: prototype.html Story Portal GIO block against the deployed relay, run ${GITHUB_RUN_ID}"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 5))
+          done
+          git fetch -q origin "${GITHUB_REF_NAME}"
+          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
+      - name: Fail when the live rows were red
+        if: steps.live.outcome != 'success'
+        run: |
+          echo "prototype-gio-check live: the check's outcome was ${{ steps.live.outcome }}. The committed .txt says which row."
+          exit 1

@@ -1760,34 +1760,49 @@
         });
       }
 
-      const gioParts = { ctx: null, ctxOk: false, sum: null, sumOk: false };
-      const updatePortalGio = () => {
-        if (!gioBox) return;
-        const cg = gioParts.ctx?.game || null;
-        const vInfo = gioParts.sum?.gameInfo?.venue || null;
-        const venueStr = vInfo ? `${vInfo.fullName || g.venue || ''}${vInfo.address?.city ? ` (${vInfo.address.city}, ${vInfo.address.state || ''})` : ''}${vInfo.grass === false ? ' · Indoor' : ''}` : (g.venue || cg?.venue || '');
-        const brief = gioParts.ctx?.archive?.briefs?.[0]?.brief_text || cg?.note || null;
-        const seriesStr = Array.isArray(gioParts.sum?.seasonseries) && gioParts.sum.seasonseries[0]?.summary ? gioParts.sum.seasonseries[0].summary : null;
-        const injCount = Array.isArray(gioParts.sum?.injuries) ? gioParts.sum.injuries.reduce((acc, grp) => acc + (Array.isArray(grp?.injuries) ? grp.injuries.length : 0), 0) : 0;
-        const ctxState = !gioParts.ctxOk ? 'unavailable' : (gioParts.ctx?.resolved ? 'ok' : 'not_archived');
-        const sumState = gioParts.sumOk ? 'ok' : 'unavailable';
+      // The Game Intelligence block shows the relay's field.gio.v1 (GET /v2/gio, CONTRACTS.md). The relay assembles it; this assembles nothing and keeps no
+      // second copy of the rules (which brief, what counts as an injury): it renders what it was served and names a failure when it was not served one.
+      const renderPortalGio = (gio, failure) => {
+        if (!gioBox || _activePortalId !== id) return;
         const rows = [];
-        if (venueStr) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Venue:</span> ${escapeHtml(venueStr)}</div>`);
-        if (brief) rows.push(`<div class="text-[#e8e8f4] leading-relaxed">${escapeHtml(brief)}</div>`);
-        if (seriesStr) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Series:</span> ${escapeHtml(seriesStr)}</div>`);
-        if (injCount > 0) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Listed Injuries:</span> ${injCount}</div>`);
-        if (!rows.length && ctxState === 'unavailable' && sumState === 'unavailable') return;
-        rows.push(`<div class="text-[#7e7ea0] pt-1 border-t border-[var(--f-edge)]">GIO v1 · context: ${escapeHtml(ctxState)} · summary: ${escapeHtml(sumState)}</div>`);
+        if (gio) {
+          const v = gio.venue || null;
+          const venueStr = v && v.name ? `${v.name}${v.city ? ` (${v.city}${v.state ? `, ${v.state}` : ''})` : ''}${v.indoor === true ? ' · Indoor' : ''}` : '';
+          const ctx = gio.context || {};
+          const inj = ctx.injuriesCount || {};
+          const injTotal = (Number(inj.away) || 0) + (Number(inj.home) || 0);
+          if (venueStr) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Venue:</span> ${escapeHtml(venueStr)}</div>`);
+          if (ctx.brief) {
+            const kind = ctx.briefType ? String(ctx.briefType).replace(/_/g, ' ') : null;
+            rows.push(`<div class="text-[#7e7ea0]">Brief${kind ? ` · ${escapeHtml(kind)}` : ''}</div><div class="text-[#e8e8f4] leading-relaxed">${escapeHtml(ctx.brief)}</div>`);
+          }
+          if (ctx.seasonSeriesSummary) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Series:</span> ${escapeHtml(ctx.seasonSeriesSummary)}</div>`);
+          if (injTotal > 0) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Listed Injuries:</span> ${injTotal}</div>`);
+          const src = gio.provenance?.sources || {};
+          rows.push(`<div class="text-[#7e7ea0] pt-1 border-t border-[var(--f-edge)]">GIO v1 · slate: ${escapeHtml(src.slate || 'unknown')} · context: ${escapeHtml(src.context || 'unknown')} · summary: ${escapeHtml(src.summary || 'unknown')}</div>`);
+        } else {
+          rows.push(`<div class="text-[#7e7ea0]">GIO v1 · unavailable (${escapeHtml(failure)})</div>`);
+        }
         gioBox.innerHTML = `<div class="font-semibold text-[#e8c97a]">Game Intelligence</div>${rows.join('')}`;
         gioBox.classList.remove('hidden');
       };
+      if (g.sport && g.espnEventId) {
+        fetch(`${RELAY_BASE}/v2/gio?sport=${encodeURIComponent(g.sport)}&date=${encodeURIComponent(state.date)}&event=${encodeURIComponent(g.espnEventId)}`)
+          .then(async r => {
+            if (!r.ok) { renderPortalGio(null, `relay answered ${r.status}`); return; }
+            let gio = null;
+            try { gio = await r.json(); } catch { renderPortalGio(null, 'relay answered a body that is not JSON'); return; }
+            if (gio?.schema !== 'field.gio.v1') { renderPortalGio(null, 'relay answered a different schema'); return; }
+            renderPortalGio(gio, null);
+          }, () => renderPortalGio(null, 'relay unreachable'));
+      } else {
+        renderPortalGio(null, 'this game has no ESPN event id');
+      }
 
       const espnPath = ESPN_PATH_MAP[g.sport];
       if (espnPath && g.espnEventId) {
         fetch(`${RELAY_BASE}/espn-summary/sports/${espnPath}/summary?event=${g.espnEventId}`)
-          .then(r => { gioParts.sumOk = r.ok; return r.ok ? r.json() : null; }).then(sum => {
-            gioParts.sum = sum;
-            updatePortalGio();
+          .then(r => r.ok ? r.json() : null).then(sum => {
             if (!sum) return;
             const { awayColor, homeColor } = pickReadableTeamColors(sum);
             if (Array.isArray(sum.winprobability) && sum.winprobability.length > 1) {
@@ -2051,9 +2066,7 @@
       }
 
       fetch(`${RELAY_BASE}/context/game/${encodeURIComponent(g.id)}`)
-        .then(r => { gioParts.ctxOk = r.ok; return r.ok ? r.json() : null; }).then(ctx => {
-          gioParts.ctx = ctx;
-          updatePortalGio();
+        .then(r => r.ok ? r.json() : null).then(ctx => {
           if (!ctx?.ok || !ctx.game) return;
           const cg = ctx.game;
           if (cg.opening_odds) {
@@ -2069,7 +2082,7 @@
             oddsBox.innerHTML += `<div class="text-[#a8a8c0] mt-1">${cg.note ? escapeHtml(cg.note) : ''} ${cg.crew ? `· Crew: ${escapeHtml(cg.crew)}` : ''}</div>`;
             oddsBox.classList.remove('hidden');
           }
-        }).catch(() => { gioParts.ctxOk = false; updatePortalGio(); });
+        }).catch(() => {});
     };
 
     // AI Q&A Handler

@@ -1,5 +1,13 @@
 # FIELD HANDOFF
 
+## 2026-12-15 (ET, part 1) — the Story Portal's Game Intelligence block renders the relay's `field.gio.v1` (owner: "Besides the text. Serve from the relay."); built and held, not deployed
+
+`SW_VERSION` unchanged (2026-12-14c). Session doc: outbox/cc-session-2026-12-15-prototype-gio-from-relay.md. Earlier the same day: outbox/cc-session-2026-12-15-contracts-gio-brief-type.md (the `CONTRACTS.md` sync, commit `4fb92d4`; it was not named here until this entry, and `check-session-docs-indexed.mjs` would have failed on it). CC-CMD: `docs/CC-CMD-2026-12-14-prototype-gio-and-baseline.md` ("Update 2026-12-15", item 2 superseded). Relay record: field-relay-nba `outbox/cc-session-2026-12-15-gio-brief-type.md`.
+
+- **Relay first (ATOMIC-A).** field-relay-nba `135c502` serves `context.briefType` beside `context.brief` and reads its brief through `findBriefs`; Deploy RELAY Worker run 49519220661 `success`; read on the deployed Worker by field-laboratory run 49525786640 (510-character `game_brief`, `/v2/gio` and `/context/game` agree).
+- **Built.** `prototype.html` `renderPortalGio` renders `GET /v2/gio?sport=&date=&event=` as served: venue, the brief with its type, series, injuries, the sources line; five named failures; it assembles nothing. The old assembly's `archive.briefs` and `note` defects go with it. `scripts/check-prototype-gio.mjs`: 18 rows, `--mutate` 10 of 10 caught; `.github/workflows/prototype-gio-check.yml`. Smoke 1369/0, no-BDL 0 hits.
+- **STAGED (Rule 74).** (1) The page against the deployed relay: dispatch `prototype-gio-check.yml` with `live=true`; the evidence is `outbox/prototype-gio-live-401910098-<UTC>.txt`, which must end `8 of 8 rows pass`. (2) The block on the live site: `prototype.html` is served only by a `deploy-gate.yml` dispatch (no push path covers it); none was made, which is the owner's call.
+
 ## 2026-12-14 (ET, part 8) — the Night Owl College Football zero: the owner chose (a) ("A, please"), the relay says `final` for every finished game, deployed and read live; no code changed here
 
 `SW_VERSION` unchanged (2026-12-14c). Session doc: outbox/cc-session-2026-11-26-night-owl-margin-unit.md (Part 7, the bullet "Update, the same day"). CC-CMD `docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md` (PARTIAL; section "Owner decision 2026-12-14"). Relay record: field-relay-nba `outbox/cc-session-2026-12-14-v2-final-word.md`. Laboratory record: field-laboratory `outbox/v2-final-word-20261214T181811Z.txt`. Changed: `CONTRACTS.md` (byte-identical with the relay's, Rule 86) and documents; no code, no deploy path. This entry supersedes part 4's "Integration status: STAGED ... Blocked by the owner's choice".
