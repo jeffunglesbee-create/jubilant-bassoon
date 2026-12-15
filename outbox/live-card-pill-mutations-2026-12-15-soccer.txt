@@ -1,0 +1,75 @@
+live-card-pill-mutations-2026-12-15-soccer: Rule 90 record for commit D (soccer joins the live card's one score/clock block, liveScoreInPill widened with sc.isSoccer).
+Written 2026-12-15 in the session that built it. Each mutant breaks ONE clause in a copy, its anchor asserted unique before it is applied; a NOT CAUGHT or a missing anchor would print as such. Runners read stdout AND stderr (smoke prints failures to stderr).
+Harness: outbox/live-card-pill-harness-2026-12-03.cjs (64 checks, relay mocked from adapter shapes; the real half-time body shape comes from field-laboratory outbox/live-capture-efltrophy-2026-11-11-1954Z.json).
+Coverage (Rule 91): harness 64 checks per run, 1440 px for the red runs, 1440 and 390 px for the green runs, built page and the strip-comments deploy artifact; smoke mutants: 14 (commit C1, soccer pill text) + 5 (commit C2, predicate). Not a live soccer game: none exists to read today.
+
+== 1. Harness on the PRE-change build (HEAD 45a571f, no soccer work): the soccer rows must be red, every NBA/NHL/NFL/CFB row and the NBA final control green ==
+FAIL  50/64 checks. Coverage: 64 checks, 1 viewport (1440px), NBA, NHL, NFL and CFB cards each driven through 5 states (live, clock tick, score change, overtime
+  FAIL  7.1 the pill reads HOME–away and the half: "2–1 2H" (Arsenal 2, Chelsea 1; it read "1–2 '2" before)  {"pill":"1–2 '2","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"
+  FAIL  7.1 the minute is one .gt-clock span, "63'", aria-hidden="true"  {"pill":"1–2 '2","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"2H 63'","wrap":true,"scoreBl
+  FAIL  7.1 .score-wrap drops the score row, the score and the period label, and has no status line  {"pill":"1–2 '2","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"
+  FAIL  7.1 the empty .score-wrap is no taller than the PM-26-C2 row reservation (<= 24.5 px; 25 / 28 px with the score row)  {"pill":"1–2 '2","clock":null,"clockHidden":null,"clockCount":0,"flash":tr
+  FAIL  7.1 the drama line holds no second copy of the half or the minute  {"pill":"1–2 '2","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"2H 63'","wrap":true,"score
+  FAIL  7.2 a clock-only tick updates the minute to "64'", leaves the pill "2–1 2H", does not flash, does not replace .score-wrap  {"pill":"1–2 '2","clock":null,"clockHidden":null,"clockCount":0,"flas
+  FAIL  7.3 a score change updates the pill to "2–2 2H" and the minute to "71'", and flashes the pill  {"pill":"2–2 '2","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama"
+  FAIL  7.4 half time (the relay flag, periodNum 1, clock "45'+3'") reads "2–2 HT" with no minute span  {"pill":"2–2 '1","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama
+  FAIL  7.4 ... and the drama line holds no half or minute  {"pill":"2–2 '1","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"2H 63'","wrap":true,"scoreBlock":true,"sc
+  FAIL  7.5 a half-time flag that outlived the break (periodNum 2) does NOT read HT: "2–2 2H", minute "50'"  {"pill":"2–2 '2","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"
+  FAIL  7.6 stoppage time reads "2–2 2H" with the minute "90'+4'"  {"pill":"2–2 '2","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"2H 63'","wrap":true,"scoreBlock":t
+  FAIL  7.7 extra time (periodNum 3) reads "2–2 ET" with the minute "105'" (the wrap read "2H 105'" before)  {"pill":"2–2 '3","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"
+  FAIL  7.8 a shootout (periodNum 5) reads "2–2 PEN" with no minute span (the last minute played is not a clock)  {"pill":"2–2 '5","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":t
+  FAIL  7.9 final: the pill reads "3–2 F" (home–away, the wrap's own order), no minute span  {"pill":"2–3 F","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":false,"drama":"2H 63'",
+
+== 2. Harness on commit 1 (the pill text, before the push: local 73e02eb, but soccer NOT in liveScoreInPill; this is the 'predicate not widened' mutant of commit 2): the wrap, clock-span and drama rows must be red ==
+FAIL  54/64 checks. Coverage: 64 checks, 1 viewport (1440px), NBA, NHL, NFL and CFB cards each driven through 5 states (live, clock tick, score change, overtime
+  FAIL  7.1 the minute is one .gt-clock span, "63'", aria-hidden="true"  {"pill":"2–1 2H","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"2H 63'","wrap":true,"scoreBl
+  FAIL  7.1 .score-wrap drops the score row, the score and the period label, and has no status line  {"pill":"2–1 2H","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"
+  FAIL  7.1 the empty .score-wrap is no taller than the PM-26-C2 row reservation (<= 24.5 px; 25 / 28 px with the score row)  {"pill":"2–1 2H","clock":null,"clockHidden":null,"clockCount":0,"flash":tr
+  FAIL  7.1 the drama line holds no second copy of the half or the minute  {"pill":"2–1 2H","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"2H 63'","wrap":true,"score
+  FAIL  7.2 a clock-only tick updates the minute to "64'", leaves the pill "2–1 2H", does not flash, does not replace .score-wrap  {"pill":"2–1 2H","clock":null,"clockHidden":null,"clockCount":0,"flas
+  FAIL  7.3 a score change updates the pill to "2–2 2H" and the minute to "71'", and flashes the pill  {"pill":"2–2 2H","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama"
+  FAIL  7.4 ... and the drama line holds no half or minute  {"pill":"2–2 HT","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"2H 63'","wrap":true,"scoreBlock":true,"sc
+  FAIL  7.5 a half-time flag that outlived the break (periodNum 2) does NOT read HT: "2–2 2H", minute "50'"  {"pill":"2–2 2H","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"
+  FAIL  7.6 stoppage time reads "2–2 2H" with the minute "90'+4'"  {"pill":"2–2 2H","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"drama":"2H 63'","wrap":true,"scoreBlock":t
+  FAIL  7.7 extra time (periodNum 3) reads "2–2 ET" with the minute "105'" (the wrap read "2H 105'" before)  {"pill":"2–2 ET","clock":null,"clockHidden":null,"clockCount":0,"flash":true,"liveT":true,"
+
+== 3. Harness on commit 2 (working tree, soccer in the predicate), four runs ==
+=== jbc2 at 1440px ===
+PASS  64/64 checks. Coverage: 64 checks, 1 viewport (1440px), NBA, NHL, NFL and CFB cards each driven through 5 states (live, clock tick, score change, overtime, final) + 1 live Premier League card driven through live, clock tick,
+=== jbc2s at 1440px ===
+PASS  64/64 checks. Coverage: 64 checks, 1 viewport (1440px), NBA, NHL, NFL and CFB cards each driven through 5 states (live, clock tick, score change, overtime, final) + 1 live Premier League card driven through live, clock tick,
+=== jbc2 at 390px ===
+PASS  64/64 checks. Coverage: 64 checks, 1 viewport (390px), NBA, NHL, NFL and CFB cards each driven through 5 states (live, clock tick, score change, overtime, final) + 1 live Premier League card driven through live, clock tick, 
+=== jbc2s at 390px ===
+PASS  64/64 checks. Coverage: 64 checks, 1 viewport (390px), NBA, NHL, NFL and CFB cards each driven through 5 states (live, clock tick, score change, overtime, final) + 1 live Premier League card driven through live, clock tick, 
+
+== 4. Smoke mutants of commit 1 (smokemut3: soccer pill text, HT guard, ET, PEN, witness flag, caller opts) ==
+BASE: exit 0 | failed lines: 0
+CAUGHT     c1_homefirst_never | anchor 1 | want red: GAME-PILL-6/S1 — | red total: 11
+CAUGHT     c2_final_ignores_homefirst | anchor 1 | want red: GAME-PILL-6/S11 — | red total: 1
+CAUGHT     c3_ht_guard_removed | anchor 1 | want red: GAME-PILL-6/S4 — | red total: 1
+CAUGHT     c4_ht_flag_ignored | anchor 1 | want red: GAME-PILL-6/S3 — | red total: 1
+CAUGHT     c5_et_removed | anchor 1 | want red: GAME-PILL-6/S6 — | red total: 1
+CAUGHT     c6_pen_removed | anchor 1 | want red: GAME-PILL-6/S7 — | red total: 1
+CAUGHT     c7_label_truthiness | anchor 1 | want red: GAME-PILL-6/S9 — | red total: 2
+CAUGHT     c8_ht_keeps_clock | anchor 1 | want red: GAME-PILL-6/S3 — | red total: 1
+CAUGHT     c9_soccer_label_not_applied | anchor 1 | want red: GAME-PILL-6/S1 — | red total: 10
+CAUGHT     c10_witness_flag_dropped | anchor 1 | want red: GAME-PILL-7 — | red total: 1
+CAUGHT     c11_first_render_opts_dropped | anchor 1 | want red: PM-19 production card fix | red total: 1
+CAUGHT     c12_patch_opts_dropped | anchor 1 | want red: GAME-PILL-3 — | red total: 1
+CAUGHT     c13_soccer_branch_removed | anchor 1 | want red: GAME-PILL-6/S1 — | red total: 10
+CAUGHT     c14_unknown_period_prefixed | anchor 1 | want red: GAME-PILL-6/S9 — | red total: 1
+SMOKE MUTANTS: 14 run; 0 not caught or not run
+
+== 5. Smoke mutants of commit 2 (smokemut4: the predicate) ==
+BASE: exit 0 | red lines: 0
+CAUGHT     d1_soccer_removed_from_predicate | anchor 1 | expected any of ['GAME-PILL-1', 'GAME-PILL-5/C11', 'GAME-PILL-5/C12', 'GAME-PILL-5/C16'] | matched ['GAME-PILL-1', 'GAME-PILL-5/C12', 'GAME-PILL-5/C16'] | red total 13
+CAUGHT     d2_every_sport_owns_the_pill | anchor 1 | expected any of ['GAME-PILL-1', 'GAME-PILL-5/C19'] | matched ['GAME-PILL-1', 'GAME-PILL-5/C19'] | red total 6
+CAUGHT     d3_live_not_required | anchor 1 | expected any of ['GAME-PILL-1', 'GAME-PILL-5/C17'] | matched ['GAME-PILL-1', 'GAME-PILL-5/C17'] | red total 3
+CAUGHT     d4_score_not_required | anchor 1 | expected any of ['GAME-PILL-1', 'GAME-PILL-5/C18'] | matched ['GAME-PILL-1', 'GAME-PILL-5/C18'] | red total 3
+CAUGHT     d5_soccer_widened_to_loose_label_only | anchor 1 | expected any of ['GAME-PILL-1'] | matched ['GAME-PILL-1'] | red total 1
+SMOKE MUTANTS (commit 2): 5 run; 0 not caught or not run
+
+== 6. What the red runs do NOT show ==
+- C11 (a 'Football' label with a ' prefix) stays true under mutant d1 because isNFL is also true for that label; it pins the soccer branch only together with C12/C16.
+- The harness proves the shipped client against mocked frames; no committed body shows a shootout or an extra-time frame, so PEN and ET are derived from relay code (adaptESPNWCSoccer), STAGED until a live capture shows one.

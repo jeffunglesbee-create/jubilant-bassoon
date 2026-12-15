@@ -1,5 +1,14 @@
 # FIELD HANDOFF
 
+## 2026-12-14 (ET, part 7) — soccer live cards show score, half and minute once, in the pill (owner: "Go with Claude's best recommendations and explain what they are")
+
+`SW_VERSION` 2026-12-14e. Session doc: `outbox/cc-session-2026-12-03-thread-in-sheet.md` (section "Commit D"). CC-CMD: `docs/CC-CMD-2026-12-15-live-card-one-block-held-sports.md` (Task 1 answered in four ANSWER lines, Task 2 built; Task 3 MLB and Task 4 screen-reader clock stay open there). Evidence: `outbox/live-card-pill-mutations-2026-12-15-soccer.txt`, `outbox/live-card-sport-probe-2026-12-15-after-soccer.txt`, harness `outbox/live-card-pill-harness-2026-12-03.cjs`.
+
+- **Built.** Soccer pill reads `2–1 2H` (home–away, it read `1–2 '2`), with `1H`/`2H`/`ET`/`PEN`/`HT` and the minute in an `aria-hidden` `.gt-clock` span; the soccer final reads `2–1 F`; `.score-wrap` holds nothing on a live soccer card; the drama line stops repeating the half and minute.
+- **Corrected on measurement.** Half time is not read from `situation` (the pill's score object has none): the V2 witness now carries `isHalftime`, read only while period 1. The empty wrap does not collapse below the PM-26-C2 24 px row reservation; the card is 32 px shorter at 1440 and 4 px at 390 on the same frame.
+- **Verified.** Smoke 1369/0; harness 64/64 at 1440 and 390 on the built page and the stripped artifact, 14 rows red on the pre-change build; 19 of 19 smoke mutants caught.
+- **STAGED.** A live soccer card on the deployed site, extra-time and shootout frames (relay-code-derived), the half-time flag clearing; unblock and verify commands are in the session doc.
+
 ## 2026-12-14 (ET, part 6) — NHL, NFL and college football live cards show score, period and clock once, in the pill (owner: "go with your recommendation on the other sports")
 
 `SW_VERSION` 2026-12-14d, commit `241ee4c`, deployed: Deploy gate run `49453173282` on `55f928e` printed "live site confirmed serving 2026-12-14d". Session doc: `outbox/cc-session-2026-12-03-thread-in-sheet.md` (section "Commit C"). CC-CMDs: `docs/CC-CMD-2026-12-03-live-card-one-block-other-sports.md` (now ruled, with a RULING line per sport) and `docs/CC-CMD-2026-12-15-live-card-one-block-held-sports.md` (new, holds what is not built). Evidence: `outbox/live-card-pill-mutations-2026-12-15.txt`, `outbox/live-card-sport-probe-2026-12-15.txt`, harness `outbox/live-card-pill-harness-2026-12-03.cjs`.
