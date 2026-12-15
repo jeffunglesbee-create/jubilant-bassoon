@@ -1,0 +1,766 @@
+{
+  "probed_at": "2026-12-15T12:38:19.321Z",
+  "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
+  "triggered_by": "schedule",
+  "window": {
+    "cron": "03:45Z US window",
+    "delay_minutes": 533,
+    "trigger": "schedule",
+    "et_hour": 7,
+    "today_likely_complete": false,
+    "step_back_days": 1,
+    "step_back_source": "scheduled-default-1",
+    "reads_complete_slate": true,
+    "zero_debriefs_is_evidence": true
+  },
+  "sw_version": "2026-12-14e",
+  "cards_seen": 0,
+  "odds_slot_present_in_dom": true,
+  "slots_hidden": 0,
+  "slots_visible": 16,
+  "states": {
+    "no_odds": {
+      "game": "nhl:2026020531",
+      "text": "(no movement line — buildOddsMovement returned null; 5 of 21 rendered debriefs)"
+    },
+    "opened_only": null,
+    "unchanged": {
+      "game": "espn:401879205",
+      "text": "Home moneyline +370 (21% implied), unchanged from open"
+    },
+    "moved": {
+      "game": "espn:401910104",
+      "text": "Home moneyline +101 → -108, 2.2 pts toward home"
+    }
+  },
+  "debriefs_total": 21,
+  "debriefs_with_movement_line": 16,
+  "debriefs_no_movement_line": 5,
+  "date_label": "Yesterday",
+  "stepped_back_days": 1,
+  "setup_overlay_dismissed": false,
+  "date_nav_error": null,
+  "slate_by_step": [
+    {
+      "step": 0,
+      "label": "Today",
+      "cards": 26
+    },
+    {
+      "step": 1,
+      "label": "Yesterday",
+      "cards": 21
+    }
+  ],
+  "slate_settle_series": [
+    {
+      "step": 1,
+      "label": "Yesterday",
+      "series": [
+        {
+          "at_s": 5,
+          "cards": 21
+        },
+        {
+          "at_s": 10,
+          "cards": 21
+        },
+        {
+          "at_s": 15,
+          "cards": 21
+        },
+        {
+          "at_s": 20,
+          "cards": 21
+        }
+      ]
+    }
+  ],
+  "slate_settle_series_step0": [
+    {
+      "at_s": 5,
+      "total": 26,
+      "since_nav_ms": 24216,
+      "by_sport": {
+        "Tennis": 6,
+        "College Football": 2,
+        "NHL": 11,
+        "NBA": 2,
+        "EFL League One": 3,
+        "EFL League Two": 1,
+        "Golf": 1
+      }
+    },
+    {
+      "at_s": 10,
+      "total": 26,
+      "since_nav_ms": 29220,
+      "by_sport": {
+        "Tennis": 6,
+        "College Football": 2,
+        "NHL": 11,
+        "NBA": 2,
+        "EFL League One": 3,
+        "EFL League Two": 1,
+        "Golf": 1
+      }
+    },
+    {
+      "at_s": 15,
+      "total": 26,
+      "since_nav_ms": 34224,
+      "by_sport": {
+        "Tennis": 6,
+        "College Football": 2,
+        "NHL": 11,
+        "NBA": 2,
+        "EFL League One": 3,
+        "EFL League Two": 1,
+        "Golf": 1
+      }
+    }
+  ],
+  "slate_by_sport": {
+    "Tennis": 6,
+    "College Football": 2,
+    "NHL": 11,
+    "NBA": 2,
+    "EFL League One": 3,
+    "EFL League Two": 1,
+    "Golf": 1
+  },
+  "slate_sections_present": [
+    "Tennis",
+    "College Football",
+    "NHL",
+    "NBA",
+    "EFL League One",
+    "EFL League Two",
+    "Golf"
+  ],
+  "slate_sections_present_date_label": "Today",
+  "slate_sections_at_model_read": [
+    "NBA",
+    "NHL",
+    "Premier League",
+    "La Liga",
+    "Serie A",
+    "NFL"
+  ],
+  "slate_sections_at_model_read_date_label": "Yesterday",
+  "gap_compared_on": "Yesterday",
+  "gap_pre_step_census_was": "Today",
+  "slate_read_at_ms": 34224,
+  "slate_settled_at_s": 15,
+  "slate_settle_reached": true,
+  "slate_cards_date_label": "Yesterday",
+  "slate_cards_after_steps": 1,
+  "empty_note": null,
+  "main_state": null,
+  "page_errors": [],
+  "page_error_count": 0,
+  "date_nav_check": {
+    "label": "Sun, Dec 13",
+    "cards": 43,
+    "empty_note": null,
+    "loading_wraps": 0,
+    "loading_wrap_in_main": 0,
+    "main_children": [
+      "section#field-newspaper.field-newspaper",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section"
+    ],
+    "lcp_anchor_anywhere": 0,
+    "lcp_anchor_in_main": 0,
+    "rejections": [],
+    "failure_kind": null,
+    "ok": true
+  },
+  "context_game_requests": [
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910104",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910105",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910106",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910107",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910108",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910109",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910110",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910111",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910112",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910113",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910114",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020531",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020532",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020533",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020534",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020535",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401879205",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401882772",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401875032",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401874783",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401873123"
+  ],
+  "context_id_forms": {
+    "espn_prefixed": 16,
+    "other": 5
+  },
+  "v2_games_requests": 64,
+  "v2_games_by_sport": {
+    "bundesliga": 3,
+    "nba": 2,
+    "nhl": 2,
+    "mlb": 2,
+    "wnba": 2,
+    "mls": 16,
+    "afl": 2,
+    "epl": 2,
+    "ucl": 2,
+    "europa": 2,
+    "conference": 2,
+    "uclqual": 2,
+    "europaqual": 2,
+    "conferencequal": 2,
+    "eflchamp": 2,
+    "eflone": 2,
+    "efltwo": 2,
+    "laliga": 2,
+    "seriea": 2,
+    "ligue1": 2,
+    "wc26": 2,
+    "nfl": 2,
+    "cfb": 2,
+    "facup": 1,
+    "eflcup": 1,
+    "efltrophy": 1
+  },
+  "v2_games_dates": {
+    "2026-12-15": 26,
+    "2026-12-14": 28,
+    "2026-12-13": 2,
+    "2026-12-12": 2,
+    "2026-12-11": 2,
+    "2026-12-10": 2,
+    "2026-12-09": 2
+  },
+  "espn_scores_by_sport": {
+    "nhl": 11,
+    "efltwo": 1,
+    "cfb": 2,
+    "nba": 2,
+    "eflone": 3,
+    "(no _sport)": 50
+  },
+  "slate_state": {
+    "renderLedger": {
+      "renders": 5,
+      "lastRenderAt": 1797338334446,
+      "lastPushAt": 1797338302176,
+      "lastPushSport": "efltwo",
+      "pushesSinceLastRender": 0
+    },
+    "allData": {
+      "sportsIsArray": true,
+      "sportsLength": 6,
+      "sportsLabels": [
+        "NBA",
+        "NHL",
+        "Premier League",
+        "La Liga",
+        "Serie A",
+        "NFL"
+      ],
+      "sportsGameCounts": [
+        {
+          "label": "NBA",
+          "sport": "NBA",
+          "games": 11
+        },
+        {
+          "label": "NHL",
+          "sport": "NHL",
+          "games": 5
+        },
+        {
+          "label": "Premier League",
+          "sport": "Premier League",
+          "games": 1
+        },
+        {
+          "label": "La Liga",
+          "sport": "La Liga",
+          "games": 1
+        },
+        {
+          "label": "Serie A",
+          "sport": "Serie A",
+          "games": 2
+        },
+        {
+          "label": "NFL",
+          "sport": "NFL",
+          "games": 1
+        }
+      ]
+    },
+    "v2SectionInjected": {
+      "cfb": true,
+      "nhl": true,
+      "nba": true,
+      "eflone": true,
+      "efltwo": true
+    }
+  },
+  "render_after_last_push_ms": 32270,
+  "sections_model_not_in_dom": [],
+  "gap_split": {
+    "dropped": [],
+    "empty": [],
+    "unknown": []
+  },
+  "section_key_mismatches": [],
+  "gap_on_dom_key": [],
+  "gap_split_on_dom_key": {
+    "dropped": [],
+    "empty": [],
+    "unknown": []
+  },
+  "render_trace": {
+    "at": 1797338334476,
+    "outcome": "rendered",
+    "activeFilter": "all",
+    "myTeamsFilter": false,
+    "rivalsFilter": false,
+    "freeOnlyFilter": false,
+    "sportsIn": 6,
+    "visibleCount": 6,
+    "filteredCount": 6,
+    "modelSections": [
+      {
+        "sport": "NBA",
+        "label": "NBA",
+        "games": 11
+      },
+      {
+        "sport": "NHL",
+        "label": "NHL",
+        "games": 5
+      },
+      {
+        "sport": "Premier League",
+        "label": "Premier League",
+        "games": 1
+      },
+      {
+        "sport": "La Liga",
+        "label": "La Liga",
+        "games": 1
+      },
+      {
+        "sport": "Serie A",
+        "label": "Serie A",
+        "games": 2
+      },
+      {
+        "sport": "NFL",
+        "label": "NFL",
+        "games": 1
+      }
+    ],
+    "sections": [
+      {
+        "sport": "NBA",
+        "label": "NBA",
+        "games": 11,
+        "emitted": true,
+        "chars": 31560
+      },
+      {
+        "sport": "NHL",
+        "label": "NHL",
+        "games": 5,
+        "emitted": true,
+        "chars": 14370
+      },
+      {
+        "sport": "Premier League",
+        "label": "Premier League",
+        "games": 1,
+        "emitted": true,
+        "chars": 3350
+      },
+      {
+        "sport": "La Liga",
+        "label": "La Liga",
+        "games": 1,
+        "emitted": true,
+        "chars": 3436
+      },
+      {
+        "sport": "Serie A",
+        "label": "Serie A",
+        "games": 2,
+        "emitted": true,
+        "chars": 5969
+      },
+      {
+        "sport": "NFL",
+        "label": "NFL",
+        "games": 1,
+        "emitted": true,
+        "chars": 3586
+      }
+    ]
+  },
+  "render_trace_age_ms": 19158,
+  "gap_verdicts": [],
+  "gap_verdict_census": {},
+  "field_errors": [
+    {
+      "fn": "scores:find-espn-score-no-match",
+      "err": "no match found: Pittsburgh Steelers @ Jacksonville Jaguars",
+      "ts": 1797338334475
+    }
+  ],
+  "field_error_count": 1,
+  "field_errors_by_fn": {
+    "scores:find-espn-score-no-match": 1
+  },
+  "visible_samples": [
+    {
+      "id": "espn:401910104",
+      "label": "Toronto Raptors @ Charlotte Hornets",
+      "hidden": false,
+      "text": "Home moneyline +101 → -108, 2.2 pts toward home"
+    },
+    {
+      "id": "espn:401910105",
+      "label": "Brooklyn Nets @ Detroit Pistons",
+      "hidden": false,
+      "text": "Home moneyline -325 → -357, 1.6 pts toward home"
+    },
+    {
+      "id": "espn:401910106",
+      "label": "Philadelphia 76ers @ Orlando Magic",
+      "hidden": false,
+      "text": "Home moneyline +114 → +109, 1.1 pts toward home"
+    },
+    {
+      "id": "espn:401910107",
+      "label": "Washington Wizards @ Boston Celtics",
+      "hidden": false,
+      "text": "Home moneyline -423 → -277, 7.4 pts toward away"
+    },
+    {
+      "id": "espn:401910108",
+      "label": "Miami Heat @ Chicago Bulls",
+      "hidden": false,
+      "text": "Home moneyline +243 → +269, 2.1 pts toward away"
+    },
+    {
+      "id": "espn:401910109",
+      "label": "Milwaukee Bucks @ Dallas Mavericks",
+      "hidden": false,
+      "text": "Home moneyline -269 → -294, 1.7 pts toward home"
+    },
+    {
+      "id": "espn:401910110",
+      "label": "Golden State Warriors @ Memphis Grizzlies",
+      "hidden": false,
+      "text": "Home moneyline -104 → -106, 0.5 pts toward home"
+    },
+    {
+      "id": "espn:401910111",
+      "label": "New York Knicks @ Houston Rockets",
+      "hidden": false,
+      "text": "Home moneyline -179 → -115, 10.7 pts toward away"
+    }
+  ],
+  "error": null,
+  "slate_cards": 21,
+  "debrief_injected": 21,
+  "debrief_visible": 21,
+  "existing_odds_layers": 16,
+  "debrief_cards": [
+    {
+      "gameid": "espn:401910104",
+      "sport": "NBA",
+      "home": "Charlotte Hornets",
+      "away": "Toronto Raptors",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910105",
+      "sport": "NBA",
+      "home": "Detroit Pistons",
+      "away": "Brooklyn Nets",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910106",
+      "sport": "NBA",
+      "home": "Orlando Magic",
+      "away": "Philadelphia 76ers",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910107",
+      "sport": "NBA",
+      "home": "Boston Celtics",
+      "away": "Washington Wizards",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910108",
+      "sport": "NBA",
+      "home": "Chicago Bulls",
+      "away": "Miami Heat",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910109",
+      "sport": "NBA",
+      "home": "Dallas Mavericks",
+      "away": "Milwaukee Bucks",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910110",
+      "sport": "NBA",
+      "home": "Memphis Grizzlies",
+      "away": "Golden State Warriors",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910111",
+      "sport": "NBA",
+      "home": "Houston Rockets",
+      "away": "New York Knicks",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910112",
+      "sport": "NBA",
+      "home": "Phoenix Suns",
+      "away": "Atlanta Hawks",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910113",
+      "sport": "NBA",
+      "home": "Utah Jazz",
+      "away": "Minnesota Timberwolves",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910114",
+      "sport": "NBA",
+      "home": "Los Angeles Lakers",
+      "away": "New Orleans Pelicans",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020531",
+      "sport": "NHL",
+      "home": "Ottawa Senators",
+      "away": "Buffalo Sabres",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020532",
+      "sport": "NHL",
+      "home": "Philadelphia Flyers",
+      "away": "Florida Panthers",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020533",
+      "sport": "NHL",
+      "home": "Montréal Canadiens",
+      "away": "Edmonton Oilers",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020534",
+      "sport": "NHL",
+      "home": "Colorado Avalanche",
+      "away": "Utah Mammoth",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020535",
+      "sport": "NHL",
+      "home": "San Jose Sharks",
+      "away": "Vancouver Canucks",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401879205",
+      "sport": "Premier League",
+      "home": "Hull City",
+      "away": "Tottenham Hotspur",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401882772",
+      "sport": "La Liga",
+      "home": "Espanyol",
+      "away": "Celta Vigo",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401875032",
+      "sport": "Serie A",
+      "home": "Atalanta",
+      "away": "Genoa",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401874783",
+      "sport": "Serie A",
+      "home": "Juventus",
+      "away": "Monza",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401873123",
+      "sport": "NFL",
+      "home": "Jacksonville Jaguars",
+      "away": "Pittsburgh Steelers",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    }
+  ],
+  "odds_layer_present_in_dom": true
+}
