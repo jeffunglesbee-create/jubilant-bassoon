@@ -1793,7 +1793,7 @@ body.wf-mode .np-inner{max-width:100%}
   color:var(--gold2);letter-spacing:.02em;white-space:nowrap;
 }
 .game-time.live-t{color:var(--live)}
-/* Live pill clock (liveScoreInPill: NBA, NHL, NFL, college football): reserve 5 characters ("11:13") so the right column does not
+/* Live pill clock (liveScoreInPill: NBA, NHL, NFL, college football, soccer): reserve 5 characters ("11:13") so the right column does not
    change width when the clock drops to one minute digit; .game-time is monospace, so 5ch is exact. */
 .gt-clock{display:inline-block;min-width:5ch;text-align:right;margin-left:.4em}
 /* ── PM-25 Rich-visual confidence glyph (A496) ── */
@@ -7296,11 +7296,13 @@ function fmtTime(iso){
 // and for the pill patch, which writes the clock) and buildDramaLineTiers (leaves period and clock out of
 // the drama line). Same condition as the pill's own live branch (a score is present), so the wrap never
 // drops a score the pill cannot show. Other sports and non-live states are unchanged.
-// Soccer, MLB, AFL, CFL, tennis, golf and the rest are held (RULING lines): soccer's pill still reads away-home
-// with "'2" for a period, and baseball's diamond lives in the wrap. isNFL is also true for a label containing
-// "football" (CFL, AFL), so the football branch excludes them and soccer by name.
+// 2026-12-15, same day (owner: "Go with Claude's best recommendations", docs/CC-CMD-2026-12-15-live-card-one-block-held-sports.md):
+// soccer joins, after the pill itself was fixed (home-away, the half, HT/ET/PEN: soccerPillParts). Its wrap has no status line, so with
+// the score row gone .score-wrap is empty (its row keeps the 1.5rem PM-26-C2 reservation). MLB, AFL, CFL, tennis, golf and the rest stay held (RULING lines): baseball's
+// diamond lives in the wrap. isNFL is also true for a label containing "football" (CFL, AFL), so the football branch excludes them by name.
+// isSoccer is classifySport's: a periodPrefix of "'" or a label match, the same test the wrap's home-first order has always used.
 function liveScoreInPill(isLive, sc, eData) {
-  return !!(isLive && sc && (sc.isNBA || ((sc.isNHL || sc.isNFL) && !sc.isSoccer && !sc.isAFL && !sc.isCFL))
+  return !!(isLive && sc && (sc.isNBA || sc.isSoccer || ((sc.isNHL || sc.isNFL) && !sc.isAFL && !sc.isCFL))
     && eData && (eData.homeScore != null || eData.awayScore != null));
 }
 // 2026-12-15 (owner: "go with Claude's best recommendations", docs/CC-CMD-2026-12-15-live-card-one-block-held-sports.md Q2): what the live
@@ -7327,10 +7329,10 @@ function livePillParts(sc, eData) {
 // Everything buildCardTimeDisplay needs from the caller's sport class, for BOTH callers (the card template and the poll patch).
 // homeFirst: soccer reads home-away on the pill, the order the wrap has always used (classifySport, not eData._sport: findScore's
 // witness is a fixed key list with no _sport, so the old test was false on every card). periodLabel: set while the pill carries the
-// card's period (liveScoreInPill) and, for soccer, whenever the card is live.
+// card's period (liveScoreInPill).
 function livePillOpts(isLive, sc, eData) {
   const o = { homeFirst: !!(sc && sc.isSoccer) };
-  if (isLive && sc && eData && (liveScoreInPill(isLive, sc, eData) || sc.isSoccer)) o.periodLabel = livePillParts(sc, eData).label;
+  if (isLive && sc && eData && liveScoreInPill(isLive, sc, eData)) o.periodLabel = livePillParts(sc, eData).label;
   return o;
 }
 // PM-19 retro: state-aware card time slot. Pre-game shows start time; live shows

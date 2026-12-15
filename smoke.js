@@ -7466,8 +7466,8 @@ assert('GAME-THREAD-8 — a touch inside the thread\'s scrolling note list is th
   /if \(e\.target\?\.closest\?\.\('#bottom-sheet'\)\) return;\s*_ptrStart = e\.touches\[0\]\.clientY;/.test(html),
   '.thread-notes scrolls inside the sheet (max-height:200px); without the ownership test a finger-down swipe to read older notes drags and dismisses the sheet, and the document-level pull-to-refresh also reloads the schedule behind it (it already did on every swipe-to-dismiss)');
 
-assert('GAME-PILL-1 — one predicate decides when a live card\'s top-right pill owns score, period and clock: live, a score present, and NBA, NHL or NFL (GAME-PILL-5 pins the sports); renderESPNScores asks it once',
-  /function liveScoreInPill\(isLive, sc, eData\) \{\s*return !!\(isLive && sc && \(sc\.isNBA \|\| \(\(sc\.isNHL \|\| sc\.isNFL\) && !sc\.isSoccer && !sc\.isAFL && !sc\.isCFL\)\)\s*&& eData && \(eData\.homeScore != null \|\| eData\.awayScore != null\)\);\s*\}/.test(html) &&
+assert('GAME-PILL-1 — one predicate decides when a live card\'s top-right pill owns score, period and clock: live, a score present, and NBA, soccer, NHL or NFL (GAME-PILL-5 pins the sports); renderESPNScores asks it once',
+  /function liveScoreInPill\(isLive, sc, eData\) \{\s*return !!\(isLive && sc && \(sc\.isNBA \|\| sc\.isSoccer \|\| \(\(sc\.isNHL \|\| sc\.isNFL\) && !sc\.isAFL && !sc\.isCFL\)\)\s*&& eData && \(eData\.homeScore != null \|\| eData\.awayScore != null\)\);\s*\}/.test(html) &&
   /const _pillOwnsScore = liveScoreInPill\(isLive, _sc, score\);/.test(html),
   'Owner\'s simplified prototype (2026-12-03): a live NBA card shows score, period and clock once, in the pill ("2–3 Q1 11:13"). The predicate is the pill\'s own live-branch condition (a score is present) plus NBA, so the wrap never drops a score the pill cannot show; other sports and non-live states keep the wrap score row. isNBA is classifySport\'s flag (it also covers WNBA labels).');
 
@@ -7527,11 +7527,15 @@ const gp5Cases = [
   { id: 'C8', label: 'a card with no score data at all: false, no throw', sport: 'NHL', live: true, e: null, want: false },
   { id: 'C9', label: 'CFL ("Canadian Football (CFL)" holds "football", so isNFL is true): held', sport: 'Canadian Football (CFL)', live: true, e: gp5Score, want: false },
   { id: 'C10', label: 'Australian Football (a label with "football" and no "afl": isNFL and isAFL are both true): held', sport: 'Australian Football', live: true, e: gp5Score, want: false },
-  { id: 'C11', label: 'soccer by periodPrefix, whatever its label (a "Football" label with a \' prefix): held', sport: 'Football', live: true, e: { homeScore: 1, awayScore: 0, periodPrefix: "'" }, want: false },
-  { id: 'C12', label: 'Premier League: held (its pill reads away-home with "\'2" for a period today)', sport: 'Premier League', live: true, e: gp5Score, want: false },
+  { id: 'C11', label: 'soccer by periodPrefix, whatever its label (a "Football" label with a \' prefix): the pill owns it (isNFL is also true for it; the soccer branch decides)', sport: 'Football', live: true, e: { homeScore: 1, awayScore: 0, periodPrefix: "'" }, want: true },
+  { id: 'C12', label: 'Premier League, live, a score: the pill owns it (2026-12-15: after the pill read home-away with the half, GAME-PILL-6)', sport: 'Premier League', live: true, e: gp5Score, want: true },
   { id: 'C13', label: 'MLB: held (the diamond lives in the wrap)', sport: 'Baseball (MLB)', live: true, e: gp5Score, want: false },
   { id: 'C14', label: 'tennis and golf: held', sport: 'Tennis (ATP)', live: true, e: gp5Score, want: false },
   { id: 'C15', label: 'college football (the section label injectV2SportSection(\'cfb\', ...) gives, "College Football"; isNFL is true for it): the pill owns it, as for the NFL, through the same relay adapter', sport: 'College Football', live: true, e: gp5Score, want: true },
+  { id: 'C16', label: 'soccer by label only, no periodPrefix ("EFL Trophy", "FA Cup" have none in V2_PERIOD_PREFIX): the pill owns it', sport: 'EFL Trophy', live: true, e: gp5Score, want: true },
+  { id: 'C17', label: 'soccer not live (pre or final): the wrap keeps its score row and Final label', sport: 'Premier League', live: false, e: gp5Score, want: false },
+  { id: 'C18', label: 'soccer live with no score yet: nothing to move into the pill', sport: 'Premier League', live: true, e: { homeScore: null, awayScore: null }, want: false },
+  { id: 'C19', label: 'rugby: held (isSoccer is false for the label, so nothing leaks through the widened predicate)', sport: 'Rugby', live: true, e: gp5Score, want: false },
 ];
 const gp5Run = gp5Cases.map((c) => {
   if (!gp5.fn) return { id: c.id, got: 'sandbox: ' + gp5.error };

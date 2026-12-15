@@ -10,7 +10,8 @@
 //   - overtime reads "OT", not "Q5",
 //   - 2026-12-15 (owner: "go with your recommendation on the other sports"): the same for NHL ("P2", overtime "OT", not "P4")
 //     and NFL ("Q4", overtime "OT", not "Q5"), each driven live -> clock tick -> score change -> overtime -> final,
-//   - controls: a live Premier League card (held: soccer keeps its wrap score row and period label, no pill clock) and a final NBA card.
+//   - 2026-12-15 soccer (CC-CMD 2026-12-15, owner: "go with Claude's best recommendations"): home–away, the half and the minute, HT / ET / PEN, a stale half-time flag, the collapsed wrap, and the final pill in the wrap's order,
+//   - control: a final NBA card.
 //
 // Run:  node outbox/live-card-pill-harness-2026-12-03.cjs <built-root> [screenshot-prefix]
 //       VW=390 for phone width. Needs Playwright (page.clock) and a built copy of the repo.
@@ -37,11 +38,16 @@ const S = { nba: { hs: 3, as: 2, clock: '11:13', period: 1, label: 'Q1', state: 
             nhl: { hs: 1, as: 0, clock: '12:30', period: 2, label: 'P2', state: 'live' },
             nfl: { hs: 17, as: 20, clock: '7:42', period: 4, label: 'Q4', state: 'live' },
             cfb: { hs: 17, as: 20, clock: '7:42', period: 4, label: 'Q4', state: 'live' },
-            epl: { hs: 2, as: 1, clock: "63'", period: 2, label: "63'", state: 'live' } }
+            epl: { hs: 2, as: 1, clock: "63'", period: 2, label: "63'", state: 'live', sit: null } }
+// The relay's soccer situation (adaptESPNWCSoccer: elapsed, isStoppage, isHalftime, isShootout, ...). Half time is ONLY a flag here: the real
+// half-time body of 2026-11-11 (field-laboratory outbox/live-capture-efltrophy-2026-11-11-1954Z.json) has state "live", clock "45'+3'", periodNum 1,
+// periodLabel "45'" and situation.isHalftime true, and no half-time word anywhere.
+const sit = (elapsed, o = {}) => ({ elapsed, isStoppage: false, isHalftime: false, isShootout: false, manAdvantage: null, homeSOT: 0, awaySOT: 0, hasStats: false, ...o })
+S.epl.sit = sit(63)
 const LEAGUE = { nba: 'NBA', nhl: 'NHL', nfl: 'NFL', cfb: 'NCAAF', epl: 'Premier League' }
 const game = (id, sport, home, away, g) => ({ id, sport, league: LEAGUE[sport], state: g.state, start: new Date(Date.now() - 30 * 60e3).toISOString(),
   home: { name: home, score: g.hs }, away: { name: away, score: g.as }, clock: g.clock, periodNum: g.period, periodLabel: g.label,
-  linescores: { home: [g.hs], away: [g.as] } })
+  linescores: { home: [g.hs], away: [g.as] }, ...(g.sit !== undefined ? { situation: g.sit } : {}) })
 
 ;(async () => {
   await new Promise(r => srv.once('listening', r))
@@ -76,6 +82,8 @@ const game = (id, sport, home, away, g) => ({ id, sport, league: LEAGUE[sport], 
       flash: !!(gt && gt.classList.contains('score-flash')), liveT: !!(gt && gt.classList.contains('live-t')),
       drama: (() => { const d = c.querySelector('.card-drama-line'); return d ? d.textContent.trim() : null })(),
       wrap: !!w, scoreBlock: !!(w && w.querySelector('.score-block')), scoreHome: !!(w && w.querySelector('.score-home')), scorePeriod: !!(w && w.querySelector('.score-period')), periodText: w && w.querySelector('.score-period') ? w.querySelector('.score-period').textContent.replace(/\s+/g, ' ').trim() : null,
+      scoreHomeText: w && w.querySelector('.score-home') ? w.querySelector('.score-home').textContent.trim() : null,
+      wrapH: w ? Math.round(w.getBoundingClientRect().height) : null, cardH: Math.round(c.getBoundingClientRect().height),
       scoreFinal: !!(w && w.querySelector('.score-final')), status: w && w.querySelector('.score-status') ? w.querySelector('.score-status').textContent : null,
       cls: c.className }
   }, sel)
@@ -164,17 +172,60 @@ const game = (id, sport, home, away, g) => ({ id, sport, league: LEAGUE[sport], 
     pillOT: '23–23 OT', pillOTbad: '23–23 Q5', clockOT: '4:11', dramaBad: 'Q5 4:11',
     fin: st => { st.state = 'final'; st.hs = 26; st.clock = '0:00'; st.label = 'Final' } })
 
-  // 7. control: soccer is held (its pill reads away-home with "'2" for a period today). The wrap keeps its score row and
-  // period label, and the pill has no clock span. A widening of the predicate to soccer turns this row red.
-  const e = await read(epl)
-  check('7 control — live Premier League card still has the wrap score row and its "2H 63\'" period label, and no pill clock', e && e.scoreBlock && e.periodText === "2H 63'" && e.clockCount === 0, e)
+  // 7. soccer (docs/CC-CMD-2026-12-15-live-card-one-block-held-sports.md, owner "go with Claude's best recommendations" on Q1-Q4): home–away on the
+  // pill, the half (not the "'" prefix), the minute in the aria-hidden clock span, HT from the relay's situation.isHalftime only while periodNum is 1,
+  // ET for periodNum 3, PEN for periodNum 5 (no minute for HT or PEN), the wrap's score row and period label gone, the empty wrap collapsed,
+  // and the final pill in the wrap's own home–away order. Driven live -> clock tick -> score change -> half time -> a half-time flag that outlived the
+  // break -> stoppage -> extra time -> shootout -> final. Frames are shaped by adaptESPNWCSoccer and the real half-time body of 2026-11-11, not captured live.
+  const SRX = /\b[12]H\b|\bHT\b|\bET\b|\bPEN\b|\d+'/
+  const E = S.epl
+  const sset = (o) => Object.assign(E, o)
+  const e1 = await read(epl)
+  if (SHOT) await (await page.$(epl)).screenshot({ path: `${SHOT}-7-soccer-live.png` })
+  check('7.1 live soccer card exists and is live (espn-live, pill live-t)', !!e1 && /espn-live/.test(e1.cls) && e1.liveT, e1)
+  check('7.1 the pill reads HOME–away and the half: "2–1 2H" (Arsenal 2, Chelsea 1; it read "1–2 \'2" before)', e1 && e1.pill === '2–1 2H', e1)
+  check('7.1 the minute is one .gt-clock span, "63\'", aria-hidden="true"', e1 && e1.clockCount === 1 && e1.clock === "63'" && e1.clockHidden === 'true', e1)
+  check('7.1 .score-wrap drops the score row, the score and the period label, and has no status line', e1 && e1.wrap && !e1.scoreBlock && !e1.scoreHome && !e1.scorePeriod && e1.status === null, e1)
+  // PM-26-C2 reserves grid-row 3 at minmax(1.5rem,auto) on every live and final card (CLS guard), so an EMPTY wrap is
+  // stretched to that 24 px floor and cannot measure less. The check is therefore "no taller than the reservation";
+  // before the change the score row made it 25 px at 1440 and 28 px at 390.
+  check('7.1 the empty .score-wrap is no taller than the PM-26-C2 row reservation (<= 24.5 px; 25 / 28 px with the score row)', e1 && e1.wrapH !== null && e1.wrapH <= 24.5, e1)
+  check('7.1 the drama line holds no second copy of the half or the minute', e1 && (e1.drama === null || !SRX.test(e1.drama)), e1)
+  await mark(epl); sset({ clock: "64'", label: "64'", sit: sit(64) }); await tick()
+  const e2 = await read(epl)
+  check('7.2 a clock-only tick updates the minute to "64\'", leaves the pill "2–1 2H", does not flash, does not replace .score-wrap',
+    e2 && e2.clock === "64'" && e2.pill === '2–1 2H' && e2.flash === false && await wrapSame(epl), e2)
+  await mark(epl); sset({ as: 2, clock: "71'", label: "71'", sit: sit(71) }); await tick()
+  const e3 = await read(epl)
+  check('7.3 a score change updates the pill to "2–2 2H" and the minute to "71\'", and flashes the pill', e3 && e3.pill === '2–2 2H' && e3.clock === "71'" && e3.flash === true, e3)
+  sset({ period: 1, clock: "45'+3'", label: "45'", sit: sit(45, { isStoppage: true, isHalftime: true }) }); await tick()
+  const e4 = await read(epl)
+  if (SHOT) await (await page.$(epl)).screenshot({ path: `${SHOT}-7-soccer-ht.png` })
+  check('7.4 half time (the relay flag, periodNum 1, clock "45\'+3\'") reads "2–2 HT" with no minute span', e4 && e4.pill === '2–2 HT' && e4.clockCount === 0, e4)
+  check('7.4 ... and the drama line holds no half or minute', e4 && (e4.drama === null || !SRX.test(e4.drama)), e4)
+  sset({ period: 2, clock: "50'", label: "50'", sit: sit(50, { isHalftime: true }) }); await tick()
+  const e5 = await read(epl)
+  check('7.5 a half-time flag that outlived the break (periodNum 2) does NOT read HT: "2–2 2H", minute "50\'"', e5 && e5.pill === '2–2 2H' && e5.clock === "50'", e5)
+  sset({ period: 2, clock: "90'+4'", label: "94'", sit: sit(94, { isStoppage: true }) }); await tick()
+  const e6 = await read(epl)
+  check('7.6 stoppage time reads "2–2 2H" with the minute "90\'+4\'"', e6 && e6.pill === '2–2 2H' && e6.clock === "90'+4'", e6)
+  sset({ period: 3, clock: "105'", label: "105'", sit: sit(105) }); await tick()
+  const e7 = await read(epl)
+  check('7.7 extra time (periodNum 3) reads "2–2 ET" with the minute "105\'" (the wrap read "2H 105\'" before)', e7 && e7.pill === '2–2 ET' && e7.clock === "105'", e7)
+  sset({ period: 5, clock: "120'", label: "120'", sit: sit(120, { isShootout: true }) }); await tick()
+  const e8 = await read(epl)
+  check('7.8 a shootout (periodNum 5) reads "2–2 PEN" with no minute span (the last minute played is not a clock)', e8 && e8.pill === '2–2 PEN' && e8.clockCount === 0, e8)
+  sset({ state: 'final', hs: 3, period: 0, clock: "90'", label: '', sit: null }); await tick()
+  const e9 = await read(epl)
+  check('7.9 final: the pill reads "3–2 F" (home–away, the wrap\'s own order), no minute span', e9 && e9.pill === '3–2 F' && e9.clockCount === 0, e9)
+  check('7.9 ... the wrap keeps its score row and Final label, and its first number is the pill\'s first number ("3")', e9 && e9.scoreBlock && e9.scoreFinal && e9.scoreHomeText === '3', e9)
 
   // 8. control: NBA final puts the wrap score row back and drops the clock
   S.nba.state = 'final'; S.nba.hs = 6; S.nba.as = 5; S.nba.clock = '0:00'; S.nba.label = 'Final'; await tick()
   const f = await read(card)
   check('8 control — NBA final: wrap score row + Final label are back, no .gt-clock in the pill', f && f.scoreBlock && f.scoreFinal && f.clockCount === 0, f)
 
-  console.log(`\n${failed === 0 ? 'PASS' : 'FAIL'}  ${ran - failed}/${ran} checks. Coverage: ${ran} checks, 1 viewport (${VW}px), NBA, NHL, NFL and CFB cards each driven through 5 states (live, clock tick, score change, overtime, final) + 1 live Premier League control, relay mocked with frames shaped like the relay adapters' output (no live game existed to capture), page clock fast-forwarded 31 s per poll; not the live relay.`)
+  console.log(`\n${failed === 0 ? 'PASS' : 'FAIL'}  ${ran - failed}/${ran} checks. Coverage: ${ran} checks, 1 viewport (${VW}px), NBA, NHL, NFL and CFB cards each driven through 5 states (live, clock tick, score change, overtime, final) + 1 live Premier League card driven through live, clock tick, score change, half time, a stale half-time flag, stoppage, extra time, shootout and final (rows 7.1-7.9) + an NBA final control, relay mocked with frames shaped like the relay adapters' output (no live game existed to capture), page clock fast-forwarded 31 s per poll; not the live relay.`)
   await browser.close(); srv.close()
   process.exit(failed === 0 ? 0 : 1)
 })()
