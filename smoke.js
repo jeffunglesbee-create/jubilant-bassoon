@@ -2876,7 +2876,7 @@ assert('A394 — PM-19 retro: state-aware card time slot + live-state fallback f
   (html.includes('`${a}–${h} F`') || html.includes('`${a}–${h} F${glyph}`')) &&
   html.includes("return 'LIVE'") &&
   // Wired into card template (NOT the bare ${timeStr} only)
-  html.includes('buildCardTimeDisplay(isLive, _ed, timeStr)'),
+  html.includes('buildCardTimeDisplay(isLive, _ed, timeStr, undefined, livePillOpts(isLive, classifySport(g, _ed), _ed))'),
   'PM-19 production card fix: Tigers @ Rays screenshot showed "First pitch in -196 min" — a LIVE game (started 3h 16m ago) rendering with negative pre-game countdown because ESPN scoreboard lacked the game and computeCardStage required eData to classify as live. SCF G1 card showed stale 8:00 PM as the prominent time element while the actual 0-0 P2 score appeared smaller below the brief — hierarchy inversion. Fix has three parts: (1) computeCardStage time-based live fallback for games started 0-210 min ago without ESPN data, aligning with getStatus(); (2) live-stage renderer shows "In progress · Xm in · awaiting live score" instead of empty div or negative countdown when eData missing; (3) buildCardTimeDisplay swaps the card-right time slot — pre-game keeps start time, live with score shows "A–H P2" compact, live without data shows "LIVE", final shows "A–H F". Verified before commit across 7 scenarios (pre, NHL live, NBA Q3, MLB B7, soccer minute, no-data, final).');
 
 assert('A395 — PM-20 Step 1: source-tagged score store + findScore confidence helper + findESPNScore wrapper',
@@ -7480,9 +7480,10 @@ assert('GAME-PILL-2 — buildSafeScoreWrap drops the score row only in the Layer
   'The status line ("Pistons lead Grizzlies") and the situation HTML stay in the wrap. When the narrative is unavailable (layers 2-4) the pill may be too, so the fallback return keeps its score row: a live card must never show no score. The wrap also stops changing on every clock tick, so the dirty check skips the rebuild.');
 
 assert('GAME-PILL-3 — the pill carries the canonical period label (OT, not Q5) and the clock in its own aria-hidden span, outside the flash key; the span reserves 5 characters',
-  /const period = \(opts && opts\.periodLabel\) \|\| \(eData\.period \? `\$\{pp\}\$\{eData\.period\}` : ''\);/.test(html) &&
-  /_pillOwnsScore \? \{ periodLabel: espnPeriodLabel\(_sc\.periodPrefix \|\| 'Q', score\.period \|\| 0, score\.clock\) \} : undefined/.test(html) &&
-  /if\(_pillOwnsScore\)\{\s*const _clk = fmtESPNClock\(score\.clock\);\s*if\(_clk\)\{\s*const _clkEl = document\.createElement\('span'\);\s*_clkEl\.className = 'gt-clock';\s*_clkEl\.setAttribute\('aria-hidden','true'\);/.test(html) &&
+  /const period = \(opts && opts\.periodLabel != null\) \? opts\.periodLabel : \(eData\.period \? `\$\{pp\}\$\{eData\.period\}` : ''\);/.test(html) &&
+  /livePillOpts\(isLive, _sc, score\)\);/.test(html) &&
+  /return \{ label: espnPeriodLabel\(\(sc && sc\.periodPrefix\) \|\| 'Q', \(eData && eData\.period\) \|\| 0, eData && eData\.clock\), clock: fmtESPNClock\(eData && eData\.clock\) \};/.test(html) &&
+  /if\(_pillOwnsScore\)\{\s*const _clk = livePillParts\(_sc, score\)\.clock;\s*if\(_clk\)\{\s*const _clkEl = document\.createElement\('span'\);\s*_clkEl\.className = 'gt-clock';\s*_clkEl\.setAttribute\('aria-hidden','true'\);/.test(html) &&
   /\.gt-clock\{display:inline-block;min-width:5ch;text-align:right;margin-left:\.4em\}/.test(html),
   'gtText (the flash key) has no clock, so the pill flashes on a score or period change and not every poll; the clock span is aria-hidden so the aria-live pill does not announce it every poll; min-width 5ch (the pill is monospace) stops the right column changing width when the clock drops to one minute digit. The wrap used to carry the OT label (espnPeriodLabel); the pill now takes it from the same function.');
 
@@ -7546,6 +7547,75 @@ for (const c of gp5Cases) {
 }
 assert(`GAME-PILL-5 — coverage: executed ${gp5Run.filter((r) => typeof r.got === 'boolean').length} of ${gp5Cases.length} designed cases over the real text of _gameSport, classifySport and liveScoreInPill (not a live slate)`,
   !gp5.error && gp5Run.every((r) => typeof r.got === 'boolean'), gp5.error || JSON.stringify(gp5Run.filter((r) => typeof r.got !== 'boolean')));
+
+// ── GAME-PILL-6 — what the pill says, per sport (2026-12-15, owner: "go with Claude's best recommendations", CC-CMD 2026-12-15 Q1-Q3) ──
+// The real text of buildCardTimeDisplay, livePillOpts, livePillParts, soccerPillParts, espnPeriodLabel, classifySport and _gameSport (and the real
+// fmtESPNClock from src/utils/espn-clock.js) runs on designed frames. Shapes are the relay adapters' (adaptESPNWCSoccer: periodNum 1/2/3/5, a
+// situation.isHalftime that the V2 writer copies as isHalftime) and the real half-time body of 2026-11-11 (clock "45'+3'", periodNum 1). Not a live slate.
+// Mutation first (Rule 90): outbox/live-card-pill-mutations-2026-12-15.txt.
+const gp6 = (() => {
+  try {
+    const pick = (from, stop) => {
+      const i = html.indexOf(from);
+      if (i < 0) throw new Error('anchor missing: ' + from);
+      if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+      const j = html.indexOf(stop, i);
+      if (j < 0) throw new Error('end anchor missing after: ' + from);
+      return html.slice(i, j + stop.length);
+    };
+    const clockSrc = require('fs').readFileSync(require('path').join(__dirname, 'src/utils/espn-clock.js'), 'utf8').replace(/^export /m, '');
+    const code = [
+      clockSrc,
+      pick('function _gameSport(g){', '\n'),
+      pick('function classifySport(game, espnScore){', '\n}\n'),
+      pick('function espnPeriodLabel(prefix, period, clock) {', '\n}\n'),
+      pick('function liveScoreInPill(isLive, sc, eData) {', '\n}\n'),
+      pick('function soccerPillParts(eData) {', '\n}\n'),
+      pick('function livePillParts(sc, eData) {', '\n}\n'),
+      pick('function livePillOpts(isLive, sc, eData) {', '\n}\n'),
+      pick('function buildCardTimeDisplay(isLive, eData, timeStr, startTimeISO, opts) {', '\n}\n'),
+    ].join('\n');
+    const fn = new Function(code + '\nreturn { classifySport, livePillOpts, livePillParts, buildCardTimeDisplay };')();
+    return { error: null, fn };
+  } catch (e) { return { error: String((e && e.message) || e).slice(0, 300), fn: null }; }
+})();
+const gp6F = (period, clock, o) => Object.assign({ state: 'in', homeScore: 2, awayScore: 1, period, clock, periodPrefix: "'", isHalftime: false }, o || {});
+const gp6Cases = [
+  { id: 'S1', label: 'soccer live, second half: home first ("2–1", Arsenal 2 Chelsea 1), the half, the minute apart', sport: 'Premier League', live: true, e: gp6F(2, "63'"), text: '2–1 2H', clock: "63'" },
+  { id: 'S2', label: 'soccer live, home 0 away 3: still home first ("0–3")', sport: 'Premier League', live: true, e: gp6F(2, "70'", { homeScore: 0, awayScore: 3 }), text: '0–3 2H', clock: "70'" },
+  { id: 'S3', label: 'soccer half time (the real 2026-11-11 body: periodNum 1, clock "45\'+3\'", the flag): "HT", no minute', sport: 'Premier League', live: true, e: gp6F(1, "45'+3'", { isHalftime: true }), text: '2–1 HT', clock: '' },
+  { id: 'S4', label: 'a half-time flag that outlived the break (periodNum 2): the second half, not HT', sport: 'Premier League', live: true, e: gp6F(2, "50'", { isHalftime: true }), text: '2–1 2H', clock: "50'" },
+  { id: 'S5', label: 'soccer first half with no flag: "1H"', sport: 'Premier League', live: true, e: gp6F(1, "30'"), text: '2–1 1H', clock: "30'" },
+  { id: 'S6', label: 'extra time (periodNum 3): "ET", minute kept', sport: 'Premier League', live: true, e: gp6F(3, "105'"), text: '2–1 ET', clock: "105'" },
+  { id: 'S7', label: 'shootout (periodNum 5): "PEN", no minute', sport: 'Premier League', live: true, e: gp6F(5, "120'"), text: '2–1 PEN', clock: '' },
+  { id: 'S8', label: 'stoppage time: "2H", the minute "90\'+4\'"', sport: 'Premier League', live: true, e: gp6F(2, "90'+4'"), text: '2–1 2H', clock: "90'+4'" },
+  { id: 'S9', label: 'a period the relay never sends (4): no label, no "\'4", the minute kept', sport: 'Premier League', live: true, e: gp6F(4, "110'"), text: '2–1', clock: "110'" },
+  { id: 'S10', label: 'soccer by label only (no periodPrefix; "EFL Trophy" has none in V2_PERIOD_PREFIX): home first, "1H"', sport: 'EFL Trophy', live: true, e: gp6F(1, "20'", { periodPrefix: '' }), text: '2–1 1H', clock: "20'" },
+  { id: 'S11', label: 'soccer final: home first, "F"', sport: 'Premier League', live: false, e: gp6F(0, "90'", { state: 'post', homeScore: 3, awayScore: 2 }), text: '3–2 F', clock: null },
+  { id: 'S12', label: 'NBA live overtime: away first, "OT", the clock (unchanged)', sport: 'NBA', live: true, e: { state: 'in', homeScore: 3, awayScore: 2, period: 5, clock: '4:30', periodPrefix: 'Q' }, text: '2–3 OT', clock: '4:30' },
+  { id: 'S13', label: 'NHL final: away first, "F" (unchanged)', sport: 'NHL', live: false, e: { state: 'post', homeScore: 3, awayScore: 2, period: 3, clock: '0:00', periodPrefix: 'P' }, text: '2–3 F', clock: null },
+  { id: 'S14', label: 'NFL live, fourth quarter: away first, "Q4" (unchanged)', sport: 'NFL', live: true, e: { state: 'in', homeScore: 17, awayScore: 20, period: 4, clock: '7:42', periodPrefix: 'Q' }, text: '20–17 Q4', clock: '7:42' },
+];
+const gp6Run = gp6Cases.map((c) => {
+  if (!gp6.fn) return { id: c.id, got: 'sandbox: ' + gp6.error };
+  try {
+    const sc = gp6.fn.classifySport({ _sport: c.sport }, c.e);
+    const text = gp6.fn.buildCardTimeDisplay(c.live, c.e, '8:00 PM', undefined, gp6.fn.livePillOpts(c.live, sc, c.e));
+    const clock = c.live ? gp6.fn.livePillParts(sc, c.e).clock : null;
+    return { id: c.id, text, clock };
+  } catch (err) { return { id: c.id, got: 'threw: ' + String((err && err.message) || err).slice(0, 120) }; }
+});
+for (const c of gp6Cases) {
+  const r = gp6Run.find((x) => x.id === c.id);
+  assert(`GAME-PILL-6/${c.id} — pill text and clock, ${c.label}`, !!r && r.text === c.text && r.clock === c.clock,
+    r ? 'got ' + JSON.stringify(r) + ', want ' + JSON.stringify({ text: c.text, clock: c.clock }) : 'case did not run');
+}
+assert(`GAME-PILL-6 — coverage: executed ${gp6Run.filter((r) => typeof r.text === 'string').length} of ${gp6Cases.length} designed frames over the real text of buildCardTimeDisplay, livePillOpts, livePillParts, soccerPillParts, espnPeriodLabel, classifySport and fmtESPNClock (not a live slate)`,
+  !gp6.error && gp6Run.every((r) => typeof r.text === 'string'), gp6.error || JSON.stringify(gp6Run.filter((r) => typeof r.text !== 'string')));
+
+assert('GAME-PILL-7 — the V2 score writer copies the relay\'s situation.isHalftime onto the pill\'s score object as a boolean (that object has no situation: findScore\'s witness is a fixed key list), the only source of "HT"',
+  /periodPrefix: v2Entry\.periodPrefix,\s*\/\/ Half time \(soccer pill, soccerPillParts\)[\s\S]{0,260}isHalftime:\s+v2Entry\.situation\?\.isHalftime === true,/.test(html),
+  'Half time has no state word in the feed (the real 2026-11-11 body is state "live", clock "45\'+3\'", periodNum 1); situation.isHalftime is the one place that says so. soccerPillParts reads it as eData.isHalftime and only while period is 1. Only the flag is copied: score.situation has its own readers (NHL penalty tracking) that this must not wake.');
 
 assert('A-DRAMA-GATEWAY-1 — getDramaGateway exists as a function definition',
   /function getDramaGateway\(/.test(html),

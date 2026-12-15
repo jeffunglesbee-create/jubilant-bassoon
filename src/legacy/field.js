@@ -2263,6 +2263,36 @@ function liveScoreInPill(isLive, sc, eData) {
   return !!(isLive && sc && (sc.isNBA || ((sc.isNHL || sc.isNFL) && !sc.isSoccer && !sc.isAFL && !sc.isCFL))
     && eData && (eData.homeScore != null || eData.awayScore != null));
 }
+// 2026-12-15 (owner: "go with Claude's best recommendations", docs/CC-CMD-2026-12-15-live-card-one-block-held-sports.md Q2): what the live
+// pill says about WHERE in a soccer match the game is. The half, not the period prefix ("'2" read as a period number), from the relay's
+// periodNum (adaptESPNWCSoccer derives it from elapsed: 1 first half, 2 second half, 3 extra time for all of elapsed > 90, 5 shootout).
+// Half time has no state word in the feed: the real body of 2026-11-11 is state "live", clock "45'+3'", periodNum 1, and the one place
+// that says so is situation.isHalftime, which the V2 writer copies onto the score object as isHalftime (the score object has no
+// situation). HT is read only while periodNum is 1, because that is the number the relay sets for it: a flag that outlived the break would
+// otherwise label the whole second half. HT and PEN carry no minute (the clock is frozen at the last minute played). A period this
+// does not know (0, or 4, which the relay never sends) gets no label and keeps its minute: nothing is guessed.
+function soccerPillParts(eData) {
+  const p = (eData && eData.period) || 0;
+  if (p === 5) return { label: 'PEN', clock: '' };
+  if (p === 1 && eData.isHalftime === true) return { label: 'HT', clock: '' };
+  const label = p === 1 ? '1H' : p === 2 ? '2H' : p === 3 ? 'ET' : '';
+  return { label, clock: fmtESPNClock(eData && eData.clock) };
+}
+// The pill's period label and clock for one sport class: soccer's own words, every other sport's canonical label (OT, not Q5)
+// and fmtESPNClock'd clock. One function so the card template and the poll patch cannot disagree.
+function livePillParts(sc, eData) {
+  if (sc && sc.isSoccer) return soccerPillParts(eData);
+  return { label: espnPeriodLabel((sc && sc.periodPrefix) || 'Q', (eData && eData.period) || 0, eData && eData.clock), clock: fmtESPNClock(eData && eData.clock) };
+}
+// Everything buildCardTimeDisplay needs from the caller's sport class, for BOTH callers (the card template and the poll patch).
+// homeFirst: soccer reads home-away on the pill, the order the wrap has always used (classifySport, not eData._sport: findScore's
+// witness is a fixed key list with no _sport, so the old test was false on every card). periodLabel: set while the pill carries the
+// card's period (liveScoreInPill) and, for soccer, whenever the card is live.
+function livePillOpts(isLive, sc, eData) {
+  const o = { homeFirst: !!(sc && sc.isSoccer) };
+  if (isLive && sc && eData && (liveScoreInPill(isLive, sc, eData) || sc.isSoccer)) o.periodLabel = livePillParts(sc, eData).label;
+  return o;
+}
 // PM-19 retro: state-aware card time slot. Pre-game shows start time; live shows
 // compact score+period; final shows final score; live-without-eData shows "LIVE".
 // Replaces the prior "always show start_time" approach which left stale 8:00 PM
@@ -2275,7 +2305,9 @@ function buildCardTimeDisplay(isLive, eData, timeStr, startTimeISO, opts) {
   const glyph = conf === 'verified' ? ' ✓'
               : conf === 'mismatch' ? ' ⚠'
               : '';
-  const homeFirst = typeof isSoccerSportLabel === 'function' && isSoccerSportLabel(eData?._sport || '');
+  // opts.homeFirst (livePillOpts, from classifySport): soccer reads home-away. The test this replaces, isSoccerSportLabel(eData._sport),
+  // was false on every card: the pill's score object (findScore's witness) carries no _sport (measured 2026-12-15).
+  const homeFirst = !!(opts && opts.homeFirst);
   // Final: replace stale timeStr with final score + F marker
   if (eData?.state === 'post' && (eData.homeScore != null || eData.awayScore != null)) {
     const rawA = eData.awayScore ?? '–';
@@ -2292,9 +2324,10 @@ function buildCardTimeDisplay(isLive, eData, timeStr, startTimeISO, opts) {
     const a = homeFirst ? rawH : rawA;
     const h = homeFirst ? rawA : rawH;
     const pp = eData.periodPrefix || 'P';
-    // opts.periodLabel: the caller's canonical label ("OT" for period 5, not "Q5") when this pill is
-    // the card's only score/period display (liveScoreInPill). Absent -> the unchanged prefix+period.
-    const period = (opts && opts.periodLabel) || (eData.period ? `${pp}${eData.period}` : '');
+    // opts.periodLabel: the caller's canonical label ("OT" for period 5, not "Q5"; soccer's "2H", "HT", "ET", "PEN") when this pill is
+    // the card's only score/period display (liveScoreInPill), or for soccer whenever live. Absent (null or undefined) -> the unchanged
+    // prefix+period. An empty string is an answer ("no label for this period"), not an absence.
+    const period = (opts && opts.periodLabel != null) ? opts.periodLabel : (eData.period ? `${pp}${eData.period}` : '');
     return `${a}–${h}${period ? ' ' + period : ''}${glyph}`;
   }
   // Live, no scoreboard data: score-tbd only in first 10min (genuine pre-score window)
@@ -8565,7 +8598,7 @@ function renderAll(skipUnchanged){
         </div>
         <div class="card-right">
           ${liveBadge}
-          <div class="${timeCls}">${(()=>{ try { const _ed = typeof findESPNScore==='function' ? findESPNScore(g) : null; return buildCardTimeDisplay(isLive, _ed, timeStr); } catch(_) { return timeStr; } })()}</div>
+          <div class="${timeCls}">${(()=>{ try { const _ed = typeof findESPNScore==='function' ? findESPNScore(g) : null; return buildCardTimeDisplay(isLive, _ed, timeStr, undefined, livePillOpts(isLive, classifySport(g, _ed), _ed)); } catch(_) { return timeStr; } })()}</div>
           ${(()=>{ if(!isLive||typeof window.getPulseChip!=='function') return ''; try { const _eg=typeof findESPNScore==='function'?findESPNScore(g):null; const _p=window.getPulseChip(g._id, _eg); return _p ? `<div class="pulse-chip" data-pulse-type="${_p.type}">${_p.text}</div>` : ''; } catch(_){ return ''; } })()}
           <div class="stream-row">${window.innerWidth<=600?buildMobileSmartChip(g.streams):(_circadian==='PREVIEW'?streamsHTML(g.streams):streamsHTMLCapped(g.streams,3)+(()=>{const pk=g.streams?.[0]?.key||'';const firstVisible=(g.streams||[]).slice(0,3).some(s=>(typeof s==='string'?s:(s.key||''))===pk);if(firstVisible)return '';return FREE_OTA.has(pk)?'<span class="free-badge">FREE</span>':FREE_CABLE.has(pk)?'<span class="free-badge free-cable">FREE W/ CABLE</span>':''})())}<button class="cal-btn" aria-label="Add to calendar" title="Add to Apple Calendar, Google Calendar, or Outlook (.ics)" data-game-id="${g._id||''}">📅</button><button class="share-btn" aria-label="Share" title="Share this game" onclick="event.stopPropagation();(navigator.share?navigator.share({title:'${(g.away||'').replace(/'/g,'')} @ ${(g.home||'').replace(/'/g,'')}',text:'${(g.away||'').replace(/'/g,'')} @ ${(g.home||'').replace(/'/g,'')} · ${g.league||sec.sport||''}\n${timeStr} ET',url:location.href}):navigator.clipboard&&navigator.clipboard.writeText('${(g.away||'').replace(/'/g,'')} @ ${(g.home||'').replace(/'/g,'')} – ${timeStr} ET via FIELD\n'+location.href)).catch(()=>{})"></button></div>
           ${_circadian==='LATE'&&_circEData?`<div class="circadian-late-recap">Final: ${(g.away||'').replace(/</g,'')} ${_circEData.awayScore??''} – ${(g.home||'').replace(/</g,'')} ${_circEData.homeScore??''}</div>`:""}
@@ -15967,6 +16000,9 @@ async function fetchV2AllScores() {
           home:         v2Entry.home,
           away:         v2Entry.away,
           periodPrefix: v2Entry.periodPrefix,
+          // Half time (soccer pill, soccerPillParts): the relay's situation.isHalftime as a boolean. Only the flag, not situation:
+          // score.situation has its own readers (NHL penalty tracking) that this change must not wake.
+          isHalftime:   v2Entry.situation?.isHalftime === true,
           ts:           Date.now(),
         };
         if (fg.state === 'live' || v2Entry.state === 'in') anyLive = true;
@@ -21014,7 +21050,7 @@ function renderESPNScores(){
         }
         const gtText = buildCardTimeDisplay(isLive || isFinal, score,
           gtEl.textContent || '', game.start_time || '', // pass start_time for score-tbd window
-          _pillOwnsScore ? { periodLabel: espnPeriodLabel(_sc.periodPrefix || 'Q', score.period || 0, score.clock) } : undefined);
+          livePillOpts(isLive, _sc, score));
         if(gtText && gtText !== gtEl.dataset.lastScore){
           // Score changed — trigger flash feedback
           gtEl.dataset.lastScore = gtText;
@@ -21031,7 +21067,7 @@ function renderESPNScores(){
         // the pill flashes on a score or period change, not every tick) and outside what the
         // aria-live pill announces (a clock that changes every poll would be read out every poll).
         if(_pillOwnsScore){
-          const _clk = fmtESPNClock(score.clock);
+          const _clk = livePillParts(_sc, score).clock;
           if(_clk){
             const _clkEl = document.createElement('span');
             _clkEl.className = 'gt-clock';
@@ -22952,7 +22988,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-14d';
+  const SW_VERSION = '2026-12-14e';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
