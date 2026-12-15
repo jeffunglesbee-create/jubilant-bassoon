@@ -118,13 +118,13 @@ async function runScenario(browser, pagePath, name, sc) {
   await page.waitForFunction(() => typeof state !== 'undefined' && Array.isArray(state.games) && state.games.some(g => g.id === 'espn:401909896'), null, { timeout: 15000 });
   await page.evaluate(() => window.openStoryPortal('espn:401909896'));
   // the block is hidden until it has something to say (a served object or a named failure)
-  await page.waitForFunction(() => { const b = document.getElementById('portalGioBox'); return b && !b.classList.contains('hidden') && b.innerText.length > 0; }, null, { timeout: 8000 }).catch(() => {});
+  const shown = await page.waitForFunction(() => { const b = document.getElementById('portalGioBox'); return b && !b.classList.contains('hidden') && b.innerText.length > 0; }, null, { timeout: 8000 }).then(() => true, () => false);
   await page.waitForTimeout(250);
   const box = await page.evaluate(() => { const b = document.getElementById('portalGioBox'); return { hidden: !b || b.classList.contains('hidden'), text: b ? b.innerText.replace(/\s+/g, ' ').trim() : '' }; });
   await ctx.close();
   const rows = rowsFor(name, box, seen);
   if (errors.length) rows.push({ id: 'G0 no page error', ok: false, detail: errors.join(' | ') });
-  if (box.hidden) rows.push({ id: 'G15 the block is shown (a served object or a named failure)', ok: false, detail: 'hidden' });
+  if (box.hidden) rows.push({ id: 'G15 the block is shown (a served object or a named failure)', ok: false, detail: shown ? 'hidden after it was shown' : 'never shown within 8 s' });
   return rows;
 }
 
@@ -170,7 +170,7 @@ async function runLive(argv) {
     await page.waitForFunction(({ d, e }) => state.date === d && state.games.some(g => String(g.espnEventId) === e), { d: date, e: event }, { timeout: 60000 }).catch(() => null);
     game = await page.evaluate(e => { const g = state.games.find(x => String(x.espnEventId) === e); return g ? { id: g.id, sport: g.sport, league: g.league, away: g.away?.name, home: g.home?.name } : null; }, event);
     if (game) await page.evaluate(id => window.openStoryPortal(id), game.id);
-    if (game) await page.waitForFunction(() => { const b = document.getElementById('portalGioBox'); return b && !b.classList.contains('hidden') && b.innerText.length > 0; }, null, { timeout: 30000 }).catch(() => {});
+    const shown = game ? await page.waitForFunction(() => { const b = document.getElementById('portalGioBox'); return b && !b.classList.contains('hidden') && b.innerText.length > 0; }, null, { timeout: 30000 }).then(() => true, () => false) : false;
     await page.waitForTimeout(500);
     box = await page.evaluate(() => { const b = document.getElementById('portalGioBox'); return { hidden: !b || b.classList.contains('hidden'), text: b ? b.innerText.replace(/\s+/g, ' ').trim() : '' }; });
     await ctx.close();
@@ -180,7 +180,7 @@ async function runLive(argv) {
   has('L1 the slate offered the game, and the page asked /v2/gio for it', Boolean(game) && Boolean(requestUrl) && requestUrl.includes(`sport=${sport}`) && requestUrl.includes(`date=${date}`) && requestUrl.includes(`event=${event}`), `game ${JSON.stringify(game)}; request ${requestUrl}`);
   has('L2 the relay answered 200 with field.gio.v1', servedStatus === 200 && served?.schema === 'field.gio.v1', `HTTP ${servedStatus}; schema ${served?.schema}`);
   const t = box?.text || '';
-  has('L3 the block is shown', box && !box.hidden && t.length > 0, t);
+  has('L3 the block is shown', box && !box.hidden && t.length > 0, shown ? t : `never shown within 30 s; text ${JSON.stringify(t)}`);
   if (served?.schema === 'field.gio.v1') {
     const c = served.context || {};
     has('L4 the block shows the served venue name', !served.venue?.name || t.includes(served.venue.name), `${served.venue?.name} in ${t}`);
