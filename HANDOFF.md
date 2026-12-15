@@ -1,5 +1,9 @@
 # FIELD HANDOFF
 
+## 2026-12-15 (ET, part 2) — the Desktop Safari Viewport Audit stalled in the macOS queue for 65 minutes; D1 and D3 pass; its timeout now counts the queue
+
+`SW_VERSION` unchanged. Session doc: outbox/cc-session-2026-12-15-safari-audit-queue.md. Run 49560749915 (push `9ac7e50`) had no runner and ran zero steps; its jobs were cancelled by `timeout-minutes: 15`, which counts the wait for a runner (cancelled at 15:01 and, on a later dispatch, 15:14). The pool resumed on its own at ~15:33Z; push run 49576593146 and the rerun of 49575082540 passed D1 and D3. `desktop-safari-audit.yml`: `timeout-minutes` 30, and a dispatch-only `runner` input (`macos-14` is refused: "configuration ... is not supported"). The cause of the stall itself is not known.
+
 ## 2026-12-15 (ET, part 1) — the Story Portal's Game Intelligence block renders the relay's `field.gio.v1` (owner: "Besides the text. Serve from the relay."); built and held, not deployed
 
 `SW_VERSION` unchanged (2026-12-14c). Session doc: outbox/cc-session-2026-12-15-prototype-gio-from-relay.md. Earlier the same day: outbox/cc-session-2026-12-15-contracts-gio-brief-type.md (the `CONTRACTS.md` sync, commit `4fb92d4`; it was not named here until this entry, and `check-session-docs-indexed.mjs` would have failed on it). CC-CMD: `docs/CC-CMD-2026-12-14-prototype-gio-and-baseline.md` ("Update 2026-12-15", item 2 superseded). Relay record: field-relay-nba `outbox/cc-session-2026-12-15-gio-brief-type.md`.

@@ -2,6 +2,10 @@
 # Desktop Safari viewport audit — runs tests/desktop-safari-viewport.js at
 # D1 (1366x768) and D3 (1920x1080) against the deployed Worker. Real WebKit
 # coverage of A612 (wf-mode:not(.wc-mode):not(.journalism-mode) cascade).
+#
+# timeout-minutes is 30, not 15, because its clock includes the time a job waits for a macOS runner. 2026-12-15 (outbox/cc-session-2026-12-15-safari-audit-queue.md):
+# jobs created 14:16:30 and 15:22:57 were cancelled by the 15-minute limit with ZERO steps run, and D1 of the second run was assigned a runner after 10 minutes.
+# A run takes about 3 minutes once it has one. The note is up here because smoke A642 reads the job block for `continue-on-error: true` within 800 characters.
 name: Desktop Safari Viewport Audit
 
 on:
@@ -22,7 +26,7 @@ on:
 jobs:
   desktop-safari:
     runs-on: ${{ inputs.runner || 'macos-latest' }}
-    timeout-minutes: 15
+    timeout-minutes: 30  # includes the wait for a runner; see the note at the top of this file
     # CI-FLAKE-VIEWPORT-2026-06-17: D1 + D3 viewport assertions fail across
     # consecutive deploys despite 3s pre-step sleep + nick-fields/retry@v3
     # (max_attempts:2). Escalating to continue-on-error so a flake at D1/D3
