@@ -38,4 +38,4 @@ or the check, and its `live` job (dispatch, `live=true`) runs the same page agai
 **Verify (VERIFY-ARTIFACT-A).** `grep -n "v2/gio" prototype.html` prints the call; `node scripts/check-prototype-gio.mjs --mutate` ends `10 of 10 mutants caught by their declared rows` and `PASS`;
 `outbox/prototype-gio-live-401910098-<UTC>.txt` ends `check-prototype-gio --live: 8 of 8 rows pass`.
 
-**Not deployed.** `prototype.html` is served only by a `deploy-gate.yml` dispatch (a push of `prototype.html` does not trigger it); no dispatch was made. The page on the live site still carries the old block until the owner dispatches it.
+**Deployed 2026-12-15** on the owner's "yes" (`prototype.html` is served only by a `deploy-gate.yml` dispatch): run 49559516398 `success`; `prototype-gio-check` run 49560762812 (`deployed` job) read the site's `/prototype.html`, byte-identical to the repository page, 5 of 5 rows (`outbox/prototype-deployed-20261215T141809Z.txt`).
