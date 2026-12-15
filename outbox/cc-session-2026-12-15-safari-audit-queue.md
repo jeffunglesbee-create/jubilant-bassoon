@@ -24,6 +24,8 @@ Cause of the CANCELLATION, known: the job's `timeout-minutes` clock includes the
 `timeout-minutes: 15` becomes 30. 30 is a judgement: the longest measured wait that still ended in a runner is 10 minutes (D1), one job waited more than 15 and its true wait is unknown; a run takes about 3 minutes, so the limit is queue budget. The cost: a run that hangs mid-way is now cancelled after 30 minutes, not 15 (its own steps carry their own waits and one retry, and the job is `continue-on-error`).
 The `runner` input stays (default unchanged) so the next stall can be tested against another image in one dispatch; `macos-14` must not be used.
 
+The first commit of this change was refused by the pre-commit smoke gate: A642 (`desktop-safari-audit.yml` job has `continue-on-error: true`) reads the job block with `[\s\S]{0,800}`, and a three-line comment inserted between `desktop-safari:` and that key pushed it past 800 characters (1368 passed, 1 failed). The assertion was left as it is; the note moved to the file header and a one-line comment stayed at the timeout (1369/0).
+
 ## Verify
 
 `gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/runs/49576593146/jobs --jq '.jobs[]|"\(.name) \(.conclusion)"'` prints `success` for D1 and D3; the push of this commit starts another run of the audit, which is the check that the edited workflow still runs.
