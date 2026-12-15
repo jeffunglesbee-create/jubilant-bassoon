@@ -151,7 +151,7 @@ async function runLive(argv) {
   const browser = await chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : { args: ['--no-sandbox'] });
   const rows = [];
   const has = (id, ok, detail) => rows.push({ scenario: 'live', id, ok: Boolean(ok), detail });
-  let served = null, servedText = null, servedStatus = null, requestUrl = null, box = null, game = null;
+  let served = null, servedText = null, servedStatus = null, requestUrl = null, box = null, game = null, shown = false;
   try {
     const ctx = await browser.newContext({ viewport: { width: 430, height: 900 } });
     const page = await ctx.newPage();
@@ -170,7 +170,7 @@ async function runLive(argv) {
     await page.waitForFunction(({ d, e }) => state.date === d && state.games.some(g => String(g.espnEventId) === e), { d: date, e: event }, { timeout: 60000 }).catch(() => null);
     game = await page.evaluate(e => { const g = state.games.find(x => String(x.espnEventId) === e); return g ? { id: g.id, sport: g.sport, league: g.league, away: g.away?.name, home: g.home?.name } : null; }, event);
     if (game) await page.evaluate(id => window.openStoryPortal(id), game.id);
-    const shown = game ? await page.waitForFunction(() => { const b = document.getElementById('portalGioBox'); return b && !b.classList.contains('hidden') && b.innerText.length > 0; }, null, { timeout: 30000 }).then(() => true, () => false) : false;
+    shown = game ? await page.waitForFunction(() => { const b = document.getElementById('portalGioBox'); return b && !b.classList.contains('hidden') && b.innerText.length > 0; }, null, { timeout: 30000 }).then(() => true, () => false) : false;
     await page.waitForTimeout(500);
     box = await page.evaluate(() => { const b = document.getElementById('portalGioBox'); return { hidden: !b || b.classList.contains('hidden'), text: b ? b.innerText.replace(/\s+/g, ' ').trim() : '' }; });
     await ctx.close();
