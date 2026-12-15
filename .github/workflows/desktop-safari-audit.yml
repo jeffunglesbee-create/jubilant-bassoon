@@ -13,10 +13,15 @@ on:
       - 'docs/**'
       - '**/*.md'
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'runner label (default macos-latest). 2026-12-15: two macos-latest jobs sat queued with no runner for 65 minutes and a fresh dispatch for 5 more, where a runner is normally assigned in 2 to 5 s; pick another macOS image to test whether only that pool is starved'
+        required: false
+        default: 'macos-latest'
 
 jobs:
   desktop-safari:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 15
     # CI-FLAKE-VIEWPORT-2026-06-17: D1 + D3 viewport assertions fail across
     # consecutive deploys despite 3s pre-step sleep + nick-fields/retry@v3
