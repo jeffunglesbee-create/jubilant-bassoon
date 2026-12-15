@@ -1,0 +1,15 @@
+prototype.html Story Portal against the real relay: nba 2026-12-13 event 401910098
+request: https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio?sport=nba&date=2026-12-13&event=401910098
+served: HTTP 200, schema field.gio.v1, briefType "game_brief", brief 510 chars
+block text: Game Intelligence Venue: Barclays Center (Brooklyn, NY) · Indoor Brief · game brief Boston closed it out at the line—Tatum and Hauser combining for four free throws in the final stretch, White's floater at 42.5 providing the breathing room a 10-point margin required. The Celtics' clutch offense (106.7 rating) stayed calm; their defense (126.7) did not, which is why this stayed closer than it should have. Mikel Brown Jr.'s corner three at 37.1 kept Brooklyn honest, but Boston's depth and poise in the fourth—the kind of control that turns a road win into a statement—is why the margin held. Series: BOS leads series 2-0 Listed Injuries: 6 GIO v1 · slate: ok · context: ok · summary: ok
+
+ok   L0 no page error
+ok   L1 the slate offered the game, and the page asked /v2/gio for it
+ok   L2 the relay answered 200 with field.gio.v1
+ok   L3 the block is shown
+ok   L4 the block shows the served venue name
+ok   L5 the block quotes the served brief exactly
+ok   L6 the block names the served brief type
+ok   L7 the block shows the served sources line
+
+check-prototype-gio --live: 8 of 8 rows pass (1 game, real relay)
