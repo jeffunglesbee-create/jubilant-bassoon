@@ -1793,7 +1793,7 @@ body.wf-mode .np-inner{max-width:100%}
   color:var(--gold2);letter-spacing:.02em;white-space:nowrap;
 }
 .game-time.live-t{color:var(--live)}
-/* Live NBA pill clock (liveNbaScoreInPill): reserve 5 characters ("11:13") so the right column does not
+/* Live pill clock (liveScoreInPill: NBA, NHL, NFL, college football): reserve 5 characters ("11:13") so the right column does not
    change width when the clock drops to one minute digit; .game-time is monospace, so 5ch is exact. */
 .gt-clock{display:inline-block;min-width:5ch;text-align:right;margin-left:.4em}
 /* ── PM-25 Rich-visual confidence glyph (A496) ── */
@@ -7289,13 +7289,19 @@ function fmtTime(iso){
   return new Date(iso).toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true});
 }
 // 2026-12-03 (owner's simplified prototype, docs/field_simplified_prototype.html): a LIVE NBA card shows
-// its score, period and clock ONCE, in the top-right pill ("2–3 Q1 11:13"). One predicate, two callers:
+// its score, period and clock ONCE, in the top-right pill ("2–3 Q1 11:13"). 2026-12-15: NHL and NFL get the same
+// (owner: "go with your recommendation on the other sports"; docs/CC-CMD-2026-12-03-live-card-one-block-other-sports.md,
+// RULING lines). One predicate, two callers:
 // renderESPNScores (one answer, used for buildSafeScoreWrap, which drops the score row from .score-wrap,
 // and for the pill patch, which writes the clock) and buildDramaLineTiers (leaves period and clock out of
 // the drama line). Same condition as the pill's own live branch (a score is present), so the wrap never
 // drops a score the pill cannot show. Other sports and non-live states are unchanged.
-function liveNbaScoreInPill(isLive, sc, eData) {
-  return !!(isLive && sc && sc.isNBA && eData && (eData.homeScore != null || eData.awayScore != null));
+// Soccer, MLB, AFL, CFL, tennis, golf and the rest are held (RULING lines): soccer's pill still reads away-home
+// with "'2" for a period, and baseball's diamond lives in the wrap. isNFL is also true for a label containing
+// "football" (CFL, AFL), so the football branch excludes them and soccer by name.
+function liveScoreInPill(isLive, sc, eData) {
+  return !!(isLive && sc && (sc.isNBA || ((sc.isNHL || sc.isNFL) && !sc.isSoccer && !sc.isAFL && !sc.isCFL))
+    && eData && (eData.homeScore != null || eData.awayScore != null));
 }
 // PM-19 retro: state-aware card time slot. Pre-game shows start time; live shows
 // compact score+period; final shows final score; live-without-eData shows "LIVE".
@@ -7327,7 +7333,7 @@ function buildCardTimeDisplay(isLive, eData, timeStr, startTimeISO, opts) {
     const h = homeFirst ? rawA : rawH;
     const pp = eData.periodPrefix || 'P';
     // opts.periodLabel: the caller's canonical label ("OT" for period 5, not "Q5") when this pill is
-    // the card's only score/period display (liveNbaScoreInPill). Absent -> the unchanged prefix+period.
+    // the card's only score/period display (liveScoreInPill). Absent -> the unchanged prefix+period.
     const period = (opts && opts.periodLabel) || (eData.period ? `${pp}${eData.period}` : '');
     return `${a}–${h}${period ? ' ' + period : ''}${glyph}`;
   }
@@ -25362,7 +25368,7 @@ function buildSafeScoreWrap(game, score, sportClass, sitHTML, opts) {
   const isSoccer = _sc.isSoccer;
   const _leftLeader  = !_n.isTied && (isSoccer ? _n.leaderScore > _n.trailerScore : true);
   const _rightLeader = !_n.isTied && isSoccer && _n.trailerScore > _n.leaderScore;
-  // opts.scoreInPill (liveNbaScoreInPill): the top-right pill owns score + period + clock, so the
+  // opts.scoreInPill (liveScoreInPill): the top-right pill owns score + period + clock, so the
   // score row is not repeated here. Layers 2-4 above and the fallback return keep their score row:
   // when the narrative is unavailable the pill may be too, and a live card must never show no score.
   const _scoreRow = (opts && opts.scoreInPill) ? '' :
@@ -25827,7 +25833,7 @@ function renderESPNScores(){
       }
 
       // Story Score — defensive build via buildSafeScoreWrap (never blank for live/final)
-      const _pillOwnsScore = liveNbaScoreInPill(isLive, _sc, score);
+      const _pillOwnsScore = liveScoreInPill(isLive, _sc, score);
       const scoreHTML = buildSafeScoreWrap(game, score, _sc, sitHTML, { scoreInPill: _pillOwnsScore });
 
       // NFL / NBA / NHL situation badge (down-distance, power play, shot clock)
@@ -27986,7 +27992,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-14c';
+  const SW_VERSION = '2026-12-14d';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -45430,9 +45436,9 @@ function buildDramaLineTiers(game, eData, sport){
     const moment=(moments.find(m=>m.highlight)||moments[0])?.text||'';
     const sp=(sport||game._sport||'').toLowerCase();
     let period='';
-    // 2026-12-03: a live NBA card's pill already holds period and clock (liveNbaScoreInPill). This line is built
+    // 2026-12-03: a live NBA, NHL or NFL card's pill already holds period and clock (liveScoreInPill). This line is built
     // at render time and never refreshed by a poll, so repeating them here left a second, frozen copy beside the live one.
-    period=(eData.period&&!liveNbaScoreInPill(true,classifySport(game,eData),eData))?sportContext(sp).periodFmt(eData.period,eData.clock||''):'';
+    period=(eData.period&&!liveScoreInPill(true,classifySport(game,eData),eData))?sportContext(sp).periodFmt(eData.period,eData.clock||''):'';
     let trend='';try{if((getDramaTrend(gid)||0)>8)trend=' \u00b7 rising';}catch(e_){captureFieldError('drama:line-tiers-trend', e_, true);}
     if(!moment&&!period)return empty;
     const tight=trim(moment||period,38),mid=trim(join([moment,period])+trend,52),full=join([moment,period+trend,series]);

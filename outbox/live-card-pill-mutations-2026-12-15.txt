@@ -1,0 +1,81 @@
+live-card-pill-mutations-2026-12-15: Rule 90 record for commit C (NHL, NFL and college football join the live NBA card's one score/clock block).
+Each mutant breaks ONE clause of the new code in a copy, with its anchor asserted unique before it is applied; a NOT CAUGHT or a missing anchor would be printed, never silently passed.
+The runners read stdout AND stderr (smoke prints failures to stderr). Harness: outbox/live-card-pill-harness-2026-12-03.cjs. Smoke: GAME-PILL-1..5.
+
+== 1. Harness on the PRE-change build (HEAD 3191806, NBA-only predicate): the new rows must be red, the controls green ==
+  PASS  5.1 NHL live card exists and is live (espn-live, pill live-t)
+  PASS  5.1 the pill reads away–home and the period: "0–1 P2"
+  FAIL  5.1 the clock is one .gt-clock span, "12:30", aria-hidden="true"
+  FAIL  5.1 .score-wrap keeps the status line ("Bruins lead Leafs") and drops the score row, the score and the period/clock label
+  FAIL  5.1 the drama line holds no second copy of the period or clock
+  FAIL  5.2 a clock-only tick updates the clock to "11:50", leaves the pill "0–1 P2", does not flash, does not replace .score-wrap
+  FAIL  5.3 a score change updates the pill to "0–2 P2" and the clock to "10:15", and flashes the pill
+  PASS  5.3 ... the status line still names the leader ("Bruins lead Leafs")
+  FAIL  5.4 overtime reads "2–2 OT" (not "2–2 P4"), clock "3:05", tied status
+  FAIL  5.4 ... the drama line still holds no period or clock (it printed "P4 3:05" before this change)
+  PASS  5.5 NHL final: wrap score row + Final label are back, no .gt-clock in the pill
+  PASS  6.1 NFL live card exists and is live (espn-live, pill live-t)
+  PASS  6.1 the pill reads away–home and the period: "20–17 Q4"
+  FAIL  6.1 the clock is one .gt-clock span, "7:42", aria-hidden="true"
+  FAIL  6.1 .score-wrap keeps the status line ("Chiefs lead Bills") and drops the score row, the score and the period/clock label
+  FAIL  6.1 the drama line holds no second copy of the period or clock
+  FAIL  6.2 a clock-only tick updates the clock to "6:58", leaves the pill "20–17 Q4", does not flash, does not replace .score-wrap
+  FAIL  6.3 a score change updates the pill to "23–17 Q4" and the clock to "5:20", and flashes the pill
+  PASS  6.3 ... the status line still names the leader ("Chiefs lead Bills")
+  FAIL  6.4 overtime reads "23–23 OT" (not "23–23 Q5"), clock "4:11", tied status
+  FAIL  6.4 ... the drama line still holds no period or clock (it printed "Q5 4:11" before this change)
+  PASS  6.5 NFL final: wrap score row + Final label are back, no .gt-clock in the pill
+  PASS  6c.1 CFB live card exists and is live (espn-live, pill live-t)
+  PASS  6c.1 the pill reads away–home and the period: "20–17 Q4"
+  FAIL  6c.1 the clock is one .gt-clock span, "7:42", aria-hidden="true"
+  FAIL  6c.1 .score-wrap keeps the status line ("Wolverines lead Buckeyes") and drops the score row, the score and the period/clock label
+  FAIL  6c.1 the drama line holds no second copy of the period or clock
+  FAIL  6c.2 a clock-only tick updates the clock to "6:58", leaves the pill "20–17 Q4", does not flash, does not replace .score-wrap
+  FAIL  6c.3 a score change updates the pill to "23–17 Q4" and the clock to "5:20", and flashes the pill
+  PASS  6c.3 ... the status line still names the leader ("Wolverines lead Buckeyes")
+  FAIL  6c.4 overtime reads "23–23 OT" (not "23–23 Q5"), clock "4:11", tied status
+  FAIL  6c.4 ... the drama line still holds no period or clock (it printed "Q5 4:11" before this change)
+  PASS  6c.5 CFB final: wrap score row + Final label are back, no .gt-clock in the pill
+  PASS  7 control — live Premier League card still has the wrap score row and its "2H 63'" period label, and no pill clock
+  PASS  8 control — NBA final: wrap score row + Final label are back, no .gt-clock in the pill
+FAIL  28/49 checks. Coverage: 49 checks, 1 viewport (1440px)
+pre-change totals: 28 pass, 21 fail (every fail is an NHL, NFL or CFB one-block row; rows 1-4 NBA, 7 soccer control and 8 NBA final pass)
+
+== 2. Harness on the POST-change builds: built page and stripped deploy artifact (build-bundle.mjs; strip-comments.js -> index.deploy.html), each at 1440 and 390 ==
+built page   1440: 49 pass, 0 fail
+built page   390: 49 pass, 0 fail
+stripped     1440: 49 pass, 0 fail
+stripped     390: 49 pass, 0 fail
+
+== 3. Harness mutants (source mutated, rebuilt, harness run at 1440): named rows must go red, named rows must stay green ==
+CAUGHT     a_nhl_removed | red wanted ['5.1', '5.2', '5.3', '5.4'] got ['5.1', '5.2', '5.3', '5.4'] | should stay green: ['6.1', '6.2', '6.3', '6.4'] broke: []
+CAUGHT     b_nfl_removed | red wanted ['6.1', '6.2', '6.3', '6.4'] got ['6.1', '6.2', '6.3', '6.4'] | should stay green: ['5.1', '5.2', '5.3', '5.4'] broke: []
+CAUGHT     c_widened_to_soccer | red wanted ['7 control'] got ['7 control'] | should stay green: ['5.1', '6.1'] broke: []
+CAUGHT     d_pill_drops_period_label | red wanted ['4 overtime', '5.4 overtime', '6.4 overtime'] got ['4 overtime', '5.4 overtime', '6.4 overtime'] | should stay green: ['5.1', '6.1'] broke: []
+CAUGHT     e_wrap_keeps_score_row | red wanted ['5.1 .score-wrap', '6.1 .score-wrap', '1 .score-wrap'] got ['5.1 .score-wrap', '6.1 .score-wrap', '1 .score-wrap'] | should stay green: ['7 control'] broke: []
+CAUGHT     f_drama_keeps_period | red wanted ['5.1 the drama', '6.1 the drama', '1 the card'] got ['5.1 the drama', '6.1 the drama', '1 the card'] | should stay green: ['7 control'] broke: []
+HARNESS MUTANTS: 6 run; 0 not caught or not run
+
+== 4. Smoke mutants (index.html copy mutated; BASE first: 0 failed) ==
+BASE: exit 0 | failed lines: 0
+CAUGHT     p1_no_nba | anchor 1 | want red: GAME-PILL-5/C1 — | red total: 3
+CAUGHT     p2_no_nhl | anchor 1 | want red: GAME-PILL-5/C2 — | red total: 2
+CAUGHT     p3_no_nfl | anchor 1 | want red: GAME-PILL-5/C3 — | red total: 4
+CAUGHT     p3b_no_nfl_cfb_follows | anchor 1 | want red: GAME-PILL-5/C15 — | red total: 4
+CAUGHT     p4_no_soccer_exclusion | anchor 1 | want red: GAME-PILL-5/C11 — | red total: 2
+CAUGHT     p5_no_afl_exclusion | anchor 1 | want red: GAME-PILL-5/C10 — | red total: 2
+CAUGHT     p6_no_cfl_exclusion | anchor 1 | want red: GAME-PILL-5/C9 — | red total: 2
+CAUGHT     p7_not_live_gated | anchor 1 | want red: GAME-PILL-5/C5 — | red total: 2
+CAUGHT     p8_no_score_check | anchor 1 | want red: GAME-PILL-5/C6 — | red total: 2
+CAUGHT     p9_no_eData_guard | anchor 1 | want red: GAME-PILL-5/C8 — | red total: 3
+CAUGHT     p10_widened_to_soccer | anchor 1 | want red: GAME-PILL-5/C12 — | red total: 3
+CAUGHT     p11_widened_to_mlb | anchor 1 | want red: GAME-PILL-5/C13 — | red total: 2
+CAUGHT     p12_callsite_isLive_true | anchor 1 | want red: GAME-PILL-1 — | red total: 1
+CAUGHT     p13_drama_predicate_never | anchor 1 | want red: GAME-PILL-4 — | red total: 1
+CAUGHT     p14_drama_keeps_period | anchor 1 | want red: GAME-PILL-4 — | red total: 1
+CAUGHT     s4_wrap_call_false | anchor 1 | want red: GAME-PILL-2 — | red total: 1
+CAUGHT     s5_wrap_builder_ignores | anchor 1 | want red: GAME-PILL-2 — | red total: 1
+CAUGHT     s7_period_opts_ignored | anchor 1 | want red: GAME-PILL-3 — | red total: 1
+CAUGHT     s8_patch_no_period_label | anchor 1 | want red: GAME-PILL-3 — | red total: 1
+CAUGHT     s9_clock_not_hidden | anchor 1 | want red: GAME-PILL-3 — | red total: 1
+SMOKE MUTANTS: 20 run; 0 not caught or not run

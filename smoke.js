@@ -7466,9 +7466,9 @@ assert('GAME-THREAD-8 — a touch inside the thread\'s scrolling note list is th
   /if \(e\.target\?\.closest\?\.\('#bottom-sheet'\)\) return;\s*_ptrStart = e\.touches\[0\]\.clientY;/.test(html),
   '.thread-notes scrolls inside the sheet (max-height:200px); without the ownership test a finger-down swipe to read older notes drags and dismisses the sheet, and the document-level pull-to-refresh also reloads the schedule behind it (it already did on every swipe-to-dismiss)');
 
-assert('GAME-PILL-1 — one predicate decides when a live NBA card\'s top-right pill owns score, period and clock: NBA, live, a score present; renderESPNScores asks it once',
-  /function liveNbaScoreInPill\(isLive, sc, eData\) \{\s*return !!\(isLive && sc && sc\.isNBA && eData && \(eData\.homeScore != null \|\| eData\.awayScore != null\)\);\s*\}/.test(html) &&
-  /const _pillOwnsScore = liveNbaScoreInPill\(isLive, _sc, score\);/.test(html),
+assert('GAME-PILL-1 — one predicate decides when a live card\'s top-right pill owns score, period and clock: live, a score present, and NBA, NHL or NFL (GAME-PILL-5 pins the sports); renderESPNScores asks it once',
+  /function liveScoreInPill\(isLive, sc, eData\) \{\s*return !!\(isLive && sc && \(sc\.isNBA \|\| \(\(sc\.isNHL \|\| sc\.isNFL\) && !sc\.isSoccer && !sc\.isAFL && !sc\.isCFL\)\)\s*&& eData && \(eData\.homeScore != null \|\| eData\.awayScore != null\)\);\s*\}/.test(html) &&
+  /const _pillOwnsScore = liveScoreInPill\(isLive, _sc, score\);/.test(html),
   'Owner\'s simplified prototype (2026-12-03): a live NBA card shows score, period and clock once, in the pill ("2–3 Q1 11:13"). The predicate is the pill\'s own live-branch condition (a score is present) plus NBA, so the wrap never drops a score the pill cannot show; other sports and non-live states keep the wrap score row. isNBA is classifySport\'s flag (it also covers WNBA labels).');
 
 assert('GAME-PILL-2 — buildSafeScoreWrap drops the score row only in the Layer-1 narrative render when the pill owns the score; the Layer-4 fallback keeps its own score-block',
@@ -7487,8 +7487,65 @@ assert('GAME-PILL-3 — the pill carries the canonical period label (OT, not Q5)
   'gtText (the flash key) has no clock, so the pill flashes on a score or period change and not every poll; the clock span is aria-hidden so the aria-live pill does not announce it every poll; min-width 5ch (the pill is monospace) stops the right column changing width when the clock drops to one minute digit. The wrap used to carry the OT label (espnPeriodLabel); the pill now takes it from the same function.');
 
 assert('GAME-PILL-4 — the live drama line does not repeat the period and clock when the pill owns them (same predicate, same classifySport inputs)',
-  /period=\(eData\.period&&!liveNbaScoreInPill\(true,classifySport\(game,eData\),eData\)\)\?sportContext\(sp\)\.periodFmt\(eData\.period,eData\.clock\|\|''\):'';/.test(html),
+  /period=\(eData\.period&&!liveScoreInPill\(true,classifySport\(game,eData\),eData\)\)\?sportContext\(sp\)\.periodFmt\(eData\.period,eData\.clock\|\|''\):'';/.test(html),
   'buildDramaLineTiers builds the .card-drama-line text once, at render time (indexDramaLines only switches between baked tiers), so a live card carried a frozen "Q1 11:13" beside the live pill. The live NBA branch leaves period out; other sports keep it. The predicate and its inputs are the pill\'s own (renderESPNScores calls classifySport(game, score)).');
+
+// ── GAME-PILL-5 — which sports the pill owns (2026-12-15, owner: "go with your recommendation on the other sports") ──
+// The real text of classifySport, _gameSport and liveScoreInPill runs on designed cases. Labels are made up where the
+// label is the point ("Canadian Football (CFL)" is the premise: classifySport's isNFL is true for any label holding
+// "football" and not "afl", so the CFL and the AFL need the predicate's own exclusion). No claim about a live slate.
+// Mutation first (Rule 90): outbox/live-card-pill-mutations-2026-12-15.txt (each exclusion and each sport taken out in turn).
+const gp5 = (() => {
+  try {
+    const pick = (from, stop) => {
+      const i = html.indexOf(from);
+      if (i < 0) throw new Error('anchor missing: ' + from);
+      if (html.indexOf(from, i + 1) >= 0) throw new Error('anchor not unique: ' + from);
+      const j = html.indexOf(stop, i);
+      if (j < 0) throw new Error('end anchor missing after: ' + from);
+      return html.slice(i, j + stop.length);
+    };
+    const code = [
+      pick('function _gameSport(g){', '\n'),
+      pick('function classifySport(game, espnScore){', '\n}\n'),
+      pick('function liveScoreInPill(isLive, sc, eData) {', '\n}\n'),
+    ].join('\n');
+    const fn = new Function(code + '\nreturn { classifySport, liveScoreInPill };')();
+    return { error: null, fn };
+  } catch (e) { return { error: String((e && e.message) || e).slice(0, 300), fn: null }; }
+})();
+const gp5Score = { homeScore: 3, awayScore: 2 };
+const gp5Cases = [
+  { id: 'C1', label: 'NBA, live, a score: the pill owns it', sport: 'NBA', live: true, e: gp5Score, want: true },
+  { id: 'C2', label: 'NHL, live, a score: the pill owns it', sport: 'NHL', live: true, e: gp5Score, want: true },
+  { id: 'C3', label: 'NFL, live, a score: the pill owns it', sport: 'NFL', live: true, e: gp5Score, want: true },
+  { id: 'C4', label: 'a WNBA label, live: the pill owns it (isNBA is true for it, as commit B shipped)', sport: 'WNBA', live: true, e: gp5Score, want: true },
+  { id: 'C5', label: 'NHL not live (pre or final): the wrap keeps its score row', sport: 'NHL', live: false, e: gp5Score, want: false },
+  { id: 'C6', label: 'NFL live with no score yet: nothing to move into the pill', sport: 'NFL', live: true, e: { homeScore: null, awayScore: null }, want: false },
+  { id: 'C7', label: 'NFL live with a 0 away score and no home score: a score is present, the pill owns it', sport: 'NFL', live: true, e: { homeScore: null, awayScore: 0 }, want: true },
+  { id: 'C8', label: 'a card with no score data at all: false, no throw', sport: 'NHL', live: true, e: null, want: false },
+  { id: 'C9', label: 'CFL ("Canadian Football (CFL)" holds "football", so isNFL is true): held', sport: 'Canadian Football (CFL)', live: true, e: gp5Score, want: false },
+  { id: 'C10', label: 'Australian Football (a label with "football" and no "afl": isNFL and isAFL are both true): held', sport: 'Australian Football', live: true, e: gp5Score, want: false },
+  { id: 'C11', label: 'soccer by periodPrefix, whatever its label (a "Football" label with a \' prefix): held', sport: 'Football', live: true, e: { homeScore: 1, awayScore: 0, periodPrefix: "'" }, want: false },
+  { id: 'C12', label: 'Premier League: held (its pill reads away-home with "\'2" for a period today)', sport: 'Premier League', live: true, e: gp5Score, want: false },
+  { id: 'C13', label: 'MLB: held (the diamond lives in the wrap)', sport: 'Baseball (MLB)', live: true, e: gp5Score, want: false },
+  { id: 'C14', label: 'tennis and golf: held', sport: 'Tennis (ATP)', live: true, e: gp5Score, want: false },
+  { id: 'C15', label: 'college football (the section label injectV2SportSection(\'cfb\', ...) gives, "College Football"; isNFL is true for it): the pill owns it, as for the NFL, through the same relay adapter', sport: 'College Football', live: true, e: gp5Score, want: true },
+];
+const gp5Run = gp5Cases.map((c) => {
+  if (!gp5.fn) return { id: c.id, got: 'sandbox: ' + gp5.error };
+  try {
+    const game = { _sport: c.sport };
+    const sc = gp5.fn.classifySport(game, c.e);
+    return { id: c.id, got: gp5.fn.liveScoreInPill(c.live, sc, c.e) };
+  } catch (err) { return { id: c.id, got: 'threw: ' + String((err && err.message) || err).slice(0, 120) }; }
+});
+for (const c of gp5Cases) {
+  const r = gp5Run.find((x) => x.id === c.id);
+  assert(`GAME-PILL-5/${c.id} — liveScoreInPill, ${c.label}`, !!r && r.got === c.want, r ? 'got ' + JSON.stringify(r.got) + ', want ' + c.want : 'case did not run');
+}
+assert(`GAME-PILL-5 — coverage: executed ${gp5Run.filter((r) => typeof r.got === 'boolean').length} of ${gp5Cases.length} designed cases over the real text of _gameSport, classifySport and liveScoreInPill (not a live slate)`,
+  !gp5.error && gp5Run.every((r) => typeof r.got === 'boolean'), gp5.error || JSON.stringify(gp5Run.filter((r) => typeof r.got !== 'boolean')));
 
 assert('A-DRAMA-GATEWAY-1 — getDramaGateway exists as a function definition',
   /function getDramaGateway\(/.test(html),
