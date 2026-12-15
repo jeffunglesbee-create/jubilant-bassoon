@@ -1,0 +1,11 @@
+prototype.html as served: https://jubilant-bassoon.jeffunglesbee.workers.dev/prototype.html
+sha256 8943878bf2326576b71e3be14597c2a8ac6fde02e4ddafbeca03c89defec3eb7  (repository 8943878bf2326576b71e3be14597c2a8ac6fde02e4ddafbeca03c89defec3eb7)
+
+ok   D1 the page was read   (HTTP 200, 156326 bytes)
+ok   D2 it asks the relay for /v2/gio   (2 occurrence(s))
+ok   D3 it carries renderPortalGio
+ok   D4 it no longer assembles the block itself   (none)
+ok   D5 it is byte-identical to the repository page   (site 8943878bf2326576, repository 8943878bf2326576)
+
+check-prototype-deployed: 5 of 5 rows pass
+PASS
