@@ -41,17 +41,30 @@ Two silent cases the first draft of the page had (a 200 whose body is not JSON; 
 ## Verified here
 
 `node --check` on the script block; `node smoke.js index.html` 1369 passed, 0 failed; `check-prototype-gio` 18 of 18 and `--mutate` 10 of 10; `check-no-bdl` PASS (0 hits); `actionlint` and `yaml.safe_load` on the workflow.
-Not run here: the live row (the sandbox cannot reach `*.workers.dev`; a deliberate run here fails with named red rows, `1 of 4 rows pass`, and writes its evidence file).
+Not run here: the live row against the deployed relay (the sandbox cannot reach `*.workers.dev`; a deliberate run here fails with named red rows, `1 of 4 rows pass`, and writes its evidence file).
+The live rows' pass branch (L4 to L7) was exercised here against a local stand-in relay (scratch copies of the page and script pointing at `127.0.0.1`): 8 of 8 rows pass; with the type label removed from the scratch page, L6 goes red (7 of 8).
 
 ## Integration status (Rule 65)
 
 RELAY CONTRACT: `GET /v2/gio?sport=&date=&event=` → `field.gio.v1` (CONTRACTS.md, "field.gio.v1"); 200 `application/json`, `cache-control: public, max-age=300`; 400/404/502 `{ ok:false, error }`.
 CLIENT CONSUMER: `renderPortalGio` in `openStoryPortal` (`prototype.html`), render target `#portalGioBox`.
-INTEGRATION STATUS: relay VERIFIED on the deployed Worker; the page against a mocked relay VERIFIED; the page against the deployed relay: see the live run below.
+INTEGRATION STATUS: relay VERIFIED on the deployed Worker; the page against a mocked relay VERIFIED; the page (this commit's `prototype.html`) against the deployed relay VERIFIED, see "The live run" below. The block on the deployed SITE: STAGED (below).
 KNOWN MISMATCHES: none found. `injuriesCount` is `{ away, home }`; the block shows the sum.
+
+## The live run (done condition met, 2026-12-15 11:24Z)
+
+`prototype-gio-check` run 49528694106, job `live`, `success`; evidence `outbox/prototype-gio-live-401910098-20261215T112424Z.{json,txt}`. The page (`file://` from the repository's `prototype.html`) loaded the real relay's slate for 2026-12-13, opened event 401910098 and asked
+`GET https://field-relay-nba.jeffunglesbee.workers.dev/v2/gio?sport=nba&date=2026-12-13&event=401910098`: HTTP 200, `field.gio.v1`, `briefType "game_brief"`, 510-character brief. The block read:
+`Game Intelligence · Venue: Barclays Center (Brooklyn, NY) · Indoor · Brief · game brief · <the 510-character brief> · Series: BOS leads series 2-0 · Listed Injuries: 6 · GIO v1 · slate: ok · context: ok · summary: ok`.
+`check-prototype-gio --live: 8 of 8 rows pass`.
+
+Three runs were needed, each a defect of this session's own making and each read, not rationalised (Rule 77):
+1. Run 49526996079: `ReferenceError: shown is not defined`, so no evidence was written. The edit that turned the Rule 99 ratchet's two swallowed catches into a recorded wait had declared the variable inside the `try` and read it after. The live path had been run locally BEFORE that edit and not after it. Fixed (`d596c7f`), and the pass branch exercised against a local stand-in relay before the next dispatch.
+2. Run 49527972465: all 8 rows passed on the runner; the evidence commit then failed, because `npm ci` runs `prepare` (`core.hooksPath` = `scripts/`) and the pre-push ratchet refused a push with no `field-relay-nba` checkout beside it. Fixed by `npm ci --ignore-scripts` in the `live` job (`f0456b4`), the cause, not a hook bypass.
+3. Run 49528694106: green, evidence committed.
+Also: the first push of this work was refused by the Rule 99 ratchet itself (`catch-collapse` 71 > baseline 69, two `.catch(() => {})` on the wait in the new script). The wait is now a recorded value (`never shown within N s`), the baseline was not touched.
 
 ## STAGED (Rule 74)
 
 What: the new block on the live site. Blocked by: `prototype.html` is served only by a `deploy-gate.yml` dispatch, and no dispatch was made (a publish, not authorised). Unblocked when: the owner dispatches `deploy-gate.yml`.
-Verify after: `prototype-gio-check.yml` dispatched with `live=true` reads the repository's page, not the deployed one, so the deployed page is read by loading the site's `/prototype.html`
-and `grep -c "v2/gio"` on it (expect 1 or more).
+Verify after: `prototype-gio-check.yml` with `live=true` reads the repository's page, not the deployed one; the deployed page is read by fetching the site's `/prototype.html` on a runner and `grep -c "v2/gio"` on it (expect 1 or more).
