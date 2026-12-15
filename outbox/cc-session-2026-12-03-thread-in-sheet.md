@@ -91,7 +91,7 @@ Deploy gate run 47109181204, step "Absence-collapse ratchet (Rule 99)": `jubilan
 - Other sports, and the screen-reader decision (the clock is no longer reachable on demand): `docs/CC-CMD-2026-12-03-live-card-one-block-other-sports.md`.
 
 ## Commit C: NHL, NFL and college football join the one score/clock block (2026-12-14 ET, 2026-12-15 UTC)
-`SW_VERSION` 2026-12-14d. Dates in this section are the ET date unless marked UTC; the owner's message and the relay's `date` field read 2026-12-15 (UTC) while the ET clock read 2026-12-14 21:54, so the SW letter follows ET (the deploy gate's dated-today step) and the file names carry the UTC date. HEAD progression: `cc501bb` (commit B) to `3191806` (fast-forward over 901 bot and other-session commits; smoke 1333/0 there, so GAME-PILL-1..4 still held) to `cda55bc`. Smoke 1333 to 1349 (+16: GAME-PILL-5/C1..C15 and its coverage line); units 140/0.
+`SW_VERSION` 2026-12-14d. Dates in this section are the ET date unless marked UTC; the owner's message and the relay's `date` field read 2026-12-15 (UTC) while the ET clock read 2026-12-14 21:54, so the SW letter follows ET (the deploy gate's dated-today step) and the file names carry the UTC date. HEAD progression: `cc501bb` (commit B) to `3191806` (fast-forward over 901 bot and other-session commits; smoke 1333/0 there, so GAME-PILL-1..4 still held) to `241ee4c`. Smoke 1333 to 1349 (+16: GAME-PILL-5/C1..C15 and its coverage line); units 140/0.
 
 **The owner's message and my reply.** The owner wrote "go with your recommendation on the other sports". My close of commit B had asked the question and stated no recommendation, so the recommendation is stated in the CC-CMD (RULING lines) with what it rests on, and the reply said so.
 
