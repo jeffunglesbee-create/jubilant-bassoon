@@ -63,8 +63,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # --ignore-scripts: package.json's `prepare` sets core.hooksPath to scripts/, which would run this repository's pre-commit (smoke, lint) and pre-push (the Rule 99 ratchet, which needs a
+      # field-relay-nba checkout beside this one) on the evidence commit below. Runs 49526996079 and 49527972465 passed the live rows (8 of 8 on the second) and then failed on that push.
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: The portal block against the real relay
