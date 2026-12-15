@@ -10,6 +10,14 @@
 - **STAGED.** A live NHL, NFL or college football card on the deployed site (no live game in any of them today; frames were shaped from the relay adapters, not captured). Unblock and verify command: session doc, section "Commit C", STAGED.
 - **Next.** Answer the four soccer questions (or say "go with your recommendation" again) and the second CC-CMD builds soccer; or the runner probe in `docs/CC-CMD-2026-12-03-thread-room-key.md`.
 
+## 2026-12-14 (ET, index entry) — a session doc written without a HANDOFF entry is now named (Rule 67); written by a different session than the doc's author
+
+Session doc: `outbox/cc-session-2026-12-14-prototype-gio-and-baseline.md`. CC-CMD: `docs/CC-CMD-2026-12-14-prototype-gio-and-baseline.md`.
+
+- **Why this entry exists.** `scripts/check-session-docs-indexed.mjs` (deploy-gate step 13) failed on this file: it was committed in `a58b59a` (author `Antigravity`, 2026-12-14 18:21Z; `CONTRACTS.md`, `prototype.html`, the CC-CMD and the session doc) with no HANDOFF write. Reproduced before this entry: `FAIL — 1 session doc(s) exist and are NOT named in HANDOFF.md`.
+- **What this entry does not claim.** It indexes the doc and nothing more. The session's own results (`prototype.html` script `node --check`, smoke 1333/0, no-BDL 0 hits) are the doc's statements; they were not re-run for this entry, and nothing about `prototype.html` is verified here.
+- **Stale in the source docs.** The CC-CMD's Status reads "BUILT (local, ready for commit/push)" and the session doc's carry-forward reads "Commit and push changes to main", but the work is on `main` as `a58b59a`. Its other carry-forward (live browser verification of `#portalGioBox`, the `UserDO` init and NBA `level=3` standings) is open and belongs to its author.
+
 ## 2026-12-14 (ET, part 5) — Prototype Task 2 follow-up `0221b33` deployed and re-probed live (owner: "Go"); focus stays on the opener
 
 Session doc: outbox/cc-session-2026-12-14-prototype-conformance-second-dispatch.md. CC-CMD: `docs/CC-CMD-2026-12-12-prototype-conformance.md`, Task 2 (the paragraph "Task 2 second dispatch and live re-probe, 2026-12-14" in section 6). Changed: documents and captures only (`outbox/prototype-conformance-2026-12-13-task2-second-dispatch-*`, 12 files); no `prototype.html` change (its last commit is `0221b33`), no relay change. `SW_VERSION` is `2026-12-14c`, unchanged: the gate's sync step committed nothing.
