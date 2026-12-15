@@ -31,7 +31,11 @@ const srv = http.createServer((req, res) => {
 }).listen(0, '127.0.0.1')
 
 let ran = 0, failed = 0
-const check = (label, ok, detail) => { ran++; if (!ok) failed++; console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${label}${ok ? '' : '  ' + JSON.stringify(detail)}`) }
+// polls: how many times each mocked sport feed has been served so far. A failure prints it, so a row that read the PREVIOUS frame
+// (one run in thirteen did, 2026-12-15, row 4 at 390 px: the poll after the frame change had not landed inside the fixed 2.5 s wait)
+// shows whether the poll was served or not, instead of leaving the cause to be guessed.
+const polls = {}
+const check = (label, ok, detail) => { ran++; if (!ok) failed++; console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${label}${ok ? '' : '  ' + JSON.stringify(detail) + '  polls=' + JSON.stringify(polls)}`) }
 
 // mutable relay state
 const S = { nba: { hs: 3, as: 2, clock: '11:13', period: 1, label: 'Q1', state: 'live' },
@@ -56,6 +60,7 @@ const game = (id, sport, home, away, g) => ({ id, sport, league: LEAGUE[sport], 
   const ctx = await browser.newContext({ viewport: { width: VW, height: 1000 } })
   await ctx.route(u => !u.href.startsWith(base), async route => {
     const url = route.request().url()
+    const pm = url.match(/\/v2\/games\?sport=(nba|nhl|nfl|cfb|epl)/); if (pm) polls[pm[1]] = (polls[pm[1]] || 0) + 1
     const json = body => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) })
     if (/\/v2\/games\?sport=nba/.test(url)) return json({ games: [game('mock-nba-1', 'nba', 'Detroit Pistons', 'Memphis Grizzlies', S.nba)] })
     if (/\/v2\/games\?sport=nhl/.test(url)) return json({ games: [game('mock-nhl-1', 'nhl', 'Boston Bruins', 'Toronto Maple Leafs', S.nhl)] })
