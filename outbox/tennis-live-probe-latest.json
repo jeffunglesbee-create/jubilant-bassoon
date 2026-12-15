@@ -1,19 +1,19 @@
 {
-  "ts": "2026-12-15T11:20:41.086Z",
+  "ts": "2026-12-15T16:42:01.646Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "sw": "2026-12-14e",
+  "sw": "2026-12-15e",
   "triggered_by": "schedule",
   "relayReachable": true,
   "relayLiveMatches": 6,
-  "relayLiveMatchesAllTiers": 197,
+  "relayLiveMatchesAllTiers": 189,
   "tiersSeen": [
     "challenger",
     "utr",
     "wta_250"
   ],
-  "startedCards": 2,
-  "dayFeedCount": 197,
+  "startedCards": 3,
+  "dayFeedCount": 189,
   "dayFeedTruncated": false,
   "expectedTournaments": [
     "Limoges, France"
@@ -21,7 +21,7 @@
   "pageLoaded": true,
   "tennisSectionPresent": true,
   "tennisCardCount": 6,
-  "cardsWithSetScore": 2,
+  "cardsWithSetScore": 3,
   "cardsWithOpponent": 6,
   "cardsMissingScore": [],
   "cardsMissingOpponent": [],
@@ -32,11 +32,11 @@
     },
     {
       "home": "S. De Stefano v E. Gorgodze",
-      "chip": "4-2 · 0-0 ●"
+      "chip": "6-2 4-6 4-6"
     },
     {
       "home": "A. Tubello v J. Teichmann",
-      "chip": "(no chip)"
+      "chip": "6-7(4) 6-4 6-1"
     },
     {
       "home": "E. Alexandrova v W. Falkowska",
@@ -51,20 +51,7 @@
       "chip": "(no chip)"
     }
   ],
-  "consoleErrors": [
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()"
-  ],
+  "consoleErrors": [],
   "failedRequests": [],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
@@ -75,9 +62,9 @@
   ],
   "missingTournaments": [],
   "diagRan": true,
-  "feedLiveOutcome": "ok:14",
-  "feedByDateOutcome": "ok:197",
-  "rowsBeforeTier": 197,
+  "feedLiveOutcome": "ok:10",
+  "feedByDateOutcome": "ok:189",
+  "rowsBeforeTier": 189,
   "rowsAfterTier": 6,
   "sectionReturned": 6,
   "sectionInAllData": true,
@@ -85,12 +72,12 @@
   "renderPipeline": {
     "absent": false,
     "scheduled": 2,
-    "structuralRenders": 1,
+    "structuralRenders": 2,
     "skippedStructuralRenders": 0
   },
   "tennisSectionCount": 1,
   "tennisSectionParent": "main#main.main",
-  "tennisSectionHtmlLength": 32734,
+  "tennisSectionHtmlLength": 30377,
   "sectionsInModel": [
     "College Football",
     "EFL League One",
@@ -100,6 +87,11 @@
     "Tennis"
   ],
   "sectionsInDom": [
+    "College Football",
+    "EFL League One",
+    "EFL League Two",
+    "NBA",
+    "NHL",
     "Tennis"
   ],
   "tennisGamesInModel": 6,
@@ -118,9 +110,29 @@
     {
       "sport": "Tennis",
       "cards": 6
+    },
+    {
+      "sport": "College Football",
+      "cards": 2
+    },
+    {
+      "sport": "NHL",
+      "cards": 11
+    },
+    {
+      "sport": "NBA",
+      "cards": 2
+    },
+    {
+      "sport": "EFL League One",
+      "cards": 3
+    },
+    {
+      "sport": "EFL League Two",
+      "cards": 1
     }
   ],
-  "sampleCardText": "📌★ M. Ristić v P. Iatcenko6-2 7-5 Limoges, France · Round of 32 · hard + Multiview In progress · 2h 21m in Limoges, France ALONE ON SCREEN $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for inte",
+  "sampleCardText": "📌★ M. Ristić v P. Iatcenko6-2 7-5 Limoges, France · Round of 32 · hard + Multiview Limoges, France ALONE ON SCREEN $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 4:00 AM Tennis Chann",
   "verdict": "PASS",
-  "reason": "relay 6 live, page 6 card(s), 2 of 2 STARTED with a set score (4 not yet under way, correctly chipless), 6 with an opponent; tournaments proven on the page: Limoges, France"
+  "reason": "relay 6 live, page 6 card(s), 3 of 3 STARTED with a set score (3 not yet under way, correctly chipless), 6 with an opponent; tournaments proven on the page: Limoges, France"
 }
