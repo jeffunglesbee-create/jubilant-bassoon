@@ -1771,13 +1771,30 @@
           const ctx = gio.context || {};
           const inj = ctx.injuriesCount || {};
           const injTotal = (Number(inj.away) || 0) + (Number(inj.home) || 0);
+          // Who is unavailable (field.gio.v1 context, CONTRACTS.md): suspensionsCount and unavailablePlayers are BSD's, served for a soccer game and null otherwise. Shown as served: BSD's own status
+          // word and free-text reason, a reason BSD did not send is simply not shown, and the lineup's state (predicted or confirmed) travels beside the list.
+          const sus = ctx.suspensionsCount || {};
+          const unavail = ctx.unavailablePlayers || null;
+          const sideLabel = (c, fallback) => (c && (c.abbr || c.name)) || fallback;
+          const awayLabel = escapeHtml(sideLabel(gio.competitors?.away, 'Away'));
+          const homeLabel = escapeHtml(sideLabel(gio.competitors?.home, 'Home'));
           if (venueStr) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Venue:</span> ${escapeHtml(venueStr)}</div>`);
           if (ctx.brief) {
             const kind = ctx.briefType ? String(ctx.briefType).replace(/_/g, ' ') : null;
             rows.push(`<div class="text-[#7e7ea0]">Brief${kind ? ` · ${escapeHtml(kind)}` : ''}</div><div class="text-[#e8e8f4] leading-relaxed">${escapeHtml(ctx.brief)}</div>`);
           }
           if (ctx.seasonSeriesSummary) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Series:</span> ${escapeHtml(ctx.seasonSeriesSummary)}</div>`);
-          if (injTotal > 0) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Listed Injuries:</span> ${injTotal}</div>`);
+          if (!unavail && injTotal > 0) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Listed Injuries:</span> ${injTotal}</div>`);
+          if (unavail) {
+            const lineup = gio.provenance?.groups?.injuries?.lineupStatus;
+            const lineupNote = lineup === 'predicted' ? 'predicted lineup' : lineup === 'confirmed' ? 'confirmed lineup' : lineup === 'status-absent' ? 'lineup status not stated' : lineup ? `lineup status ${String(lineup).replace('status-unrecognised:', '')}` : '';
+            rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Injuries:</span> ${awayLabel} ${Number(inj.away) || 0} · ${homeLabel} ${Number(inj.home) || 0}</div>`);
+            rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Suspensions:</span> ${awayLabel} ${Number(sus.away) || 0} · ${homeLabel} ${Number(sus.home) || 0}</div>`);
+            rows.push(`<div class="text-[#7e7ea0]">Unavailable${lineupNote ? ` · ${escapeHtml(lineupNote)}` : ''}</div>`);
+            for (const [label, list] of [[awayLabel, unavail.away], [homeLabel, unavail.home]]) {
+              for (const p of Array.isArray(list) ? list : []) rows.push(`<div class="text-[#a8a8c0]">${label} · ${escapeHtml(p.name)}${p.status ? ` · ${escapeHtml(p.status)}` : ''}${p.reason ? ` · ${escapeHtml(p.reason)}` : ''}</div>`);
+            }
+          }
           const src = gio.provenance?.sources || {};
           rows.push(`<div class="text-[#7e7ea0] pt-1 border-t border-[var(--f-edge)]">GIO v1 · slate: ${escapeHtml(src.slate || 'unknown')} · context: ${escapeHtml(src.context || 'unknown')} · summary: ${escapeHtml(src.summary || 'unknown')}</div>`);
         } else {

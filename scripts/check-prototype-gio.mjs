@@ -43,6 +43,26 @@ const gioBody = (over = {}) => ({
   ...over,
 });
 
+// Who is unavailable (relay field-relay-nba CONTRACTS.md, 2026-12-16): a soccer game's context carries suspensionsCount and unavailablePlayers beside injuriesCount, from BSD's lineups document. The values
+// below are the REAL confirmed and predicted lineups bodies of BSD (field-relay-nba outbox/fixture-bsd-lineups-captures-2026-10-11.json: events 5327 and 220230), read through the relay's own
+// extractBsdUnavailable; the teams are the ones those bodies name (home Charlotte FC, away FC Dallas). The odd scenario is SIMULATED: a player BSD gave no reason for, a reason with markup in it.
+const BSD_TEAMS = { away: { name: 'FC Dallas', abbr: 'DAL' }, home: { name: 'Charlotte FC', abbr: 'CLT' } };
+const BSD_CONFIRMED = {
+  injuriesCount: { away: 1, home: 3 }, suspensionsCount: { away: 0, home: 1 },
+  unavailablePlayers: {
+    away: [{ name: 'Kaka Scabin', status: 'injured', reason: 'Knee Injury' }],
+    home: [{ name: 'Aron John', status: 'injured', reason: 'Shoulder Injury' }, { name: 'Idan Toklomati', status: 'injured', reason: 'Knee Injury' }, { name: 'Nimfasha Berchimas', status: 'injured', reason: 'Broken Foot' }, { name: 'Tim Ream', status: 'suspended', reason: 'red_card_suspension' }],
+  },
+};
+const BSD_PREDICTED = {
+  injuriesCount: { away: 2, home: 0 }, suspensionsCount: { away: 0, home: 0 },
+  unavailablePlayers: { away: [{ name: 'Hassler Smith Beltrán Vera', status: 'injured', reason: 'Broken Toe' }, { name: 'Samir Mayo', status: 'injured', reason: 'Knock Injury' }], home: [] },
+};
+const bsdGio = (lists, injuries) => gioBody({
+  sport: 'epl', league: 'EPL', competitors: BSD_TEAMS, context: { brief: null, briefType: null, ...lists, seasonSeriesSummary: null },
+  provenance: { assembledAt: 'x', sources: { slate: 'ok', context: 'ok', summary: 'unavailable', bsd: 'ok' }, groups: { injuries } },
+});
+
 // Each scenario is what the relay answers to /v2/gio; /context/game and /espn-summary answer DIFFERENT content on purpose, so a block that read them would show it.
 const POISON = 'POISON-FROM-CONTEXT-GAME';
 const SCENARIOS = {
@@ -55,6 +75,10 @@ const SCENARIOS = {
   otherSchema: { status: 200, body: { schema: 'something.else.v9' } },
   notJson: { status: 200, raw: '<html>not the relay</html>' },
   noEventId: { status: 200, body: gioBody(), stripEventId: true },
+  bsdConfirmed: { status: 200, body: bsdGio(BSD_CONFIRMED, { state: 'ok', source: 'bsd', lineupStatus: 'confirmed', beta: false }) },
+  bsdPredicted: { status: 200, body: bsdGio(BSD_PREDICTED, { state: 'ok', source: 'bsd', lineupStatus: 'predicted', beta: true }) },
+  bsdOdd: { status: 200, body: bsdGio({ injuriesCount: { away: 2, home: 0 }, suspensionsCount: { away: 0, home: 0 }, unavailablePlayers: { away: [{ name: 'No Reason Given', status: 'injured', reason: null }, { name: 'Markup Reason', status: 'injured', reason: '<b>bold</b> & <i>x</i>' }], home: [] } }, { state: 'ok', source: 'bsd', lineupStatus: 'status-absent', beta: null }) },
+  bsdNone: { status: 200, body: bsdGio({ injuriesCount: null, suspensionsCount: null, unavailablePlayers: null }, { state: 'unavailable', source: null, bsd: 'lineups_unavailable' }) },
 };
 
 function rowsFor(name, box, seen) {
@@ -69,6 +93,21 @@ function rowsFor(name, box, seen) {
     has('G5 shows injuries as the sum of both sides', /Listed Injuries:\s*5/.test(t), t);
     has('G6 shows the sources line from provenance', t.includes('GIO v1 · slate: ok · context: ok · summary: ok'), t);
     has('G7 takes nothing from /context/game or /espn-summary', !t.includes(POISON), t);
+  } else if (name === 'bsdConfirmed') {
+    has('G18 shows both sides\' injured counts with the teams named', /Injuries: DAL 1 · CLT 3/.test(t), t);
+    has('G19 shows both sides\' suspension counts, the zero too', /Suspensions: DAL 0 · CLT 1/.test(t), t);
+    has('G20 lists every unavailable player with BSD\'s status and BSD\'s own free-text reason, under the right team', ['DAL · Kaka Scabin · injured · Knee Injury', 'CLT · Aron John · injured · Shoulder Injury', 'CLT · Idan Toklomati · injured · Knee Injury', 'CLT · Nimfasha Berchimas · injured · Broken Foot', 'CLT · Tim Ream · suspended · red_card_suspension'].every(x => t.includes(x)), t);
+    has('G21 says the lineup is confirmed beside the list', /Unavailable · confirmed lineup/.test(t) && !/predicted/.test(t), t);
+    has('G22 does not also show the one-number Listed Injuries line for a BSD list', !/Listed Injuries/.test(t), t);
+  } else if (name === 'bsdPredicted') {
+    has('G23 says the lineup is PREDICTED beside the list, and never confirmed', /Unavailable · predicted lineup/.test(t) && !/confirmed/.test(t), t);
+    has('G24 a side with no entry reads 0 and lists nobody', /Injuries: DAL 2 · CLT 0/.test(t) && /Suspensions: DAL 0 · CLT 0/.test(t) && !/CLT ·/.test(t) && /DAL · Samir Mayo · injured · Knock Injury/.test(t), t);
+  } else if (name === 'bsdOdd') {
+    has('G25 a player with no reason is shown with no reason, never "unknown" or "null"', /DAL · No Reason Given · injured(?! ·)/.test(t) && !/unknown|null/i.test(t), t);
+    has('G26 a reason is text, not markup (BSD\'s free text is escaped)', t.includes('<b>bold</b> & <i>x</i>'), t);
+    has('G27 a lineup that states no status is said to state none, not called predicted or confirmed', /Unavailable · lineup status not stated/.test(t) && !/predicted|confirmed/.test(t), t);
+  } else if (name === 'bsdNone') {
+    has('G28 when BSD gave nothing there is no injuries, suspensions or unavailable row at all, and no zero in their place', !/Injuries:|Suspensions:|Unavailable|Listed Injuries/.test(t), t);
   } else if (name === 'noType') {
     has('G8 a brief with no type is shown as a brief, with no invented type', t.includes(BRIEF) && /Brief(?! ·)/.test(t) && !/Brief ·/.test(t), t);
     has('G9 no series and no injuries when the object has none', !/Series:/.test(t) && !/Listed Injuries/.test(t), t);
@@ -208,9 +247,19 @@ const MUTATIONS = [
   { id: 'M4 injuries counts only the away side', find: '(Number(inj.away) || 0) + (Number(inj.home) || 0)', repl: '(Number(inj.away) || 0)', red: ['G5'] },
   { id: 'M5 a failed response hides the block instead of naming the failure', find: "rows.push(`<div class=\"text-[#7e7ea0]\">GIO v1 · unavailable (${escapeHtml(failure)})</div>`);", repl: 'return;', red: ['G12', 'G15'] },
   { id: 'M6 a different schema is accepted', find: "if (gio?.schema !== 'field.gio.v1') {", repl: "if (false) {", red: ['G14'] },
-  { id: 'M8 a row is taken from another route than /v2/gio', find: 'if (injTotal > 0) rows.push(', repl: "rows.push('<div>POISON-FROM-CONTEXT-GAME</div>'); if (injTotal > 0) rows.push(", red: ['G7', 'G10'] },
+  { id: 'M8 a row is taken from another route than /v2/gio', find: 'if (!unavail && injTotal > 0) rows.push(', repl: "rows.push('<div>POISON-FROM-CONTEXT-GAME</div>'); if (!unavail && injTotal > 0) rows.push(", red: ['G7', 'G10'] },
   { id: 'M9 a body that is not JSON is not named', find: "try { gio = await r.json(); } catch { renderPortalGio(null, 'relay answered a body that is not JSON'); return; }", repl: 'gio = await r.json();', red: ['G16', 'G15'] },
   { id: 'M10 a game with no event id shows nothing', find: "renderPortalGio(null, 'this game has no ESPN event id');", repl: '', red: ['G17', 'G15'] },
+  { id: 'M11 the suspensions row repeats the injury counts', find: '${awayLabel} ${Number(sus.away) || 0} · ${homeLabel} ${Number(sus.home) || 0}', repl: '${awayLabel} ${Number(inj.away) || 0} · ${homeLabel} ${Number(inj.home) || 0}', red: ['G19', 'G24'] },
+  { id: 'M12 a player is listed without the reason BSD gave', find: "${p.reason ? ` · ${escapeHtml(p.reason)}` : ''}", repl: '', red: ['G20', 'G24'] },
+  { id: 'M13 a player with no reason is shown with the word unknown', find: "${p.reason ? ` · ${escapeHtml(p.reason)}` : ''}", repl: ' · ${escapeHtml(p.reason || \'unknown\')}', red: ['G25'] },
+  { id: 'M14 the reason is not escaped', find: 'escapeHtml(p.reason)', repl: 'p.reason', red: ['G26'] },
+  { id: 'M15 the lineup state is not shown beside the list', find: "Unavailable${lineupNote ? ` · ${escapeHtml(lineupNote)}` : ''}", repl: 'Unavailable', red: ['G21', 'G23', 'G27'] },
+  { id: 'M16 a predicted lineup is called confirmed', find: "lineup === 'predicted' ? 'predicted lineup'", repl: "lineup === 'predicted' ? 'confirmed lineup'", red: ['G23'] },
+  { id: 'M17 the away side\'s players are not listed', find: '[[awayLabel, unavail.away], [homeLabel, unavail.home]]', repl: '[[homeLabel, unavail.home]]', red: ['G20', 'G24'] },
+  { id: 'M18 the one-number injuries line is shown beside a BSD list', find: 'if (!unavail && injTotal > 0) rows.push(', repl: 'if (injTotal > 0) rows.push(', red: ['G22'] },
+  { id: 'M19 a player\'s status word is not shown', find: "${p.status ? ` · ${escapeHtml(p.status)}` : ''}", repl: '', red: ['G20', 'G24'] },
+  { id: 'M20 a missing lineup state is called confirmed', find: "lineup === 'status-absent' ? 'lineup status not stated'", repl: "lineup === 'status-absent' ? 'confirmed lineup'", red: ['G27'] },
   { id: 'M7 the sources line is not shown', find: "src.slate || 'unknown'", repl: "'ok'", red: ['G11'] },
 ];
 
