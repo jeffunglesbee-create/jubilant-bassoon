@@ -34,7 +34,7 @@
 - **Built.** Soccer pill reads `2–1 2H` (home–away, it read `1–2 '2`), with `1H`/`2H`/`ET`/`PEN`/`HT` and the minute in an `aria-hidden` `.gt-clock` span; the soccer final reads `2–1 F`; `.score-wrap` holds nothing on a live soccer card; the drama line stops repeating the half and minute.
 - **Corrected on measurement.** Half time is not read from `situation` (the pill's score object has none): the V2 witness now carries `isHalftime`, read only while period 1. The empty wrap does not collapse below the PM-26-C2 24 px row reservation; the card is 32 px shorter at 1440 and 4 px at 390 on the same frame.
 - **Verified.** Smoke 1369/0; harness 64/64 at 1440 and 390 on the built page and the stripped artifact, 14 rows red on the pre-change build; 19 of 19 smoke mutants caught.
-- **STAGED.** A live soccer card on the deployed site, extra-time and shootout frames (relay-code-derived), the half-time flag clearing; unblock and verify commands are in the session doc.
+- **STAGED (partly read 2026-12-16).** The owner saw a live soccer card (C Palace v Sunderland, EFL Cup, 2026-12-16, home 1-0) and wrote `2h, 90' +4` and `1-0`: half label, stoppage minute and home-away order reported working; the empty wrap and the exact characters not reported (session doc, "owner observation"). A live soccer card on the deployed site, extra-time and shootout frames (relay-code-derived), the half-time flag clearing; unblock and verify commands are in the session doc.
 
 ## 2026-12-14 (ET, part 6) — NHL, NFL and college football live cards show score, period and clock once, in the pill (owner: "go with your recommendation on the other sports")
 
