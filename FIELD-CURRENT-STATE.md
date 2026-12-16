@@ -1,7 +1,7 @@
 # FIELD Current State
 > Auto-updated by CI on each successful deploy and by Claude at session end. Commit history = changelog.
 
-**HEAD:** ae26512 · **Deployed:** 2026-12-16 · **File:** ~2667KB · **Smoke:** 1369/0 · **L3:** 34 pass · 0 fail · 8 skip · 0 flaky (at c0be2ec)
+**HEAD:** f6baccf · **Deployed:** 2026-12-16 · **File:** ~2667KB · **Smoke:** 1369/0 · **L3:** 34 pass · 0 fail · 8 skip · 0 flaky (at 48419a2)
 
 Drive doc (full narrative): https://docs.google.com/document/d/1ahx6cS_Z5sfjb9sMS2Uqjypgy37xbI3M08PjZOh4G74
 
