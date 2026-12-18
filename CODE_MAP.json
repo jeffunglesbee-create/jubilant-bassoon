@@ -1,7 +1,7 @@
 {
   "file": "index.html",
-  "lineCount": 47577,
-  "generatedAt": "2026-12-18T00:35:43.532Z",
+  "lineCount": 47613,
+  "generatedAt": "2026-12-18T01:44:59.963Z",
   "summary": {
     "functionCount": 1094,
     "sectionCount": 717,
@@ -16,8 +16,8 @@
       },
       {
         "name": "RIVALRIES",
-        "line": 43872,
-        "endLine": 47285,
+        "line": 43908,
+        "endLine": 47321,
         "approximateBytes": 193370
       },
       {
@@ -34,8 +34,8 @@
       },
       {
         "name": "wc26Raw",
-        "line": 43512,
-        "endLine": 43641,
+        "line": 43548,
+        "endLine": 43677,
         "approximateBytes": 51670
       },
       {
@@ -96,8 +96,8 @@
       },
       {
         "name": "hydrateEspnScoresFromFinals ─",
-        "startLine": 44522,
-        "endLine": 44953,
+        "startLine": 44558,
+        "endLine": 44989,
         "lineCount": 432
       },
       {
@@ -120,8 +120,8 @@
       },
       {
         "name": "PM-28a: Linescore persistence",
-        "startLine": 42668,
-        "endLine": 43055,
+        "startLine": 42704,
+        "endLine": 43091,
         "lineCount": 388
       },
       {
@@ -3550,889 +3550,889 @@
     {
       "name": "Retroactive Drama Backfill (CC-CMD-2026-07-02 drama-backfill-client)",
       "startLine": 40598,
-      "endLine": 40883,
-      "lineCount": 286
+      "endLine": 40919,
+      "lineCount": 322
     },
     {
       "name": "Broadcast Narrative Index (BNI)",
-      "startLine": 40884,
-      "endLine": 40939,
+      "startLine": 40920,
+      "endLine": 40975,
       "lineCount": 56
     },
     {
       "name": "═",
-      "startLine": 40940,
-      "endLine": 40944,
+      "startLine": 40976,
+      "endLine": 40980,
       "lineCount": 5
     },
     {
       "name": "═",
-      "startLine": 40945,
-      "endLine": 41028,
+      "startLine": 40981,
+      "endLine": 41064,
       "lineCount": 84
     },
     {
       "name": "═",
-      "startLine": 41029,
-      "endLine": 41037,
+      "startLine": 41065,
+      "endLine": 41073,
       "lineCount": 9
     },
     {
       "name": "═",
-      "startLine": 41038,
-      "endLine": 41042,
+      "startLine": 41074,
+      "endLine": 41078,
       "lineCount": 5
     },
     {
       "name": "═",
-      "startLine": 41043,
-      "endLine": 41054,
+      "startLine": 41079,
+      "endLine": 41090,
       "lineCount": 12
     },
     {
       "name": "═",
-      "startLine": 41055,
-      "endLine": 41058,
+      "startLine": 41091,
+      "endLine": 41094,
       "lineCount": 4
     },
     {
       "name": "NBA Live Boxscore Cache (PM-30)",
-      "startLine": 41059,
-      "endLine": 41077,
+      "startLine": 41095,
+      "endLine": 41113,
       "lineCount": 19
     },
     {
       "name": "NBA box score from ESPN's summary ─",
-      "startLine": 41078,
-      "endLine": 41166,
+      "startLine": 41114,
+      "endLine": 41202,
       "lineCount": 89
     },
     {
       "name": "fetchNBALiveBoxscore (PM-30) ─",
-      "startLine": 41167,
-      "endLine": 41219,
+      "startLine": 41203,
+      "endLine": 41255,
       "lineCount": 53
     },
     {
       "name": "fetchNBAFinalBox (PM-28d)",
-      "startLine": 41220,
-      "endLine": 41245,
+      "startLine": 41256,
+      "endLine": 41281,
       "lineCount": 26
     },
     {
       "name": "buildFoulTroubleContext (Gap 3)",
-      "startLine": 41246,
-      "endLine": 41261,
+      "startLine": 41282,
+      "endLine": 41297,
       "lineCount": 16
     },
     {
       "name": "buildNBAScoreLeadersContext (Gap 6 display) ─",
-      "startLine": 41262,
-      "endLine": 41324,
+      "startLine": 41298,
+      "endLine": 41360,
       "lineCount": 63
     },
     {
       "name": "Warm-up read of the live box score (PM-30) ─",
-      "startLine": 41325,
-      "endLine": 41334,
+      "startLine": 41361,
+      "endLine": 41370,
       "lineCount": 10
     },
     {
       "name": "Tier 1 removed 2026-12-08: it read the NBA CDN play-by-play through the id map",
-      "startLine": 41335,
-      "endLine": 41337,
+      "startLine": 41371,
+      "endLine": 41373,
       "lineCount": 3
     },
     {
       "name": "Single ESPN summary fetch: captures plays[] (Tier 2) + boxscore (Tier 3) ─",
-      "startLine": 41338,
-      "endLine": 41356,
+      "startLine": 41374,
+      "endLine": 41392,
       "lineCount": 19
     },
     {
       "name": "Tier 2: ESPN plays[] sub detection",
-      "startLine": 41357,
-      "endLine": 41362,
+      "startLine": 41393,
+      "endLine": 41398,
       "lineCount": 6
     },
     {
       "name": "Tier 3: ESPN boxscore (active players by minutes) ─",
-      "startLine": 41363,
-      "endLine": 41481,
+      "startLine": 41399,
+      "endLine": 41517,
       "lineCount": 119
     },
     {
       "name": "═",
-      "startLine": 41482,
-      "endLine": 41488,
+      "startLine": 41518,
+      "endLine": 41524,
       "lineCount": 7
     },
     {
       "name": "═",
-      "startLine": 41489,
-      "endLine": 41522,
+      "startLine": 41525,
+      "endLine": 41558,
       "lineCount": 34
     },
     {
       "name": "Platoon advantage ─",
-      "startLine": 41523,
-      "endLine": 41541,
+      "startLine": 41559,
+      "endLine": 41577,
       "lineCount": 19
     },
     {
       "name": "Count context ─",
-      "startLine": 41542,
-      "endLine": 41638,
+      "startLine": 41578,
+      "endLine": 41674,
       "lineCount": 97
     },
     {
       "name": "Card .rai-line — placed inside score-wrap (grid-column:2, grid-row:2)",
-      "startLine": 41639,
-      "endLine": 41668,
+      "startLine": 41675,
+      "endLine": 41704,
       "lineCount": 30
     },
     {
       "name": "[CLOSING UNIT] badge (named condition)",
-      "startLine": 41669,
-      "endLine": 41690,
+      "startLine": 41705,
+      "endLine": 41726,
       "lineCount": 22
     },
     {
       "name": "PM-25 (June 5 2026): Card Render Slot",
-      "startLine": 41691,
-      "endLine": 41705,
+      "startLine": 41727,
+      "endLine": 41741,
       "lineCount": 15
     },
     {
       "name": "PULSE: ViewingConditions CRUNCH TIME / WORTH WATCHING badge",
-      "startLine": 41706,
-      "endLine": 41733,
+      "startLine": 41742,
+      "endLine": 41769,
       "lineCount": 28
     },
     {
       "name": "PM-27: emit field:crunch for CRUNCH TIME only (not WORTH WATCHING)",
-      "startLine": 41734,
-      "endLine": 41765,
+      "startLine": 41770,
+      "endLine": 41801,
       "lineCount": 32
     },
     {
       "name": "EMBER: BURIED LEAD sits below, never pulses ─",
-      "startLine": 41766,
-      "endLine": 41785,
+      "startLine": 41802,
+      "endLine": 41821,
       "lineCount": 20
     },
     {
       "name": "MLB Network Drama Alert ─",
-      "startLine": 41786,
-      "endLine": 41801,
+      "startLine": 41822,
+      "endLine": 41837,
       "lineCount": 16
     },
     {
       "name": "PM-25 Rich-visual confidence glyph (A496)",
-      "startLine": 41802,
-      "endLine": 41826,
+      "startLine": 41838,
+      "endLine": 41862,
       "lineCount": 25
     },
     {
       "name": "Drama Dial header chip (Jun 9 2026 audit)",
-      "startLine": 41827,
-      "endLine": 41837,
+      "startLine": 41863,
+      "endLine": 41873,
       "lineCount": 11
     },
     {
       "name": "CC-CMD-2026-07-12-otw-tier-categorical / otw-live-tier-categorical ─",
-      "startLine": 41838,
-      "endLine": 41912,
+      "startLine": 41874,
+      "endLine": 41948,
       "lineCount": 75
     },
     {
       "name": "PM-25 / Drama Dial categorical tier refactor (June 5 2026), T3/T4",
-      "startLine": 41913,
-      "endLine": 41991,
+      "startLine": 41949,
+      "endLine": 42027,
       "lineCount": 79
     },
     {
       "name": "ADR-002 Tier Foundation (June 14 2026) ─",
-      "startLine": 41992,
-      "endLine": 42156,
+      "startLine": 42028,
+      "endLine": 42192,
       "lineCount": 165
     },
     {
       "name": "PM-32-VI: Viewer Intelligence Chip",
-      "startLine": 42157,
-      "endLine": 42224,
+      "startLine": 42193,
+      "endLine": 42260,
       "lineCount": 68
     },
     {
       "name": "Signal computation (all boolean/categorical — no composite score) ─",
-      "startLine": 42225,
-      "endLine": 42248,
+      "startLine": 42261,
+      "endLine": 42284,
       "lineCount": 24
     },
     {
       "name": "Mode-ordered label hierarchy",
-      "startLine": 42249,
-      "endLine": 42362,
+      "startLine": 42285,
+      "endLine": 42398,
       "lineCount": 114
     },
     {
       "name": "Wow#41: Garbage Time cap ─",
-      "startLine": 42363,
-      "endLine": 42377,
+      "startLine": 42399,
+      "endLine": 42413,
       "lineCount": 15
     },
     {
       "name": "#18c Statistical Extremes bonus",
-      "startLine": 42378,
-      "endLine": 42385,
+      "startLine": 42414,
+      "endLine": 42421,
       "lineCount": 8
     },
     {
       "name": "First Lead Change Drama Burst ─",
-      "startLine": 42386,
-      "endLine": 42431,
+      "startLine": 42422,
+      "endLine": 42467,
       "lineCount": 46
     },
     {
       "name": "Drama Arc: record RAW score to history ─",
-      "startLine": 42432,
-      "endLine": 42433,
+      "startLine": 42468,
+      "endLine": 42469,
       "lineCount": 2
     },
     {
       "name": "Score snapshot: records factual score changes for OTW momentum ─",
-      "startLine": 42434,
-      "endLine": 42437,
+      "startLine": 42470,
+      "endLine": 42473,
       "lineCount": 4
     },
     {
       "name": "PM-28c: Persist interval scores for journalism context ─",
-      "startLine": 42438,
-      "endLine": 42447,
+      "startLine": 42474,
+      "endLine": 42483,
       "lineCount": 10
     },
     {
       "name": "Smoothing: use rolling average for display decisions",
-      "startLine": 42448,
-      "endLine": 42455,
+      "startLine": 42484,
+      "endLine": 42491,
       "lineCount": 8
     },
     {
       "name": "PM-25 Card Render Slot: delegate all badge mutations to renderCardBadges()",
-      "startLine": 42456,
-      "endLine": 42524,
+      "startLine": 42492,
+      "endLine": 42560,
       "lineCount": 69
     },
     {
       "name": "═",
-      "startLine": 42525,
-      "endLine": 42529,
+      "startLine": 42561,
+      "endLine": 42565,
       "lineCount": 5
     },
     {
       "name": "═",
-      "startLine": 42530,
-      "endLine": 42573,
+      "startLine": 42566,
+      "endLine": 42609,
       "lineCount": 44
     },
     {
       "name": "═",
-      "startLine": 42574,
-      "endLine": 42575,
+      "startLine": 42610,
+      "endLine": 42611,
       "lineCount": 2
     },
     {
       "name": "═",
-      "startLine": 42576,
-      "endLine": 42576,
+      "startLine": 42612,
+      "endLine": 42612,
       "lineCount": 1
     },
     {
       "name": "One to Watch — omnipresent five-state banner ─",
-      "startLine": 42577,
-      "endLine": 42581,
+      "startLine": 42613,
+      "endLine": 42617,
       "lineCount": 5
     },
     {
       "name": "buildOTWStateLabel: named game-state label for OTW banner",
-      "startLine": 42582,
-      "endLine": 42659,
+      "startLine": 42618,
+      "endLine": 42695,
       "lineCount": 78
     },
     {
       "name": "Score Snapshot — factual score-change tracker for OTW momentum",
-      "startLine": 42660,
-      "endLine": 42667,
+      "startLine": 42696,
+      "endLine": 42703,
       "lineCount": 8
     },
     {
       "name": "PM-28a: Linescore persistence",
-      "startLine": 42668,
-      "endLine": 43055,
+      "startLine": 42704,
+      "endLine": 43091,
       "lineCount": 388
     },
     {
       "name": "STATE 1: FIRE — high-drama live game (ESPN or WC V2) ─",
-      "startLine": 43056,
-      "endLine": 43066,
+      "startLine": 43092,
+      "endLine": 43102,
       "lineCount": 11
     },
     {
       "name": "PM-25 categorical tier refactor: named condition replaces numeric tier",
-      "startLine": 43067,
-      "endLine": 43096,
+      "startLine": 43103,
+      "endLine": 43132,
       "lineCount": 30
     },
     {
       "name": "PM-27: emit field:otw_changed if OTW game changed",
-      "startLine": 43097,
-      "endLine": 43109,
+      "startLine": 43133,
+      "endLine": 43145,
       "lineCount": 13
     },
     {
       "name": "field:otw_changed_significant (CC-CMD-2026-07-09-otw-significant-",
-      "startLine": 43110,
-      "endLine": 43163,
+      "startLine": 43146,
+      "endLine": 43199,
       "lineCount": 54
     },
     {
       "name": "STATE 2: LIVE — any live game, low drama",
-      "startLine": 43164,
-      "endLine": 43195,
+      "startLine": 43200,
+      "endLine": 43231,
       "lineCount": 32
     },
     {
       "name": "STATE 3: SOON — game starting in <2 hours ─",
-      "startLine": 43196,
-      "endLine": 43224,
+      "startLine": 43232,
+      "endLine": 43260,
       "lineCount": 29
     },
     {
       "name": "STATE 4: TONIGHT — best upcoming game today ─",
-      "startLine": 43225,
-      "endLine": 43250,
+      "startLine": 43261,
+      "endLine": 43286,
       "lineCount": 26
     },
     {
       "name": "STATE 5: QUIET — nothing notable ─",
-      "startLine": 43251,
-      "endLine": 43269,
+      "startLine": 43287,
+      "endLine": 43305,
       "lineCount": 19
     },
     {
       "name": "Mobile Intelligence Bar — live game summaries on phone ≤600px ─",
-      "startLine": 43270,
-      "endLine": 43328,
+      "startLine": 43306,
+      "endLine": 43364,
       "lineCount": 59
     },
     {
       "name": "═",
-      "startLine": 43329,
-      "endLine": 43330,
+      "startLine": 43365,
+      "endLine": 43366,
       "lineCount": 2
     },
     {
       "name": "═",
-      "startLine": 43331,
-      "endLine": 43331,
+      "startLine": 43367,
+      "endLine": 43367,
       "lineCount": 1
     },
     {
       "name": "ICS Export — Add to Calendar",
-      "startLine": 43332,
-      "endLine": 43427,
+      "startLine": 43368,
+      "endLine": 43463,
       "lineCount": 96
     },
     {
       "name": "Delegate share button clicks ─",
-      "startLine": 43428,
-      "endLine": 43443,
+      "startLine": 43464,
+      "endLine": 43479,
       "lineCount": 16
     },
     {
       "name": "Delegate calendar button clicks",
-      "startLine": 43444,
-      "endLine": 43473,
+      "startLine": 43480,
+      "endLine": 43509,
       "lineCount": 30
     },
     {
       "name": "iOS Safari \"Add to Home Screen\" prompt",
-      "startLine": 43474,
-      "endLine": 43505,
+      "startLine": 43510,
+      "endLine": 43541,
       "lineCount": 32
     },
     {
       "name": "FIFA World Cup 2026 — Date Gate + Live Games ─",
-      "startLine": 43506,
-      "endLine": 43512,
+      "startLine": 43542,
+      "endLine": 43548,
       "lineCount": 7
     },
     {
       "name": "June 11 — Opening Day (Group A) ─",
-      "startLine": 43513,
-      "endLine": 43515,
+      "startLine": 43549,
+      "endLine": 43551,
       "lineCount": 3
     },
     {
       "name": "June 12 (Groups B + D)",
-      "startLine": 43516,
-      "endLine": 43518,
+      "startLine": 43552,
+      "endLine": 43554,
       "lineCount": 3
     },
     {
       "name": "June 13 (Groups B + C + D)",
-      "startLine": 43519,
-      "endLine": 43523,
+      "startLine": 43555,
+      "endLine": 43559,
       "lineCount": 5
     },
     {
       "name": "June 14 (Groups E + F)",
-      "startLine": 43524,
-      "endLine": 43528,
+      "startLine": 43560,
+      "endLine": 43564,
       "lineCount": 5
     },
     {
       "name": "June 15 (Groups G + H)",
-      "startLine": 43529,
-      "endLine": 43533,
+      "startLine": 43565,
+      "endLine": 43569,
       "lineCount": 5
     },
     {
       "name": "June 16 (Groups I + J)",
-      "startLine": 43534,
-      "endLine": 43538,
+      "startLine": 43570,
+      "endLine": 43574,
       "lineCount": 5
     },
     {
       "name": "June 17 (Groups K + L)",
-      "startLine": 43539,
-      "endLine": 43543,
+      "startLine": 43575,
+      "endLine": 43579,
       "lineCount": 5
     },
     {
       "name": "June 18 (Groups A + B)",
-      "startLine": 43544,
-      "endLine": 43548,
+      "startLine": 43580,
+      "endLine": 43584,
       "lineCount": 5
     },
     {
       "name": "June 19 (Groups C + D)",
-      "startLine": 43549,
-      "endLine": 43553,
+      "startLine": 43585,
+      "endLine": 43589,
       "lineCount": 5
     },
     {
       "name": "June 20 (Groups E + F)",
-      "startLine": 43554,
-      "endLine": 43558,
+      "startLine": 43590,
+      "endLine": 43594,
       "lineCount": 5
     },
     {
       "name": "June 21 (Groups G + H)",
-      "startLine": 43559,
-      "endLine": 43563,
+      "startLine": 43595,
+      "endLine": 43599,
       "lineCount": 5
     },
     {
       "name": "June 22 (Groups I + J)",
-      "startLine": 43564,
-      "endLine": 43568,
+      "startLine": 43600,
+      "endLine": 43604,
       "lineCount": 5
     },
     {
       "name": "June 23 (Groups K + L)",
-      "startLine": 43569,
-      "endLine": 43573,
+      "startLine": 43605,
+      "endLine": 43609,
       "lineCount": 5
     },
     {
       "name": "June 24 — Final Matchday Groups A B C (simultaneous)",
-      "startLine": 43574,
-      "endLine": 43580,
+      "startLine": 43610,
+      "endLine": 43616,
       "lineCount": 7
     },
     {
       "name": "June 25 — Final Matchday Groups D E F (simultaneous)",
-      "startLine": 43581,
-      "endLine": 43587,
+      "startLine": 43617,
+      "endLine": 43623,
       "lineCount": 7
     },
     {
       "name": "June 26 — Final Matchday Groups G H I (simultaneous)",
-      "startLine": 43588,
-      "endLine": 43594,
+      "startLine": 43624,
+      "endLine": 43630,
       "lineCount": 7
     },
     {
       "name": "June 27 — Final Matchday Groups J K L (simultaneous)",
-      "startLine": 43595,
-      "endLine": 43601,
+      "startLine": 43631,
+      "endLine": 43637,
       "lineCount": 7
     },
     {
       "name": "WC26 KNOCKOUT STUBS (CC-CMD-2026-06-27) ── R32 × 16, R16 × 8, QF × 4, SF × 2, 3RD, FINAL",
-      "startLine": 43602,
-      "endLine": 43641,
+      "startLine": 43638,
+      "endLine": 43677,
       "lineCount": 40
     },
     {
       "name": "WC card advancement bars (Jun 9 2026 — spec surface W1)",
-      "startLine": 43642,
-      "endLine": 43800,
+      "startLine": 43678,
+      "endLine": 43836,
       "lineCount": 159
     },
     {
       "name": "Baseball Situation Renderer",
-      "startLine": 43801,
-      "endLine": 43834,
+      "startLine": 43837,
+      "endLine": 43870,
       "lineCount": 34
     },
     {
       "name": "Inject baseball situation chips into live MLB cards ─",
-      "startLine": 43835,
-      "endLine": 43864,
+      "startLine": 43871,
+      "endLine": 43900,
       "lineCount": 30
     },
     {
       "name": "═",
-      "startLine": 43865,
-      "endLine": 43868,
+      "startLine": 43901,
+      "endLine": 43904,
       "lineCount": 4
     },
     {
       "name": "═",
-      "startLine": 43869,
-      "endLine": 43883,
+      "startLine": 43905,
+      "endLine": 43919,
       "lineCount": 15
     },
     {
       "name": "VIBE-A helpers (2026-05-28)",
-      "startLine": 43884,
-      "endLine": 43986,
+      "startLine": 43920,
+      "endLine": 44022,
       "lineCount": 103
     },
     {
       "name": "Win probability chip (ESPN scalar wp, 0-1 scale) ─",
-      "startLine": 43987,
-      "endLine": 44021,
+      "startLine": 44023,
+      "endLine": 44057,
       "lineCount": 35
     },
     {
       "name": "Game-card tap delegate — belt-and-suspenders for Android/Samsung ─",
-      "startLine": 44022,
-      "endLine": 44051,
+      "startLine": 44058,
+      "endLine": 44087,
       "lineCount": 30
     },
     {
       "name": "Star button delegate ─",
-      "startLine": 44052,
-      "endLine": 44098,
+      "startLine": 44088,
+      "endLine": 44134,
       "lineCount": 47
     },
     {
       "name": "═",
-      "startLine": 44099,
-      "endLine": 44101,
+      "startLine": 44135,
+      "endLine": 44137,
       "lineCount": 3
     },
     {
       "name": "═",
-      "startLine": 44102,
-      "endLine": 44125,
+      "startLine": 44138,
+      "endLine": 44161,
       "lineCount": 24
     },
     {
       "name": "Coverage stats for tonight's schedule ─",
-      "startLine": 44126,
-      "endLine": 44142,
+      "startLine": 44162,
+      "endLine": 44178,
       "lineCount": 17
     },
     {
       "name": "Render coverage bar at top of My Services modal ─",
-      "startLine": 44143,
-      "endLine": 44172,
+      "startLine": 44179,
+      "endLine": 44208,
       "lineCount": 30
     },
     {
       "name": "═",
-      "startLine": 44173,
-      "endLine": 44176,
+      "startLine": 44209,
+      "endLine": 44212,
       "lineCount": 4
     },
     {
       "name": "═",
-      "startLine": 44177,
-      "endLine": 44304,
+      "startLine": 44213,
+      "endLine": 44340,
       "lineCount": 128
     },
     {
       "name": "Drama persistence: POST summary to relay archive (CC-CMD-2026-06-19 / Prompt 11B)",
-      "startLine": 44305,
-      "endLine": 44521,
+      "startLine": 44341,
+      "endLine": 44557,
       "lineCount": 217
     },
     {
       "name": "hydrateEspnScoresFromFinals ─",
-      "startLine": 44522,
-      "endLine": 44953,
+      "startLine": 44558,
+      "endLine": 44989,
       "lineCount": 432
     },
     {
       "name": "ESPN Summary leaders — cold-cache fallback",
-      "startLine": 44954,
-      "endLine": 45109,
+      "startLine": 44990,
+      "endLine": 45145,
       "lineCount": 156
     },
     {
       "name": "WOW 6: try relay quality gate first (live-path quality enforcement)",
-      "startLine": 45110,
-      "endLine": 45136,
+      "startLine": 45146,
+      "endLine": 45172,
       "lineCount": 27
     },
     {
       "name": "Card Life Stages: 5 content states keyed to game clock",
-      "startLine": 45137,
-      "endLine": 45140,
+      "startLine": 45173,
+      "endLine": 45176,
       "lineCount": 4
     },
     {
       "name": "Sport-specific journalism context",
-      "startLine": 45141,
-      "endLine": 45167,
+      "startLine": 45177,
+      "endLine": 45203,
       "lineCount": 27
     },
     {
       "name": "WORKING CLASS: The Skim + Cheap Seats ═",
-      "startLine": 45168,
-      "endLine": 45305,
+      "startLine": 45204,
+      "endLine": 45341,
       "lineCount": 138
     },
     {
       "name": "PIPELINE C: Watch Engine",
-      "startLine": 45306,
-      "endLine": 45309,
+      "startLine": 45342,
+      "endLine": 45345,
       "lineCount": 4
     },
     {
       "name": "STAGE 3.5: INSIGHTS LAYER — Typed Data Bridge ═",
-      "startLine": 45310,
-      "endLine": 45320,
+      "startLine": 45346,
+      "endLine": 45356,
       "lineCount": 11
     },
     {
       "name": "BROADCAST INTELLIGENCE (Phase 1 — from Stage 3) ─",
-      "startLine": 45321,
-      "endLine": 45340,
+      "startLine": 45357,
+      "endLine": 45376,
       "lineCount": 20
     },
     {
       "name": "WEATHER INTELLIGENCE (Phase 3 — from wxCache) ─",
-      "startLine": 45341,
-      "endLine": 45354,
+      "startLine": 45377,
+      "endLine": 45390,
       "lineCount": 14
     },
     {
       "name": "MODEL INTELLIGENCE (Phase 4 — from Squiggle cache)",
-      "startLine": 45355,
-      "endLine": 45366,
+      "startLine": 45391,
+      "endLine": 45402,
       "lineCount": 12
     },
     {
       "name": "STANDINGS INTELLIGENCE (from cached standings)",
-      "startLine": 45367,
-      "endLine": 45376,
+      "startLine": 45403,
+      "endLine": 45412,
       "lineCount": 10
     },
     {
       "name": "PLAYER INTELLIGENCE ─",
-      "startLine": 45377,
-      "endLine": 45381,
+      "startLine": 45413,
+      "endLine": 45417,
       "lineCount": 5
     },
     {
       "name": "COMPOSITE SIGNALS ─",
-      "startLine": 45382,
-      "endLine": 45404,
+      "startLine": 45418,
+      "endLine": 45440,
       "lineCount": 23
     },
     {
       "name": "Factor 1: Game state (0-30) ─",
-      "startLine": 45405,
-      "endLine": 45421,
+      "startLine": 45441,
+      "endLine": 45457,
       "lineCount": 17
     },
     {
       "name": "Factor 2: Drama score (0-25)",
-      "startLine": 45422,
-      "endLine": 45434,
+      "startLine": 45458,
+      "endLine": 45470,
       "lineCount": 13
     },
     {
       "name": "Factor 3: Stakes (0-20)",
-      "startLine": 45435,
-      "endLine": 45442,
+      "startLine": 45471,
+      "endLine": 45478,
       "lineCount": 8
     },
     {
       "name": "Factor 4: Sweep/comeback potential (0-10)",
-      "startLine": 45443,
-      "endLine": 45449,
+      "startLine": 45479,
+      "endLine": 45485,
       "lineCount": 7
     },
     {
       "name": "Factor 5: Free access (0-5)",
-      "startLine": 45450,
-      "endLine": 45453,
+      "startLine": 45486,
+      "endLine": 45489,
       "lineCount": 4
     },
     {
       "name": "Factor 6: Rivalry / My Team (0-10)",
-      "startLine": 45454,
-      "endLine": 45457,
+      "startLine": 45490,
+      "endLine": 45493,
       "lineCount": 4
     },
     {
       "name": "Verdict",
-      "startLine": 45458,
-      "endLine": 45514,
+      "startLine": 45494,
+      "endLine": 45550,
       "lineCount": 57
     },
     {
       "name": "VIEWPORT-PHONE-A: Phone capability detection",
-      "startLine": 45515,
-      "endLine": 45764,
+      "startLine": 45551,
+      "endLine": 45800,
       "lineCount": 250
     },
     {
       "name": "═",
-      "startLine": 45765,
-      "endLine": 45766,
+      "startLine": 45801,
+      "endLine": 45802,
       "lineCount": 2
     },
     {
       "name": "═",
-      "startLine": 45767,
-      "endLine": 45768,
+      "startLine": 45803,
+      "endLine": 45804,
       "lineCount": 2
     },
     {
       "name": "Story Moments: detect narrative events from ESPN score deltas",
-      "startLine": 45769,
-      "endLine": 45822,
+      "startLine": 45805,
+      "endLine": 45858,
       "lineCount": 54
     },
     {
       "name": "S0 Event Bus emitter (polling path) ─",
-      "startLine": 45823,
-      "endLine": 45848,
+      "startLine": 45859,
+      "endLine": 45884,
       "lineCount": 26
     },
     {
       "name": "buildScoreNarrativeContext",
-      "startLine": 45849,
-      "endLine": 45956,
+      "startLine": 45885,
+      "endLine": 45992,
       "lineCount": 108
     },
     {
       "name": "buildDramaArcDescription",
-      "startLine": 45957,
-      "endLine": 46015,
+      "startLine": 45993,
+      "endLine": 46051,
       "lineCount": 59
     },
     {
       "name": "Live Score Ticker ─",
-      "startLine": 46016,
-      "endLine": 46095,
+      "startLine": 46052,
+      "endLine": 46131,
       "lineCount": 80
     },
     {
       "name": "Card Drama Pulse",
-      "startLine": 46096,
-      "endLine": 46105,
+      "startLine": 46132,
+      "endLine": 46141,
       "lineCount": 10
     },
     {
       "name": "Pin to Floating Widget",
-      "startLine": 46106,
-      "endLine": 46174,
+      "startLine": 46142,
+      "endLine": 46210,
       "lineCount": 69
     },
     {
       "name": "Comeback Probability",
-      "startLine": 46175,
-      "endLine": 46230,
+      "startLine": 46211,
+      "endLine": 46266,
       "lineCount": 56
     },
     {
       "name": "Bottom-sheet",
-      "startLine": 46231,
-      "endLine": 46256,
+      "startLine": 46267,
+      "endLine": 46292,
       "lineCount": 26
     },
     {
       "name": "ADR-002 amnesty predicate ─",
-      "startLine": 46257,
-      "endLine": 46441,
+      "startLine": 46293,
+      "endLine": 46477,
       "lineCount": 185
     },
     {
       "name": "Bottom sheet: swipe-to-dismiss + focus trap ─",
-      "startLine": 46442,
-      "endLine": 46560,
+      "startLine": 46478,
+      "endLine": 46596,
       "lineCount": 119
     },
     {
       "name": "Wow#45 Stage 2: Drama Sparkline",
-      "startLine": 46561,
-      "endLine": 46590,
+      "startLine": 46597,
+      "endLine": 46626,
       "lineCount": 30
     },
     {
       "name": "Series Margins Display",
-      "startLine": 46591,
-      "endLine": 46902,
+      "startLine": 46627,
+      "endLine": 46938,
       "lineCount": 312
     },
     {
       "name": "J5 isBlowout gate (Combo B-1+)",
-      "startLine": 46903,
-      "endLine": 47173,
+      "startLine": 46939,
+      "endLine": 47209,
       "lineCount": 271
     },
     {
       "name": "═",
-      "startLine": 47174,
-      "endLine": 47178,
+      "startLine": 47210,
+      "endLine": 47214,
       "lineCount": 5
     },
     {
       "name": "═",
-      "startLine": 47179,
-      "endLine": 47262,
+      "startLine": 47215,
+      "endLine": 47298,
       "lineCount": 84
     },
     {
       "name": "Bootstrap: kick off the initial schedule load ─",
-      "startLine": 47263,
-      "endLine": 47269,
+      "startLine": 47299,
+      "endLine": 47305,
       "lineCount": 7
     },
     {
       "name": "P1 — Last-Known-State Hydration (startup polish bundle, June 3 2026)",
-      "startLine": 47270,
-      "endLine": 47387,
+      "startLine": 47306,
+      "endLine": 47423,
       "lineCount": 118
     },
     {
       "name": "Explicit window bridges for inline HTML event handlers ── MANDATORY",
-      "startLine": 47388,
-      "endLine": 47439,
+      "startLine": 47424,
+      "endLine": 47475,
       "lineCount": 52
     },
     {
       "name": "P5 — Anticipatory Pre-fetch (startup polish bundle, June 3 2026)",
-      "startLine": 47440,
-      "endLine": 47577,
+      "startLine": 47476,
+      "endLine": 47613,
       "lineCount": 138
     }
   ],
@@ -10935,1162 +10935,1162 @@
     },
     {
       "name": "_backfillOneDramaGame",
-      "line": 40847,
+      "line": 40876,
       "params": "g",
       "async": true,
       "section": "Retroactive Drama Backfill (CC-CMD-2026-07-02 drama-backfill-client)"
     },
     {
       "name": "computeBroadcastNarrativeIndex",
-      "line": 40894,
+      "line": 40930,
       "params": "game",
       "async": false,
       "section": "Broadcast Narrative Index (BNI)"
     },
     {
       "name": "getBNIStrength",
-      "line": 40931,
+      "line": 40967,
       "params": "game, bniType",
       "async": false,
       "section": "Broadcast Narrative Index (BNI)"
     },
     {
       "name": "getEmberDistributionTier",
-      "line": 40953,
+      "line": 40989,
       "params": "g",
       "async": false,
       "section": "═"
     },
     {
       "name": "isLateCloseGame",
-      "line": 40967,
+      "line": 41003,
       "params": "g, ed, sport",
       "async": false,
       "section": "═"
     },
     {
       "name": "getEmberThreshold",
-      "line": 40983,
+      "line": 41019,
       "params": "tier, sport",
       "async": false,
       "section": "═"
     },
     {
       "name": "hasEmberContextBoost",
-      "line": 40996,
+      "line": 41032,
       "params": "g, sport",
       "async": false,
       "section": "═"
     },
     {
       "name": "evaluateEMBER",
-      "line": 41005,
+      "line": 41041,
       "params": "g, sport, ed",
       "async": false,
       "section": "═"
     },
     {
       "name": "espnEventIdOf",
-      "line": 41088,
+      "line": 41124,
       "params": "raw",
       "async": false,
       "section": "NBA box score from ESPN's summary ─"
     },
     {
       "name": "shapeNBAEspnBox",
-      "line": 41110,
+      "line": 41146,
       "params": "summary",
       "async": false,
       "section": "NBA box score from ESPN's summary ─"
     },
     {
       "name": "whole",
-      "line": 41111,
+      "line": 41147,
       "params": "s",
       "async": false,
       "section": "NBA box score from ESPN's summary ─"
     },
     {
       "name": "fetchNBAEspnSummary",
-      "line": 41160,
+      "line": 41196,
       "params": "eid, timeoutMs",
       "async": true,
       "section": "NBA box score from ESPN's summary ─"
     },
     {
       "name": "readNBALiveBoxscore",
-      "line": 41181,
+      "line": 41217,
       "params": "eid",
       "async": true,
       "section": "fetchNBALiveBoxscore (PM-30) ─"
     },
     {
       "name": "fetchNBALiveBoxscore",
-      "line": 41213,
+      "line": 41249,
       "params": "eid",
       "async": false,
       "section": "fetchNBALiveBoxscore (PM-30) ─"
     },
     {
       "name": "fetchNBAFinalBox",
-      "line": 41223,
+      "line": 41259,
       "params": "game",
       "async": true,
       "section": "fetchNBAFinalBox (PM-28d)"
     },
     {
       "name": "buildFoulTroubleContext",
-      "line": 41250,
+      "line": 41286,
       "params": "nbaId",
       "async": false,
       "section": "buildFoulTroubleContext (Gap 3)"
     },
     {
       "name": "buildNBAScoreLeadersContext",
-      "line": 41265,
+      "line": 41301,
       "params": "nbaId",
       "async": false,
       "section": "buildNBAScoreLeadersContext (Gap 6 display) ─"
     },
     {
       "name": "fmt",
-      "line": 41269,
+      "line": 41305,
       "params": "l",
       "async": false,
       "section": "buildNBAScoreLeadersContext (Gap 6 display) ─"
     },
     {
       "name": "parseESPNPlays",
-      "line": 41282,
+      "line": 41318,
       "params": "plays, homeLabel, awayLabel",
       "async": false,
       "section": "buildNBAScoreLeadersContext (Gap 6 display) ─"
     },
     {
       "name": "fetchRosterAdvantage",
-      "line": 41311,
+      "line": 41347,
       "params": "espnGameId, homeLabel, awayLabel",
       "async": true,
       "section": "buildNBAScoreLeadersContext (Gap 6 display) ─"
     },
     {
       "name": "bsTeamActive",
-      "line": 41378,
+      "line": 41414,
       "params": "idx",
       "async": false,
       "section": "Tier 3: ESPN boxscore (active players by minutes) ─"
     },
     {
       "name": "computeQuality",
-      "line": 41394,
+      "line": 41430,
       "params": "playerNames",
       "async": false,
       "section": "Tier 3: ESPN boxscore (active players by minutes) ─"
     },
     {
       "name": "buildRaiCardLine",
-      "line": 41447,
+      "line": 41483,
       "params": "rai, homeLabel, awayLabel",
       "async": false,
       "section": "Tier 3: ESPN boxscore (active players by minutes) ─"
     },
     {
       "name": "buildRaiSheetSection",
-      "line": 41459,
+      "line": 41495,
       "params": "rai, homeLabel, awayLabel",
       "async": false,
       "section": "Tier 3: ESPN boxscore (active players by minutes) ─"
     },
     {
       "name": "fetchMLBPlatoon",
-      "line": 41494,
+      "line": 41530,
       "params": "gamePk",
       "async": true,
       "section": "═"
     },
     {
       "name": "buildMLBPlatoonLine",
-      "line": 41573,
+      "line": 41609,
       "params": "p",
       "async": false,
       "section": "Count context ─"
     },
     {
       "name": "injectMLBPlatoon",
-      "line": 41590,
+      "line": 41626,
       "params": "card, eData, game",
       "async": true,
       "section": "Count context ─"
     },
     {
       "name": "injectLineupEdge",
-      "line": 41621,
+      "line": 41657,
       "params": "card, eData, sport",
       "async": true,
       "section": "Count context ─"
     },
     {
       "name": "renderCardBadges",
-      "line": 41699,
+      "line": 41735,
       "params": "card, eData, sport, gid, smoothed",
       "async": false,
       "section": "PM-25 (June 5 2026): Card Render Slot"
     },
     {
       "name": "_updateDialChip",
-      "line": 41830,
+      "line": 41866,
       "params": "",
       "async": false,
       "section": "Drama Dial header chip (Jun 9 2026 audit)"
     },
     {
       "name": "_otwMarginTier",
-      "line": 41850,
+      "line": 41886,
       "params": "eData, sport",
       "async": false,
       "section": "CC-CMD-2026-07-12-otw-tier-categorical / otw-live-tier-categorical ─"
     },
     {
       "name": "_otwIsFinalPeriod",
-      "line": 41869,
+      "line": 41905,
       "params": "eData, sport",
       "async": false,
       "section": "CC-CMD-2026-07-12-otw-tier-categorical / otw-live-tier-categorical ─"
     },
     {
       "name": "_otwIsCrunchTime",
-      "line": 41894,
+      "line": 41930,
       "params": "eData, sport",
       "async": false,
       "section": "CC-CMD-2026-07-12-otw-tier-categorical / otw-live-tier-categorical ─"
     },
     {
       "name": "_otwGetLiveTier",
-      "line": 41928,
+      "line": 41964,
       "params": "eData, sport",
       "async": false,
       "section": "PM-25 / Drama Dial categorical tier refactor (June 5 2026), T3/T4"
     },
     {
       "name": "_otwTierLabel",
-      "line": 41984,
+      "line": 42020,
       "params": "tier",
       "async": false,
       "section": "PM-25 / Drama Dial categorical tier refactor (June 5 2026), T3/T4"
     },
     {
       "name": "fieldGameTier",
-      "line": 42011,
+      "line": 42047,
       "params": "gameId",
       "async": false,
       "section": "ADR-002 Tier Foundation (June 14 2026) ─"
     },
     {
       "name": "_isCloseAndLate",
-      "line": 42084,
+      "line": 42120,
       "params": "eData, sport",
       "async": false,
       "section": "ADR-002 Tier Foundation (June 14 2026) ─"
     },
     {
       "name": "_cardTierClass",
-      "line": 42115,
+      "line": 42151,
       "params": "g",
       "async": false,
       "section": "ADR-002 Tier Foundation (June 14 2026) ─"
     },
     {
       "name": "leagueImportanceTier",
-      "line": 42128,
+      "line": 42164,
       "params": "gameOrLabel",
       "async": false,
       "section": "ADR-002 Tier Foundation (June 14 2026) ─"
     },
     {
       "name": "leagueImportanceRank",
-      "line": 42146,
+      "line": 42182,
       "params": "tier",
       "async": false,
       "section": "ADR-002 Tier Foundation (June 14 2026) ─"
     },
     {
       "name": "getViewerIntelMode",
-      "line": 42175,
+      "line": 42211,
       "params": "",
       "async": false,
       "section": "PM-32-VI: Viewer Intelligence Chip"
     },
     {
       "name": "setViewerIntelMode",
-      "line": 42179,
+      "line": 42215,
       "params": "mode",
       "async": false,
       "section": "PM-32-VI: Viewer Intelligence Chip"
     },
     {
       "name": "_isMyTeamGame",
-      "line": 42217,
+      "line": 42253,
       "params": "g",
       "async": false,
       "section": "PM-32-VI: Viewer Intelligence Chip"
     },
     {
       "name": "buildViewerIntelChip",
-      "line": 42221,
+      "line": 42257,
       "params": "g,sections,mode",
       "async": false,
       "section": "PM-32-VI: Viewer Intelligence Chip"
     },
     {
       "name": "getGameReasonTags",
-      "line": 42309,
+      "line": 42345,
       "params": "game, eData",
       "async": false,
       "section": "Mode-ordered label hierarchy"
     },
     {
       "name": "injectDramaBadges",
-      "line": 42331,
+      "line": 42367,
       "params": "",
       "async": false,
       "section": "Mode-ordered label hierarchy"
     },
     {
       "name": "detectAndRenderDoubleFeature",
-      "line": 42532,
+      "line": 42568,
       "params": "",
       "async": false,
       "section": "═"
     },
     {
       "name": "buildOTWStateLabel",
-      "line": 42587,
+      "line": 42623,
       "params": "g, ed, sport",
       "async": false,
       "section": "buildOTWStateLabel: named game-state label for OTW banner"
     },
     {
       "name": "buildOTWWhyLine",
-      "line": 42632,
+      "line": 42668,
       "params": "g, ed, sport, isPreGame",
       "async": false,
       "section": "buildOTWStateLabel: named game-state label for OTW banner"
     },
     {
       "name": "recordLinescores",
-      "line": 42681,
+      "line": 42717,
       "params": "gameId, homeLS, awayLS, sport, innings",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "getLinescores",
-      "line": 42701,
+      "line": 42737,
       "params": "gameId",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "buildLinescoreContext",
-      "line": 42716,
+      "line": 42752,
       "params": "eData, gameId, homeLabel, awayLabel",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "label",
-      "line": 42728,
+      "line": 42764,
       "params": "i",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "buildGoalTimeline",
-      "line": 42760,
-      "params": "game, eData",
-      "async": false,
-      "section": "PM-28a: Linescore persistence"
-    },
-    {
-      "name": "buildNBAPlayerContext",
       "line": 42796,
       "params": "game, eData",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
+      "name": "buildNBAPlayerContext",
+      "line": 42832,
+      "params": "game, eData",
+      "async": false,
+      "section": "PM-28a: Linescore persistence"
+    },
+    {
       "name": "fmt",
-      "line": 42804,
+      "line": 42840,
       "params": "p",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "recordScoreSnapshot",
-      "line": 42830,
+      "line": 42866,
       "params": "gameId, homeScore, awayScore",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "getOTWMomentum",
-      "line": 42871,
+      "line": 42907,
       "params": "gameId",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "buildOTWCountdown",
-      "line": 42882,
+      "line": 42918,
       "params": "startTime",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "_otwFindLiveGame",
-      "line": 42920,
+      "line": 42956,
       "params": "minScore",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "_otwFindWCLiveGame",
-      "line": 42970,
+      "line": 43006,
       "params": "",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "_buildWCOTWLabel",
-      "line": 43014,
+      "line": 43050,
       "params": "wcLive",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "renderOneToWatch",
-      "line": 43026,
+      "line": 43062,
       "params": "",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "dismissBtn",
-      "line": 43037,
+      "line": 43073,
       "params": "",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "wire",
-      "line": 43038,
+      "line": 43074,
       "params": "dismissId,scrollGame",
       "async": false,
       "section": "PM-28a: Linescore persistence"
     },
     {
       "name": "startRender",
-      "line": 43209,
+      "line": 43245,
       "params": "",
       "async": false,
       "section": "STATE 3: SOON — game starting in <2 hours ─"
     },
     {
       "name": "renderMobileLiveBar",
-      "line": 43274,
+      "line": 43310,
       "params": "",
       "async": false,
       "section": "Mobile Intelligence Bar — live game summaries on phone ≤600px ─"
     },
     {
       "name": "generateICS",
-      "line": 43336,
+      "line": 43372,
       "params": "game",
       "async": false,
       "section": "ICS Export — Add to Calendar"
     },
     {
       "name": "fmt",
-      "line": 43339,
+      "line": 43375,
       "params": "d",
       "async": false,
       "section": "ICS Export — Add to Calendar"
     },
     {
       "name": "esc",
-      "line": 43340,
+      "line": 43376,
       "params": "s",
       "async": false,
       "section": "ICS Export — Add to Calendar"
     },
     {
       "name": "shareGame",
-      "line": 43389,
+      "line": 43425,
       "params": "home, away, time, league, streams",
       "async": true,
       "section": "ICS Export — Add to Calendar"
     },
     {
       "name": "showShareToast",
-      "line": 43420,
+      "line": 43456,
       "params": "msg",
       "async": false,
       "section": "ICS Export — Add to Calendar"
     },
     {
       "name": "buildWCBars",
-      "line": 43647,
+      "line": 43683,
       "params": "g",
       "async": false,
       "section": "WC card advancement bars (Jun 9 2026 — spec surface W1)"
     },
     {
       "name": "_normOdds",
-      "line": 43671,
+      "line": 43707,
       "params": "s",
       "async": false,
       "section": "WC card advancement bars (Jun 9 2026 — spec surface W1)"
     },
     {
       "name": "maybePushWorldCup",
-      "line": 43735,
+      "line": 43771,
       "params": "sections",
       "async": false,
       "section": "WC card advancement bars (Jun 9 2026 — spec surface W1)"
     },
     {
       "name": "maybePushFrenchOpen",
-      "line": 43769,
+      "line": 43805,
       "params": "sections",
       "async": false,
       "section": "WC card advancement bars (Jun 9 2026 — spec surface W1)"
     },
     {
       "name": "renderBaseballSitChip",
-      "line": 43802,
+      "line": 43838,
       "params": "eData",
       "async": false,
       "section": "Baseball Situation Renderer"
     },
     {
       "name": "injectBaseballSitChips",
-      "line": 43836,
+      "line": 43872,
       "params": "",
       "async": false,
       "section": "Inject baseball situation chips into live MLB cards ─"
     },
     {
       "name": "renderMLBWhosUpNextChip",
-      "line": 43858,
+      "line": 43894,
       "params": "forecast",
       "async": false,
       "section": "Inject baseball situation chips into live MLB cards ─"
     },
     {
       "name": "esc",
-      "line": 43860,
+      "line": 43896,
       "params": "s",
       "async": false,
       "section": "Inject baseball situation chips into live MLB cards ─"
     },
     {
       "name": "isRivalGame",
-      "line": 43876,
+      "line": 43912,
       "params": "g",
       "async": false,
       "section": "═"
     },
     {
       "name": "isCrunchTimeGame",
-      "line": 43888,
+      "line": 43924,
       "params": "eData, sport",
       "async": false,
       "section": "VIBE-A helpers (2026-05-28)"
     },
     {
       "name": "isObjectiveRival",
-      "line": 43900,
+      "line": 43936,
       "params": "g",
       "async": false,
       "section": "VIBE-A helpers (2026-05-28)"
     },
     {
       "name": "isGrindingGame",
-      "line": 43911,
+      "line": 43947,
       "params": "eData, sport",
       "async": false,
       "section": "VIBE-A helpers (2026-05-28)"
     },
     {
       "name": "isAloneOnScreen",
-      "line": 43922,
+      "line": 43958,
       "params": "game",
       "async": false,
       "section": "VIBE-A helpers (2026-05-28)"
     },
     {
       "name": "buildVibeChips",
-      "line": 43936,
+      "line": 43972,
       "params": "game, eData, sport",
       "async": false,
       "section": "VIBE-A helpers (2026-05-28)"
     },
     {
       "name": "toggleMyTeam",
-      "line": 44011,
+      "line": 44047,
       "params": "name",
       "async": false,
       "section": "Win probability chip (ESPN scalar wp, 0-1 scale) ─"
     },
     {
       "name": "_dismissTeamPicker",
-      "line": 44053,
+      "line": 44089,
       "params": "",
       "async": false,
       "section": "Star button delegate ─"
     },
     {
       "name": "computeCoverageStats",
-      "line": 44127,
+      "line": 44163,
       "params": "services",
       "async": false,
       "section": "Coverage stats for tonight's schedule ─"
     },
     {
       "name": "renderCoverageDashboard",
-      "line": 44144,
+      "line": 44180,
       "params": "",
       "async": false,
       "section": "Render coverage bar at top of My Services modal ─"
     },
     {
       "name": "loadEspnFinals",
-      "line": 44182,
+      "line": 44218,
       "params": "",
       "async": false,
       "section": "═"
     },
     {
       "name": "_eDataMatchesGame",
-      "line": 44212,
+      "line": 44248,
       "params": "game, eData",
       "async": false,
       "section": "═"
     },
     {
       "name": "saveEspnFinal",
-      "line": 44246,
+      "line": 44282,
       "params": "game, eData",
       "async": true,
       "section": "═"
     },
     {
       "name": "alreadyHasBrief",
-      "line": 44421,
+      "line": 44457,
       "params": "(",
       "async": false,
       "section": "Drama persistence: POST summary to relay archive (CC-CMD-2026-06-19 / Prompt 11B)"
     },
     {
       "name": "alreadyQueued",
-      "line": 44422,
+      "line": 44458,
       "params": "(",
       "async": false,
       "section": "Drama persistence: POST summary to relay archive (CC-CMD-2026-06-19 / Prompt 11B)"
     },
     {
       "name": "loadTonightFinals",
-      "line": 44500,
+      "line": 44536,
       "params": "",
       "async": false,
       "section": "Drama persistence: POST summary to relay archive (CC-CMD-2026-06-19 / Prompt 11B)"
     },
     {
       "name": "hydrateEspnScoresFromFinals",
-      "line": 44529,
+      "line": 44565,
       "params": "",
       "async": false,
       "section": "hydrateEspnScoresFromFinals ─"
     },
     {
       "name": "buildNightOwlStatic",
-      "line": 44595,
+      "line": 44631,
       "params": "f",
       "async": false,
       "section": "hydrateEspnScoresFromFinals ─"
     },
     {
       "name": "fetchNightOwlFromClaude",
-      "line": 44617,
+      "line": 44653,
       "params": "topGame",
       "async": true,
       "section": "hydrateEspnScoresFromFinals ─"
     },
     {
       "name": "sportContext",
-      "line": 45146,
+      "line": 45182,
       "params": "sport",
       "async": false,
       "section": "Sport-specific journalism context"
     },
     {
       "name": "fmtC",
-      "line": 45149,
+      "line": 45185,
       "params": "c",
       "async": false,
       "section": "Sport-specific journalism context"
     },
     {
       "name": "buildCheapSeats",
-      "line": 45171,
+      "line": 45207,
       "params": "game",
       "async": false,
       "section": "WORKING CLASS: The Skim + Cheap Seats ═"
     },
     {
       "name": "buildTheSkim",
-      "line": 45198,
+      "line": 45234,
       "params": "sportsData",
       "async": false,
       "section": "WORKING CLASS: The Skim + Cheap Seats ═"
     },
     {
       "name": "teamName",
-      "line": 45268,
+      "line": 45304,
       "params": "g",
       "async": false,
       "section": "WORKING CLASS: The Skim + Cheap Seats ═"
     },
     {
       "name": "buildStayUpSignal",
-      "line": 45273,
+      "line": 45309,
       "params": "sportsData",
       "async": false,
       "section": "WORKING CLASS: The Skim + Cheap Seats ═"
     },
     {
       "name": "computeInsights",
-      "line": 45314,
+      "line": 45350,
       "params": "game, sport",
       "async": false,
       "section": "STAGE 3.5: INSIGHTS LAYER — Typed Data Bridge ═"
     },
     {
       "name": "computeWatchValue",
-      "line": 45398,
+      "line": 45434,
       "params": "game, sport",
       "async": false,
       "section": "COMPOSITE SIGNALS ─"
     },
     {
       "name": "buildDramaLineTiers",
-      "line": 45476,
+      "line": 45512,
       "params": "game, eData, sport",
       "async": false,
       "section": "Verdict"
     },
     {
       "name": "trim",
-      "line": 45479,
+      "line": 45515,
       "params": "s,n",
       "async": false,
       "section": "Verdict"
     },
     {
       "name": "join",
-      "line": 45480,
+      "line": 45516,
       "params": "p,sep=' \\u00b7 '",
       "async": false,
       "section": "Verdict"
     },
     {
       "name": "getPhoneCapability",
-      "line": 45519,
+      "line": 45555,
       "params": "",
       "async": false,
       "section": "VIEWPORT-PHONE-A: Phone capability detection"
     },
     {
       "name": "initPhoneTier",
-      "line": 45526,
+      "line": 45562,
       "params": "",
       "async": false,
       "section": "VIEWPORT-PHONE-A: Phone capability detection"
     },
     {
       "name": "indexDramaLines",
-      "line": 45532,
+      "line": 45568,
       "params": "",
       "async": false,
       "section": "VIEWPORT-PHONE-A: Phone capability detection"
     },
     {
       "name": "initDramaLineIndexer",
-      "line": 45546,
+      "line": 45582,
       "params": "",
       "async": false,
       "section": "VIEWPORT-PHONE-A: Phone capability detection"
     },
     {
       "name": "computeCardStage",
-      "line": 45552,
+      "line": 45588,
       "params": "game, eData",
       "async": false,
       "section": "VIEWPORT-PHONE-A: Phone capability detection"
     },
     {
       "name": "buildLifeStageContent",
-      "line": 45584,
+      "line": 45620,
       "params": "game, eData, stage",
       "async": false,
       "section": "VIEWPORT-PHONE-A: Phone capability detection"
     },
     {
       "name": "updateCardLifeStages",
-      "line": 45736,
+      "line": 45772,
       "params": "",
       "async": false,
       "section": "VIEWPORT-PHONE-A: Phone capability detection"
     },
     {
       "name": "detectAndStoreStoryMoment",
-      "line": 45772,
+      "line": 45808,
       "params": "gameId, eData, sport",
       "async": false,
       "section": "Story Moments: detect narrative events from ESPN score deltas"
     },
     {
       "name": "push",
-      "line": 45782,
+      "line": 45818,
       "params": "text, highlight=false",
       "async": false,
       "section": "Story Moments: detect narrative events from ESPN score deltas"
     },
     {
       "name": "buildScoreNarrativeContext",
-      "line": 45855,
+      "line": 45891,
       "params": "gameId, homeLabel, awayLabel, sport",
       "async": false,
       "section": "buildScoreNarrativeContext"
     },
     {
       "name": "buildDramaArcDescription",
-      "line": 45963,
+      "line": 45999,
       "params": "gameId",
       "async": false,
       "section": "buildDramaArcDescription"
     },
     {
       "name": "buildStoryTape",
-      "line": 46008,
+      "line": 46044,
       "params": "gameId, maxItems=3",
       "async": false,
       "section": "buildDramaArcDescription"
     },
     {
       "name": "renderScoreTicker",
-      "line": 46017,
+      "line": 46053,
       "params": "",
       "async": false,
       "section": "Live Score Ticker ─"
     },
     {
       "name": "scrollToGame",
-      "line": 46091,
+      "line": 46127,
       "params": "gameId",
       "async": false,
       "section": "Live Score Ticker ─"
     },
     {
       "name": "applyCardPulse",
-      "line": 46097,
+      "line": 46133,
       "params": "gameId, score",
       "async": false,
       "section": "Card Drama Pulse"
     },
     {
       "name": "pinGame",
-      "line": 46107,
+      "line": 46143,
       "params": "gameId",
       "async": false,
       "section": "Pin to Floating Widget"
     },
     {
       "name": "unpinGame",
-      "line": 46125,
+      "line": 46161,
       "params": "",
       "async": false,
       "section": "Pin to Floating Widget"
     },
     {
       "name": "updatePinWidget",
-      "line": 46130,
+      "line": 46166,
       "params": "",
       "async": false,
       "section": "Pin to Floating Widget"
     },
     {
       "name": "buildComebackProbability",
-      "line": 46178,
+      "line": 46214,
       "params": "gameId, eData, sport",
       "async": false,
       "section": "Comeback Probability"
     },
     {
       "name": "_restoreCardExpandState",
-      "line": 46238,
+      "line": 46274,
       "params": "",
       "async": false,
       "section": "Bottom-sheet"
     },
     {
       "name": "_openGameSheetTablet",
-      "line": 46249,
+      "line": 46285,
       "params": "gameId",
       "async": false,
       "section": "Bottom-sheet"
     },
     {
       "name": "isAmnestyState",
-      "line": 46270,
+      "line": 46306,
       "params": "state",
       "async": false,
       "section": "ADR-002 amnesty predicate ─"
     },
     {
       "name": "_bsFocusFirst",
-      "line": 46275,
+      "line": 46311,
       "params": "sheet",
       "async": false,
       "section": "ADR-002 amnesty predicate ─"
     },
     {
       "name": "openBottomSheet",
-      "line": 46280,
+      "line": 46316,
       "params": "gameId",
       "async": false,
       "section": "ADR-002 amnesty predicate ─"
     },
     {
       "name": "_plEsc",
-      "line": 46428,
+      "line": 46464,
       "params": "s",
       "async": false,
       "section": "ADR-002 amnesty predicate ─"
     },
     {
       "name": "initBottomSheetSwipe",
-      "line": 46446,
+      "line": 46482,
       "params": "",
       "async": false,
       "section": "Bottom sheet: swipe-to-dismiss + focus trap ─"
     },
     {
       "name": "onStart",
-      "line": 46456,
+      "line": 46492,
       "params": "e",
       "async": false,
       "section": "Bottom sheet: swipe-to-dismiss + focus trap ─"
     },
     {
       "name": "onMove",
-      "line": 46471,
+      "line": 46507,
       "params": "e",
       "async": false,
       "section": "Bottom sheet: swipe-to-dismiss + focus trap ─"
     },
     {
       "name": "onEnd",
-      "line": 46501,
+      "line": 46537,
       "params": "",
       "async": false,
       "section": "Bottom sheet: swipe-to-dismiss + focus trap ─"
     },
     {
       "name": "closeBottomSheet",
-      "line": 46544,
+      "line": 46580,
       "params": "",
       "async": false,
       "section": "Bottom sheet: swipe-to-dismiss + focus trap ─"
     },
     {
       "name": "buildDramaSparklineSVG",
-      "line": 46565,
+      "line": 46601,
       "params": "gameId, w=140, h=28",
       "async": false,
       "section": "Wow#45 Stage 2: Drama Sparkline"
     },
     {
       "name": "buildSeriesMarginsArc",
-      "line": 46596,
+      "line": 46632,
       "params": "seriesMargins",
       "async": false,
       "section": "Series Margins Display"
     },
     {
       "name": "clampM",
-      "line": 46601,
+      "line": 46637,
       "params": "m",
       "async": false,
       "section": "Series Margins Display"
     },
     {
       "name": "tension",
-      "line": 46602,
+      "line": 46638,
       "params": "m",
       "async": false,
       "section": "Series Margins Display"
     },
     {
       "name": "buildSeriesMarginsDots",
-      "line": 46617,
+      "line": 46653,
       "params": "game",
       "async": false,
       "section": "Series Margins Display"
     },
     {
       "name": "buildLiveCardLine",
-      "line": 46638,
+      "line": 46674,
       "params": "game, eData",
       "async": false,
       "section": "Series Margins Display"
     },
     {
       "name": "renderNightOwlRecap",
-      "line": 46659,
+      "line": 46695,
       "params": "",
       "async": true,
       "section": "Series Margins Display"
     },
     {
       "name": "_affScore",
-      "line": 46739,
+      "line": 46775,
       "params": "game",
       "async": false,
       "section": "Series Margins Display"
     },
     {
       "name": "_owlDate",
-      "line": 46813,
+      "line": 46849,
       "params": "(",
       "async": false,
       "section": "Series Margins Display"
     },
     {
       "name": "renderCard",
-      "line": 46826,
+      "line": 46862,
       "params": "text,loaded",
       "async": false,
       "section": "Series Margins Display"
     },
     {
       "name": "_owlJobId",
-      "line": 46917,
+      "line": 46953,
       "params": "(",
       "async": false,
       "section": "J5 isBlowout gate (Combo B-1+)"
     },
     {
       "name": "renderLastNight",
-      "line": 47069,
+      "line": 47105,
       "params": "",
       "async": false,
       "section": "J5 isBlowout gate (Combo B-1+)"
     },
     {
       "name": "checkForNewFinals",
-      "line": 47107,
+      "line": 47143,
       "params": "",
       "async": false,
       "section": "J5 isBlowout gate (Combo B-1+)"
     },
     {
       "name": "renderHalftimeSwitch",
-      "line": 47183,
+      "line": 47219,
       "params": "",
       "async": false,
       "section": "═"
     },
     {
       "name": "currentBucket",
-      "line": 47286,
+      "line": 47322,
       "params": "",
       "async": false,
       "section": "P1 — Last-Known-State Hydration (startup polish bundle, June 3 2026)"
     },
     {
       "name": "_snapshotOpen",
-      "line": 47293,
+      "line": 47329,
       "params": "",
       "async": false,
       "section": "P1 — Last-Known-State Hydration (startup polish bundle, June 3 2026)"
     },
     {
       "name": "idbGet",
-      "line": 47308,
+      "line": 47344,
       "params": "store, key",
       "async": true,
       "section": "P1 — Last-Known-State Hydration (startup polish bundle, June 3 2026)"
     },
     {
       "name": "idbSet",
-      "line": 47319,
+      "line": 47355,
       "params": "store, key, value",
       "async": true,
       "section": "P1 — Last-Known-State Hydration (startup polish bundle, June 3 2026)"
     },
     {
       "name": "saveSnapshot",
-      "line": 47330,
+      "line": 47366,
       "params": "",
       "async": true,
       "section": "P1 — Last-Known-State Hydration (startup polish bundle, June 3 2026)"
     },
     {
       "name": "restoreSnapshot",
-      "line": 47347,
+      "line": 47383,
       "params": "",
       "async": true,
       "section": "P1 — Last-Known-State Hydration (startup polish bundle, June 3 2026)"
     },
     {
       "name": "showFreshnessStrip",
-      "line": 47366,
+      "line": 47402,
       "params": "ageMin",
       "async": false,
       "section": "P1 — Last-Known-State Hydration (startup polish bundle, June 3 2026)"
     },
     {
       "name": "markFreshnessLive",
-      "line": 47376,
+      "line": 47412,
       "params": "",
       "async": false,
       "section": "P1 — Last-Known-State Hydration (startup polish bundle, June 3 2026)"
     },
     {
       "name": "recordOpenHour",
-      "line": 47450,
+      "line": 47486,
       "params": "",
       "async": false,
       "section": "P5 — Anticipatory Pre-fetch (startup polish bundle, June 3 2026)"
     },
     {
       "name": "predictNextOpenHour",
-      "line": 47460,
+      "line": 47496,
       "params": "",
       "async": false,
       "section": "P5 — Anticipatory Pre-fetch (startup polish bundle, June 3 2026)"
     },
     {
       "name": "registerAnticipatoryPrefetch",
-      "line": 47475,
+      "line": 47511,
       "params": "",
       "async": true,
       "section": "P5 — Anticipatory Pre-fetch (startup polish bundle, June 3 2026)"
     },
     {
       "name": "_kickBackfill",
-      "line": 47533,
+      "line": 47569,
       "params": "",
       "async": false,
       "section": "P5 — Anticipatory Pre-fetch (startup polish bundle, June 3 2026)"
@@ -12933,86 +12933,86 @@
     },
     {
       "name": "_raiCache",
-      "line": 41040,
-      "endLine": 41093,
+      "line": 41076,
+      "endLine": 41129,
       "approximateBytes": 4439
     },
     {
       "name": "_nbaBoxscoreCache",
-      "line": 41057,
-      "endLine": 41093,
+      "line": 41093,
+      "endLine": 41129,
       "approximateBytes": 2923
     },
     {
       "name": "_nbaLiveBoxscoreCache",
-      "line": 41065,
-      "endLine": 41093,
+      "line": 41101,
+      "endLine": 41129,
       "approximateBytes": 2189
     },
     {
       "name": "_nbaLiveBoxscoreInflight",
-      "line": 41072,
-      "endLine": 41093,
+      "line": 41108,
+      "endLine": 41129,
       "approximateBytes": 1668
     },
     {
       "name": "_nbaScoreLeaders",
-      "line": 41076,
-      "endLine": 41093,
+      "line": 41112,
+      "endLine": 41129,
       "approximateBytes": 1239
     },
     {
       "name": "_mlbPlatoonCache",
-      "line": 41491,
-      "endLine": 41571,
+      "line": 41527,
+      "endLine": 41607,
       "approximateBytes": 3221
     },
     {
       "name": "OTW_TIER_LABELS",
-      "line": 42630,
-      "endLine": 42658,
+      "line": 42666,
+      "endLine": 42694,
       "approximateBytes": 2121
     },
     {
       "name": "_afEventCache",
-      "line": 42759,
-      "endLine": 42792,
+      "line": 42795,
+      "endLine": 42828,
       "approximateBytes": 1869
     },
     {
       "name": "wc26Raw",
-      "line": 43512,
-      "endLine": 43641,
+      "line": 43548,
+      "endLine": 43677,
       "approximateBytes": 51670
     },
     {
       "name": "RIVALRIES",
-      "line": 43872,
-      "endLine": 47285,
+      "line": 43908,
+      "endLine": 47321,
       "approximateBytes": 193370
     },
     {
       "name": "PACKAGE_INCLUDES",
-      "line": 44109,
-      "endLine": 44116,
+      "line": 44145,
+      "endLine": 44152,
       "approximateBytes": 931
     },
     {
       "name": "_gameBriefCache",
-      "line": 46631,
-      "endLine": 46658,
+      "line": 46667,
+      "endLine": 46694,
       "approximateBytes": 1429
     },
     {
       "name": "_emberResultCache",
-      "line": 46632,
-      "endLine": 46658,
+      "line": 46668,
+      "endLine": 46694,
       "approximateBytes": 1378
     },
     {
       "name": "_finalizedAt",
-      "line": 47106,
-      "endLine": 47170,
+      "line": 47142,
+      "endLine": 47206,
       "approximateBytes": 3642
     }
   ],
@@ -14004,82 +14004,82 @@
     },
     {
       "call": "setTimeout",
-      "line": 43373,
+      "line": 43409,
       "context": "setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);"
     },
     {
       "call": "setTimeout",
-      "line": 43425,
+      "line": 43461,
       "context": "setTimeout(()=>t.classList.remove('show'), 2200);"
     },
     {
       "call": "setTimeout",
-      "line": 43954,
+      "line": 43990,
       "context": "const _onclick = `event.stopPropagation();if(!document.body.classList.contains('journalism-mode'))toggleJournalismView();setTimeout(()=>{const _el=document.querySelector('[data-gameid=\\\\'${_gid}\\\\']')"
     },
     {
       "call": "renderAll",
-      "line": 44015,
+      "line": 44051,
       "context": "renderAll();"
     },
     {
       "call": "renderAll",
-      "line": 44526,
+      "line": 44562,
       "context": "//   1. After renderAll() so score-wraps render with real scores"
     },
     {
       "call": "setTimeout",
-      "line": 45547,
+      "line": 45583,
       "context": "let _t;const d=()=>{clearTimeout(_t);_t=setTimeout(()=>{initPhoneTier();indexDramaLines();},50);};"
     },
     {
       "call": "setTimeout",
-      "line": 46122,
+      "line": 46158,
       "context": "setTimeout(() => hint.remove(), 4000);"
     },
     {
       "call": "setTimeout",
-      "line": 46380,
+      "line": 46416,
       "context": "setTimeout(() => {"
     },
     {
       "call": "setTimeout",
-      "line": 46514,
+      "line": 46550,
       "context": "setTimeout(closeBottomSheet, 260);"
     },
     {
       "call": "setTimeout",
-      "line": 46934,
+      "line": 46970,
       "context": "if (_i < 2) await new Promise(r => setTimeout(r, 2000));"
     },
     {
       "call": "setTimeout",
-      "line": 47258,
+      "line": 47294,
       "context": "setTimeout(()=>{ _htShownGames.add(htKey+'_done'); panel.style.display='none'; }, 90000);"
     },
     {
       "call": "fetchSchedule",
-      "line": 47264,
+      "line": 47300,
       "context": "// fetchSchedule() populates allData from buildTodaySchedule() then calls renderAll()"
     },
     {
       "call": "setTimeout",
-      "line": 47382,
+      "line": 47418,
       "context": "setTimeout(() => { strip.classList.remove('is-visible'); strip.classList.remove('freshness-live'); }, 2000);"
     },
     {
       "call": "setTimeout",
-      "line": 47506,
+      "line": 47542,
       "context": "setTimeout(registerAnticipatoryPrefetch, 4000);"
     },
     {
       "call": "fetchSchedule",
-      "line": 47520,
+      "line": 47556,
       "context": "// render and skips the paint if fresh cards are already on screen; markFreshnessLive runs when the boot run completes. The restore no longer starts a second fetchSchedule():"
     },
     {
       "call": "setTimeout",
-      "line": 47535,
+      "line": 47571,
       "context": "else setTimeout(_kickBackfill, 3000);"
     }
   ]
