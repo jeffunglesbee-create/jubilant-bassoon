@@ -1,0 +1,183 @@
+{
+  "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt=1",
+  "ts": "2026-12-18T06-05-19-474Z",
+  "droppedRows": [
+    "Top speed",
+    "Top separation",
+    "Route tree",
+    "Pass rush"
+  ],
+  "keptRows": [
+    "Tendencies",
+    "Time to throw"
+  ],
+  "speedRow": "Speed floor mph",
+  "relayNflGameCount": 0,
+  "relayNflDate": "2026-12-18",
+  "moduleBooted": true,
+  "swVersion": "2026-12-17b",
+  "statsSectionPresent": true,
+  "todayGamesBlockPresent": true,
+  "todayGameCount": 3,
+  "games": [
+    {
+      "header": "San Francisco 49ers @ Los Angeles Chargers",
+      "scoutLabels": [
+        "QB CPOE",
+        "QB szn EPA",
+        "Start QB",
+        "Chargers WR",
+        "49ers WR",
+        "RB RYOE",
+        "Team EPA",
+        "Pass pro",
+        "Tendencies (2022)",
+        "Time to throw (2022)",
+        "Speed floor mph (2022)",
+        "Chargers INJ",
+        "49ers INJ"
+      ],
+      "rowCount": 13,
+      "isNFL": true,
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": true,
+          "label": "Tendencies (2022)",
+          "season": "2022"
+        },
+        "Time to throw": {
+          "present": true,
+          "label": "Time to throw (2022)",
+          "season": "2022"
+        }
+      },
+      "speed": {
+        "present": true,
+        "label": "Speed floor mph (2022)",
+        "season": "2022",
+        "value": "Chargers J.Herbert ≥18.4 · D.Njoku ≥17.9 | 49ers B.Purdy ≥16.7 · C.McCaffrey ≥19.6 · M.Evans ≥20.3 · G.Kittle ≥19.2",
+        "entries": 6,
+        "floorMarked": 6
+      },
+      "contractHolds": true
+    },
+    {
+      "header": "Dallas Stars @ Edmonton Oilers",
+      "scoutLabels": [
+        "Possession",
+        "Special Tm"
+      ],
+      "rowCount": 2,
+      "isNFL": false,
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": false,
+          "label": null,
+          "season": null
+        },
+        "Time to throw": {
+          "present": false,
+          "label": null,
+          "season": null
+        }
+      },
+      "speed": {
+        "present": false,
+        "label": null,
+        "season": null,
+        "value": null,
+        "entries": 0,
+        "floorMarked": 0
+      },
+      "contractHolds": false
+    },
+    {
+      "header": "Los Angeles Kings @ Pittsburgh Penguins",
+      "scoutLabels": [
+        "Possession",
+        "Special Tm"
+      ],
+      "rowCount": 2,
+      "isNFL": false,
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": false,
+          "label": null,
+          "season": null
+        },
+        "Time to throw": {
+          "present": false,
+          "label": null,
+          "season": null
+        }
+      },
+      "speed": {
+        "present": false,
+        "label": null,
+        "season": null,
+        "value": null,
+        "entries": 0,
+        "floorMarked": 0
+      },
+      "contractHolds": false
+    }
+  ],
+  "nflGameCount": 1,
+  "nflGames": [
+    {
+      "header": "San Francisco 49ers @ Los Angeles Chargers",
+      "rowCount": 13,
+      "scoutLabels": [
+        "QB CPOE",
+        "QB szn EPA",
+        "Start QB",
+        "Chargers WR",
+        "49ers WR",
+        "RB RYOE",
+        "Team EPA",
+        "Pass pro",
+        "Tendencies (2022)",
+        "Time to throw (2022)",
+        "Speed floor mph (2022)",
+        "Chargers INJ",
+        "49ers INJ"
+      ],
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": true,
+          "label": "Tendencies (2022)",
+          "season": "2022"
+        },
+        "Time to throw": {
+          "present": true,
+          "label": "Time to throw (2022)",
+          "season": "2022"
+        }
+      },
+      "speed": {
+        "present": true,
+        "label": "Speed floor mph (2022)",
+        "season": "2022",
+        "value": "Chargers J.Herbert ≥18.4 · D.Njoku ≥17.9 | 49ers B.Purdy ≥16.7 · C.McCaffrey ≥19.6 · M.Evans ≥20.3 · G.Kittle ≥19.2",
+        "entries": 6,
+        "floorMarked": 6
+      },
+      "contractHolds": true
+    }
+  ],
+  "speedRowGames": 1,
+  "gamesHoldingContract": [
+    "San Francisco 49ers @ Los Angeles Chargers"
+  ],
+  "nflRowCount": {
+    "min": 13,
+    "median": 13,
+    "max": 13
+  },
+  "contractHoldsOnEveryNFLGame": true,
+  "pageMissesRelayGames": false
+}
