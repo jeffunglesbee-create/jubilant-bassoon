@@ -28030,7 +28030,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-17a';
+  const SW_VERSION = '2026-12-17b';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -40819,7 +40819,7 @@ async function fetchSoccerHistoricalStates(espnEventId, league, storedFinal) {
 async function runDramaBackfillDiscovery() {
   try {
     const relayBase = (typeof V2_RELAY_BASE !== 'undefined') ? V2_RELAY_BASE : 'https://field-relay-nba.jeffunglesbee.workers.dev';
-    const r = await fetch(`${relayBase}/archive/drama-missing?limit=20`, { signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`${relayBase}/archive/drama-missing?limit=20&sport=${encodeURIComponent(DRAMA_BACKFILL_SPORTS.join(','))}`, { signal: AbortSignal.timeout(8000) });
     if (!r.ok) return 0;
     const data = await r.json();
     const games = (data.games || []).slice(0, 20); // hard cap even if the relay ever returns more
@@ -40844,7 +40844,43 @@ function soccerBackfillCutoff() {
   return new Date(Date.now() - SOCCER_BACKFILL_DAYS * 86400000).toISOString().slice(0, 10);
 }
 
+// CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard "Rulings of 2026-12-17", 2b item 3 (owner, 2026-12-17: "2b"), which is D-1 and D-2 of the
+// 2026-12-04 addendum in docs/CC-CMD-2026-07-02-drama-backfill-client.md. The archive `sport` labels this client can rebuild a game from: MLB
+// (fetchMLBHistoricalStates) and the 19 soccer labels of the relay's SOCCER_LEAGUE_LABELS (fetchSoccerHistoricalStates, which is handed no league, so
+// every soccer row is read on the default slug fifa.world; the relay CC-CMD records why). The client names the labels it can read and the relay's route
+// holds no list (CONTRACTS.md, "GET /archive/drama-missing: the sport filter"). A league enters this list after its events are shown readable on the
+// default slug. The constant sits here, with the other backfill constants, because field-laboratory evaluates this region of the file.
+const DRAMA_BACKFILL_SPORTS = [
+  'MLB',
+  'FIFA World Cup',
+  'EPL',
+  'MLS',
+  'UEFA Champions League',
+  'UEFA Europa League',
+  'UEFA Europa Conference League',
+  'UEFA Champions League Qualifying',
+  'UEFA Europa League Qualifying',
+  'UEFA Europa Conference League Qualifying',
+  'EFL Championship',
+  'EFL League One',
+  'EFL League Two',
+  'EFL Cup',
+  'EFL Trophy',
+  'FA Cup',
+  'La Liga',
+  'Serie A',
+  'Bundesliga',
+  'Ligue 1',
+];
+
 async function _backfillOneDramaGame(g) {
+  // D-1: a row whose sport this client cannot rebuild is not requested from any summary path (the 2026-12-04 addendum's recommendation: captureFieldError,
+  // no fetch). The relay is asked for DRAMA_BACKFILL_SPORTS only, so this fires when it answers with another sport: a deploy that ignores `sport`, or a label
+  // the list lacks.
+  if (!DRAMA_BACKFILL_SPORTS.includes(g.sport)) {
+    captureFieldError('archive:drama-backfill-unknown-sport', new Error(`sport ${JSON.stringify(g.sport)} has no reconstructor here`), false);
+    return;
+  }
   const sp = (g.sport || '').toLowerCase();
   const isMLB = sp.includes('mlb') || sp.includes('baseball');
   if (!isMLB && g.date < soccerBackfillCutoff()) return; // outside the 7-day window: not read, nothing written

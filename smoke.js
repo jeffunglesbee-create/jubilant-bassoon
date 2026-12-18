@@ -4131,10 +4131,12 @@ assert('DRAMA-BACKFILL-002 — getDramaSustained accepts an optional nowOverride
   html.includes('const now = nowOverride ?? Date.now();'),
   'getDramaSustained\'s original cutoff=Date.now()-windowMs always computes 0 for a historical/completed game (every real sample is older than a "now minus 30 min" cutoff anchored to the live present) — nowOverride lets computeDramaRetroactive anchor the window to the historical game\'s own end-of-data timestamp instead, while defaulting to Date.now() (unchanged behavior) for all 8 pre-existing call sites that don\'t pass a 4th argument.');
 
-assert('DRAMA-BACKFILL-003 — backfill discovery loop hard-caps at 20 games per session',
-  html.includes("fetch(`${relayBase}/archive/drama-missing?limit=20`") &&
+assert('DRAMA-BACKFILL-003 — backfill discovery loop hard-caps at 20 games per session, and asks the relay for the sports it can rebuild only',
+  // CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard "Rulings of 2026-12-17", 2b item 3: the request carries `sport=`, the labels of
+  // DRAMA_BACKFILL_SPORTS (comma-separated, encodeURIComponent). The relay's filter is documented in CONTRACTS.md ("GET /archive/drama-missing: the sport filter").
+  html.includes("fetch(`${relayBase}/archive/drama-missing?limit=20&sport=${encodeURIComponent(DRAMA_BACKFILL_SPORTS.join(','))}`") &&
   html.includes('.slice(0, 20)'),
-  'runDramaBackfillDiscovery must cap at 20 games per app session (both via the relay query param and a client-side slice(0,20) even if the relay ever returns more). Raised 2026-07-02 from an original cap of 3 — real backlog grew 128->137 under the original cap, confirmed unable to keep pace with real daily volume (17-20 games/day on a full slate). 20 matches both the relay discovery endpoint (its) own max and real observed daily volume.');
+  'runDramaBackfillDiscovery must cap at 20 games per app session (both via the relay query param and a client-side slice(0,20) even if the relay ever returns more). Raised 2026-07-02 from an original cap of 3 — real backlog grew 128->137 under the original cap, confirmed unable to keep pace with real daily volume (17-20 games/day on a full slate). 20 matches both the relay discovery endpoint (its) own max and real observed daily volume. Since 2026-12-17 the request also names the sports this client can rebuild (`sport=`, the labels of DRAMA_BACKFILL_SPORTS, URL-encoded as one comma-separated value): the relay applies the cap of 20 AFTER the filter, so the 20 are rows the loop can clear, and the 12 + 1 requests a load for NBA, NHL and golf rows that the 2026-12-04 addendum measured are no longer made.');
 
 assert('DRAMA-BACKFILL-004 — the soccer backfill refuses a rebuilt final that differs from the archive row, and reads only games inside the 7-day window',
   // CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard TASK 5 (owner, 2026-12-12: "runner's protections"). The relay's runner
@@ -4157,6 +4159,30 @@ assert('DRAMA-BACKFILL-005 — the soccer backfill refuses a rebuilt series whos
   html.includes('const kept = eventStates.map(s => s.t).filter(Number.isFinite);') &&
   html.includes('if (kept.length && Math.max(...kept) - Math.min(...kept) > SOCCER_MAX_SPAN_MS) return [];'),
   'fetchSoccerHistoricalStates, handed the archive row\'s final, must return no states when the key events it keeps span more than 6 hours (more, not at least: exactly 6 hours is read). Without it one wallclock dated weeks away makes the 5-minute interpolation build thousands of states (La Liga event 401882849: 17,397 states from a span of about 60 days) and the series scored and written into a write-once column is that. The span is the latest wallclock minus the earliest, over the ones that are dates: a NaN would make Math.max and Math.min NaN, the comparison false, and the cap silently off.');
+
+assert('DRAMA-BACKFILL-006 — the backfill names the 20 archive sports it can rebuild, exactly, and refuses a row of any other sport before any request',
+  // CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard "Rulings of 2026-12-17", 2b item 3 (D-1 and D-2 of the 2026-12-04 addendum in
+  // docs/CC-CMD-2026-07-02-drama-backfill-client.md). The list is MLB and the 19 labels of the relay's SOCCER_LEAGUE_LABELS, in that table's order;
+  // field-laboratory compares it with the relay's table (so a label cannot drift) and evaluates the guard through the write path. This is the structural pin.
+  (() => {
+    const m = html.match(/const DRAMA_BACKFILL_SPORTS = \[([^\]]*)\];/);
+    if (!m) return false;
+    const got = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+    const want = ['MLB', 'FIFA World Cup', 'EPL', 'MLS', 'UEFA Champions League', 'UEFA Europa League', 'UEFA Europa Conference League',
+      'UEFA Champions League Qualifying', 'UEFA Europa League Qualifying', 'UEFA Europa Conference League Qualifying', 'EFL Championship',
+      'EFL League One', 'EFL League Two', 'EFL Cup', 'EFL Trophy', 'FA Cup', 'La Liga', 'Serie A', 'Bundesliga', 'Ligue 1'];
+    return got.length === want.length && got.every((label, i) => label === want[i]);
+  })() &&
+  (() => {
+    const start = html.indexOf('async function _backfillOneDramaGame(g) {');
+    if (start < 0) return false;
+    const body = html.slice(start, html.indexOf('\n}\n', start));
+    const guard = body.indexOf('if (!DRAMA_BACKFILL_SPORTS.includes(g.sport)) {');
+    const firstRead = body.search(/fetchMLBHistoricalStates\(|fetchSoccerHistoricalStates\(/);
+    return guard >= 0 && firstRead > guard &&
+      body.includes("captureFieldError('archive:drama-backfill-unknown-sport', new Error(`sport ${JSON.stringify(g.sport)} has no reconstructor here`), false);");
+  })(),
+  '_backfillOneDramaGame must return before any summary request for a row whose sport is not one of the 20 labels (exact, case-sensitive: the relay\'s filter and the archive compare the same way), and DRAMA_BACKFILL_SPORTS must be MLB and the 19 soccer labels, in the relay table\'s order. Without the list the loop sends every row that is not MLB to the soccer summary path on the default slug: 404 for an NBA or NHL game and 400 for a golf row (`event=golf_401850982`), 12 + 1 requests a load on 2026-12-04, each a console line that Layer 3\'s KNOWN_RESPONSES had to carry. Without the guard, a relay that ignores `sport` (a deploy that predates the filter) puts those requests back. The route holds no list of its own, so a league missing here is never requested, and a league added here must have its events read on the default slug first (the 2026-12-17 rulings in the relay CC-CMD).');
 
 // ── PM-25 Rich-visual confidence glyph (A496) ────────────────────────────────
 // Verifies four things:
