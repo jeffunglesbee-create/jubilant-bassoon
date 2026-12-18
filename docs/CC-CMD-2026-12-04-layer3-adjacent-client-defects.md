@@ -148,6 +148,8 @@ Each has a section appended 2026-12-04, containing the table entry's id (the sui
 | `mls-stats-v1-matches-not-found` | the vendor path `/v1/matches` answers 404 "Endpoint Not Found"; the per-date schedule path answers 200 with team-named fields; the July 19 CC-CMD's remedy would silently match nothing as written | `docs/CC-CMD-2026-07-19-fix-mls-live-endpoint.md` |
 | `datamuse-egress-502` | the relay's Datamuse egress is refused | `field-relay-nba:docs/CC-CMD-2026-12-03-datamuse-blocks-the-worker-egress.md` |
 
+**2026-12-18, the second row.** The routing that row describes is built (`ca75405e`, SW `2026-12-17b`) and both of its ids are deleted from `KNOWN_RESPONSES` in the same commit. The attribution run 50213702155 printed no `espn-summary` response in 9 of 9 loads while the relay's unfiltered list held 5 rows of sports the client no longer asks for. The evidence, what it does not show and the one reading that waits are in `docs/CC-CMD-2026-07-02-drama-backfill-client.md`, `ADDENDUM 2026-12-18`. The table above stays as written on 2026-12-04.
+
 ## 5. Suite findings, recorded and not touched (Rule 69)
 
 1. `EXPECTED_CONSOLE_PATTERNS` (`field_browser.test.js:56`) still holds five blanket masks: `/404/i`, `/ERR_/i`, `/Failed to fetch/i`, `/NetworkError/i`, `/Load failed/i`. F03 and F10 are now compensated for responses of status 400 and over by URL; a failure with no response (the `/fd` case) is accounted for nowhere but F02.
