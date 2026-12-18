@@ -28030,7 +28030,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-15e';
+  const SW_VERSION = '2026-12-17a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -40755,6 +40755,18 @@ async function fetchSoccerHistoricalStates(espnEventId, league, storedFinal) {
     if (storedFinal) {
       const last = eventStates[eventStates.length - 1];
       if (!last || last.homeScore !== storedFinal.home || last.awayScore !== storedFinal.away) return [];
+      // CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard, "Rulings of 2026-12-17", 2b (owner, 2026-12-17: "2b"): a span
+      // cap. The interpolation below puts a state every 5 minutes between the first and the last wallclock kept, so one wallclock
+      // dated weeks away builds thousands of states (La Liga event 401882849: 17,397 states from a span of about 60 days) and
+      // that series is what would be scored and written. A match's key events run about 2 hours, about 3 with extra time and a
+      // shootout; N is 6 hours, declared in the CC-CMD before any span was printed and tested in field-laboratory
+      // (outbox/client-soccer-reader-comparison-20261218T002314Z.json: 2 of 2,409 finals are over it, 6 were allowed). A span
+      // over N is refused as a tally that differs is: nothing is built, nothing is written, the row stays NULL for the relay's
+      // runner. A wallclock that is not a date is left out of the span, so it cannot switch the cap off. The constant is inside
+      // the function because field-laboratory evaluates this function alone.
+      const SOCCER_MAX_SPAN_MS = 6 * 3600 * 1000;
+      const kept = eventStates.map(s => s.t).filter(Number.isFinite);
+      if (kept.length && Math.max(...kept) - Math.min(...kept) > SOCCER_MAX_SPAN_MS) return [];
     }
     if (eventStates.length < 2) return eventStates; // nothing to interpolate between
 

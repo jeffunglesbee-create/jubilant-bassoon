@@ -4148,6 +4148,16 @@ assert('DRAMA-BACKFILL-004 — the soccer backfill refuses a rebuilt final that 
   html.includes('if (!isMLB && g.date < soccerBackfillCutoff()) return;'),
   'fetchSoccerHistoricalStates must be handed the archive row\'s own final and return no states when the last rebuilt state differs from it on either side (strict equality, no coercion), and _backfillOneDramaGame must skip a non-MLB row dated more than 7 days before today (UTC) before any read. Without the first, a key-event series that misses a goal (a scoring play with no wallclock, an unflagged penalty) is written as the game\'s drama arc into a write-once column; without the second the client keeps reading games the runner has stopped writing (D3, "bounded retry, 7 days"). The exact comparison and the window edges are exercised by scripts/check-client-soccer-reader.mjs in field-laboratory, which slices these functions out of this file.');
 
+assert('DRAMA-BACKFILL-005 — the soccer backfill refuses a rebuilt series whose key events span more than 6 hours, and a wallclock that is not a date cannot switch the cap off',
+  // CC-CMD-2026-12-11-soccer-classifier-and-goal-tally-guard "Rulings of 2026-12-17", 2b (owner: "2b"). N = 6 hours was declared before any span
+  // was printed and tested in field-laboratory (outbox/client-soccer-reader-comparison-20261218T002314Z.json: 2 of 2,409 finals are over it, 6
+  // were allowed). The behaviour is exercised by field-laboratory scripts/check-client-soccer-reader.mjs, which slices fetchSoccerHistoricalStates
+  // out of this file; this is the structural pin, and it holds the three lines together so none can be dropped alone.
+  html.includes('const SOCCER_MAX_SPAN_MS = 6 * 3600 * 1000;') &&
+  html.includes('const kept = eventStates.map(s => s.t).filter(Number.isFinite);') &&
+  html.includes('if (kept.length && Math.max(...kept) - Math.min(...kept) > SOCCER_MAX_SPAN_MS) return [];'),
+  'fetchSoccerHistoricalStates, handed the archive row\'s final, must return no states when the key events it keeps span more than 6 hours (more, not at least: exactly 6 hours is read). Without it one wallclock dated weeks away makes the 5-minute interpolation build thousands of states (La Liga event 401882849: 17,397 states from a span of about 60 days) and the series scored and written into a write-once column is that. The span is the latest wallclock minus the earliest, over the ones that are dates: a NaN would make Math.max and Math.min NaN, the comparison false, and the cap silently off.');
+
 // ── PM-25 Rich-visual confidence glyph (A496) ────────────────────────────────
 // Verifies four things:
 // (1) .cg CSS classes exist in index.html (verified/mismatch/single/mismatch::after)
