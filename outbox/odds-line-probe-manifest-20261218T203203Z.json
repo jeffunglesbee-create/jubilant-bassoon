@@ -1,0 +1,934 @@
+{
+  "probed_at": "2026-12-18T20:32:03.258Z",
+  "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
+  "triggered_by": "schedule",
+  "window": {
+    "cron": "16:10Z European window",
+    "delay_minutes": 262,
+    "trigger": "schedule",
+    "et_hour": 15,
+    "today_likely_complete": false,
+    "step_back_days": 1,
+    "step_back_source": "scheduled-default-1",
+    "reads_complete_slate": true,
+    "zero_debriefs_is_evidence": true
+  },
+  "sw_version": "2026-12-17b",
+  "cards_seen": 0,
+  "odds_slot_present_in_dom": true,
+  "slots_hidden": 0,
+  "slots_visible": 5,
+  "states": {
+    "no_odds": {
+      "game": "nhl:2026020551",
+      "text": "(no movement line — buildOddsMovement returned null; 27 of 32 rendered debriefs)"
+    },
+    "opened_only": null,
+    "unchanged": {
+      "game": "espn:401881214",
+      "text": "Home moneyline +210 (32% implied), unchanged from open"
+    },
+    "moved": {
+      "game": "espn:401910130",
+      "text": "Home moneyline +109 → +104, 1.2 pts toward home"
+    }
+  },
+  "debriefs_total": 32,
+  "debriefs_with_movement_line": 5,
+  "debriefs_no_movement_line": 27,
+  "date_label": "Yesterday",
+  "stepped_back_days": 1,
+  "setup_overlay_dismissed": false,
+  "date_nav_error": null,
+  "slate_by_step": [
+    {
+      "step": 0,
+      "label": "Today",
+      "cards": 30
+    },
+    {
+      "step": 1,
+      "label": "Yesterday",
+      "cards": 32
+    }
+  ],
+  "slate_settle_series": [
+    {
+      "step": 1,
+      "label": "Yesterday",
+      "series": [
+        {
+          "at_s": 5,
+          "cards": 32
+        },
+        {
+          "at_s": 10,
+          "cards": 32
+        },
+        {
+          "at_s": 15,
+          "cards": 32
+        },
+        {
+          "at_s": 20,
+          "cards": 32
+        }
+      ]
+    }
+  ],
+  "slate_settle_series_step0": [
+    {
+      "at_s": 5,
+      "total": 30,
+      "since_nav_ms": 24602,
+      "by_sport": {
+        "College Football": 3,
+        "NHL": 8,
+        "NBA": 12,
+        "MLS Soccer": 1,
+        "Serie A": 2,
+        "Bundesliga": 1,
+        "EFL Championship": 1,
+        "EFL League One": 1,
+        "Golf": 1
+      }
+    },
+    {
+      "at_s": 10,
+      "total": 30,
+      "since_nav_ms": 29606,
+      "by_sport": {
+        "College Football": 3,
+        "NHL": 8,
+        "NBA": 12,
+        "MLS Soccer": 1,
+        "Serie A": 2,
+        "Bundesliga": 1,
+        "EFL Championship": 1,
+        "EFL League One": 1,
+        "Golf": 1
+      }
+    },
+    {
+      "at_s": 15,
+      "total": 30,
+      "since_nav_ms": 34608,
+      "by_sport": {
+        "College Football": 3,
+        "NHL": 8,
+        "NBA": 12,
+        "MLS Soccer": 1,
+        "Serie A": 2,
+        "Bundesliga": 1,
+        "EFL Championship": 1,
+        "EFL League One": 1,
+        "Golf": 1
+      }
+    }
+  ],
+  "slate_by_sport": {
+    "College Football": 3,
+    "NHL": 8,
+    "NBA": 12,
+    "MLS Soccer": 1,
+    "Serie A": 2,
+    "Bundesliga": 1,
+    "EFL Championship": 1,
+    "EFL League One": 1,
+    "Golf": 1
+  },
+  "slate_sections_present": [
+    "College Football",
+    "NHL",
+    "NBA",
+    "MLS Soccer",
+    "Serie A",
+    "Bundesliga",
+    "EFL Championship",
+    "EFL League One",
+    "Golf"
+  ],
+  "slate_sections_present_date_label": "Today",
+  "slate_sections_at_model_read": [
+    "NBA",
+    "NHL",
+    "UEFA Conference League",
+    "EFL League Two",
+    "NFL",
+    "EFL Cup"
+  ],
+  "slate_sections_at_model_read_date_label": "Yesterday",
+  "gap_compared_on": "Yesterday",
+  "gap_pre_step_census_was": "Today",
+  "slate_read_at_ms": 34608,
+  "slate_settled_at_s": 15,
+  "slate_settle_reached": true,
+  "slate_cards_date_label": "Yesterday",
+  "slate_cards_after_steps": 1,
+  "empty_note": null,
+  "main_state": null,
+  "page_errors": [],
+  "page_error_count": 0,
+  "date_nav_check": {
+    "label": "Wed, Dec 16",
+    "cards": 20,
+    "empty_note": null,
+    "loading_wraps": 0,
+    "loading_wrap_in_main": 0,
+    "main_children": [
+      "section#field-newspaper.field-newspaper",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section"
+    ],
+    "lcp_anchor_anywhere": 0,
+    "lcp_anchor_in_main": 0,
+    "rejections": [],
+    "failure_kind": null,
+    "ok": true
+  },
+  "context_game_requests": [
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401874405",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401875016",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910130",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910131",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910132",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020551",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020552",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020554",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020555",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020556",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020553",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020557",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020558",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915731",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915627",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915626",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915623",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915614",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915615",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915625",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915730",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915729",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915624",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915619",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915621",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915618",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915620",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915617",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915616",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915622",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401915613",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401881214",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401873124",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401932186"
+  ],
+  "context_id_forms": {
+    "espn_prefixed": 26,
+    "other": 8
+  },
+  "v2_games_requests": 87,
+  "v2_games_by_sport": {
+    "bundesliga": 4,
+    "nba": 3,
+    "nhl": 3,
+    "mlb": 3,
+    "wnba": 3,
+    "mls": 17,
+    "afl": 3,
+    "epl": 3,
+    "ucl": 3,
+    "europa": 3,
+    "conference": 3,
+    "uclqual": 3,
+    "europaqual": 3,
+    "conferencequal": 3,
+    "eflchamp": 3,
+    "eflone": 3,
+    "efltwo": 3,
+    "laliga": 3,
+    "seriea": 3,
+    "ligue1": 3,
+    "wc26": 3,
+    "nfl": 3,
+    "cfb": 3,
+    "facup": 1,
+    "eflcup": 1,
+    "efltrophy": 1
+  },
+  "v2_games_dates": {
+    "2026-12-18": 49,
+    "2026-12-17": 28,
+    "2026-12-16": 2,
+    "2026-12-15": 2,
+    "2026-12-14": 2,
+    "2026-12-13": 2,
+    "2026-12-12": 2
+  },
+  "espn_scores_by_sport": {
+    "mls": 1,
+    "nhl": 8,
+    "bundesliga": 1,
+    "nba": 12,
+    "seriea": 2,
+    "cfb": 3,
+    "(no _sport)": 50,
+    "eflchamp": 1,
+    "eflone": 1
+  },
+  "slate_state": {
+    "renderLedger": {
+      "renders": 4,
+      "lastRenderAt": 1797625958558,
+      "lastPushAt": 1797625926592,
+      "lastPushSport": "eflone",
+      "pushesSinceLastRender": 0
+    },
+    "allData": {
+      "sportsIsArray": true,
+      "sportsLength": 6,
+      "sportsLabels": [
+        "NBA",
+        "NHL",
+        "UEFA Conference League",
+        "EFL League Two",
+        "NFL",
+        "EFL Cup"
+      ],
+      "sportsGameCounts": [
+        {
+          "label": "NBA",
+          "sport": "NBA",
+          "games": 3
+        },
+        {
+          "label": "NHL",
+          "sport": "NHL",
+          "games": 8
+        },
+        {
+          "label": "UEFA Conference League",
+          "sport": "UEFA Conference League",
+          "games": 18
+        },
+        {
+          "label": "EFL League Two",
+          "sport": "EFL League Two",
+          "games": 1
+        },
+        {
+          "label": "NFL",
+          "sport": "NFL",
+          "games": 1
+        },
+        {
+          "label": "EFL Cup",
+          "sport": "EFL Cup",
+          "games": 1
+        }
+      ]
+    },
+    "v2SectionInjected": {
+      "cfb": true,
+      "nhl": true,
+      "nba": true,
+      "mls": true,
+      "seriea": true,
+      "bundesliga": true,
+      "eflchamp": true,
+      "eflone": true
+    }
+  },
+  "render_after_last_push_ms": 31966,
+  "sections_model_not_in_dom": [],
+  "gap_split": {
+    "dropped": [],
+    "empty": [],
+    "unknown": []
+  },
+  "section_key_mismatches": [],
+  "gap_on_dom_key": [],
+  "gap_split_on_dom_key": {
+    "dropped": [],
+    "empty": [],
+    "unknown": []
+  },
+  "render_trace": {
+    "at": 1797625958622,
+    "outcome": "rendered",
+    "activeFilter": "all",
+    "myTeamsFilter": false,
+    "rivalsFilter": false,
+    "freeOnlyFilter": false,
+    "sportsIn": 6,
+    "visibleCount": 6,
+    "filteredCount": 6,
+    "modelSections": [
+      {
+        "sport": "NBA",
+        "label": "NBA",
+        "games": 3
+      },
+      {
+        "sport": "NHL",
+        "label": "NHL",
+        "games": 8
+      },
+      {
+        "sport": "UEFA Conference League",
+        "label": "UEFA Conference League",
+        "games": 18
+      },
+      {
+        "sport": "EFL League Two",
+        "label": "EFL League Two",
+        "games": 1
+      },
+      {
+        "sport": "NFL",
+        "label": "NFL",
+        "games": 1
+      },
+      {
+        "sport": "EFL Cup",
+        "label": "EFL Cup",
+        "games": 1
+      }
+    ],
+    "sections": [
+      {
+        "sport": "NBA",
+        "label": "NBA",
+        "games": 3,
+        "emitted": true,
+        "chars": 8930
+      },
+      {
+        "sport": "NHL",
+        "label": "NHL",
+        "games": 8,
+        "emitted": true,
+        "chars": 23004
+      },
+      {
+        "sport": "UEFA Conference League",
+        "label": "UEFA Conference League",
+        "games": 18,
+        "emitted": true,
+        "chars": 51668
+      },
+      {
+        "sport": "EFL League Two",
+        "label": "EFL League Two",
+        "games": 1,
+        "emitted": true,
+        "chars": 2960
+      },
+      {
+        "sport": "NFL",
+        "label": "NFL",
+        "games": 1,
+        "emitted": true,
+        "chars": 3587
+      },
+      {
+        "sport": "EFL Cup",
+        "label": "EFL Cup",
+        "games": 1,
+        "emitted": true,
+        "chars": 3027
+      }
+    ]
+  },
+  "render_trace_age_ms": 19349,
+  "gap_verdicts": [],
+  "gap_verdict_census": {},
+  "field_errors": [
+    {
+      "fn": "scores:find-espn-score-no-match",
+      "err": "no match found: San Francisco 49ers @ Los Angeles Chargers",
+      "ts": 1797625958619
+    }
+  ],
+  "field_error_count": 1,
+  "field_errors_by_fn": {
+    "scores:find-espn-score-no-match": 1
+  },
+  "visible_samples": [
+    {
+      "id": "espn:401910130",
+      "label": "Portland Trail Blazers @ Indiana Pacers",
+      "hidden": false,
+      "text": "Home moneyline +109 → +104, 1.2 pts toward home"
+    },
+    {
+      "id": "espn:401910131",
+      "label": "Dallas Mavericks @ Philadelphia 76ers",
+      "hidden": false,
+      "text": "Home moneyline -299 → -308, 0.6 pts toward home"
+    },
+    {
+      "id": "espn:401910132",
+      "label": "Atlanta Hawks @ Denver Nuggets",
+      "hidden": false,
+      "text": "Home moneyline -191 → -172, 2.4 pts toward away"
+    },
+    {
+      "id": "espn:401881214",
+      "label": "Salford City @ Crewe Alexandra",
+      "hidden": false,
+      "text": "Home moneyline +210 (32% implied), unchanged from open"
+    },
+    {
+      "id": "espn:401873124",
+      "label": "San Francisco 49ers @ Los Angeles Chargers",
+      "hidden": false,
+      "text": "Home moneyline +471 → +452, 0.6 pts toward home"
+    }
+  ],
+  "error": null,
+  "slate_cards": 32,
+  "debrief_injected": 32,
+  "debrief_visible": 32,
+  "existing_odds_layers": 5,
+  "debrief_cards": [
+    {
+      "gameid": "espn:401910130",
+      "sport": "NBA",
+      "home": "Indiana Pacers",
+      "away": "Portland Trail Blazers",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910131",
+      "sport": "NBA",
+      "home": "Philadelphia 76ers",
+      "away": "Dallas Mavericks",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910132",
+      "sport": "NBA",
+      "home": "Denver Nuggets",
+      "away": "Atlanta Hawks",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020551",
+      "sport": "NHL",
+      "home": "Boston Bruins",
+      "away": "St. Louis Blues",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020552",
+      "sport": "NHL",
+      "home": "Tampa Bay Lightning",
+      "away": "Calgary Flames",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020554",
+      "sport": "NHL",
+      "home": "Pittsburgh Penguins",
+      "away": "Los Angeles Kings",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020555",
+      "sport": "NHL",
+      "home": "Washington Capitals",
+      "away": "Detroit Red Wings",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020556",
+      "sport": "NHL",
+      "home": "Columbus Blue Jackets",
+      "away": "Seattle Kraken",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020553",
+      "sport": "NHL",
+      "home": "New Jersey Devils",
+      "away": "Toronto Maple Leafs",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020557",
+      "sport": "NHL",
+      "home": "Edmonton Oilers",
+      "away": "Dallas Stars",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020558",
+      "sport": "NHL",
+      "home": "Utah Mammoth",
+      "away": "Carolina Hurricanes",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915731",
+      "sport": "UEFA Conference League",
+      "home": "Ajax Amsterdam",
+      "away": "Getafe",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915627",
+      "sport": "UEFA Conference League",
+      "home": "AS Monaco",
+      "away": "Lincoln Red Imps",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915626",
+      "sport": "UEFA Conference League",
+      "home": "Atalanta",
+      "away": "Mjällby AIF",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915623",
+      "sport": "UEFA Conference League",
+      "home": "Borac Banja Luka",
+      "away": "Riga FC",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915614",
+      "sport": "UEFA Conference League",
+      "home": "Braga",
+      "away": "Egnatia",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915615",
+      "sport": "UEFA Conference League",
+      "home": "CSKA Sofia",
+      "away": "FC Thun",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915625",
+      "sport": "UEFA Conference League",
+      "home": "FC Lugano",
+      "away": "Sint-Truidense",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915730",
+      "sport": "UEFA Conference League",
+      "home": "FC Midtjylland",
+      "away": "Hajduk Split",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915729",
+      "sport": "UEFA Conference League",
+      "home": "FC Nordsjælland",
+      "away": "KuPS Kuopio",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915624",
+      "sport": "UEFA Conference League",
+      "home": "FC Twente",
+      "away": "Kairat Almaty",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915619",
+      "sport": "UEFA Conference League",
+      "home": "Inter D'Escaldes",
+      "away": "AGF",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915621",
+      "sport": "UEFA Conference League",
+      "home": "Jablonec",
+      "away": "Iberia 1999",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915618",
+      "sport": "UEFA Conference League",
+      "home": "KAA Gent",
+      "away": "SK Brann",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915620",
+      "sport": "UEFA Conference League",
+      "home": "Kauno Zalgiris",
+      "away": "SC Freiburg",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915617",
+      "sport": "UEFA Conference League",
+      "home": "Pafos",
+      "away": "Heart of Midlothian",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915616",
+      "sport": "UEFA Conference League",
+      "home": "Panathinaikos",
+      "away": "Brighton & Hove Albion",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915622",
+      "sport": "UEFA Conference League",
+      "home": "Red Star Belgrade",
+      "away": "Trabzonspor",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401915613",
+      "sport": "UEFA Conference League",
+      "home": "Universitatea Craiova",
+      "away": "F.C. København",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401881214",
+      "sport": "EFL League Two",
+      "home": "Crewe Alexandra",
+      "away": "Salford City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401873124",
+      "sport": "NFL",
+      "home": "Los Angeles Chargers",
+      "away": "San Francisco 49ers",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401932186",
+      "sport": "EFL Cup",
+      "home": "Fleetwood Town",
+      "away": "Everton",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    }
+  ],
+  "odds_layer_present_in_dom": true
+}
