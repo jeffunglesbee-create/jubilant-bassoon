@@ -1,0 +1,2212 @@
+{
+  "probe": "layer3-dom-probe",
+  "liveUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev",
+  "cases": [
+    {
+      "id": "P3-dpr1",
+      "viewport": {
+        "w": 414,
+        "h": 896,
+        "dpr": 1
+      },
+      "ok": true,
+      "dataReadyMs": 1171,
+      "firstCardMs": 2604,
+      "facts": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+        "innerW": 414,
+        "innerH": 896,
+        "dpr": 1,
+        "phoneTier": "phone-standard",
+        "bodyClass": "",
+        "scrollW": 414,
+        "docScrollW": 414,
+        "cards": 36,
+        "card0": {
+          "paddingTop": "12px",
+          "w": 382
+        },
+        "card1TopMinusCard0Top": 516,
+        "gamesLists": 7,
+        "gamesList0": {
+          "display": "flex",
+          "gridTemplateColumns": "none"
+        },
+        "sportSectionGames": 0,
+        "dramaLines": {
+          "count": 35,
+          "withTight": 35,
+          "firstText": "Chargers 7–28 49ers · underway",
+          "firstVariants": {
+            "tight": "Chargers 7–28 49ers · underway",
+            "mid": "Chargers 7–28 49ers · underway",
+            "full": "Chargers 7–28 49ers · underway"
+          }
+        },
+        "venueLines": {
+          "count": 4,
+          "firstDisplay": "block",
+          "firstText": "Limoges, France"
+        },
+        "venueBadges": 0,
+        "ambient": {
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        "wfToggle": {
+          "text": "ESSENTIALS",
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          },
+          "active": false
+        },
+        "mainMarginRight": "0px",
+        "columnIds": {
+          "field-left": false,
+          "field-centre": false,
+          "field-right": false,
+          "whole-field-toggle": false,
+          "wf-toggle": true,
+          "field-desk-section": true,
+          "field-brief": true,
+          "night-owl": true,
+          "otw-banner": true,
+          "field-arb": true,
+          "ambient-panel": true
+        },
+        "testSelectors": {
+          "s:#whole-field-toggle,[id*=whole-field],[data-mode]": 3,
+          "s:#field-left,.field-left,[id*=field-left]": 0,
+          "s:#field-centre,.field-centre,[id*=centre]": 0,
+          "s:#field-right,#ambient-panel,[id*=ambient],.ambient-panel": 1
+        },
+        "arb": {
+          "display": "flex",
+          "textHead": "Watch Free Tonight 1 game FREE tonight — no subscription needed Fandango Add Paramount+ · $7.99/mo → +18 more games tonight",
+          "rows": 2,
+          "free": 1,
+          "freeText": "1 game FREE tonight — no subscription needed Fandango",
+          "innerHtmlLen": 739
+        },
+        "freeBadgeEls": {
+          "free-badge": 0,
+          "chip-free-badge": 0
+        },
+        "chips": {
+          "total": 0,
+          "cardsWithChip": 0,
+          "firstTexts": []
+        },
+        "otw": {
+          "banner": true,
+          "bannerDisplay": "block",
+          "watchBtn": 0
+        },
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
+        "pageGlobals": {
+          "resolveGameBroadcast": "undefined",
+          "buildArbitrageReport": "undefined",
+          "renderArbitrageBar": "undefined",
+          "getPhoneCapability": "undefined",
+          "initPhoneTier": "undefined",
+          "allData": "undefined",
+          "espnScores": "object",
+          "openBottomSheet": "undefined"
+        },
+        "windowDataReady": true
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4164,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        }
+      ],
+      "consoleErrors": [],
+      "statusLines": 5,
+      "fdCdp": [
+        {
+          "requestId": "5557.246",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "sentAt": 4163,
+          "sentTs": 375.88265,
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ],
+          "redirects": 0,
+          "failed": null,
+          "received": null,
+          "extra": null,
+          "finished": false,
+          "callSite": "fdFetch@:22345:19",
+          "outcome": "none"
+        }
+      ],
+      "fdCdpCoverage": "coverage: 1 requests seen; 0 failed, 0 responded, 1 with no outcome; 0 of 1 carry the answer's status from the wire; 0 orphan event(s) ignored; 0 event(s) dropped at the cap",
+      "fdCdpRaw": [
+        {
+          "ev": "sent",
+          "requestId": "5557.246",
+          "at": 4163,
+          "ts": 375.88265,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "type": "Fetch",
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-dpr3",
+      "viewport": {
+        "w": 414,
+        "h": 896,
+        "dpr": 3
+      },
+      "ok": true,
+      "dataReadyMs": 1110,
+      "firstCardMs": 1924,
+      "facts": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+        "innerW": 414,
+        "innerH": 896,
+        "dpr": 3,
+        "phoneTier": "phone-large",
+        "bodyClass": "",
+        "scrollW": 414,
+        "docScrollW": 414,
+        "cards": 32,
+        "card0": {
+          "paddingTop": "13.6px",
+          "w": 382
+        },
+        "card1TopMinusCard0Top": 449,
+        "gamesLists": 6,
+        "gamesList0": {
+          "display": "flex",
+          "gridTemplateColumns": "none"
+        },
+        "sportSectionGames": 0,
+        "dramaLines": {
+          "count": 26,
+          "withTight": 26,
+          "firstText": "4–3",
+          "firstVariants": {
+            "tight": "4–3",
+            "mid": "4–3",
+            "full": "4–3"
+          }
+        },
+        "venueLines": {
+          "count": 0,
+          "firstDisplay": null,
+          "firstText": null
+        },
+        "venueBadges": 0,
+        "ambient": {
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        "wfToggle": {
+          "text": "ESSENTIALS",
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          },
+          "active": false
+        },
+        "mainMarginRight": "0px",
+        "columnIds": {
+          "field-left": false,
+          "field-centre": false,
+          "field-right": false,
+          "whole-field-toggle": false,
+          "wf-toggle": true,
+          "field-desk-section": true,
+          "field-brief": true,
+          "night-owl": true,
+          "otw-banner": true,
+          "field-arb": true,
+          "ambient-panel": true
+        },
+        "testSelectors": {
+          "s:#whole-field-toggle,[id*=whole-field],[data-mode]": 3,
+          "s:#field-left,.field-left,[id*=field-left]": 0,
+          "s:#field-centre,.field-centre,[id*=centre]": 0,
+          "s:#field-right,#ambient-panel,[id*=ambient],.ambient-panel": 1
+        },
+        "arb": {
+          "display": "flex",
+          "textHead": "Watch Free Tonight 1 game FREE tonight — no subscription needed Fandango Add Paramount+ · $7.99/mo → +18 more games tonight",
+          "rows": 2,
+          "free": 1,
+          "freeText": "1 game FREE tonight — no subscription needed Fandango",
+          "innerHtmlLen": 739
+        },
+        "freeBadgeEls": {
+          "free-badge": 0,
+          "chip-free-badge": 0
+        },
+        "chips": {
+          "total": 0,
+          "cardsWithChip": 0,
+          "firstTexts": []
+        },
+        "otw": {
+          "banner": true,
+          "bannerDisplay": "block",
+          "watchBtn": 0
+        },
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
+        "pageGlobals": {
+          "resolveGameBroadcast": "undefined",
+          "buildArbitrageReport": "undefined",
+          "renderArbitrageBar": "undefined",
+          "getPhoneCapability": "undefined",
+          "initPhoneTier": "undefined",
+          "allData": "undefined",
+          "espnScores": "object",
+          "openBottomSheet": "undefined"
+        },
+        "windowDataReady": true
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4102,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        },
+        {
+          "ev": "response",
+          "at": 4140,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        }
+      ],
+      "consoleErrors": [],
+      "statusLines": 5,
+      "fdCdp": [
+        {
+          "requestId": "5582.248",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "sentAt": 4102,
+          "sentTs": 381.501152,
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ],
+          "redirects": 0,
+          "failed": null,
+          "received": {
+            "status": 200,
+            "protocol": "h3",
+            "connectionReused": true,
+            "connectionId": 1434,
+            "remoteIPAddress": "104.21.60.85",
+            "fromServiceWorker": false,
+            "fromDiskCache": false,
+            "headers": {
+              "content-encoding": "zstd",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "content-type": "application/json",
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "cf-ray": "a6baf1cd7c022526-DFW",
+              "access-control-allow-origin": "*",
+              "x-cache-ttl": "60",
+              "server": "cloudflare",
+              "x-field-proxy": "relay-fd"
+            },
+            "msAfterSend": 39
+          },
+          "extra": {
+            "statusCode": 200,
+            "headers": {
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "access-control-allow-origin": "*",
+              "cf-ray": "a6baf1cd7c022526-DFW",
+              "content-encoding": "zstd",
+              "content-type": "application/json",
+              "server": "cloudflare",
+              "x-cache-ttl": "60",
+              "x-field-proxy": "relay-fd"
+            },
+            "blockedCookies": 0
+          },
+          "finished": true,
+          "callSite": "fdFetch@:22345:19",
+          "outcome": "responded"
+        }
+      ],
+      "fdCdpCoverage": "coverage: 1 requests seen; 0 failed, 1 responded, 0 with no outcome; 1 of 1 carry the answer's status from the wire; 0 orphan event(s) ignored; 0 event(s) dropped at the cap",
+      "fdCdpRaw": [
+        {
+          "ev": "sent",
+          "requestId": "5582.248",
+          "at": 4102,
+          "ts": 381.501152,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "type": "Fetch",
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ]
+        },
+        {
+          "ev": "extra",
+          "requestId": "5582.248",
+          "at": 4140,
+          "statusCode": 200,
+          "headers": {
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "access-control-allow-origin": "*",
+            "cf-ray": "a6baf1cd7c022526-DFW",
+            "content-encoding": "zstd",
+            "content-type": "application/json",
+            "server": "cloudflare",
+            "x-cache-ttl": "60",
+            "x-field-proxy": "relay-fd"
+          },
+          "blockedCookies": 0
+        },
+        {
+          "ev": "received",
+          "requestId": "5582.248",
+          "at": 4140,
+          "ts": 381.539861,
+          "status": 200,
+          "protocol": "h3",
+          "connectionReused": true,
+          "connectionId": 1434,
+          "remoteIPAddress": "104.21.60.85",
+          "fromServiceWorker": false,
+          "fromDiskCache": false,
+          "headers": {
+            "content-encoding": "zstd",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "content-type": "application/json",
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "cf-ray": "a6baf1cd7c022526-DFW",
+            "access-control-allow-origin": "*",
+            "x-cache-ttl": "60",
+            "server": "cloudflare",
+            "x-field-proxy": "relay-fd"
+          }
+        },
+        {
+          "ev": "finished",
+          "requestId": "5582.248",
+          "at": 4140,
+          "ts": 381.539598,
+          "encodedDataLength": 942
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "viewport": {
+        "w": 667,
+        "h": 375,
+        "dpr": 1
+      },
+      "ok": true,
+      "dataReadyMs": 1022,
+      "firstCardMs": 1833,
+      "facts": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+        "innerW": 667,
+        "innerH": 375,
+        "dpr": 1,
+        "phoneTier": "phone-standard",
+        "bodyClass": "",
+        "scrollW": 667,
+        "docScrollW": 667,
+        "cards": 36,
+        "card0": {
+          "paddingTop": "0px",
+          "w": 627
+        },
+        "card1TopMinusCard0Top": 401,
+        "gamesLists": 7,
+        "gamesList0": {
+          "display": "flex",
+          "gridTemplateColumns": "none"
+        },
+        "sportSectionGames": 0,
+        "dramaLines": {
+          "count": 35,
+          "withTight": 35,
+          "firstText": "Chargers 7–28 49ers · underway",
+          "firstVariants": {
+            "tight": "Chargers 7–28 49ers · underway",
+            "mid": "Chargers 7–28 49ers · underway",
+            "full": "Chargers 7–28 49ers · underway"
+          }
+        },
+        "venueLines": {
+          "count": 4,
+          "firstDisplay": "block",
+          "firstText": "Limoges, France"
+        },
+        "venueBadges": 0,
+        "ambient": {
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        "wfToggle": {
+          "text": "ESSENTIALS",
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          },
+          "active": false
+        },
+        "mainMarginRight": "0px",
+        "columnIds": {
+          "field-left": false,
+          "field-centre": false,
+          "field-right": false,
+          "whole-field-toggle": false,
+          "wf-toggle": true,
+          "field-desk-section": true,
+          "field-brief": true,
+          "night-owl": true,
+          "otw-banner": true,
+          "field-arb": true,
+          "ambient-panel": true
+        },
+        "testSelectors": {
+          "s:#whole-field-toggle,[id*=whole-field],[data-mode]": 3,
+          "s:#field-left,.field-left,[id*=field-left]": 0,
+          "s:#field-centre,.field-centre,[id*=centre]": 0,
+          "s:#field-right,#ambient-panel,[id*=ambient],.ambient-panel": 1
+        },
+        "arb": {
+          "display": "flex",
+          "textHead": "Watch Free Tonight 1 game FREE tonight — no subscription needed Fandango Add Paramount+ · $7.99/mo → +18 more games tonight",
+          "rows": 2,
+          "free": 1,
+          "freeText": "1 game FREE tonight — no subscription needed Fandango",
+          "innerHtmlLen": 739
+        },
+        "freeBadgeEls": {
+          "free-badge": 0,
+          "chip-free-badge": 1
+        },
+        "chips": {
+          "total": 45,
+          "cardsWithChip": 25,
+          "firstTexts": [
+            "Prime VideoSubscriptionA",
+            "NBA TV$14.99/moTV loginN",
+            "FandangoFREEFreeFree liv",
+            "Paramount+$7.99/moSubscr",
+            "Paramount+$7.99/moSubscr",
+            "Paramount+$7.99/moSubscr"
+          ]
+        },
+        "otw": {
+          "banner": true,
+          "bannerDisplay": "block",
+          "watchBtn": 0
+        },
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
+        "pageGlobals": {
+          "resolveGameBroadcast": "undefined",
+          "buildArbitrageReport": "undefined",
+          "renderArbitrageBar": "undefined",
+          "getPhoneCapability": "undefined",
+          "initPhoneTier": "undefined",
+          "allData": "undefined",
+          "espnScores": "object",
+          "openBottomSheet": "undefined"
+        },
+        "windowDataReady": true
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4018,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        },
+        {
+          "ev": "response",
+          "at": 4052,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        }
+      ],
+      "consoleErrors": [],
+      "statusLines": 5,
+      "fdCdp": [
+        {
+          "requestId": "5594.288",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "sentAt": 4018,
+          "sentTs": 386.40479,
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ],
+          "redirects": 0,
+          "failed": null,
+          "received": {
+            "status": 200,
+            "protocol": "h3",
+            "connectionReused": true,
+            "connectionId": 2699,
+            "remoteIPAddress": "172.67.194.251",
+            "fromServiceWorker": false,
+            "fromDiskCache": false,
+            "headers": {
+              "content-encoding": "zstd",
+              "cf-cache-status": "HIT",
+              "age": "4",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "content-type": "application/json",
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "cf-ray": "a6baf1ec2a14eafe-DFW",
+              "access-control-allow-origin": "*",
+              "x-cache-ttl": "60",
+              "server": "cloudflare",
+              "x-field-proxy": "relay-fd"
+            },
+            "msAfterSend": 35
+          },
+          "extra": {
+            "statusCode": 200,
+            "headers": {
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "access-control-allow-origin": "*",
+              "age": "4",
+              "cf-cache-status": "HIT",
+              "cf-ray": "a6baf1ec2a14eafe-DFW",
+              "content-encoding": "zstd",
+              "content-type": "application/json",
+              "server": "cloudflare",
+              "x-cache-ttl": "60",
+              "x-field-proxy": "relay-fd"
+            },
+            "blockedCookies": 0
+          },
+          "finished": true,
+          "callSite": "fdFetch@:22345:19",
+          "outcome": "responded"
+        }
+      ],
+      "fdCdpCoverage": "coverage: 1 requests seen; 0 failed, 1 responded, 0 with no outcome; 1 of 1 carry the answer's status from the wire; 0 orphan event(s) ignored; 0 event(s) dropped at the cap",
+      "fdCdpRaw": [
+        {
+          "ev": "sent",
+          "requestId": "5594.288",
+          "at": 4018,
+          "ts": 386.40479,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "type": "Fetch",
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ]
+        },
+        {
+          "ev": "extra",
+          "requestId": "5594.288",
+          "at": 4051,
+          "statusCode": 200,
+          "headers": {
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "access-control-allow-origin": "*",
+            "age": "4",
+            "cf-cache-status": "HIT",
+            "cf-ray": "a6baf1ec2a14eafe-DFW",
+            "content-encoding": "zstd",
+            "content-type": "application/json",
+            "server": "cloudflare",
+            "x-cache-ttl": "60",
+            "x-field-proxy": "relay-fd"
+          },
+          "blockedCookies": 0
+        },
+        {
+          "ev": "received",
+          "requestId": "5594.288",
+          "at": 4052,
+          "ts": 386.440078,
+          "status": 200,
+          "protocol": "h3",
+          "connectionReused": true,
+          "connectionId": 2699,
+          "remoteIPAddress": "172.67.194.251",
+          "fromServiceWorker": false,
+          "fromDiskCache": false,
+          "headers": {
+            "content-encoding": "zstd",
+            "cf-cache-status": "HIT",
+            "age": "4",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "content-type": "application/json",
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "cf-ray": "a6baf1ec2a14eafe-DFW",
+            "access-control-allow-origin": "*",
+            "x-cache-ttl": "60",
+            "server": "cloudflare",
+            "x-field-proxy": "relay-fd"
+          }
+        },
+        {
+          "ev": "finished",
+          "requestId": "5594.288",
+          "at": 4052,
+          "ts": 386.439741,
+          "encodedDataLength": 975
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "viewport": {
+        "w": 932,
+        "h": 430,
+        "dpr": 1
+      },
+      "ok": true,
+      "dataReadyMs": 993,
+      "firstCardMs": 1832,
+      "facts": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+        "innerW": 932,
+        "innerH": 430,
+        "dpr": 1,
+        "phoneTier": "phone-landscape-wide",
+        "bodyClass": "",
+        "scrollW": 932,
+        "docScrollW": 932,
+        "cards": 36,
+        "card0": {
+          "paddingTop": "12px",
+          "w": 478
+        },
+        "card1TopMinusCard0Top": 339,
+        "gamesLists": 7,
+        "gamesList0": {
+          "display": "block",
+          "gridTemplateColumns": "repeat(2, 1fr)"
+        },
+        "sportSectionGames": 0,
+        "dramaLines": {
+          "count": 30,
+          "withTight": 30,
+          "firstText": "Scout's Pick",
+          "firstVariants": {
+            "tight": "Scout's Pick",
+            "mid": "Scout's Pick",
+            "full": "Scout's Pick"
+          }
+        },
+        "venueLines": {
+          "count": 4,
+          "firstDisplay": "block",
+          "firstText": "Limoges, France"
+        },
+        "venueBadges": 0,
+        "ambient": {
+          "display": "flex",
+          "rect": {
+            "left": 552,
+            "top": 0,
+            "w": 380,
+            "h": 430
+          }
+        },
+        "wfToggle": {
+          "text": "ESSENTIALS",
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          },
+          "active": false
+        },
+        "mainMarginRight": "390px",
+        "columnIds": {
+          "field-left": false,
+          "field-centre": false,
+          "field-right": false,
+          "whole-field-toggle": false,
+          "wf-toggle": true,
+          "field-desk-section": true,
+          "field-brief": true,
+          "night-owl": true,
+          "otw-banner": true,
+          "field-arb": true,
+          "ambient-panel": true
+        },
+        "testSelectors": {
+          "s:#whole-field-toggle,[id*=whole-field],[data-mode]": 3,
+          "s:#field-left,.field-left,[id*=field-left]": 0,
+          "s:#field-centre,.field-centre,[id*=centre]": 0,
+          "s:#field-right,#ambient-panel,[id*=ambient],.ambient-panel": 1
+        },
+        "arb": {
+          "display": "none",
+          "textHead": "Watch Free Tonight 1 game FREE tonight — no subscription needed Fandango Add Paramount+ · $7.99/mo → +18 more games tonight",
+          "rows": 2,
+          "free": 1,
+          "freeText": "1 game FREE tonight — no subscription needed Fandango",
+          "innerHtmlLen": 739
+        },
+        "freeBadgeEls": {
+          "free-badge": 0,
+          "chip-free-badge": 1
+        },
+        "chips": {
+          "total": 45,
+          "cardsWithChip": 25,
+          "firstTexts": [
+            "Tennis ChannelTV loginCa",
+            "TC+SubscriptionTennis Ch",
+            "ESPN+$11.99/moSubscripti",
+            "FuboTV$82.99/moSubscript",
+            "YouTube TV$72.99/moSubsc",
+            "Sling TV$40.99/moSubscri"
+          ]
+        },
+        "otw": {
+          "banner": true,
+          "bannerDisplay": "none",
+          "watchBtn": 0
+        },
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
+        "pageGlobals": {
+          "resolveGameBroadcast": "undefined",
+          "buildArbitrageReport": "undefined",
+          "renderArbitrageBar": "undefined",
+          "getPhoneCapability": "undefined",
+          "initPhoneTier": "undefined",
+          "allData": "undefined",
+          "espnScores": "object",
+          "openBottomSheet": "undefined"
+        },
+        "windowDataReady": true
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 3988,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        },
+        {
+          "ev": "response",
+          "at": 4020,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        }
+      ],
+      "consoleErrors": [],
+      "statusLines": 5,
+      "fdCdp": [
+        {
+          "requestId": "5609.266",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "sentAt": 3988,
+          "sentTs": 391.285195,
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ],
+          "redirects": 0,
+          "failed": null,
+          "received": {
+            "status": 200,
+            "protocol": "h3",
+            "connectionReused": true,
+            "connectionId": 3985,
+            "remoteIPAddress": "104.21.60.85",
+            "fromServiceWorker": false,
+            "fromDiskCache": false,
+            "headers": {
+              "content-encoding": "zstd",
+              "cf-cache-status": "HIT",
+              "age": "9",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "content-type": "application/json",
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "cf-ray": "a6baf20aa873c6cb-DFW",
+              "access-control-allow-origin": "*",
+              "x-cache-ttl": "60",
+              "server": "cloudflare",
+              "x-field-proxy": "relay-fd"
+            },
+            "msAfterSend": 32
+          },
+          "extra": {
+            "statusCode": 200,
+            "headers": {
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "access-control-allow-origin": "*",
+              "age": "9",
+              "cf-cache-status": "HIT",
+              "cf-ray": "a6baf20aa873c6cb-DFW",
+              "content-encoding": "zstd",
+              "content-type": "application/json",
+              "server": "cloudflare",
+              "x-cache-ttl": "60",
+              "x-field-proxy": "relay-fd"
+            },
+            "blockedCookies": 0
+          },
+          "finished": true,
+          "callSite": "fdFetch@:22345:19",
+          "outcome": "responded"
+        }
+      ],
+      "fdCdpCoverage": "coverage: 1 requests seen; 0 failed, 1 responded, 0 with no outcome; 1 of 1 carry the answer's status from the wire; 0 orphan event(s) ignored; 0 event(s) dropped at the cap",
+      "fdCdpRaw": [
+        {
+          "ev": "sent",
+          "requestId": "5609.266",
+          "at": 3988,
+          "ts": 391.285195,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "type": "Fetch",
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ]
+        },
+        {
+          "ev": "extra",
+          "requestId": "5609.266",
+          "at": 4018,
+          "statusCode": 200,
+          "headers": {
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "access-control-allow-origin": "*",
+            "age": "9",
+            "cf-cache-status": "HIT",
+            "cf-ray": "a6baf20aa873c6cb-DFW",
+            "content-encoding": "zstd",
+            "content-type": "application/json",
+            "server": "cloudflare",
+            "x-cache-ttl": "60",
+            "x-field-proxy": "relay-fd"
+          },
+          "blockedCookies": 0
+        },
+        {
+          "ev": "received",
+          "requestId": "5609.266",
+          "at": 4020,
+          "ts": 391.316879,
+          "status": 200,
+          "protocol": "h3",
+          "connectionReused": true,
+          "connectionId": 3985,
+          "remoteIPAddress": "104.21.60.85",
+          "fromServiceWorker": false,
+          "fromDiskCache": false,
+          "headers": {
+            "content-encoding": "zstd",
+            "cf-cache-status": "HIT",
+            "age": "9",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "content-type": "application/json",
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "cf-ray": "a6baf20aa873c6cb-DFW",
+            "access-control-allow-origin": "*",
+            "x-cache-ttl": "60",
+            "server": "cloudflare",
+            "x-field-proxy": "relay-fd"
+          }
+        },
+        {
+          "ev": "finished",
+          "requestId": "5609.266",
+          "at": 4020,
+          "ts": 391.316383,
+          "encodedDataLength": 982
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "viewport": {
+        "w": 1180,
+        "h": 820,
+        "dpr": 1
+      },
+      "ok": true,
+      "dataReadyMs": 1091,
+      "firstCardMs": 1913,
+      "facts": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+        "innerW": 1180,
+        "innerH": 820,
+        "dpr": 1,
+        "phoneTier": "phone-standard",
+        "bodyClass": "",
+        "scrollW": 1180,
+        "docScrollW": 1180,
+        "cards": 36,
+        "card0": {
+          "paddingTop": "0px",
+          "w": 726
+        },
+        "card1TopMinusCard0Top": 305,
+        "gamesLists": 7,
+        "gamesList0": {
+          "display": "block",
+          "gridTemplateColumns": "1fr 1fr"
+        },
+        "sportSectionGames": 0,
+        "dramaLines": {
+          "count": 30,
+          "withTight": 30,
+          "firstText": "Scout's Pick",
+          "firstVariants": {
+            "tight": "Scout's Pick",
+            "mid": "Scout's Pick",
+            "full": "Scout's Pick"
+          }
+        },
+        "venueLines": {
+          "count": 4,
+          "firstDisplay": "block",
+          "firstText": "Limoges, France"
+        },
+        "venueBadges": 0,
+        "ambient": {
+          "display": "flex",
+          "rect": {
+            "left": 800,
+            "top": 0,
+            "w": 380,
+            "h": 820
+          }
+        },
+        "wfToggle": {
+          "text": "ESSENTIALS",
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          },
+          "active": false
+        },
+        "mainMarginRight": "390px",
+        "columnIds": {
+          "field-left": false,
+          "field-centre": false,
+          "field-right": false,
+          "whole-field-toggle": false,
+          "wf-toggle": true,
+          "field-desk-section": true,
+          "field-brief": true,
+          "night-owl": true,
+          "otw-banner": true,
+          "field-arb": true,
+          "ambient-panel": true
+        },
+        "testSelectors": {
+          "s:#whole-field-toggle,[id*=whole-field],[data-mode]": 3,
+          "s:#field-left,.field-left,[id*=field-left]": 0,
+          "s:#field-centre,.field-centre,[id*=centre]": 0,
+          "s:#field-right,#ambient-panel,[id*=ambient],.ambient-panel": 1
+        },
+        "arb": {
+          "display": "none",
+          "textHead": "Watch Free Tonight 1 game FREE tonight — no subscription needed Fandango Add Paramount+ · $7.99/mo → +18 more games tonight",
+          "rows": 2,
+          "free": 1,
+          "freeText": "1 game FREE tonight — no subscription needed Fandango",
+          "innerHtmlLen": 739
+        },
+        "freeBadgeEls": {
+          "free-badge": 0,
+          "chip-free-badge": 1
+        },
+        "chips": {
+          "total": 45,
+          "cardsWithChip": 25,
+          "firstTexts": [
+            "Tennis ChannelTV loginCa",
+            "TC+SubscriptionTennis Ch",
+            "ESPN+$11.99/moSubscripti",
+            "FuboTV$82.99/moSubscript",
+            "YouTube TV$72.99/moSubsc",
+            "Sling TV$40.99/moSubscri"
+          ]
+        },
+        "otw": {
+          "banner": true,
+          "bannerDisplay": "none",
+          "watchBtn": 0
+        },
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
+        "pageGlobals": {
+          "resolveGameBroadcast": "undefined",
+          "buildArbitrageReport": "undefined",
+          "renderArbitrageBar": "undefined",
+          "getPhoneCapability": "undefined",
+          "initPhoneTier": "undefined",
+          "allData": "undefined",
+          "espnScores": "object",
+          "openBottomSheet": "undefined"
+        },
+        "windowDataReady": true
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4084,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        },
+        {
+          "ev": "response",
+          "at": 4117,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        }
+      ],
+      "consoleErrors": [],
+      "statusLines": 5,
+      "fdCdp": [
+        {
+          "requestId": "5622.291",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "sentAt": 4084,
+          "sentTs": 396.268501,
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ],
+          "redirects": 0,
+          "failed": null,
+          "received": {
+            "status": 200,
+            "protocol": "h3",
+            "connectionReused": true,
+            "connectionId": 5358,
+            "remoteIPAddress": "104.21.60.85",
+            "fromServiceWorker": false,
+            "fromDiskCache": false,
+            "headers": {
+              "content-encoding": "zstd",
+              "cf-cache-status": "HIT",
+              "age": "14",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "content-type": "application/json",
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "cf-ray": "a6baf229ccdd9242-DFW",
+              "access-control-allow-origin": "*",
+              "x-cache-ttl": "60",
+              "server": "cloudflare",
+              "x-field-proxy": "relay-fd"
+            },
+            "msAfterSend": 32
+          },
+          "extra": {
+            "statusCode": 200,
+            "headers": {
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "access-control-allow-origin": "*",
+              "age": "14",
+              "cf-cache-status": "HIT",
+              "cf-ray": "a6baf229ccdd9242-DFW",
+              "content-encoding": "zstd",
+              "content-type": "application/json",
+              "server": "cloudflare",
+              "x-cache-ttl": "60",
+              "x-field-proxy": "relay-fd"
+            },
+            "blockedCookies": 0
+          },
+          "finished": true,
+          "callSite": "fdFetch@:22345:19",
+          "outcome": "responded"
+        }
+      ],
+      "fdCdpCoverage": "coverage: 1 requests seen; 0 failed, 1 responded, 0 with no outcome; 1 of 1 carry the answer's status from the wire; 0 orphan event(s) ignored; 0 event(s) dropped at the cap",
+      "fdCdpRaw": [
+        {
+          "ev": "sent",
+          "requestId": "5622.291",
+          "at": 4084,
+          "ts": 396.268501,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "type": "Fetch",
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ]
+        },
+        {
+          "ev": "extra",
+          "requestId": "5622.291",
+          "at": 4117,
+          "statusCode": 200,
+          "headers": {
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "access-control-allow-origin": "*",
+            "age": "14",
+            "cf-cache-status": "HIT",
+            "cf-ray": "a6baf229ccdd9242-DFW",
+            "content-encoding": "zstd",
+            "content-type": "application/json",
+            "server": "cloudflare",
+            "x-cache-ttl": "60",
+            "x-field-proxy": "relay-fd"
+          },
+          "blockedCookies": 0
+        },
+        {
+          "ev": "received",
+          "requestId": "5622.291",
+          "at": 4117,
+          "ts": 396.300441,
+          "status": 200,
+          "protocol": "h3",
+          "connectionReused": true,
+          "connectionId": 5358,
+          "remoteIPAddress": "104.21.60.85",
+          "fromServiceWorker": false,
+          "fromDiskCache": false,
+          "headers": {
+            "content-encoding": "zstd",
+            "cf-cache-status": "HIT",
+            "age": "14",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "content-type": "application/json",
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "cf-ray": "a6baf229ccdd9242-DFW",
+            "access-control-allow-origin": "*",
+            "x-cache-ttl": "60",
+            "server": "cloudflare",
+            "x-field-proxy": "relay-fd"
+          }
+        },
+        {
+          "ev": "finished",
+          "requestId": "5622.291",
+          "at": 4117,
+          "ts": 396.300356,
+          "encodedDataLength": 981
+        }
+      ]
+    },
+    {
+      "id": "D3",
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 1
+      },
+      "ok": true,
+      "dataReadyMs": 1005,
+      "firstCardMs": 3835,
+      "facts": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+        "innerW": 1440,
+        "innerH": 900,
+        "dpr": 1,
+        "phoneTier": "phone-standard",
+        "bodyClass": "",
+        "scrollW": 1440,
+        "docScrollW": 1440,
+        "cards": 37,
+        "card0": {
+          "paddingTop": "0px",
+          "w": 437
+        },
+        "card1TopMinusCard0Top": 514,
+        "gamesLists": 8,
+        "gamesList0": {
+          "display": "grid",
+          "gridTemplateColumns": "437.328px 437.328px 437.328px"
+        },
+        "sportSectionGames": 0,
+        "dramaLines": {
+          "count": 35,
+          "withTight": 35,
+          "firstText": "Chargers 7–28 49ers · underway",
+          "firstVariants": {
+            "tight": "Chargers 7–28 49ers · underway",
+            "mid": "Chargers 7–28 49ers · underway",
+            "full": "Chargers 7–28 49ers · underway"
+          }
+        },
+        "venueLines": {
+          "count": 4,
+          "firstDisplay": "block",
+          "firstText": "Limoges, France"
+        },
+        "venueBadges": 0,
+        "ambient": {
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        "wfToggle": {
+          "text": "ESSENTIALS",
+          "display": "flex",
+          "rect": {
+            "left": 1316,
+            "top": 326,
+            "w": 92,
+            "h": 23
+          },
+          "active": false
+        },
+        "mainMarginRight": "20px",
+        "columnIds": {
+          "field-left": false,
+          "field-centre": false,
+          "field-right": false,
+          "whole-field-toggle": false,
+          "wf-toggle": true,
+          "field-desk-section": true,
+          "field-brief": true,
+          "night-owl": true,
+          "otw-banner": true,
+          "field-arb": true,
+          "ambient-panel": true
+        },
+        "testSelectors": {
+          "s:#whole-field-toggle,[id*=whole-field],[data-mode]": 3,
+          "s:#field-left,.field-left,[id*=field-left]": 0,
+          "s:#field-centre,.field-centre,[id*=centre]": 0,
+          "s:#field-right,#ambient-panel,[id*=ambient],.ambient-panel": 1
+        },
+        "arb": {
+          "display": "flex",
+          "textHead": "Watch Free Tonight 1 game FREE tonight — no subscription needed Fandango Add Paramount+ · $7.99/mo → +18 more games tonight",
+          "rows": 2,
+          "free": 1,
+          "freeText": "1 game FREE tonight — no subscription needed Fandango",
+          "innerHtmlLen": 739
+        },
+        "freeBadgeEls": {
+          "free-badge": 0,
+          "chip-free-badge": 1
+        },
+        "chips": {
+          "total": 48,
+          "cardsWithChip": 26,
+          "firstTexts": [
+            "Prime VideoSubscriptionA",
+            "NBA TV$14.99/moTV loginN",
+            "FandangoFREEFreeFree liv",
+            "Paramount+$7.99/moSubscr",
+            "Paramount+$7.99/moSubscr",
+            "Paramount+$7.99/moSubscr"
+          ]
+        },
+        "otw": {
+          "banner": true,
+          "bannerDisplay": "block",
+          "watchBtn": 0
+        },
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
+        "pageGlobals": {
+          "resolveGameBroadcast": "undefined",
+          "buildArbitrageReport": "undefined",
+          "renderArbitrageBar": "undefined",
+          "getPhoneCapability": "undefined",
+          "initPhoneTier": "undefined",
+          "allData": "undefined",
+          "espnScores": "object",
+          "openBottomSheet": "undefined"
+        },
+        "windowDataReady": true
+      },
+      "toggle": {
+        "before": {
+          "bodyWfMode": false,
+          "label": "ESSENTIALS",
+          "ls": "essentials",
+          "ambient": {
+            "display": "none",
+            "left": 0,
+            "w": 0
+          },
+          "mainRight": 1420
+        },
+        "click1": {
+          "ok": false,
+          "log": [
+            "page.click: Timeout 5000ms exceeded.",
+            "Call log:",
+            "  - waiting for locator('#wf-toggle')",
+            "    - locator resolved to <button id=\"wf-toggle\" title=\"Switch to WHOLE FIELD (schedule + ambient panel)\">ESSENTIALS</button>",
+            "  - attempting click action",
+            "    2 × waiting for element to be visible, enabled and stable",
+            "      - element is visible, enabled and stable",
+            "      - scrolling into view if needed",
+            "      - done scrolling",
+            "      - <div role=\"dialog\" aria-modal=\"true\" id=\"setup-overlay\" class=\"setup-overlay\" aria-label=\"My Services setup\">…</div> intercepts pointer events",
+            "    - retrying click action",
+            "    - waiting 20ms",
+            "    2 × waiting for element to be visible, enabled and stable",
+            "      - element is visible, enabled and stable",
+            "      - scrolling into view if needed",
+            "      - done scrolling"
+          ]
+        },
+        "afterClick": {
+          "bodyWfMode": false,
+          "label": "ESSENTIALS",
+          "ls": "essentials",
+          "ambient": {
+            "display": "none",
+            "left": 0,
+            "w": 0
+          },
+          "mainRight": 1420
+        },
+        "afterDispatchedClick": {
+          "bodyWfMode": true,
+          "label": "WHOLE FIELD",
+          "ls": "whole",
+          "ambient": {
+            "display": "flex",
+            "left": 1060,
+            "w": 380
+          },
+          "mainRight": 1050
+        },
+        "click2": {
+          "ok": false,
+          "log": [
+            "page.click: Timeout 5000ms exceeded.",
+            "Call log:",
+            "  - waiting for locator('#wf-toggle')",
+            "    - locator resolved to <button id=\"wf-toggle\" class=\"wf-active\" title=\"Switch to ESSENTIALS (schedule only)\">WHOLE FIELD</button>",
+            "  - attempting click action",
+            "    - waiting for element to be visible, enabled and stable",
+            "    - element is visible, enabled and stable",
+            "    - scrolling into view if needed",
+            "    - done scrolling",
+            "    - <div role=\"dialog\" aria-modal=\"true\" id=\"setup-overlay\" class=\"setup-overlay\" aria-label=\"My Services setup\">…</div> intercepts pointer events",
+            "  - retrying click action",
+            "    - waiting for element to be visible, enabled and stable",
+            "    - element is visible, enabled and stable",
+            "    - scrolling into view if needed",
+            "    - done scrolling",
+            "    - <div id=\"dial-preview\" class=\"drama-dial-preview\">Close games get badges · Most close games get bad…</div> from <div role=\"dialog\" aria-modal=\"true\" id=\"setup-overlay\" class=\"setup-overlay\" aria-label=\"My Services setup\">…</div> subtr"
+          ]
+        },
+        "afterSecondClick": {
+          "bodyWfMode": true,
+          "label": "WHOLE FIELD",
+          "ls": "whole",
+          "ambient": {
+            "display": "flex",
+            "left": 1060,
+            "w": 380
+          },
+          "mainRight": 1050
+        }
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 4010,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        },
+        {
+          "ev": "response",
+          "at": 4054,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        }
+      ],
+      "consoleErrors": [],
+      "statusLines": 6,
+      "fdCdp": [
+        {
+          "requestId": "5637.256",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "sentAt": 4010,
+          "sentTs": 401.163991,
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ],
+          "redirects": 0,
+          "failed": null,
+          "received": {
+            "status": 200,
+            "protocol": "h3",
+            "connectionReused": true,
+            "connectionId": 6855,
+            "remoteIPAddress": "104.21.60.85",
+            "fromServiceWorker": false,
+            "fromDiskCache": false,
+            "headers": {
+              "content-encoding": "zstd",
+              "cf-cache-status": "HIT",
+              "age": "19",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "content-type": "application/json",
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "cf-ray": "a6baf2486a6be8f5-DFW",
+              "access-control-allow-origin": "*",
+              "x-cache-ttl": "60",
+              "server": "cloudflare",
+              "x-field-proxy": "relay-fd"
+            },
+            "msAfterSend": 45
+          },
+          "extra": {
+            "statusCode": 200,
+            "headers": {
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "access-control-allow-origin": "*",
+              "age": "19",
+              "cf-cache-status": "HIT",
+              "cf-ray": "a6baf2486a6be8f5-DFW",
+              "content-encoding": "zstd",
+              "content-type": "application/json",
+              "server": "cloudflare",
+              "x-cache-ttl": "60",
+              "x-field-proxy": "relay-fd"
+            },
+            "blockedCookies": 0
+          },
+          "finished": true,
+          "callSite": "fdFetch@:22345:19",
+          "outcome": "responded"
+        }
+      ],
+      "fdCdpCoverage": "coverage: 1 requests seen; 0 failed, 1 responded, 0 with no outcome; 1 of 1 carry the answer's status from the wire; 0 orphan event(s) ignored; 0 event(s) dropped at the cap",
+      "fdCdpRaw": [
+        {
+          "ev": "sent",
+          "requestId": "5637.256",
+          "at": 4010,
+          "ts": 401.163991,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "type": "Fetch",
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ]
+        },
+        {
+          "ev": "extra",
+          "requestId": "5637.256",
+          "at": 4054,
+          "statusCode": 200,
+          "headers": {
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "access-control-allow-origin": "*",
+            "age": "19",
+            "cf-cache-status": "HIT",
+            "cf-ray": "a6baf2486a6be8f5-DFW",
+            "content-encoding": "zstd",
+            "content-type": "application/json",
+            "server": "cloudflare",
+            "x-cache-ttl": "60",
+            "x-field-proxy": "relay-fd"
+          },
+          "blockedCookies": 0
+        },
+        {
+          "ev": "received",
+          "requestId": "5637.256",
+          "at": 4054,
+          "ts": 401.20853,
+          "status": 200,
+          "protocol": "h3",
+          "connectionReused": true,
+          "connectionId": 6855,
+          "remoteIPAddress": "104.21.60.85",
+          "fromServiceWorker": false,
+          "fromDiskCache": false,
+          "headers": {
+            "content-encoding": "zstd",
+            "cf-cache-status": "HIT",
+            "age": "19",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "content-type": "application/json",
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "cf-ray": "a6baf2486a6be8f5-DFW",
+            "access-control-allow-origin": "*",
+            "x-cache-ttl": "60",
+            "server": "cloudflare",
+            "x-field-proxy": "relay-fd"
+          }
+        },
+        {
+          "ev": "finished",
+          "requestId": "5637.256",
+          "at": 4055,
+          "ts": 401.20786,
+          "encodedDataLength": 978
+        }
+      ]
+    },
+    {
+      "id": "default-1280",
+      "viewport": {
+        "w": 1280,
+        "h": 720,
+        "dpr": 1
+      },
+      "ok": true,
+      "dataReadyMs": 1004,
+      "firstCardMs": 1960,
+      "facts": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+        "innerW": 1280,
+        "innerH": 720,
+        "dpr": 1,
+        "phoneTier": "phone-standard",
+        "bodyClass": "",
+        "scrollW": 1280,
+        "docScrollW": 1280,
+        "cards": 36,
+        "card0": {
+          "paddingTop": "0px",
+          "w": 603
+        },
+        "card1TopMinusCard0Top": 387,
+        "gamesLists": 7,
+        "gamesList0": {
+          "display": "grid",
+          "gridTemplateColumns": "603px 603px"
+        },
+        "sportSectionGames": 0,
+        "dramaLines": {
+          "count": 30,
+          "withTight": 30,
+          "firstText": "4–3",
+          "firstVariants": {
+            "tight": "4–3",
+            "mid": "4–3",
+            "full": "4–3"
+          }
+        },
+        "venueLines": {
+          "count": 4,
+          "firstDisplay": "block",
+          "firstText": "Limoges, France"
+        },
+        "venueBadges": 0,
+        "ambient": {
+          "display": "none",
+          "rect": {
+            "left": 0,
+            "top": 0,
+            "w": 0,
+            "h": 0
+          }
+        },
+        "wfToggle": {
+          "text": "ESSENTIALS",
+          "display": "flex",
+          "rect": {
+            "left": 1156,
+            "top": 326,
+            "w": 92,
+            "h": 23
+          },
+          "active": false
+        },
+        "mainMarginRight": "0px",
+        "columnIds": {
+          "field-left": false,
+          "field-centre": false,
+          "field-right": false,
+          "whole-field-toggle": false,
+          "wf-toggle": true,
+          "field-desk-section": true,
+          "field-brief": true,
+          "night-owl": true,
+          "otw-banner": true,
+          "field-arb": true,
+          "ambient-panel": true
+        },
+        "testSelectors": {
+          "s:#whole-field-toggle,[id*=whole-field],[data-mode]": 3,
+          "s:#field-left,.field-left,[id*=field-left]": 0,
+          "s:#field-centre,.field-centre,[id*=centre]": 0,
+          "s:#field-right,#ambient-panel,[id*=ambient],.ambient-panel": 1
+        },
+        "arb": {
+          "display": "flex",
+          "textHead": "Watch Free Tonight 1 game FREE tonight — no subscription needed Fandango Add Paramount+ · $7.99/mo → +18 more games tonight",
+          "rows": 2,
+          "free": 1,
+          "freeText": "1 game FREE tonight — no subscription needed Fandango",
+          "innerHtmlLen": 739
+        },
+        "freeBadgeEls": {
+          "free-badge": 0,
+          "chip-free-badge": 1
+        },
+        "chips": {
+          "total": 45,
+          "cardsWithChip": 25,
+          "firstTexts": [
+            "Prime VideoSubscriptionA",
+            "NBA TV$14.99/moTV loginN",
+            "FandangoFREEFreeFree liv",
+            "Paramount+$7.99/moSubscr",
+            "Paramount+$7.99/moSubscr",
+            "Paramount+$7.99/moSubscr"
+          ]
+        },
+        "otw": {
+          "banner": true,
+          "bannerDisplay": "block",
+          "watchBtn": 0
+        },
+        "fieldErrors": 0,
+        "fieldErrorsDetail": [],
+        "pageGlobals": {
+          "resolveGameBroadcast": "undefined",
+          "buildArbitrageReport": "undefined",
+          "renderArbitrageBar": "undefined",
+          "getPhoneCapability": "undefined",
+          "initPhoneTier": "undefined",
+          "allData": "undefined",
+          "espnScores": "object",
+          "openBottomSheet": "undefined"
+        },
+        "windowDataReady": true
+      },
+      "fdTrace": [
+        {
+          "ev": "request",
+          "at": 3997,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        },
+        {
+          "ev": "response",
+          "at": 4027,
+          "status": 200,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18"
+        }
+      ],
+      "consoleErrors": [],
+      "statusLines": 5,
+      "fdCdp": [
+        {
+          "requestId": "5652.319",
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "sentAt": 3997,
+          "sentTs": 419.281863,
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ],
+          "redirects": 0,
+          "failed": null,
+          "received": {
+            "status": 200,
+            "protocol": "h3",
+            "connectionReused": true,
+            "connectionId": 8749,
+            "remoteIPAddress": "104.21.60.85",
+            "fromServiceWorker": false,
+            "fromDiskCache": false,
+            "headers": {
+              "content-encoding": "zstd",
+              "cf-cache-status": "HIT",
+              "age": "37",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "content-type": "application/json",
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "cf-ray": "a6baf2b9a971f0bd-DFW",
+              "access-control-allow-origin": "*",
+              "x-cache-ttl": "60",
+              "server": "cloudflare",
+              "x-field-proxy": "relay-fd"
+            },
+            "msAfterSend": 30
+          },
+          "extra": {
+            "statusCode": 200,
+            "headers": {
+              "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+              "access-control-allow-methods": "GET, POST, OPTIONS",
+              "access-control-allow-origin": "*",
+              "age": "37",
+              "cf-cache-status": "HIT",
+              "cf-ray": "a6baf2b9a971f0bd-DFW",
+              "content-encoding": "zstd",
+              "content-type": "application/json",
+              "server": "cloudflare",
+              "x-cache-ttl": "60",
+              "x-field-proxy": "relay-fd"
+            },
+            "blockedCookies": 0
+          },
+          "finished": true,
+          "callSite": "fdFetch@:22345:19",
+          "outcome": "responded"
+        }
+      ],
+      "fdCdpCoverage": "coverage: 1 requests seen; 0 failed, 1 responded, 0 with no outcome; 1 of 1 carry the answer's status from the wire; 0 orphan event(s) ignored; 0 event(s) dropped at the cap",
+      "fdCdpRaw": [
+        {
+          "ev": "sent",
+          "requestId": "5652.319",
+          "at": 3997,
+          "ts": 419.281863,
+          "url": "https://field-relay-nba.jeffunglesbee.workers.dev/fd/matches?competitions=BL1,ECL&dateFrom=2026-12-18&dateTo=2026-12-18",
+          "method": "GET",
+          "type": "Fetch",
+          "initiatorType": "script",
+          "frames": [
+            {
+              "fn": "fdFetch",
+              "file": "",
+              "line": 22345,
+              "col": 19
+            },
+            {
+              "fn": "(anonymous)",
+              "file": "",
+              "line": 20998,
+              "col": 24
+            },
+            {
+              "fn": "fieldOperation",
+              "file": "",
+              "line": 11782,
+              "col": 25
+            },
+            {
+              "fn": "fdPrefetchSoccerLive",
+              "file": "",
+              "line": 20997,
+              "col": 10
+            }
+          ]
+        },
+        {
+          "ev": "extra",
+          "requestId": "5652.319",
+          "at": 4026,
+          "statusCode": 200,
+          "headers": {
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "access-control-allow-origin": "*",
+            "age": "37",
+            "cf-cache-status": "HIT",
+            "cf-ray": "a6baf2b9a971f0bd-DFW",
+            "content-encoding": "zstd",
+            "content-type": "application/json",
+            "server": "cloudflare",
+            "x-cache-ttl": "60",
+            "x-field-proxy": "relay-fd"
+          },
+          "blockedCookies": 0
+        },
+        {
+          "ev": "received",
+          "requestId": "5652.319",
+          "at": 4027,
+          "ts": 419.311766,
+          "status": 200,
+          "protocol": "h3",
+          "connectionReused": true,
+          "connectionId": 8749,
+          "remoteIPAddress": "104.21.60.85",
+          "fromServiceWorker": false,
+          "fromDiskCache": false,
+          "headers": {
+            "content-encoding": "zstd",
+            "cf-cache-status": "HIT",
+            "age": "37",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "content-type": "application/json",
+            "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With",
+            "cf-ray": "a6baf2b9a971f0bd-DFW",
+            "access-control-allow-origin": "*",
+            "x-cache-ttl": "60",
+            "server": "cloudflare",
+            "x-field-proxy": "relay-fd"
+          }
+        },
+        {
+          "ev": "finished",
+          "requestId": "5652.319",
+          "at": 4028,
+          "ts": 419.312724,
+          "encodedDataLength": 982
+        }
+      ]
+    }
+  ],
+  "cdp": "CDP capture attached in 7 of 7 loads; 7 /fd/ requests seen (0 failed, 6 responded, 1 with no outcome); 0 of 7 loads had a failed /fd/ request",
+  "coverage": "coverage: 7 of 7 viewport cases completed (none cut short); CDP capture attached in 7 of 7 loads; 7 /fd/ requests seen (0 failed, 6 responded, 1 with no outcome); 0 of 7 loads had a failed /fd/ request",
+  "complete": true,
+  "generatedBy": "scripts/layer3-live-probe.mjs"
+}
