@@ -1,0 +1,160 @@
+{
+  "ts": "2026-12-20T01:49:56.500Z",
+  "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "sw": "2026-12-17b",
+  "triggered_by": "schedule",
+  "relayReachable": true,
+  "relayLiveMatches": 1,
+  "relayLiveMatchesAllTiers": 91,
+  "tiersSeen": [
+    "challenger",
+    "utr",
+    "wta_250"
+  ],
+  "startedCards": 0,
+  "dayFeedCount": 91,
+  "dayFeedTruncated": false,
+  "expectedTournaments": [
+    "Limoges, France"
+  ],
+  "pageLoaded": true,
+  "tennisSectionPresent": true,
+  "tennisCardCount": 1,
+  "cardsWithSetScore": 0,
+  "cardsWithOpponent": 1,
+  "cardsMissingScore": [],
+  "cardsMissingOpponent": [],
+  "chips": [
+    {
+      "home": "E. Alexandrova v J. Garland",
+      "chip": "(no chip)"
+    }
+  ],
+  "consoleErrors": [
+    "error: Access to fetch at 'https://field-relay-nba.jeffunglesbee.workers.dev/rss-proxy?url=https%3A%2F%2Fwww.nfl.com%2Ffeeds%2Frss%2Fnews.rss' from origin 'https://jubilant-bassoon.jeffunglesbee.workers.dev' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the r",
+    "error: Failed to load resource: net::ERR_FAILED",
+    "error: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failedRequests": [
+    "GET https://field-relay-nba.jeffunglesbee.workers.dev/rss-proxy?url=https%3A%2F%2Fwww.nfl.com%2Ffeeds%2Frss%2Fnews.rss — net::ERR_FAILED"
+  ],
+  "relayCallsFromPage": [
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-20"
+  ],
+  "renderedTournaments": [
+    "Limoges, France"
+  ],
+  "missingTournaments": [],
+  "diagRan": true,
+  "feedLiveOutcome": "ok:8",
+  "feedByDateOutcome": "ok:91",
+  "rowsBeforeTier": 91,
+  "rowsAfterTier": 1,
+  "sectionReturned": 1,
+  "sectionInAllData": true,
+  "producerThrew": null,
+  "renderPipeline": {
+    "absent": false,
+    "scheduled": 2,
+    "structuralRenders": 2,
+    "skippedStructuralRenders": 0
+  },
+  "tennisSectionCount": 1,
+  "tennisSectionParent": "main#main.main",
+  "tennisSectionHtmlLength": 6500,
+  "sectionsInModel": [
+    "Bundesliga",
+    "College Football",
+    "EFL Championship",
+    "EFL League One",
+    "EFL League Two",
+    "La Liga",
+    "NBA",
+    "NFL",
+    "NHL",
+    "Premier League",
+    "Serie A",
+    "Tennis"
+  ],
+  "sectionsInDom": [
+    "Bundesliga",
+    "College Football",
+    "EFL Championship",
+    "EFL League One",
+    "EFL League Two",
+    "La Liga",
+    "NBA",
+    "NFL",
+    "NHL",
+    "Premier League",
+    "Serie A",
+    "Tennis"
+  ],
+  "tennisGamesInModel": 1,
+  "tennisSectionAnatomy": {
+    "tag": "div",
+    "className": "sport-section",
+    "id": "(none)",
+    "heading": "(no heading)",
+    "childTags": [
+      "div.section-head",
+      "div.games-list"
+    ],
+    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">1 match</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-preview\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"E. Alexandrova v J. Garland\" data-away=\"\" data-st"
+  },
+  "domSectionCardCounts": [
+    {
+      "sport": "College Football",
+      "cards": 5
+    },
+    {
+      "sport": "NFL",
+      "cards": 2
+    },
+    {
+      "sport": "NHL",
+      "cards": 9
+    },
+    {
+      "sport": "NBA",
+      "cards": 4
+    },
+    {
+      "sport": "Premier League",
+      "cards": 5
+    },
+    {
+      "sport": "La Liga",
+      "cards": 4
+    },
+    {
+      "sport": "Serie A",
+      "cards": 3
+    },
+    {
+      "sport": "Bundesliga",
+      "cards": 8
+    },
+    {
+      "sport": "EFL Championship",
+      "cards": 11
+    },
+    {
+      "sport": "EFL League One",
+      "cards": 11
+    },
+    {
+      "sport": "EFL League Two",
+      "cards": 10
+    },
+    {
+      "sport": "Tennis",
+      "cards": 1
+    }
+  ],
+  "sampleCardText": "📌★ E. Alexandrova v J. Garland Limoges, France · Final · hard ONLY GAME+ Multiview Limoges, France Scout's Pick $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 9:30 AM Tennis ChannelT",
+  "verdict": "PASS",
+  "reason": "relay 1 live, page 1 card(s), 0 of 0 STARTED with a set score (1 not yet under way, correctly chipless), 1 with an opponent; tournaments proven on the page: Limoges, France"
+}
