@@ -1,9 +1,12 @@
 {
   "builder": "capture-bdb-full-frames",
   "mode": "probe",
-  "generated": "2026-12-21T00:30:11+00:00",
+  "generated": "2026-12-21T00:34:05+00:00",
   "week": 2,
-  "ceilingBytes": 20000000,
+  "ceilingBytes": {
+    "perFile": 12000000,
+    "total": 40000000
+  },
   "season": 2022,
   "header": [
     "gameId",
@@ -196,5 +199,5 @@
       "rotation": "plays whose source playDirection is 'left' have 180 degrees added to o and dir with the 180 degree rotation of x and y"
     }
   },
-  "elapsed_sec": 3.9
+  "elapsed_sec": 4.9
 }
