@@ -21,13 +21,14 @@ tested before it is built on (field-relay-nba CLAUDE.md Rule 100):
          entity has the same frames, whether frameId steps by one, the time
          between frames, which event and frameType values exist, and whether
          dir and o follow the convention declared below.
-  full   reads the whole week file, keeps --games, and writes
-         bdb-full-frames-2022-w2.json.gz plus the report. It exits non-zero on
+  full   reads the whole week file, keeps --games, and writes one file per
+         game, bdb-full-frames-2022-w2-<gameId>.json.gz, plus the report. It exits non-zero on
          a header without the columns it needs, a requested game absent from
          the week, a convention the data does not support, a round trip that
-         changes a value, more than 2% of tracked plays excluded, or an
-         artifact over the ceiling. Nothing is shrunk to fit: over the ceiling
-         is a failure with the measured sizes in the report.
+         changes a value, more than 2% of tracked plays excluded, or a
+         file over its ceiling (12 MB gzipped per game, 40 MB in all). Nothing is
+         shrunk to fit: over a ceiling is a failure with the measured sizes in
+         the report and no file written.
 
 Convention. Positions are the builder's offense-right frame (x 0..120 along the
 field in the offense's direction of play, y 0..53.3 increasing to the offense's
@@ -61,9 +62,10 @@ _spec.loader.exec_module(B)
 WEEK = B.WEEK
 DEFAULT_GAMES = "2022091500,2022091800,2022091801,2022091802,2022091803,2022091804,2022091805"
 DEFAULT_PROBE_ROWS = 400_000
-CEILING_BYTES = 20_000_000
+PER_FILE_CEILING_BYTES = 12_000_000     # one game, gzipped
+TOTAL_CEILING_BYTES = 40_000_000        # all games, gzipped
 OUT_DIR = "outbox/bdb-full-frames"
-DATA_FILE = "bdb-full-frames-2022-w2.json.gz"
+FILE_PATTERN = "bdb-full-frames-2022-w2-{game}.json.gz"
 REQUIRED = ("gameId", "playId", "nflId", "frameId", "frameType", "time", "club", "playDirection",
             "x", "y", "s", "a", "o", "dir", "event")
 NA = ("", "NA")
@@ -460,6 +462,46 @@ def serialise(season, accepted, scope, updated, interval):
     return json.dumps(env, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
+def package(season, accepted, quantised, game_ids, week_game_count, plays_in_csv, plays_with_tracking, updated,
+            interval, per_file=PER_FILE_CEILING_BYTES, total_cap=TOTAL_CEILING_BYTES):
+    """Accepted plays -> one gzipped file per game, each read back and compared with what was built.
+    Returns (entries, blobs, problems). Nothing is written here and nothing is shrunk to fit: a game
+    with no play, a file that decodes to other values, a file over its ceiling, or a total over its
+    ceiling is a problem, named, with the sizes in the entries."""
+    by_game = defaultdict(list)
+    for pl in accepted:
+        by_game[pl["g"]].append(pl)
+    entries, blobs, problems = [], {}, []
+    for g in game_ids:
+        plays_g = by_game.get(g, [])
+        if not plays_g:
+            problems.append(f"game {g} has no play that fits the structure")
+            continue
+        scope = {"gameIds": [g], "gamesInWeek": week_game_count, "playsEmitted": len(plays_g),
+                 "playsInPlaysCsvForThisGame": plays_in_csv.get(g), "playsWithTrackingForThisGame": plays_with_tracking.get(g),
+                 "cut": "one game; every play with tracking, none dropped for size"}
+        raw = serialise(season, plays_g, scope, updated, interval)
+        gz = gzip.compress(raw, compresslevel=9, mtime=0)
+        back = json.loads(gzip.decompress(gz))
+        got = {(q["g"], q["p"]): decode_play(q) for q in back["data"]}
+        built = {k: v for k, v in quantised.items() if k[0] == g}
+        built_sum, got_sum = checksum(built), checksum(got)
+        entries.append({"gameId": g, "file": FILE_PATTERN.format(game=g), "plays": len(plays_g),
+                        "bytes_raw": len(raw), "bytes_gz": len(gz), "sha256_gz": hashlib.sha256(gz).hexdigest(),
+                        "raw_bytes_by_field": field_bytes(plays_g),
+                        "readback": {"plays": len(got), "checksum_built": built_sum, "checksum_decoded": got_sum,
+                                     "matches": built_sum == got_sum and len(got) == len(built)}})
+        blobs[g] = gz
+        if not entries[-1]["readback"]["matches"]:
+            problems.append(f"game {g}: the file decodes to different values than were built")
+        if len(gz) > per_file:
+            problems.append(f"game {g}: {len(gz)} bytes gzipped ({len(raw)} raw), over {per_file} per file")
+    total = sum(e["bytes_gz"] for e in entries)
+    if total > total_cap:
+        problems.append(f"all games: {total} bytes gzipped, over {total_cap} in total")
+    return entries, blobs, problems
+
+
 def field_bytes(accepted):
     return {f: sum(len(json.dumps(p[f], separators=(",", ":"))) for p in accepted) for f in FIELDS}
 
@@ -469,7 +511,7 @@ def run(mode, games, max_rows):
     now = datetime.now(timezone.utc)
     updated = now.isoformat(timespec="seconds")
     report = {"builder": "capture-bdb-full-frames", "mode": mode, "generated": updated, "week": WEEK,
-              "ceilingBytes": CEILING_BYTES}
+              "ceilingBytes": {"perFile": PER_FILE_CEILING_BYTES, "total": TOTAL_CEILING_BYTES}}
     name = "bdb-full-frames-probe-latest.json" if mode == "probe" else "bdb-full-frames-build-latest.json"
 
     def finish(code, why=None):
@@ -481,7 +523,7 @@ def run(mode, games, max_rows):
             json.dump(report, fh, indent=2, default=str)
             fh.write("\n")
         brief = {k: report.get(k) for k in ("mode", "failure", "plays_with_tracking", "plays_emitted",
-                                             "plays_excluded", "artifact")}
+                                             "plays_excluded", "artifact_total")}
         print(json.dumps(brief, indent=2, default=str))
         print(f"report: {OUT_DIR}/{name}")
         sys.exit(code)
@@ -540,29 +582,23 @@ def run(mode, games, max_rows):
     if not res["accepted"]:
         finish(1, "no play fits the structure")
 
-    scope = {"gameIds": [int(g) for g in wanted], "gamesKept": len(wanted), "gamesInWeek": len(
-        [g for g, w in week_of.items() if w == WEEK]), "playsEmitted": len(res["accepted"]),
-        "playsWithTracking": len(cap.plays), "playsInPlaysCsv": len(plays_meta),
-        "cut": f"{len(wanted)} games asked for by id; every play with tracking, none dropped for size"}
-    raw = serialise(season, res["accepted"], scope, updated, report["frame_interval"])
-    gz = gzip.compress(raw, compresslevel=9, mtime=0)
-    report["artifact"] = {"file": f"{OUT_DIR}/{DATA_FILE}", "bytes_raw": len(raw), "bytes_gz": len(gz),
-                          "sha256_gz": hashlib.sha256(gz).hexdigest(), "scope": scope,
-                          "raw_bytes_by_field": field_bytes(res["accepted"])}
-    # The bytes on disk must decode to the values that were built, all of them.
-    back = json.loads(gzip.decompress(gz))
-    got = {(p["g"], p["p"]): decode_play(p) for p in back["data"]}
-    report["artifact"]["readback"] = {"plays": len(got), "checksum_built": checksum(res["quantised"]),
-                                      "checksum_decoded": checksum(got)}
-    report["artifact"]["readback"]["matches"] = (report["artifact"]["readback"]["checksum_built"]
-                                                 == report["artifact"]["readback"]["checksum_decoded"])
-    if not report["artifact"]["readback"]["matches"]:
-        finish(1, "the file decodes to different values than were built")
-    if len(gz) > CEILING_BYTES:
-        finish(1, f"artifact is {len(gz)} bytes gzipped ({len(raw)} raw), over {CEILING_BYTES}; nothing was shrunk to fit")
+    ids = [int(g) for g in wanted]
+    per_game = lambda keys: dict(Counter(int(k[0]) for k in keys))
+    entries, blobs, problems = package(
+        season, res["accepted"], res["quantised"], ids, len([g for g, w in week_of.items() if w == WEEK]),
+        per_game(plays_meta), per_game(cap.plays), updated, report["frame_interval"])
+    report["artifacts"] = entries
+    report["artifact_total"] = {"files": len(entries), "plays": sum(e["plays"] for e in entries),
+                                "bytes_raw": sum(e["bytes_raw"] for e in entries),
+                                "bytes_gz": sum(e["bytes_gz"] for e in entries),
+                                "plays_with_tracking": len(cap.plays),
+                                "plays_in_plays_csv_for_these_games": len(plays_meta)}
+    if problems:
+        finish(1, "; ".join(problems) + "; nothing was shrunk to fit and no file was written")
     os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, DATA_FILE), "wb") as fh:
-        fh.write(gz)
+    for g, gz in blobs.items():
+        with open(os.path.join(OUT_DIR, FILE_PATTERN.format(game=g)), "wb") as fh:
+            fh.write(gz)
     finish(0)
 
 
@@ -769,6 +805,30 @@ def self_test():
         check(f"the checksum sees a changed {f}", checksum(m2) != checksum(got))
     check("the envelope states the sources it read", back["sourceDataset"] == B.SOURCE_DATASET and back["season"] == 2022
           and back["metric"] == "full_frames" and back["frameIntervalMs"] == 100)
+
+    # packaging: one file per game, each read back
+    capp, resp = run_rows(synth_rows(1, 1, "right") + synth_rows(2, 1, "left", x0=90.0))
+    iv = frame_interval(resp["dt_hist"])
+    args = (2022, resp["accepted"], resp["quantised"])
+    counts = ({1: 1, 2: 1}, {1: 1, 2: 1})
+    ents, blobs, probs = package(*args, [1, 2], 16, *counts, "now", iv)
+    check("two games make two files", len(ents) == 2 and sorted(blobs) == [1, 2] and probs == [])
+    check("a file is named for its game", [e["file"] for e in ents] == [
+        "bdb-full-frames-2022-w2-1.json.gz", "bdb-full-frames-2022-w2-2.json.gz"])
+    only = [json.loads(gzip.decompress(blobs[g]))["data"] for g in (1, 2)]
+    check("a game's file holds that game's plays only", [q["g"] for q in only[0]] == [1] and [q["g"] for q in only[1]] == [2])
+    check("the entry states the bytes of the file", all(e["bytes_gz"] == len(blobs[e["gameId"]]) for e in ents))
+    check("every file reads back to what was built", all(e["readback"]["matches"] for e in ents))
+    _, _, p2 = package(*args, [1, 3], 16, *counts, "now", iv)
+    check("a game with no play is a problem, named", any("game 3 has no play" in x for x in p2))
+    _, _, p3 = package(*args, [1, 2], 16, *counts, "now", iv, per_file=10)
+    check("a file over its ceiling is a problem, named", sum("over 10 per file" in x for x in p3) == 2)
+    _, _, p4 = package(*args, [1, 2], 16, *counts, "now", iv, total_cap=10)
+    check("a total over its ceiling is a problem, named", any("in total" in x for x in p4) and not any("per file" in x for x in p4))
+    wrong = {k: {f: [list(sv) for sv in v] for f, v in d.items()} for k, d in resp["quantised"].items()}
+    wrong[(2, 1)]["s"][0][2] += 1
+    _, _, p5 = package(2022, resp["accepted"], wrong, [1, 2], 16, *counts, "now", iv)
+    check("a file that decodes to other values is a problem, named", any("different values" in x for x in p5))
 
     print(f"\n{len(fails)} failed")
     return 1 if fails else 0

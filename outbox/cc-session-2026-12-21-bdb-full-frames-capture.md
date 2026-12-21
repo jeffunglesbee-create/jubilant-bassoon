@@ -21,27 +21,43 @@ The Kaggle credentials (`KAGGLE_USERNAME`, `KAGGLE_KEY`) are this repository's s
 
 ## What was built
 
-- `scripts/capture-bdb-full-frames.py`: `--mode probe` (first `--max-rows` rows of week 2, no game filter, report only) and `--mode full` (whole week file, `--games`, writes `outbox/bdb-full-frames/bdb-full-frames-2022-w2.json.gz`). Imports `build-bdb-frames.py` for the Kaggle reader, `season_of`, `plays_index`, `standardise`, the source string and the declared position convention.
+- `scripts/capture-bdb-full-frames.py`: `--mode probe` (first `--max-rows` rows of week 2, no game filter, report only) and `--mode full` (whole week file, `--games`, writes one file per game, `outbox/bdb-full-frames/bdb-full-frames-2022-w2-<gameId>.json.gz`, so a consumer can load one game). Imports `build-bdb-frames.py` for the Kaggle reader, `season_of`, `plays_index`, `standardise`, the source string and the declared position convention.
 - `.github/workflows/bdb-full-frames-capture.yml`: dispatch-only, inputs `mode`, `games`, `max_rows`; runs both self-tests first; commits the report and the capture with the bot's usual retry and `is-ancestor` landing check.
 - Per play: every frame, 22 players plus the football, `x, y, s, a, o, dir`, events and frame types by index, club per entity, offense and defense from `plays.csv`. Positions are the builder's offense-right frame; `o` and `dir` get the same 180 degree rotation on left plays. Entity-major arrays, delta coded per entity, angles in tenths of a degree with a wrapped difference.
-- It fails, with the measured numbers in the report, on: a header without a needed column; a requested game absent from week 2 or without tracking rows; `dir` agreeing with the player's own displacement on under 90% of moving samples, on left or right plays; `o` within 45 degrees of `dir` on under 70% of sprinting samples; over 2% of tracked plays excluded; a file that decodes to different values than were built; a gzipped file over 20,000,000 bytes. Nothing is shrunk to fit.
+- It fails, with the measured numbers in the report, on: a header without a needed column; a requested game absent from week 2 or without tracking rows; `dir` agreeing with the player's own displacement on under 90% of moving samples, on left or right plays; `o` within 45 degrees of `dir` on under 70% of sprinting samples; over 2% of tracked plays excluded; a file that decodes to different values than were built; a game's gzipped file over 12,000,000 bytes, or all files over 40,000,000. Nothing is shrunk to fit, and a failed run writes no data file. The ceilings are this session's choice (the first draft said 20 MB for one file, written before the probe showed plays run a median 152 frames, not the roughly 80 assumed); 32 MiB per file is the artifact publisher's limit.
 - A play whose entities do not share one run of consecutive frames, or whose frame carries two events, or whose series is partly absent, is excluded with a named reason and counted. It is never repaired.
 
 ## Verified, and how
 
 | claim | artifact | result |
 |---|---|---|
-| analysers and an end-to-end pass behave | `python3 scripts/capture-bdb-full-frames.py --self-test` on synthetic rows | 0 failed |
-| the self-test can fail (Rule 90) | 27 mutants of the script, each with a unique applied anchor, run through the self-test | 27 of 27 caught; 5 first survived (consecutive-frame check, speed floor, sprint floor, round-trip guard, checksum over angle fields) and each got a test; 3 are caught by a crash rather than an assertion |
-| the whole path writes and reads back | dry run of `run()` against synthetic Kaggle files, full mode | exit 0; report and `.json.gz` written; checksum built equals checksum decoded |
+| analysers and an end-to-end pass behave | `python3 scripts/capture-bdb-full-frames.py --self-test` on synthetic rows | 0 failed (75 checks) |
+| the self-test can fail (Rule 90) | 27 mutants of the script, each with a unique applied anchor, run through the self-test | 34 of 34 caught (27 of the analysers and the reader, 7 of the per-game packaging); 5 of the first 27 survived (consecutive-frame check, speed floor, sprint floor, round-trip guard, checksum over angle fields) and each got a test; 3 are caught by a crash rather than an assertion |
+| the whole path writes and reads back | dry run of `run()` against synthetic Kaggle files, full mode | exit 0; report and one `.json.gz` per game written; checksum built equals checksum decoded for each |
 | the failure paths exit 1 | same dry run | game absent from week 2; game with no tracking rows; heading 90 degrees off |
 | no BallDontLie token | `node scripts/check-no-bdl.mjs` | PASS, 0 hits |
 
+## The probe, run on the real archive
+
+Dispatch run 50701157154 (workflow_dispatch of `bdb-full-frames-capture.yml` on `dc0cd4a`, `mode=probe`, success, 3.9 s of reading). The first 400,000 rows of `tracking_week_2.csv`, no game filter, report committed as `outbox/bdb-full-frames/bdb-full-frames-probe-latest.json`. Coverage: 115 plays seen, 114 accepted, 1 excluded (`frame-sets-differ`, game 2022091900 play 137; probably the play the row limit cut, not confirmed). It is a sample of 115 plays, not of the week.
+
+| premise | measured |
+|---|---|
+| header holds what the script needs | yes: `gameId,playId,nflId,displayName,frameId,frameType,time,jerseyNumber,club,playDirection,x,y,s,a,dis,o,dir,event` |
+| 22 players and the football on every play | 23 entities on 114 of 114 accepted plays |
+| the football has no `o` and no `dir` | NA for both on 17,219 football rows (one per frame of the accepted plays) and on no player row |
+| frames are consecutive and the same for every entity | true for 114 of 115 plays; the other is the 1 excluded play, probably the one the row limit cut (not confirmed) |
+| frames are 100 ms apart | median 100 ms; 17,105 of 17,105 steps within 10 ms |
+| `dir` follows the declared angle convention | 47,737 of 47,762 samples on left plays, 45,969 of 45,995 on right plays (99.9% and 99.9%) |
+| the alternatives fail | counter-clockwise from +x 9% and 9%; clockwise from +x 0.004% and 0%; from -y 0% and 0% |
+| the 180 degree rotation of `dir` on left plays is needed | with `dir` left unrotated: 0 of 47,762 |
+| `o` follows `dir` on sprinting samples | 17,499 of 21,329 (82.0%) |
+| frames per play | min 51, median 152, max 296; 61% of rows are `BEFORE_SNAP`, 38% `AFTER_SNAP`, 0.7% `SNAP` |
+| events | 24 distinct strings, among them `line_set`, `ball_snap`, `pass_forward`, `pass_arrived`, `man_in_motion`, `shift`, `huddle_break_offense`, `first_contact`, `tackle`, `touchdown` |
+
 ## NOT verified (STAGED, Rule 74)
 
-Nothing above touched the real archive: Kaggle is not reachable from this sandbox, so the structure of the real file is still a premise.
-
-- **Premises the probe run tests** (`mode=probe`): the header holds the columns the script needs; the football's `o` and `dir` are NA (the script lists them in `nul` rather than assuming); every play has the same frames for every entity; `frameId` steps by one; the step is 100 ms; the values of `event` and `frameType`; `dir` follows the declared convention on left and right plays; `o` follows `dir`.
-- **Unblocked by:** `workflow_dispatch` of `bdb-full-frames-capture.yml` on main with `mode=probe`, then reading `outbox/bdb-full-frames/bdb-full-frames-probe-latest.json`.
-- **Then:** `mode=full` with the prototype's seven games, reading `bdb-full-frames-build-latest.json`. Done condition for the capture: `failure` absent, `plays_emitted` against `plays_in_plays_csv_for_these_games` stated with its denominator, `artifact.readback.matches` true, `artifact.bytes_gz` under 20,000,000.
-- **Not decided:** whether the prototype's 1,066 plays are all covered. That is compared when the file lands, in the playground's verifier, not here.
+- **Not yet measured:** the whole of week 2, the prototype's seven games, the size of the capture, and how many of the prototype's 1,066 plays have tracking. The probe cannot say these.
+- **Unblocked by:** `workflow_dispatch` of `bdb-full-frames-capture.yml` on main with `mode=full` (defaults hold the seven game ids), then reading `outbox/bdb-full-frames/bdb-full-frames-build-latest.json`.
+- **Done condition for the capture:** `failure` absent; for every game `readback.matches` true and `bytes_gz` under 12,000,000; `artifact_total.bytes_gz` under 40,000,000; `plays_emitted` stated against `plays_in_plays_csv_for_these_games` (a denominator, Rule 91).
+- **Not decided here:** whether all of the prototype's 1,066 plays are covered. That is compared when the files land, in the playground's verifier.

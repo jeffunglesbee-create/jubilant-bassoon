@@ -61,7 +61,7 @@ jobs:
           # so a failed run's report would be lost with it.
           for f in outbox/bdb-full-frames/bdb-full-frames-probe-latest.json \
                    outbox/bdb-full-frames/bdb-full-frames-build-latest.json \
-                   outbox/bdb-full-frames/bdb-full-frames-2022-w2.json.gz; do
+                   outbox/bdb-full-frames/bdb-full-frames-2022-w2-*.json.gz; do
             [ -f "$f" ] && git add -- "$f"
           done
           git diff --cached --quiet && echo "nothing" && exit 0
