@@ -74,6 +74,8 @@ jobs:
             [ -f "$f" ] && git add -- "$f"
           done
           git diff --cached --quiet && echo "nothing" && exit 0
+          # The files this run is about to commit, by name: what "landed" is judged against below.
+          git diff --cached --name-only > "$RUNNER_TEMP/probe-artifacts.txt"
           git commit -m "NFL BDB: full-frame capture ($IN_MODE) $(date -u +%Y-%m-%d) [skip ci]"
           # `landed` is set only by a push that succeeded. The loop alone exits 0 when EVERY attempt
           # fails (its last command is `sleep`, and `set -e` does not fire inside a `&&` list), and a
@@ -88,3 +90,19 @@ jobs:
             sleep $((i*5))
           done
           [ "$landed" = 1 ] || { echo "FAIL: push did not land after retries"; exit 1; }
+          # The flag records that a push command succeeded. What landed is read from the files: each one this run wrote must be on origin/main, byte for byte
+          # (the check of layer-suites-probe.yml, and the form scripts/check-push-lands.py accepts after a push loop). The list was taken before the commit,
+          # so a conflicted rebase cannot change it.
+          git fetch -q origin main
+          total=0; on_main=0
+          while IFS= read -r f; do
+            total=$((total + 1))
+            if git cat-file -e "origin/main:$f" 2>/dev/null && git show "origin/main:$f" | cmp -s - "$f"; then
+              on_main=$((on_main + 1))
+            else
+              echo "FAIL: $f is not on origin/main as this run wrote it"
+            fi
+          done < "$RUNNER_TEMP/probe-artifacts.txt"
+          echo "coverage: ${on_main} of ${total} artifact files are on origin/main byte for byte"
+          [ "$total" -gt 0 ] && [ "$on_main" -eq "$total" ] \
+            || { echo "FAIL: the artifacts of this run did not land"; exit 1; }
