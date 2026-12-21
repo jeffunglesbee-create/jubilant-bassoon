@@ -317,6 +317,15 @@ jobs:
           npm install @playwright/test
           npx playwright install chromium --with-deps
 
+      - name: Resolver answers for the debug panel's hosts, before the browser tests
+        run: |
+          # F10 diagnostic, read-only (the script exits 0 whatever the resolver says). F10 has failed four times since
+          # 2026-12-15 with "Permission was denied for this request to access the `loopback` address space" on the request
+          # to api.github.com (first try and retry both), always on a westus2 runner, while raw.githubusercontent.com in the
+          # same load was not blocked. Part 17 armed this read and part 18 has the census:
+          # docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md
+          bash scripts/print-resolver-answers.sh api.github.com raw.githubusercontent.com jubilant-bassoon.jeffunglesbee.workers.dev
+
       - name: Run browser tests against live URL
         id: playwright
         run: |
@@ -327,6 +336,12 @@ jobs:
           # readable via GitHub API check-runs endpoint; 'list' names every test's outcome, skips included, in this log
           npx playwright test field_browser.test.js
         continue-on-error: true  # restored while blind — remove once annotations confirm green
+
+      - name: Resolver answers for the debug panel's hosts, after the browser tests
+        if: always()
+        run: |
+          # The same read as the step before the tests, so an answer that changed during the run shows (F10 diagnostic, read-only).
+          bash scripts/print-resolver-answers.sh api.github.com raw.githubusercontent.com jubilant-bassoon.jeffunglesbee.workers.dev
 
       - name: Surface test failures to Step Summary
         id: surface
