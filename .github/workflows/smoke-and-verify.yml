@@ -326,6 +326,19 @@ jobs:
           # docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md
           bash scripts/print-resolver-answers.sh api.github.com raw.githubusercontent.com jubilant-bassoon.jeffunglesbee.workers.dev
 
+      - name: Browser's own record of the debug panel's two requests, before the browser tests
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          # F10 diagnostic, read-only: it writes nothing to the repository and a failure here never fails the job. The resolver
+          # answers above show what the runner's DNS says; they have not shown why Chrome classifies api.github.com as a loopback
+          # host. This starts a fresh Chrome for each of three samples with its network log on, makes the debug panel's two
+          # requests (a free rate_limit read and a HEAD of smoke.js) from the live page's origin, and prints how Chrome resolved,
+          # connected, classified and decided each one. --self-test and --rehearse first prove the reader on designed logs and
+          # on a forced loopback block. The browser that runs the tests is not instrumented. Reading guide: the addendum in
+          # docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md that names scripts/browser-lookup-probe.cjs.
+          node scripts/browser-lookup-probe.cjs --self-test --rehearse --live --label=before --samples=3
+
       - name: Run browser tests against live URL
         id: playwright
         run: |
@@ -342,6 +355,15 @@ jobs:
         run: |
           # The same read as the step before the tests, so an answer that changed during the run shows (F10 diagnostic, read-only).
           bash scripts/print-resolver-answers.sh api.github.com raw.githubusercontent.com jubilant-bassoon.jeffunglesbee.workers.dev
+
+      - name: Browser's own record of the debug panel's two requests, after the browser tests
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          # The same live read as the step before the tests, without the self-test and rehearsal, so an answer that changed
+          # during the run shows (F10 diagnostic, read-only).
+          node scripts/browser-lookup-probe.cjs --live --label=after --samples=3
 
       - name: Surface test failures to Step Summary
         id: surface
