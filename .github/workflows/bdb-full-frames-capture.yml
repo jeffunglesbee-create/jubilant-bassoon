@@ -1,0 +1,76 @@
+name: BDB Full Frames Capture
+# Every 10 Hz frame of every play of chosen week-2 games from the 2022 BDB archive, for the
+# playground prototype prototypes/nfl-drive-chart-3d (field-playground), which draws 22 players
+# at two frames per play today (bdb_event_frames.json). scripts/capture-bdb-full-frames.py says
+# what it reads, how it encodes, and when it fails.
+#
+# Why it runs in this repo: the Kaggle credentials are this repository's secrets, and the
+# laboratory's rule (LAB-FIRST-A) leaves "the captures that feed this repo" to the client.
+# Nothing here is served: no R2 write, no relay route, no client consumer. The output is a
+# committed capture under outbox/bdb-full-frames/.
+#
+# Two modes, run in this order. probe reads the first rows of the week and reports the file's
+# structure; full reads the whole week file and writes the capture (or fails, with measured sizes
+# in the report). Dispatch-only: the archive is static.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe = first rows only, report only; full = whole week file, writes the capture"
+        type: choice
+        options: [probe, full]
+        default: probe
+      games:
+        description: "full mode: comma-separated gameIds (the prototype's seven)"
+        type: string
+        default: "2022091500,2022091800,2022091801,2022091802,2022091803,2022091804,2022091805"
+      max_rows:
+        description: "probe mode: tracking rows to read"
+        type: string
+        default: "400000"
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-test (analysers and an end-to-end pass, synthetic rows)
+        run: |
+          python3 scripts/build-bdb-frames.py --self-test | tail -2
+          python3 scripts/capture-bdb-full-frames.py --self-test | tail -3
+      - name: Read the archive
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_GAMES: ${{ inputs.games }}
+          IN_MAX_ROWS: ${{ inputs.max_rows }}
+        run: python3 scripts/capture-bdb-full-frames.py --mode "$IN_MODE" --games "$IN_GAMES" --max-rows "$IN_MAX_ROWS"
+      - name: Commit the report and the capture
+        if: always()
+        env:
+          IN_MODE: ${{ inputs.mode }}
+        run: |
+          git config user.email "bdb-bot@field"
+          git config user.name "BDB-Bot"
+          # One add per path: a pathspec that matches nothing makes `git add` stage nothing at all,
+          # so a failed run's report would be lost with it.
+          for f in outbox/bdb-full-frames/bdb-full-frames-probe-latest.json \
+                   outbox/bdb-full-frames/bdb-full-frames-build-latest.json \
+                   outbox/bdb-full-frames/bdb-full-frames-2022-w2.json.gz; do
+            [ -f "$f" ] && git add -- "$f"
+          done
+          git diff --cached --quiet && echo "nothing" && exit 0
+          git commit -m "NFL BDB: full-frame capture ($IN_MODE) $(date -u +%Y-%m-%d) [skip ci]"
+          for i in 1 2 3; do git pull --rebase --autostash origin main && git push origin main && break; sleep $((i*5)); done
+          # The loop above exits 0 when EVERY attempt fails: its last command is `sleep`, and
+          # `set -e` does not fire because a failing `&&` list is a tested command. is-ancestor,
+          # not HEAD equality: another bot pushing after us is routine here and must not read as
+          # our failure.
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "FAIL: push did not land after retries"; exit 1; }
