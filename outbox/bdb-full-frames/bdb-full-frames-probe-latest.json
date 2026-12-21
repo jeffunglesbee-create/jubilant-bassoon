@@ -1,0 +1,200 @@
+{
+  "builder": "capture-bdb-full-frames",
+  "mode": "probe",
+  "generated": "2026-12-21T00:30:11+00:00",
+  "week": 2,
+  "ceilingBytes": 20000000,
+  "season": 2022,
+  "header": [
+    "gameId",
+    "playId",
+    "nflId",
+    "displayName",
+    "frameId",
+    "frameType",
+    "time",
+    "jerseyNumber",
+    "club",
+    "playDirection",
+    "x",
+    "y",
+    "s",
+    "a",
+    "dis",
+    "o",
+    "dir",
+    "event"
+  ],
+  "rows_read_limit": 400000,
+  "tracking_rows_read": 400001,
+  "rows_kept": 400000,
+  "rows_malformed": 0,
+  "plays_with_tracking": 115,
+  "plays_emitted": 114,
+  "plays_excluded": 1,
+  "excluded_share": 0.0087,
+  "excluded_reasons": {
+    "frame-sets-differ": 1
+  },
+  "excluded_examples": [
+    {
+      "gameId": 2022091900,
+      "playId": 137,
+      "reason": "frame-sets-differ"
+    }
+  ],
+  "plays_without_plays_csv_row": 0,
+  "direction_conflicts": 0,
+  "club_conflicts": 0,
+  "entities_per_play": {
+    "23": 114
+  },
+  "frames_per_play": {
+    "min": 51,
+    "median": 152,
+    "max": 296,
+    "total": 17219
+  },
+  "player_frames": 396037,
+  "frame_interval": {
+    "median_ms": 100,
+    "share_within_10ms": 1.0,
+    "steps": 17105
+  },
+  "time_unparsed_plays": 0,
+  "na_by_entity_kind": {
+    "football:dir": 17219,
+    "football:o": 17219
+  },
+  "frameType_values": {
+    "BEFORE_SNAP": 245176,
+    "SNAP": 2642,
+    "AFTER_SNAP": 152182
+  },
+  "event_values": {
+    "huddle_break_offense": 1654,
+    "line_set": 2642,
+    "ball_snap": 2642,
+    "pass_forward": 1607,
+    "pass_arrived": 1239,
+    "pass_outcome_caught": 1078,
+    "first_contact": 1837,
+    "tackle": 1653,
+    "handoff": 713,
+    "play_action": 414,
+    "qb_sack": 92,
+    "man_in_motion": 851,
+    "run": 207,
+    "touchdown": 92,
+    "pass_outcome_incomplete": 437,
+    "fumble": 46,
+    "fumble_offense_recovered": 46,
+    "out_of_bounds": 322,
+    "dropped_pass": 92,
+    "shift": 66,
+    "pass_outcome_interception": 92,
+    "qb_slide": 23,
+    "play_submit": 23,
+    "touchback": 23
+  },
+  "convention": {
+    "verdict": {
+      "declared": {
+        "left": {
+          "agree": 47737,
+          "of": 47762,
+          "rate": 0.9994765713328587
+        },
+        "right": {
+          "agree": 45969,
+          "of": 45995,
+          "rate": 0.999434721165344
+        }
+      },
+      "facing": {
+        "agree": 17499,
+        "of": 21329,
+        "rate": 0.8204322753059216
+      },
+      "thresholds": {
+        "declared": 0.9,
+        "facing": 0.7,
+        "min_samples": 1000,
+        "align_deg": 20.0,
+        "move_min_yd_per_s": 2.0,
+        "face_deg": 45.0,
+        "sprint_yd_per_s": 5.0
+      },
+      "declared_holds": true,
+      "facing_holds": true
+    },
+    "agreement": {
+      "declared: 0 = +y, clockwise": {
+        "left": {
+          "agree": 47737,
+          "of": 47762,
+          "rate": 0.9994765713328587
+        },
+        "right": {
+          "agree": 45969,
+          "of": 45995,
+          "rate": 0.999434721165344
+        }
+      },
+      "0 = +x, counter-clockwise": {
+        "left": {
+          "agree": 4299,
+          "of": 47762,
+          "rate": 0.09000879360160798
+        },
+        "right": {
+          "agree": 4204,
+          "of": 45995,
+          "rate": 0.09140123926513752
+        }
+      },
+      "0 = +x, clockwise": {
+        "left": {
+          "agree": 2,
+          "of": 47762,
+          "rate": 4.187429337129936e-05
+        },
+        "right": {
+          "agree": 0,
+          "of": 45995,
+          "rate": 0.0
+        }
+      },
+      "0 = -y, clockwise": {
+        "left": {
+          "agree": 0,
+          "of": 47762,
+          "rate": 0.0
+        },
+        "right": {
+          "agree": 0,
+          "of": 45995,
+          "rate": 0.0
+        }
+      },
+      "declared, dir left unrotated": {
+        "left": {
+          "agree": 0,
+          "of": 47762,
+          "rate": 0.0
+        },
+        "right": {
+          "agree": 0,
+          "of": 0,
+          "rate": null
+        }
+      }
+    },
+    "angles": {
+      "zero": "the +y axis (toward the offense's left)",
+      "direction": "clockwise, so motion toward +x (the offense's direction of play) is 90",
+      "rotation": "plays whose source playDirection is 'left' have 180 degrees added to o and dir with the 180 degree rotation of x and y"
+    }
+  },
+  "elapsed_sec": 3.9
+}
