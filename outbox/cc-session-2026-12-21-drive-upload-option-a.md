@@ -43,7 +43,7 @@ The first-push path (all-zero BEFORE) and the dispatch path write no revised lis
 - **Gates run locally on the edited tree**, all exit 0: `check-workflow-dup-keys.mjs` (154 workflow files), `check-no-literal-secret-writes.mjs` (self-test and scan), `check-ruled-out-terms.mjs` (self-test 13 of 13 and scan), `check-exposed-secrets.mjs` (self-test, the 20 mutants caught 20 of 20, and the scan), `check-no-bdl.mjs` (self-test 42 of 42, 0 hits), `check-push-lands.py` (self-test, mutations, 112 loops all guarded), `check-doc-citations.mjs` (budget 26 held). The exposed-credential scan took about four and a half minutes on this machine; the runner's step took 2 min 47 s on the last green run (50852622994), and this push's run gives the next measure.
 - **Not simulated:** GitHub's `paths:` filter, the real Apps Script and Drive, the runner image and its locale, a force push (an unreachable BEFORE behaves as before).
 
-## Part 4: the live proof (STAGED until the run and Drive are read)
+## Part 4: the live proof (the commands and the done condition; the result is Part 5)
 
 **What is staged:** this workflow's own behaviour on a runner. **Blocked by:** nothing but the push. **Unblocked when:** the push containing the three commits lands and its "FIELD Outbox to Drive" run completes. That push adds this doc and edits the Night Owl session doc, so one run exercises both title forms.
 
@@ -53,7 +53,23 @@ The first-push path (all-zero BEFORE) and the dispatch path write no revised lis
 2. A Drive search for this doc's title lists exactly one file, with the plain title and a `fileSize` equal to `git cat-file -s <head>:outbox/cc-session-2026-12-21-drive-upload-option-a.md`.
 3. A Drive search for the Night Owl doc's title lists three files: the 2026-11-26 one (4,325 bytes), the dispatch one (34,688 bytes), and a new one whose title ends ` — rev <first 7 of the pushed head>` and whose `fileSize` equals `git cat-file -s <head>:outbox/cc-session-2026-11-26-night-owl-margin-unit.md`.
 
-A second push then edits only this doc, which exercises the edit-only path (the defect itself) a second time. Results go in Part 5 of this doc, so the Drive copy of this doc is revised once more, and in HANDOFF part 4, which is not mirrored.
+A second push then edits only this doc (it adds Part 5), which exercises the edit-only path (the defect itself) a second time. Part 5 holds push 1's result and the expectation for push 2; push 2's own result goes in HANDOFF part 4, which is not mirrored, so the Drive copy of this doc is revised once.
+
+## Part 5: the live result of push 1 (read 2026-12-21, 18:00Z to 18:02Z)
+
+Push 1 was `fb391fa1..f46311be`: my three commits and a merge of the bot commit `fb391fa1`, which had landed meanwhile and added two outbox docs of its own. The merge keeps `170c4d96` and `4a33e8c9`, which this doc and the simulation log cite by SHA; a rebase would have renamed them (Errors, below).
+
+| done-condition item | read with | result |
+|---|---|---|
+| 1. the run | run 50863764504 "FIELD Outbox to Drive", created 17:58:16Z, `completed success`; its job log, `gh api repos/jeffunglesbee-create/jubilant-bassoon/actions/jobs/156992214265/logs` | step 3 printed `Found 2 new file(s):`; step 4 ran (`success`, not skipped) under `shell: /usr/bin/bash -e {0}`; the log shows `BEFORE="fb391fa1…"`, so the range held my changes and not the bot's two docs; two lines `OK … -> Drive doc …` (the Night Owl doc to `17btgo-bC-190C4EQQ4-O7Lq_Pfj8JrGi`, this doc to `1jn3sKDUUChjScXMTMvAfByK3Y8oWR4NC`) and `Results: 2 uploaded, 0 failed` |
+| 2. this doc's title in Drive | `search_files`, `title contains 'CC session 2026-12-21: option A for the Drive upload'` | one file with exactly this doc's title and no tag: created 18:00:24Z, `fileSize` 12248; `git cat-file -s f46311be491eeb11c32e87b632a5752ec772fa90:outbox/cc-session-2026-12-21-drive-upload-option-a.md` prints 12248 |
+| 3. the Night Owl doc's title in Drive | `search_files`, `title contains 'the Night Owl margin unit is'` | three files: 4,325 bytes (2026-11-26), 34,688 bytes (the dispatch of 16:57Z) and `17btgo-bC-190C4EQQ4-O7Lq_Pfj8JrGi`, created 18:00:21Z, 35,363 bytes, whose title ends ` — rev f46311b`, the first 7 of the pushed head; `git cat-file -s f46311be491eeb11c32e87b632a5752ec772fa90:outbox/cc-session-2026-11-26-night-owl-margin-unit.md` prints 35363 |
+
+Part 4's done condition holds on all three items. Coverage: 2 of 2 selected docs uploaded and read back in Drive, each by one title search. The first search also listed other docs whose titles share words with this one, among them the relay's proof of 2026-12-15 (a file titled `… — rev da24b41`, 9,354 bytes, in the same Drive folder by `parentId`); that file is the relay's, listed here and not re-verified.
+
+**Not in this doc:** the Smoke Test + Live Verify run 50863764405 for the same push (including the duration of its exposed-credential step against the 2 min 47 s of run 50852622994), the two viewport audits, and the second push. They are recorded in HANDOFF part 4, which is not mirrored to Drive; recording them here would add another Drive copy of this doc for each edit.
+
+**Push 2 (edit-only), the motivating case:** the edit that adds this Part 5 changes only this doc and HANDOFF, so the select step is expected to find one modified doc and no added one: `Found 1 new file(s):` naming this doc, `Results: 1 uploaded, 0 failed`, and a second Drive file for this doc titled `… — rev <first 7 of that push's head>` with `fileSize` equal to `git cat-file -s <head>:outbox/cc-session-2026-12-21-drive-upload-option-a.md`. The workflow before the change found nothing on such a push (four live runs earlier today and the harness row). The result is in HANDOFF part 4.
 
 ## Limits accepted with the choice, each with its remedy
 
@@ -70,6 +86,7 @@ The Apps Script and its secrets (option B, one file per doc by updating in place
 
 - **M14 was not caught on the first harness run** (13 of 14 mutants red). The mutant appends to the revised list instead of writing it, which differs from the real line only when `/tmp/revised.txt` already exists; a fresh hosted runner never has it. Fixed by a labelled row on a dirty `/tmp`, plus M15 (the range starts at `HEAD~1`, the 2026-06-17 bug the workflow's first FIX paragraph describes) and M16 (the tag takes characters 1 to 7). Result: 24 of 24 rows, 16 of 16 mutants. The log header says the dirty-`/tmp` row is not the runner's condition.
 - **The explanation of 65 versus 67 was first written wrong.** I wrote "three more edits of the Night Owl doc landed after the count" into the session doc and HANDOFF from memory of the earlier count. Before the commit I ran the same count limited by commit time: 65 at `9ce5b936`, 66 at `0901fd49`, 67 at `df63aad1`. It is two edits, and both records now say so.
+- **A rebase of the three unpushed commits onto the bot commit renamed them** (`170c4d96` to `6af14b18`, `4a33e8c9` to `2141bcc6`, `5bbb4d02` to `b73f33de`), while this doc, HANDOFF, the Night Owl doc and the simulation log cite the old names. I saw it in the `git log` that followed the rebase, before any push. The rebase was undone with `git reset --hard 5bbb4d02` on a clean tree (the three commits were unpushed and all still existed), and `origin/main` was merged instead (`f46311be`), which keeps every cited SHA.
 - A Python syntax check ran against a mistyped path (`optA-client/optA-client/...`). The patch had applied; the re-run against the right path passed.
 - The workflow duplicate-key gate's exit code was first read through a pipe to `tail`, which reports tail's status. Re-run without the pipe: exit 0, "no duplicate keys in 154 workflow file(s)".
 - One scratch output went to `/tmp/dupkeys.out`, outside the scratchpad. It was deleted in the same minute and nothing was staged.
