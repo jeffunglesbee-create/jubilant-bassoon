@@ -55,9 +55,32 @@ Dispatch run 50701157154 (workflow_dispatch of `bdb-full-frames-capture.yml` on 
 | frames per play | min 51, median 152, max 296; 61% of rows are `BEFORE_SNAP`, 38% `AFTER_SNAP`, 0.7% `SNAP` |
 | events | 24 distinct strings, among them `line_set`, `ball_snap`, `pass_forward`, `pass_arrived`, `man_in_motion`, `shift`, `huddle_break_offense`, `first_contact`, `tackle`, `touchdown` |
 
-## NOT verified (STAGED, Rule 74)
+## The full run
 
-- **Not yet measured:** the whole of week 2, the prototype's seven games, the size of the capture, and how many of the prototype's 1,066 plays have tracking. The probe cannot say these.
-- **Unblocked by:** `workflow_dispatch` of `bdb-full-frames-capture.yml` on main with `mode=full` (defaults hold the seven game ids), then reading `outbox/bdb-full-frames/bdb-full-frames-build-latest.json`.
-- **Done condition for the capture:** `failure` absent; for every game `readback.matches` true and `bytes_gz` under 12,000,000; `artifact_total.bytes_gz` under 40,000,000; `plays_emitted` stated against `plays_in_plays_csv_for_these_games` (a denominator, Rule 91).
-- **Not decided here:** whether all of the prototype's 1,066 plays are covered. That is compared when the files land, in the playground's verifier.
+Dispatch run 50703826935 (`workflow_dispatch` on `e2550d6`, `mode=full`, the prototype's seven games, success, 54.6 s). Report: `outbox/bdb-full-frames/bdb-full-frames-build-latest.json`; data committed by the bot as `8f55f83`.
+
+| measure | value |
+|---|---|
+| tracking rows read / kept | 6,704,339 / 3,102,953 (0 malformed) |
+| plays with tracking / in `plays.csv` for these games | 840 / 840 |
+| plays emitted | **839 of 840** (99.88%); 1 excluded, named: game 2022091800 play 2122, `partial-missing-o` |
+| entities per play | 23 on 839 of 839 |
+| frames per play | min 31, median 163, max 489; 134,779 frames; 3,099,917 player-frames |
+| frame step | 100 ms; 133,940 of 133,940 steps within 10 ms |
+| `dir` follows the declared convention | left 370,726 of 371,069 (99.91%); right 355,938 of 356,231 (99.92%) |
+| `o` within 45 degrees of `dir` when sprinting | 127,609 of 159,038 (80.2%) |
+| size, gzipped | 7 files, 1.94 to 2.57 MB each, **16,382,220 bytes in all** (54,206,586 raw) |
+| raw bytes by field, all games | x 8.1 MB, y 8.4 MB, s 8.4 MB, a 8.9 MB, o 9.3 MB, dir 10.6 MB |
+| each file reads back to what was built | 7 of 7 |
+
+Checked afterwards by hand, from the committed files (not part of the workflow):
+
+- **Against the 2-frame extract the prototype uses today** (`field-laboratory data/bdb-event-frames-2022-w2.json`, 1,036 items): all 22,792 player positions equal the capture's at the same event frame, max difference 0.0000 yd, 0 items whose play is absent, 0 whose event is absent, 0 players absent. Both are built with the same `standardise`, so this proves the frame indexing and the decoder, not the source's frame; the angle convention is proven by the `dir` rows above.
+- **Against the prototype's 1,066 plays:** 839 have a full-frame play, and the capture holds no play the prototype lacks. By type: pass 525 of 545, run 303 of 331, qb_kneel 11 of 12, punt 0 of 65, no_play 0 of 57, extra_point 0 of 37, field_goal 0 of 19. Why the archive's `plays.csv` holds 840 plays for these games and none of those four types was not investigated.
+
+## Residual and open
+
+- **Owner's call (Rule 45):** the capture is raw per-frame tracking, 16.4 MB gzipped, now in this repository's history under `outbox/bdb-full-frames/`. Big Data Bowl is rated YELLOW in `docs/data-sourcing-legitimacy-2026-05-29.md`. If it should not stay, deleting the files does not remove them from history.
+- **STAGED (Rule 74): the consumer.** Nothing reads the capture yet. Blocked by: the playground prototype still draws two frames. Unblocked by: wiring the decoder (`decode_play` in `scripts/capture-bdb-full-frames.py` is the reference) into `field-playground/prototypes/nfl-drive-chart-3d`. Verify when wired: the play panel's frame count equals `p.n`; the cross-check above, run in the prototype's verifier.
+- **A stuck run.** Run 50701630966 (a `mode=full` dispatch at 00:33:40Z) sat queued for over 20 minutes with no job created, and could not be cancelled ("Cannot cancel a workflow run that has not been queued yet"). Run 50703826935 replaced it. If the stuck run starts later it will rewrite the same files with a new `updated` stamp.
+- **A stray probe.** Run 50701605652 was a `mode=probe` run started by the Handoff `trigger_workflow` tool, which cannot pass inputs; it rewrote the probe report with the same numbers. Dispatch with inputs through `gh api`, as run 50703826935 was.
