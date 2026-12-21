@@ -1,0 +1,110 @@
+# drive-upload-outbox.yml, option A in this repository: the real select step and the real upload step, run against a scratch git repository with a local stand-in for the Apps Script (Rule 90). The choice is recorded in field-relay-nba docs/CC-CMD-2026-12-05-revised-outbox-docs-never-reach-drive.md, Task 3; the owner's "Yes" to applying it to this workflow was given on 2026-12-21.
+# Run 2026-12-21, 17:39Z to 17:41Z (the times below are from `date -u`), from the committed harness outbox/drive-upload-select-sim-2026-12-21.py (sha256 99ac5ad5c823c184ac8d2bba32f3e2a2df8a70dd3c951e5d4a9469120eed4e7a), on two committed blobs: the workflow before the change (git blob add961dfe490e2245cdc4071a3acb8de363d54b0, the file at 1a3382b7) and after it (git blob 75af9be74b26a7c07778bfafa8e7e3701fb6f75e, commit 170c4d96). The harness is adapted from field-relay-nba's sim_drive_select.py, whose source is in that repository's outbox/drive-upload-select-sim-2026-12-15.log.
+# Method: the harness reads the `run:` text of the step with id `files` and of the step "Upload to Drive via Apps Script" out of the workflow file it is given, replaces the ${{ ... }} expressions with literal values and /tmp/ with a scratch directory (each rewrite counted and asserted), and runs them with `bash -e -c` inside a scratch git repository of six commits. GitHub ran both steps of a real run of this workflow (dispatch run 50851633685, job log read 2026-12-21) with `shell: /usr/bin/bash -e {0}`, which is the form used; a second pass uses `bash --noprofile --norc -eo pipefail -c`, the form of a step that names `shell: bash`. The upload step posts to a local HTTP server that records every body and answers {"id": "sim-N"}, so what is asserted is what the Apps Script would have been sent. The bash processes get a minimal environment and the dummy secret "sim-secret"; no credential of the session is passed.
+# Rows: 24 per pass. Four branches of the select step (workflow_dispatch with a pattern, workflow_dispatch without one, push with an all-zero BEFORE, push over a range) and, after each, the real upload step. The range branch is run for three pushes: a mixed push (adds, edits, a deletion, an edit reverted in the same push, a doc edited in two commits, nested docs, a doc whose first line is empty), a push that only edits one doc (the defect this change exists for), and a push that changes no .md doc; plus one run on a dirty /tmp.
+# Mutants: 16, each applied to a copy of the edited workflow with the anchor asserted unique and applied, each required to turn at least one row red. M14 (the revised list appended to, not written) is equivalent on a fresh machine, which is what a GitHub-hosted job starts on: it differs from the real line only when /tmp/revised.txt already exists. It was first NOT CAUGHT; the dirty-/tmp row exists so that the one environment in which `>` and `>>` differ is exercised, and it is labelled as such. It is not a claim about the hosted runner.
+# SHOWS: the workflow before the change passes 14 of 24 rows and fails the 10 that need a modified doc to be selected, listed and tagged, among them the edit-only push, where it selects nothing (found=False, no upload), which is the defect measured on the four pushes of 2026-12-21. The edited workflow passes 24 of 24 under bash -e and under pipefail: added and modified .md docs are selected, nested ones included; a doc deleted in the push, a doc edited then reverted, and a non-.md file are not; a modified doc's title ends " — rev <first 7 of GITHUB_SHA>" and an added doc's does not (an added then edited doc, and q.md beside q.md.md, stay plain); a revised doc with an empty first line is titled by its basename and tagged; a doc edited in two commits of one push uploads once; the first-push and dispatch paths write no revised list and send plain titles; every POST keeps its four keys, the folder id and the secret from the environment; the upload step exits 0 with tagged and plain docs mixed. 16 of 16 mutants are red.
+# NOT SHOWN (Rule 91): GitHub's paths filter, which decides whether a push starts the workflow at all; the real Apps Script and Drive; the GitHub-hosted runner image and its locale (the harness pins C.UTF-8); a force push (a BEFORE that is not reachable), whose behaviour is unchanged from the previous workflow; this change on a runner. The push that carries this log's commit is the live proof, read afterwards and recorded in HANDOFF.md and outbox/cc-session-2026-12-21-drive-upload-option-a.md.
+# Repeat: git show 1a3382b7:.github/workflows/drive-upload-outbox.yml > before.yml ; git show 170c4d96:.github/workflows/drive-upload-outbox.yml > after.yml ; python3 outbox/drive-upload-select-sim-2026-12-21.py before.yml   (exits 1: the ten rows that name the new behaviour fail) ; python3 outbox/drive-upload-select-sim-2026-12-21.py after.yml --pipefail --mutants   (exits 0)
+
+==================== output: before (the workflow at 1a3382b7, git blob add961df) ====================
+before run started 2026-12-21T17:39:55Z
+SIM before-add961df.yml
+workflow sha256 94579df3dabad349e2aed301f2f0090eaa51c1ce9d27cb60694ac010f9f475cc
+PASS  range push: select step exits 0
+FAIL  range push: selects the added and the modified .md docs, nested ones included, and nothing else
+        -> got ['outbox/c.md', 'outbox/n.md', 'outbox/q.md', 'outbox/sub/f.md']
+PASS  range push: a doc deleted in the push (b.md) is not selected
+PASS  range push: a doc edited then reverted (r.md) is not selected
+PASS  range push: a non-.md file (x.log) is not selected
+FAIL  range push: the revised list is exactly the docs modified against BEFORE
+        -> got None
+FAIL  range push: every upload carries the HEAD text of its file and the right title (modified docs end ' — rev <sha7>', added docs are plain)
+        -> got {'# Doc C\nv2\n': 'Doc C', '# Doc N\nv2\n': 'Doc N', '# Doc Q\nv1\n': 'Doc Q', '# Doc F\nv1\n': 'Doc F'}
+FAIL  range push: one upload per selected doc, no duplicates (q.md.md was edited in two commits)
+        -> posts=4
+PASS  range push: an added-then-edited doc (n.md) and a substring name (q.md beside q.md.md) stay plain
+FAIL  range push: a revised doc with an empty first line is titled by its basename and tagged
+        -> got None
+PASS  range push: the POST payload keeps its four keys, the folder id and the secret from the environment
+PASS  range push: upload step exits 0 with tagged and plain docs mixed
+FAIL  range push: the upload step reports every upload and no failure
+        ->  sim-2
+Uploading: outbox/q.md
+OK outbox/q.md -> Drive doc sim-3
+Uploading: outbox/sub/f.md
+OK outbox/sub/f.md -> Drive doc sim-4
+
+Results: 4 uploaded, 0 failed
+
+FAIL  range push on a dirty /tmp: a stale revised list is overwritten, not appended to (c.md was left on it by an earlier run and must stay plain)
+        -> revised=['outbox/c.md'] c.md title='Doc C'
+FAIL  edit-only push: the edited doc is selected (this is the defect the change exists for)
+        -> found=False new=[]
+FAIL  edit-only push: it is the only doc on the revised list
+        -> got None
+FAIL  edit-only push: one upload, titled with the first line and the head commit, carrying the HEAD text
+        -> got []
+PASS  no-.md push: nothing is selected, found stays false and nothing is posted
+PASS  first push (all-zero BEFORE): selects every .md at HEAD
+PASS  first push: no revised list is written and no title carries a tag
+PASS  dispatch with a pattern: the basename pattern selects its file only
+PASS  dispatch with a pattern: no revised list and a plain title carrying the HEAD text
+PASS  dispatch with no pattern: every .md at HEAD is selected
+PASS  dispatch with no pattern: no revised list and no tag in any title
+TOTAL [bash -e]: 14 passed, 10 failed, of 24 assertions
+COVERAGE: 4 of 4 branches of the select step (workflow_dispatch with a pattern, workflow_dispatch without one, push with an all-zero BEFORE, push over a range, the range branch run for three pushes: mixed, edit-only, no .md change), each followed by the real upload step against a local stand-in for the Apps Script. NOT simulated: GitHub's paths filter that decides whether a push starts the workflow, the real Apps Script, Drive, the GitHub-hosted runner image and its locale, a force push.
+exit status 1
+
+==================== output: after (the workflow at 170c4d96, git blob 75af9be7), both shells and the mutants ====================
+after run started 2026-12-21T17:40:00Z
+SIM after-75af9be7.yml
+workflow sha256 ebc4dbf9f27b645733c4b103a48deda03472f453dc9fb26e9981382f4e9bac45
+PASS  range push: select step exits 0
+PASS  range push: selects the added and the modified .md docs, nested ones included, and nothing else
+PASS  range push: a doc deleted in the push (b.md) is not selected
+PASS  range push: a doc edited then reverted (r.md) is not selected
+PASS  range push: a non-.md file (x.log) is not selected
+PASS  range push: the revised list is exactly the docs modified against BEFORE
+PASS  range push: every upload carries the HEAD text of its file and the right title (modified docs end ' — rev <sha7>', added docs are plain)
+PASS  range push: one upload per selected doc, no duplicates (q.md.md was edited in two commits)
+PASS  range push: an added-then-edited doc (n.md) and a substring name (q.md beside q.md.md) stay plain
+PASS  range push: a revised doc with an empty first line is titled by its basename and tagged
+PASS  range push: the POST payload keeps its four keys, the folder id and the secret from the environment
+PASS  range push: upload step exits 0 with tagged and plain docs mixed
+PASS  range push: the upload step reports every upload and no failure
+PASS  range push on a dirty /tmp: a stale revised list is overwritten, not appended to (c.md was left on it by an earlier run and must stay plain)
+PASS  edit-only push: the edited doc is selected (this is the defect the change exists for)
+PASS  edit-only push: it is the only doc on the revised list
+PASS  edit-only push: one upload, titled with the first line and the head commit, carrying the HEAD text
+PASS  no-.md push: nothing is selected, found stays false and nothing is posted
+PASS  first push (all-zero BEFORE): selects every .md at HEAD
+PASS  first push: no revised list is written and no title carries a tag
+PASS  dispatch with a pattern: the basename pattern selects its file only
+PASS  dispatch with a pattern: no revised list and a plain title carrying the HEAD text
+PASS  dispatch with no pattern: every .md at HEAD is selected
+PASS  dispatch with no pattern: no revised list and no tag in any title
+TOTAL [bash -e]: 24 passed, 0 failed, of 24 assertions
+TOTAL [bash --noprofile --norc -eo pipefail]: 24 passed, 0 failed, of 24 assertions
+COVERAGE: 4 of 4 branches of the select step (workflow_dispatch with a pattern, workflow_dispatch without one, push with an all-zero BEFORE, push over a range, the range branch run for three pushes: mixed, edit-only, no .md change), each followed by the real upload step against a local stand-in for the Apps Script. NOT simulated: GitHub's paths filter that decides whether a push starts the workflow, the real Apps Script, Drive, the GitHub-hosted runner image and its locale, a force push.
+
+MUTANTS (16), each applied to a copy of after-75af9be7.yml; anchor unique and applied is asserted
+RED  M1 select added only (the old filter): 7 of 24 assertions failed, e.g. 'range push: selects the added and the modified .md docs, nested ones included, and nothing else'
+RED  M2 tag line removed: 3 of 24 assertions failed, e.g. "range push: every upload carries the HEAD text of its file and the right title (modified docs end ' — rev <sha7>', added docs are plain)"
+RED  M3 revised list written nowhere: 6 of 24 assertions failed, e.g. 'range push: the revised list is exactly the docs modified against BEFORE'
+RED  M4 revised list holds the added docs, not the modified ones: 7 of 24 assertions failed, e.g. 'range push: the revised list is exactly the docs modified against BEFORE'
+RED  M5 whole-line match dropped (-x): 2 of 24 assertions failed, e.g. "range push: every upload carries the HEAD text of its file and the right title (modified docs end ' — rev <sha7>', added docs are plain)"
+RED  M6 every upload tagged: 6 of 24 assertions failed, e.g. "range push: every upload carries the HEAD text of its file and the right title (modified docs end ' — rev <sha7>', added docs are plain)"
+RED  M7 deleted docs selected too: 9 of 24 assertions failed, e.g. 'range push: selects the added and the modified .md docs, nested ones included, and nothing else'
+RED  M8 pathspec widened past .md: 6 of 24 assertions failed, e.g. 'range push: selects the added and the modified .md docs, nested ones included, and nothing else'
+RED  M9 the tag test stands alone (no && guard): `set -e` stops the loop at the first untagged doc: 9 of 24 assertions failed, e.g. "range push: every upload carries the HEAD text of its file and the right title (modified docs end ' — rev <sha7>', added docs are plain)"
+RED  M10 tag shortened to six characters: 3 of 24 assertions failed, e.g. "range push: every upload carries the HEAD text of its file and the right title (modified docs end ' — rev <sha7>', added docs are plain)"
+RED  M11 the em dash becomes a hyphen: 3 of 24 assertions failed, e.g. "range push: every upload carries the HEAD text of its file and the right title (modified docs end ' — rev <sha7>', added docs are plain)"
+RED  M12 the first-push path also writes a revised list (every first-push title tagged): 1 of 24 assertions failed, e.g. 'first push: no revised list is written and no title carries a tag'
+RED  M13 the dispatch path with a pattern also writes a revised list: 1 of 24 assertions failed, e.g. 'dispatch with a pattern: no revised list and a plain title carrying the HEAD text'
+RED  M14 the revised list is appended to instead of written (equivalent on a fresh runner; caught only by the dirty /tmp row): 1 of 24 assertions failed, e.g. 'range push on a dirty /tmp: a stale revised list is overwritten, not appended to (c.md was left on it by an earlier run and must stay plain)'
+RED  M15 the range starts at HEAD~1, the 2026-06-17 bug this workflow's first FIX paragraph describes: 6 of 24 assertions failed, e.g. 'range push: selects the added and the modified .md docs, nested ones included, and nothing else'
+RED  M16 the tag takes characters 1 to 7 of the sha (off by one): 3 of 24 assertions failed, e.g. "range push: every upload carries the HEAD text of its file and the right title (modified docs end ' — rev <sha7>', added docs are plain)"
+MUTANT TOTAL: 16 of 16 caught, 0 not caught
+exit status 0
+finished 2026-12-21T17:41:28Z
