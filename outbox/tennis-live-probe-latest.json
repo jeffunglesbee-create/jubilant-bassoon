@@ -1,91 +1,122 @@
 {
-  "ts": "2026-12-20T18:15:03.842Z",
+  "ts": "2026-12-21T01:59:01.247Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-12-17b",
   "triggered_by": "schedule",
   "relayReachable": true,
-  "relayLiveMatches": 1,
-  "relayLiveMatchesAllTiers": 102,
+  "relayLiveMatches": 0,
+  "relayLiveMatchesAllTiers": 60,
   "tiersSeen": [
-    "challenger",
-    "utr",
-    "wta_250"
+    "utr"
   ],
-  "startedCards": 1,
-  "dayFeedCount": 102,
+  "startedCards": 0,
+  "dayFeedCount": 60,
   "dayFeedTruncated": false,
-  "expectedTournaments": [
-    "Limoges, France"
-  ],
+  "expectedTournaments": [],
   "pageLoaded": true,
-  "tennisSectionPresent": true,
-  "tennisCardCount": 1,
-  "cardsWithSetScore": 1,
-  "cardsWithOpponent": 1,
+  "tennisSectionPresent": false,
+  "tennisCardCount": 0,
+  "cardsWithSetScore": 0,
+  "cardsWithOpponent": 0,
   "cardsMissingScore": [],
   "cardsMissingOpponent": [],
-  "chips": [
-    {
-      "home": "E. Alexandrova v J. Garland",
-      "chip": "7-6(5) 4-6 6-3"
-    }
-  ],
+  "chips": [],
   "consoleErrors": [
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()"
   ],
-  "failedRequests": [],
+  "failedRequests": [
+    "GET https://field-relay-nba.jeffunglesbee.workers.dev/nba-stats/leaguedashplayerclutch?LeagueID=00&Season=2025-26&SeasonType=Playoffs&PerMode=PerGame&MeasureType=Ba — net::ERR_ABORTED"
+  ],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
-    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-20"
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-21"
   ],
-  "renderedTournaments": [
-    "Limoges, France"
-  ],
-  "missingTournaments": [],
+  "renderedTournaments": [],
+  "missingTournaments": null,
   "diagRan": true,
-  "feedLiveOutcome": "ok:8",
-  "feedByDateOutcome": "ok:102",
-  "rowsBeforeTier": 102,
-  "rowsAfterTier": 1,
-  "sectionReturned": 1,
-  "sectionInAllData": true,
+  "feedLiveOutcome": "ok:5",
+  "feedByDateOutcome": "ok:60",
+  "rowsBeforeTier": 60,
+  "rowsAfterTier": 0,
+  "sectionReturned": null,
+  "sectionInAllData": false,
   "producerThrew": null,
   "renderPipeline": {
     "absent": false,
-    "scheduled": 1,
-    "structuralRenders": 1,
+    "scheduled": 2,
+    "structuralRenders": 2,
     "skippedStructuralRenders": 0
   },
-  "tennisSectionCount": 1,
-  "tennisSectionParent": "main#main.main",
-  "tennisSectionHtmlLength": 4736,
+  "tennisSectionCount": 0,
+  "tennisSectionParent": null,
+  "tennisSectionHtmlLength": null,
   "sectionsInModel": [
-    "Tennis"
+    "Bundesliga",
+    "EFL League Two",
+    "Golf",
+    "La Liga",
+    "NBA",
+    "NFL",
+    "NHL",
+    "Premier League",
+    "Serie A"
   ],
   "sectionsInDom": [
-    "Tennis"
+    "Bundesliga",
+    "EFL League Two",
+    "Golf",
+    "La Liga",
+    "NBA",
+    "NFL",
+    "NHL",
+    "Premier League",
+    "Serie A"
   ],
-  "tennisGamesInModel": 1,
-  "tennisSectionAnatomy": {
-    "tag": "div",
-    "className": "sport-section",
-    "id": "(none)",
-    "heading": "(no heading)",
-    "childTags": [
-      "div.section-head",
-      "div.games-list"
-    ],
-    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">1 match</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-late rn-featured\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"E. Alexandrova v J. Garland\" data-away=\""
-  },
+  "tennisGamesInModel": 0,
+  "tennisSectionAnatomy": null,
   "domSectionCardCounts": [
     {
-      "sport": "Tennis",
+      "sport": "NFL",
+      "cards": 12
+    },
+    {
+      "sport": "NHL",
+      "cards": 9
+    },
+    {
+      "sport": "NBA",
+      "cards": 10
+    },
+    {
+      "sport": "Premier League",
+      "cards": 4
+    },
+    {
+      "sport": "La Liga",
+      "cards": 5
+    },
+    {
+      "sport": "Serie A",
+      "cards": 5
+    },
+    {
+      "sport": "Bundesliga",
+      "cards": 3
+    },
+    {
+      "sport": "EFL League Two",
+      "cards": 1
+    },
+    {
+      "sport": "Golf",
       "cards": 1
     }
   ],
-  "sampleCardText": "📌★ E. Alexandrova v J. Garland7-6(5) 4-6 6-3 Limoges, France · Final · hard ONLY GAME+ Multiview In progress · 3h 25m in Limoges, France ALONE ON SCREEN Scout's Pick $11.99ESPN+: $11.99/month. Streams select games not o",
-  "verdict": "PASS",
-  "reason": "relay 1 live, page 1 card(s), 1 of 1 STARTED with a set score (0 not yet under way, correctly chipless), 1 with an opponent; tournaments proven on the page: Limoges, France"
+  "sampleCardText": null,
+  "verdict": "NO PLAY",
+  "reason": "relay reports 60 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
 }
