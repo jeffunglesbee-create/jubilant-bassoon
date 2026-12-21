@@ -9,16 +9,17 @@ name: BDB Full Frames Capture
 # Nothing here is served: no R2 write, no relay route, no client consumer. The output is a
 # committed capture under outbox/bdb-full-frames/.
 #
-# Two modes, run in this order. probe reads the first rows of the week and reports the file's
+# Three modes, run in this order. probe reads the first rows of the week and reports the file's
 # structure; full reads the whole week file and writes the capture (or fails, with measured sizes
-# in the report). Dispatch-only: the archive is static.
+# in the report); players reads the archive's players.csv for exactly the nflIds the capture holds
+# (position, name, height, weight: scripts/capture-bdb-players.py). Dispatch-only: the archive is static.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "probe = first rows only, report only; full = whole week file, writes the capture"
+        description: "probe = first rows only, report only; full = whole week file, writes the capture; players = players.csv for the capture's ids"
         type: choice
-        options: [probe, full]
+        options: [probe, full, players]
         default: probe
       games:
         description: "full mode: comma-separated gameIds (the prototype's seven)"
@@ -42,6 +43,7 @@ jobs:
         run: |
           python3 scripts/build-bdb-frames.py --self-test | tail -2
           python3 scripts/capture-bdb-full-frames.py --self-test | tail -3
+          python3 scripts/capture-bdb-players.py --self-test | tail -2
       - name: Read the archive
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
@@ -49,7 +51,12 @@ jobs:
           IN_MODE: ${{ inputs.mode }}
           IN_GAMES: ${{ inputs.games }}
           IN_MAX_ROWS: ${{ inputs.max_rows }}
-        run: python3 scripts/capture-bdb-full-frames.py --mode "$IN_MODE" --games "$IN_GAMES" --max-rows "$IN_MAX_ROWS"
+        run: |
+          if [ "$IN_MODE" = "players" ]; then
+            python3 scripts/capture-bdb-players.py
+          else
+            python3 scripts/capture-bdb-full-frames.py --mode "$IN_MODE" --games "$IN_GAMES" --max-rows "$IN_MAX_ROWS"
+          fi
       - name: Commit the report and the capture
         if: always()
         env:
@@ -61,7 +68,9 @@ jobs:
           # so a failed run's report would be lost with it.
           for f in outbox/bdb-full-frames/bdb-full-frames-probe-latest.json \
                    outbox/bdb-full-frames/bdb-full-frames-build-latest.json \
-                   outbox/bdb-full-frames/bdb-full-frames-2022-w2-*.json.gz; do
+                   outbox/bdb-full-frames/bdb-full-frames-2022-w2-*.json.gz \
+                   outbox/bdb-full-frames/bdb-players-2022-w2.json \
+                   outbox/bdb-full-frames/bdb-players-build-latest.json; do
             [ -f "$f" ] && git add -- "$f"
           done
           git diff --cached --quiet && echo "nothing" && exit 0
