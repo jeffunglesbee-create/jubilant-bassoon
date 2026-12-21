@@ -4,9 +4,12 @@
 Companion to capture-bdb-full-frames.py. The full-frame capture carries nflIds and clubs but
 no position, name, height or weight. The prototype in field-playground
 prototypes/nfl-drive-chart-3d needs a position per player to pose and label it, and the
-nflverse weekly roster does not serve: it names 4 of 12 position groups coarsely (OL, DL,
-LB, DB where the archive has T, G, C, DE, DT, NT, OLB, ILB, MLB, CB, FS, SS) and has no
-week-2 row at all for 12 of the 516 ids in the capture. This reads the archive's players.csv
+nflverse weekly roster does not serve: its position is coarse (OL, DL, LB, DB where the
+archive has T, G, C, DE, DT, NT, OLB, ILB, MLB, CB, FS, SS). (An earlier version of this
+docstring also said the roster has no week-2 row for 12 of the 516 ids. That was wrong: it came
+from splitting the roster CSV on commas, which misaligns quoted fields. Read with a CSV
+reader the roster has a week-2 row for all 516, measured 2026-12-21 in field-playground
+prototypes/nfl-drive-chart-3d/scripts/build-drive-data.mjs.) This reads the archive's players.csv
 (the file the lab's bdb_event_frames.json took its `pos` from) for exactly the ids the
 capture holds, and writes them.
 

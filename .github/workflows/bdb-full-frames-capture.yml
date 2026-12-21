@@ -75,11 +75,16 @@ jobs:
           done
           git diff --cached --quiet && echo "nothing" && exit 0
           git commit -m "NFL BDB: full-frame capture ($IN_MODE) $(date -u +%Y-%m-%d) [skip ci]"
-          for i in 1 2 3; do git pull --rebase --autostash origin main && git push origin main && break; sleep $((i*5)); done
-          # The loop above exits 0 when EVERY attempt fails: its last command is `sleep`, and
-          # `set -e` does not fire because a failing `&&` list is a tested command. is-ancestor,
-          # not HEAD equality: another bot pushing after us is routine here and must not read as
-          # our failure.
-          git fetch -q origin main
-          git merge-base --is-ancestor HEAD origin/main \
-            || { echo "FAIL: push did not land after retries"; exit 1; }
+          # `landed` is set only by a push that succeeded. The loop alone exits 0 when EVERY attempt
+          # fails (its last command is `sleep`, and `set -e` does not fire inside a `&&` list), and a
+          # check on HEAD cannot replace the flag: after a conflicted `git pull --rebase` HEAD is
+          # detached on a commit that is already on origin/main, so `merge-base --is-ancestor HEAD
+          # origin/main` passes with nothing pushed (run 50701630966, 2026-12-21: add/add conflict on
+          # the capture files, job "success", nothing landed). The rebase is aborted before a retry.
+          landed=0
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push origin main; then landed=1; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i*5))
+          done
+          [ "$landed" = 1 ] || { echo "FAIL: push did not land after retries"; exit 1; }
