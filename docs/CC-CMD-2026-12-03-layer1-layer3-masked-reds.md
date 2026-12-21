@@ -425,3 +425,93 @@ Nothing above is rewritten. Part 18's STAGED item (7) stays open: this part adds
 9. **Removal.** The two steps and the script are diagnostic only and cost about 2.7 s and 1.9 s per Playwright job. Remove them, in their own commit, once the cause is recorded and the owner has decided the F10 direction; until then the armed read is their consumer.
 
 Session doc: `outbox/cc-session-2026-12-21-f10-browser-record-probe.md`. The Status line at the top is unchanged.
+
+## Status addendum 2026-12-21, part 20 (BUILD-ON-A: added here, not filed again): the F10 loopback read: on a southcentralus runner the probe's browsers connected to 127.0.0.2:443 for api.github.com and Chrome denied it (6 of 6); the runner's getent answered 127.0.0.2 where resolvectl answered 140.82.114.5; what answers and what listens are not established
+
+Nothing above is rewritten. Part 19's STAGED item (7) is unblocked by this read: its condition ("a Playwright job's log carries the F10 loopback error together with probe lines, or a probe `BLOCKED-LNA` verdict") held in the first Smoke run after part 19's records were pushed (run created 22:36:07Z, probe before step 22:43:34Z). This part records what was read. It decides nothing about F10.
+
+1. **Scope.** An own follow-up under "Automate follow-ups", not a request. It is the read that scheduled task `trig_01BBxY7sVZNA6zpkveL1N6cS` (armed 2026-12-21, amended by part 19 item 6) was set to make at 2026-12-26T04:41Z, done when its condition occurred instead of when its timer fires. That scheduled task is deleted (`get_trigger` answers "not found"). Docs only: F10, `field_browser.test.js`, the workflow, the probe and `scripts/print-resolver-answers.sh` are unchanged, and nothing was dispatched.
+2. **Instrument and census (the failing job's log saved 2026-12-21 22:44:39Z; the census read finished 22:49:13Z).** The reader the trigger carried, unchanged: sha256 `b938fe64a75c6e984cd7889795dde919f435e51db5b19909b8cde257bfa3661b` (printed, equal); its 7 controls printed `CONTROL-OK` and then `CONTROLS PASSED`; then it read every completed Smoke run on main created since 2026-12-21T18:27:00Z. Printed:
+
+   ```
+   runs listed: 7 (completed, main, created >= 2026-12-21T18:27:00Z)
+   checked 6 Playwright jobs that ran, of 7 attempt rows from 7 runs; with the loopback error: 1
+   probe lines present in 3 of 6 jobs that ran; proof self-test=26/26 rehearsal=PASS in 3 of them
+   live verdicts in those jobs: allowed 30, blocked-LNA 6, other 0; jobs with a blocked-LNA verdict: 1
+   ```
+
+   The rows, columns `run attempt job conclusion started region image f10-loopback-lines resolver-lines probe-steps proof allowed blocked other` (tabs shown as spaces; the run heads, in order, are `1eab241f`, `b6ac53f7`, `2145e6e1`, `a5856551`, `74c2e6fa`, `abe542d1`, `74dc2f91`):
+
+   ```
+   50916045890 1 157176451334 failure 2026-12-21T22:42:33Z southcentralus 20261214.36.1 8 2 2 self-test=26/26_rehearsal=PASS 6 6 0
+   50914174004 1 157170666705 success 2026-12-21T22:33:09Z eastus2 20261214.36.1 0 2 2 self-test=26/26_rehearsal=PASS 12 0 0
+   50909335673 1 157153335396 success 2026-12-21T22:06:11Z us-west-2 20261214.36.1 0 2 2 self-test=26/26_rehearsal=PASS 12 0 0
+   50886242310 1 157073747182 skipped 2026-12-21T20:03:20Z - - - - - - - - -
+   50876759704 1 157041752675 success 2026-12-21T19:13:59Z us-west-2 20261214.36.1 0 2 0 - 0 0 0
+   50872634145 1 157027470006 success 2026-12-21T18:51:51Z eastus 20261214.36.1 0 2 0 - 0 0 0
+   50869387170 1 157017139246 success 2026-12-21T18:35:52Z westus2 20261214.36.1 0 2 0 - 0 0 0
+   ```
+
+   The three rows with `probe-steps 0` ran heads before `2145e6e1`; in the `skipped` row the Playwright job did not run.
+3. **The hit job.** Playwright job 157176451334 of Smoke run 50916045890 (attempt 1, push, head `1eab241f`, the commit that carried part 19's records), started 22:42:33Z, ended 22:44:33Z, `failure`. Header `Region: southcentralus`, `Cloud: Azure`, image ubuntu-26.04 version 20261214.36.1; Chrome 161.0.8219.4, Playwright 1.66.1, Node v22.24.0, the same Chrome and Playwright as the other two probe jobs (157170666705, 157153335396). Playwright: 1 failed, 5 skipped, 36 passed (50.5s). The one failure is F10, on its first try and on retry #1, with this message (the reader counts 8 lines matching its loopback pattern in the job):
+
+   ```
+   Error: Console errors at ?debug=1: Access to fetch at 'https://api.github.com/repos/jeffunglesbee-create/jubilant-bassoon/actions/runs?per_page=3' from origin 'https://jubilant-bassoon.jeffunglesbee.workers.dev' has been blocked by CORS policy: Permission was denied for this request to access the `loopback` address space.
+   ```
+
+   F10's console-error array held that one entry (`Expected length: 0`, `Received length: 1`). The run's other jobs: `Smoke test (static)`, `Smoke test (live)` and `Viewport geometric invariant tests (Layer 1)` concluded `success`; `Daily compliance check` and `Update FIELD current state in repo` were skipped (the second one's `if:` requires the Playwright job not to have failed).
+4. **What the log shows.** The probe's before step: header `browser-lookup-probe format=1 label=before time=2026-12-21T22:43:34.330Z node=v22.24.0 playwright=1.66.1 image=20261214.36.1`, `self-test: 26/26`, `rehearsal: PASS (override read BLOCKED-LNA with resource=loopback, control read ALLOWED)`, `proof: self-test=26/26 rehearsal=PASS`. The after step (22:44:28.319Z) prints `proof: self-test=not run rehearsal=not run`, as designed. 0 `PAGE-ERROR` lines, 0 `PROBE-ERROR` lines. Twelve live verdicts, three fresh browsers per step. Six `raw.githubusercontent.com HEAD` verdicts are `ALLOWED` (`resource=public client=public result=allowed-no-less-public permission=none net_error=0`; `connect=` 185.199.108.133:443 four times, 185.199.109.133:443 twice). Six `api.github.com GET` verdicts, three before the tests and three after, are identical in every field except the sample and step label (`sort | uniq -c` of the six lines with the label removed: one line, count 6):
+
+   ```
+   VERDICT api.github.com GET sample 1/3: BLOCKED-LNA resource=loopback client=public result=lna-permission-required permission=denied net_error=-385 ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS connect=127.0.0.2:443 tried=127.0.0.2:443 transport=kDirect overrides=none
+     order: TCP_CONNECT.end < SSL_CONNECT.end < DELEGATE_CONNECTED < LNA_CHECK < LNA_PERMISSION
+     page: fetch threw TypeError: Failed to fetch after 89 ms
+   ```
+
+   Chrome's own events for that request (before step, sample 1; the `n=` numbers are the probe's event numbers):
+
+   ```
+   n=3027 HOST_RESOLVER_IMPL_JOB#132 end HOST_RESOLVER_SYSTEM_TASK address_list=["127.0.0.2:0"]
+   n=3049 SOCKET#144 begin TCP_CONNECT address_list=["127.0.0.2:443"]
+   n=3053 SOCKET#144 end TCP_CONNECT remote_address=127.0.0.2:443 local_address=127.0.0.1:37900
+   n=3407 URL_REQUEST#126 none LOCAL_NETWORK_ACCESS_CHECK result=lna-permission-required client_address_space=public resource_address_space=loopback address_space_overrides= transport_info=TransportInfo{ type = TransportType::kDirect, endpoint = 127.0.0.2:443, accept_ch_frame = , cert_is_issued_by_known_root = true, negotiated_protocol = h2 }
+   n=3408 URL_REQUEST#126 none LOCAL_NETWORK_ACCESS_PERMISSION_REQUESTED result=denied address_space=loopback transport_type=direct
+   n=3422 URL_REQUEST#126 end REQUEST_ALIVE net_error=-385
+   ```
+
+   The probe's live launch passes only `--log-net-log` and `--net-log-capture-mode=Default`: no host-resolver rule, no proxy flag, no address-space override. Its COVERAGE line, in both steps: `COVERAGE: 3 fresh browser(s) x 2 hosts = 6 request(s), one per host per browser, started by this step (before); the HEAD of smoke.js stands in for the panel's GET. The browser that runs the tests is NOT instrumented and the panel's own requests are not observed.` (the after step ends `(after)`). The resolver step before the tests; the step after the tests prints the same lines except the order of the addresses printed for the other two hosts and `DNS in 2.7ms`:
+
+   ```
+   api.github.com -> 127.0.0.2
+   raw.githubusercontent.com -> 185.199.110.133 185.199.111.133 185.199.108.133 185.199.109.133 2606:50c0:8003::154 2606:50c0:8000::154 2606:50c0:8001::154 2606:50c0:8002::154
+   jubilant-bassoon.jeffunglesbee.workers.dev -> 104.21.60.85 172.67.194.251 2606:4700:3030::6815:3c55 2606:4700:3030::ac43:c2fb
+   /etc/hosts lines naming github or workers.dev: 0
+   options edns0 trust-ad
+   search zwumvgv0rwiu1e4uhshshhmnth.jx.internal.cloudapp.net
+   nameserver 127.0.0.100
+   nameserver 127.0.0.53
+   nameserver 168.63.129.16
+   api.github.com: 140.82.114.5                                -- link: eth0
+
+   -- Information acquired via protocol DNS in 8.1ms.
+   -- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+   -- Data from: network
+   ```
+
+   Listeners, both steps (the probe runs `ss -ltn`, no process column): `listeners on :80/:443: 1` and `  LISTEN 0 4096 127.0.0.2:443 0.0.0.0:*`. For contrast, one summary line per other job the census read (not log lines): its header (`Region:`, `Cloud:`), its two printed `api.github.com ->` lines (before / after the tests), its printed `listeners` lines and its probe verdict counts. Every one answered a public address, and the two with probe lines print `listeners on :80/:443: none` in both steps:
+
+   ```
+   157170666705 eastus2     Azure  api.github.com -> 48.202.248.39 / 140.82.114.5  listeners: none (probe lines: 12 of 12 ALLOWED)
+   157153335396 us-west-2   AWS    api.github.com -> 20.29.134.17  / 20.29.134.17   listeners: none (probe lines: 12 of 12 ALLOWED)
+   157041752675 us-west-2   AWS    api.github.com -> 20.29.134.17  / 20.29.134.17   (no probe lines)
+   157027470006 eastus      Azure  api.github.com -> 140.82.112.6  / 140.82.114.5   (no probe lines)
+   157017139246 westus2     Azure  api.github.com -> 20.29.134.17  / 20.29.134.17   (no probe lines)
+   ```
+5. **Reading by the guide (part 19 item 5).** (a) The probe lines are trusted: `proof: self-test=26/26 rehearsal=PASS`. (b) The lookup path that `getent ahosts` uses answered the loopback address `127.0.0.2` before and after the tests; the answers for the other two hosts were public. One result the guide did not foresee: in the same job `resolvectl query api.github.com` answered `140.82.114.5` (`Data from: network`) before and after, so two lookup paths on that VM disagreed. (c) `BLOCKED-LNA` with `resource=loopback` and `connect=127.0.0.2:443`, an address in 127.0.0.0/8: Chrome itself connected to a loopback address, in 6 of 6 `api.github.com` requests (hypothesis (i)). `tried=` held that one address, `transport=kDirect` (not `kProxied`), and Chrome's own resolver event returned `127.0.0.2:0`. These 6 requests did not take the path of hypothesis (ii), a public address classified as loopback. (d) Does not apply: the probe's browsers read the block in the job where F10 failed. (e) Does not apply: F10 failed too. (f) No other verdict word, no `PAGE-ERROR`, no `PROBE-ERROR`.
+6. **Established, with its context (Rule 73).** On one VM (Azure southcentralus, image 20261214.36.1), from its job log, read 2026-12-21: for `api.github.com`, the address Chrome's own lookup returned was `127.0.0.2`; Chrome connected to `127.0.0.2:443`, where something accepted the connection and completed a TLS handshake (`negotiated_protocol = h2`, `cert_is_issued_by_known_root = true`); Chrome's Local Network Access check, public page to a loopback resource, then denied the request (`net_error=-385`). That held in 6 of 6 probe requests, before and after the browser tests. F10's failure in the same job matches it (same error text, same host, same VM, between the two probe steps); the test's own browser is not instrumented, so its connect address is inferred from that match, not observed.
+7. **Not established.** (1) Which component produced `127.0.0.2` on the `getent` path: `/etc/resolv.conf` lists `nameserver 127.0.0.100`, `nameserver 127.0.0.53` and `nameserver 168.63.129.16`, in that order; `/etc/hosts` has 0 lines naming github or workers.dev; `resolvectl` answered the public address; the log does not show which nameserver, or which name-service module, returned `127.0.0.2`. (2) Which process listens on `127.0.0.2:443`. (3) Whether F10's own browser connected to `127.0.0.2:443`. (4) How often: 1 of the 3 jobs that ran the probe and 1 of the 6 Playwright jobs the census read; the four earlier failing jobs (part 18) ran before the resolver and probe steps existed, so their lookup and listener state is unknown. Part 18's census read the four as 4 of 16 westus2 jobs against 0 of 87 jobs in 12 other regions (southcentralus 0 of 7); this fifth failing job is southcentralus, so the failures are not westus2-only. No new rate is claimed: the census above covers 6 jobs since 18:27Z, and part 18's census is unchanged. (5) Where the listener comes from: no tracked file named `127.0.0.2` before this addendum (`git grep -c -F 127.0.0.2` on `1eab241f` exits 1, no match), and the two other probe jobs ran the same steps and print no listener, so an unconditional step of this workflow does not create it. Nothing here says whether it belongs to the runner image, the runner's agent or something else.
+8. **STAGED (Rule 74): who answers `127.0.0.2` and who listens on it.** Blocked by: the existing steps print neither (`scripts/print-resolver-answers.sh` lists `/etc/resolv.conf` but asks no nameserver individually and does not print `/etc/nsswitch.conf`; the probe's `ss -ltn` has no `-p`), and adding lines is wider than the scope the owner approved in part 19 item 1. Unblocked when: the owner approves read-only lines in those steps and a job with the condition runs them. Verify (the commands whose output would answer it, to run on a runner): `grep '^hosts' /etc/nsswitch.conf`; `getent ahosts api.github.com`; `resolvectl query api.github.com`; one query addressed to each nameserver in `/etc/resolv.conf` (for example `dig +short api.github.com @127.0.0.100`; whether `dig` exists on the image was not checked); `sudo ss -ltnp 'sport = :443'`.
+9. **Held for the owner (not done), unchanged.** Options 2 to 5 of part 19 item 8, and the added diagnostic lines named in item 8 above. What this read adds to them, as facts: the failing job and the two `ALLOWED` probe jobs ran the same Playwright (1.66.1), the same Chrome (161.0.8219.4) and the same image version (20261214.36.1), so the logs show the VM's lookup answer and listener as the difference, not the browser build; the page's request to `raw.githubusercontent.com` was `ALLOWED` in the failing job (6 of 6) while F10's one console error was the `api.github.com` runs request; the job-level signals a precondition (option 5) could read are the probe's verdict and the `getent ahosts api.github.com` answer.
+10. **Removal.** Unchanged from part 19 item 9: the two steps and the script come out, in their own commit, once the cause is recorded and the owner has decided the F10 direction. The cause is recorded to the extent of items 6 and 7; the decision is not made.
+
+Session doc: `outbox/cc-session-2026-12-21-f10-browser-record-probe.md` (Part 10). The Status line at the top is unchanged.
