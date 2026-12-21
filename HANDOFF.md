@@ -1,5 +1,15 @@
 # FIELD HANDOFF
 
+## 2026-12-21 (ET, part 2) — the Night Owl College Football count reads PASS (n 8, 0 xG, 0 clean sheet, 0 stripped `goal`) under the relay's `final` word; the CC-CMD is DONE; no code changed here
+
+`SW_VERSION` unchanged (2026-12-17b). Session doc: outbox/cc-session-2026-11-26-night-owl-margin-unit.md (Part 8). CC-CMD `docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md` (Status DONE; section "Round 4 read 2026-12-21"). Artifact: `outbox/night-owl-college-football-after-2026-12-21.json`. Changed: documents and that artifact only; no code, no deploy path.
+
+- **Read** (field-laboratory `night-owl-cfb-read.yml`, run 50798981050, 12:18Z, counts only): `CFB` briefs created after 2026-11-26 22:46:00 n 8, xG 0, clean sheet 0, stripped `goal` 0, touchdown 3 (the positive control); all-time n 28 (20 on 2026-12-14); seven controls 7 of 7, self-test 31 of 31. `NFL` has 14 rows since the boundary (none on 2026-12-14).
+- **The word** (step 0 of the weekly read's prompt): the relay's Status is DONE; the source check is clean (its positive control prints 5 at `2874aa6^`); 11 of 11 finished college-football games on the relay's boards of 2026-12-14 to 2026-12-21 read `final`, none `post` (8 of 8 dates read).
+- **Source:** the label probe prints `"mismatches": 0` over 26 labels; five of the six Night Owl functions are byte-identical to `9e60640`, and the sixth (`fetchNightOwlFromClaude`) differs only by `4d568970` and `b1332c63` and is unchanged since `a4623e94`.
+- **Integration status (Rule 65):** VERIFIED for the count under the word. Not read: a finished football card on the deployed page (the second half of the first "Not read yet" item of field-relay-nba `docs/CC-CMD-2026-10-24-v2-final-word.md`, which holds its unblock) and the context of the 6 Conference League briefs that say possession (information only; the read selects no text; the owner's call).
+- **Closed:** the weekly follow-up is not re-armed; its re-arm step applies only below n = 3.
+
 ## 2026-12-21 (ET) — every frame of the prototype's seven 2022 week-2 games captured from the BDB archive for the playground drive chart (owner: "yes, build and dispatch it"); built and run, no consumer yet
 
 `SW_VERSION` unchanged. Session doc: outbox/cc-session-2026-12-21-bdb-full-frames-capture.md. No CC-CMD (direct instruction). CC-CMDs read first: relay `docs/CC-CMD-2026-10-15-build-bdb-frames.md` (DONE; its 2,000,000-byte ceiling governs the served route, not this unserved capture) and `docs/CC-CMD-2026-10-16-bdb-vintage-retrofit.md` (DONE).

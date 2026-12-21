@@ -1,0 +1,195 @@
+{
+ "what": "Counts only, no brief text. ARCHIVE_DB (field-archive, cc49101c-0569-4d41-8e7a-be139cde4f26), table briefs, brief_type night_owl. Round 4 of the College Football done condition of docs/CC-CMD-2026-11-26-night-owl-sport-label-predicates.md (Task 1), read by the follow-up armed 2026-12-14 (trig_012tAW791WnG6YqenhkndfzQ, a one-shot bound to the authoring session: fired 2026-12-21T12:15:19Z, ended_reason run_once_fired). The read ran at 2026-12-21T12:18:46.686Z. Fast-forwarded first: client main to 5e3281d9, field-laboratory main to 815d5b33, field-relay-nba main to 652c182f.",
+ "final_word_state": {
+  "why": "Step 0 of the prompt. A zero after a college-football game day would have been a failure to investigate, so the word the relay serves for a finished game is read first, from the status, from the source and from the deployed relay.",
+  "relay_cc_cmd": "field-relay-nba docs/CC-CMD-2026-10-24-v2-final-word.md, Status line: DONE 2026-12-14 (option (a), the owner's \"A, please\": relay 2874aa6, serving from 17:56:29Z). Newest results section: \"Results 2026-12-14 (option (a); the owner: \\\"A, please\\\")\".",
+  "source_check": {
+   "command": "git grep -a -c -E \"[?:] 'post'\" origin/main -- src/index.js, run in the relay checkout at 652c182f",
+   "result": "printed nothing, exit 1 (no line matches)",
+   "positive_control": "the same command at 2874aa6^, the parent of the fix, prints a count of 5 and exits 0, so the pattern can match"
+  },
+  "deployed_relay_read": {
+   "route": "GET /v2/games?sport=cfb&date=<D> on field-relay-nba.jeffunglesbee.workers.dev. Full bodies by curl from the session (the relay host is on its allowlist), not through the probe tool that truncates at about 12 KB.",
+   "read_at": "2026-12-21 12:18:33Z to 12:18:40Z",
+   "coverage": "checked 8 of 8 dates, 2026-12-14 to 2026-12-21, HTTP 200 on each; 13 games on them",
+   "games_by_state": {
+    "final": 11,
+    "post": 0,
+    "pre": 2
+   },
+   "games_per_date": {
+    "2026-12-14": 0,
+    "2026-12-15": {
+     "final": 2
+    },
+    "2026-12-16": {
+     "final": 1
+    },
+    "2026-12-17": 0,
+    "2026-12-18": {
+     "final": 3
+    },
+    "2026-12-19": {
+     "final": 5
+    },
+    "2026-12-20": 0,
+    "2026-12-21": {
+     "pre": 2
+    }
+   },
+   "cfb_game_days_with_finished_games_since_the_deploy": [
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-18",
+    "2026-12-19"
+   ],
+   "kickoffs_of_the_finished_games": "2026-12-15T22:30Z to 2026-12-20T01:00Z",
+   "finished_games_read": 11,
+   "pre_on_2026_12_21": "2 games, kickoffs 16:00Z and 19:30Z that day, not started at the read",
+   "boards_with_no_game": [
+    "2026-12-14",
+    "2026-12-17",
+    "2026-12-20"
+   ],
+   "reading": "Every finished college-football game on those boards reads final, none reads post. The source check and the deployed relay agree."
+  }
+ },
+ "read_route": {
+  "why": "The prompt names the laboratory's runner. The Cloudflare D1 connector answered the daily drama read earlier today (10:39Z), so its sign-in works again; it was not used for this read.",
+  "route": "field-laboratory workflow night-owl-cfb-read.yml, dispatched on main by this session at 12:18:33Z (event workflow_dispatch, head 815d5b33). Run 50798981050 created 12:18:32Z, completed success 12:18:49Z, job 156767943776: the self-test step, then the live read (five single SELECTs through the relay's POST /d1/execute, RELAY_SHARED_SECRET masked in the log, 0 brief text columns selected). The counts below are copied from the lines the job printed and from the JSON between NIGHT_OWL_CFB_READ_JSON_BEGIN and NIGHT_OWL_CFB_READ_JSON_END.",
+  "script_unchanged": "scripts/night-owl-cfb-read.mjs and the workflow have one commit in git log on field-laboratory main, 942be25d (2026-12-14T12:36Z); the script's sha256 starts 49f1cdbe7ded6789 at 815d5b33. The statement check of 2026-12-14 (691 bytes, identical to the CC-CMD's printed SELECT after whitespace) therefore stands. It was not re-run.",
+  "proof_before_the_read": "the job's first step, node --no-warnings scripts/night-owl-cfb-read.mjs --self-test: 31 of 31 checks (21 of 21 statement mutants killed, 6 of 6 wrong verdict rules fail the table, 7 control faults trip their controls, the door refuses 9 writes and malformed statements with no request sent). The 13 of 13 file-level mutants of 2026-12-14 were not re-run, since the script is unchanged.",
+  "controls": "7 of 7 pass in the live read: window-not-empty, label-stored, control-n, control-fires, window-within-all-time, window-agrees-with-labels, all-time-agrees-with-labels."
+ },
+ "query_a_college_football": {
+  "sport": "CFB",
+  "created_at_from": "2026-11-26 22:46:00",
+  "deploy": "cc708b3, run 45906535731, complete 22:44:44Z",
+  "predicate": "unchanged from the 2026-12-14 artifact, because the script is unchanged: xG brief_text LIKE '%xG%'; clean sheet; touchdown (positive control); goal raw; goal stripped (REPLACE of 'field goal', 'goal line' and 'goal-line')",
+  "before": "2026-12-14 12:38Z: n 0 in the window (the third zero, after 2026-11-30 and 2026-12-07); all-time n 20 (never rewritten 15, xG 8, clean sheet 4, touchdown 0, goal raw 15, stripped goal 15); the latest CFB brief was 2026-11-14 23:17:31.",
+  "n_all_rows": 8,
+  "n_never_rewritten": 2,
+  "xg": 0,
+  "clean_sheet": 0,
+  "touchdown": 3,
+  "goal_raw": 3,
+  "goal_stripped": 0,
+  "latest_created_at": "2026-12-20 05:11:13",
+  "control_all_time_cfb": {
+   "created_at_from": "2026-01-01 00:00:00",
+   "n": 28,
+   "n_never_rewritten": 17,
+   "xg": 8,
+   "clean_sheet": 4,
+   "touchdown": 3,
+   "goal_raw": 18,
+   "goal_stripped": 15
+  },
+  "verdict": "PASS: n 8 >= floor 3, xG 0, clean sheet 0, stripped goal 0. The statements can match what they count: over all time the same table gives xG 8, clean sheet 4 and stripped goal 15 in 28 rows, and touchdown fires in 3 of the 8 window rows. goal raw 3 against stripped 0 means the briefs that contain goal contain it only inside field goal, goal line or goal-line.",
+  "the_rows_are_new": "All-time CFB rows rose from 20 (2026-12-14) to 28, and the window from 0 to 8, so the 8 are new rows, not old rows rewritten into the window. The all-time xG 8, clean sheet 4 and stripped goal 15 are the same as on 2026-12-14: the new rows add none of them. Added by them: touchdown +3, goal raw +3 (field goal / goal line forms), never rewritten +2."
+ },
+ "context_read_the_same_hour": {
+  "night_owl_briefs_since_the_boundary": 855,
+  "labels_since_the_boundary": {
+   "NHL": 157,
+   "EFL Championship": 90,
+   "EPL": 86,
+   "EFL League One": 83,
+   "NBA": 79,
+   "La Liga": 67,
+   "UEFA Europa League": 54,
+   "Bundesliga": 48,
+   "Serie A": 37,
+   "UEFA Europa Conference League": 36,
+   "Ligue 1": 31,
+   "EFL League Two": 26,
+   "MLS": 16,
+   "NFL": 14,
+   "UEFA Champions League": 12,
+   "EFL Trophy": 10,
+   "CFB": 8,
+   "EFL Cup": 1
+  },
+  "football_family_labels_since_the_boundary": {
+   "NFL": 14,
+   "CFB": 8
+  },
+  "football_family_labels_all_time": {
+   "CFL": {
+    "n": 25,
+    "latest_created_at": "2026-11-08 01:51:09"
+   },
+   "CFB": {
+    "n": 28,
+    "latest_created_at": "2026-12-20 05:11:13"
+   },
+   "AFL": {
+    "n": 10,
+    "latest_created_at": "2026-08-23 12:30:30"
+   },
+   "NFL": {
+    "n": 16,
+    "latest_created_at": "2026-12-21 07:28:00"
+   }
+  },
+  "all_time_label_count": 23,
+  "reading": "The window holds 855 briefs of 18 labels (648 of 15 on 2026-12-14). CFB 8 and NFL 14 are new since then: on 2026-12-14 the window held no football-code brief and NFL's only rows were 2 on 2026-09-28. The relay served the NFL as post as well (13 of 13 games on 2026-12-13); NFL has 14 rows now, the latest 2026-12-21 07:28:00. Corroboration only: which sessions had a page open is not known. Both counts agree with the label lists (controls window-agrees-with-labels and all-time-agrees-with-labels). The latest CFB brief, 2026-12-20 05:11:13, fits the last kickoff of the 2026-12-19 board (2026-12-20T01:00Z). Not shown: the creation time of each brief (the read selects the latest only) and why 8 briefs for 11 finished games (a brief is written by a browser session that has the page open when a game ends; which sessions did is not read).",
+  "writer_of_night_owl_rows": "Unchanged from the 2026-12-14 artifact: one call site writes them, archiveBrief('night_owl', ...) in src/legacy/field.js, run in the browser after fetchNightOwlFromClaude returns text; the relay writes none."
+ },
+ "uefa_informational": {
+  "note": "Information, not a gate. Task 2's live effect read PASS on EPL alone on 2026-12-07 (n = 29, 0 xG, 0 possession percentages).",
+  "created_at_from": "2026-11-30 12:22:00",
+  "briefs": 75,
+  "per_label": {
+   "UEFA Champions League": {
+    "n": 12,
+    "n_never_rewritten": 9,
+    "xg": 0,
+    "possession_percentage": 0,
+    "possession_word": 0,
+    "first_created_at": "2026-12-08 19:47:00",
+    "last_created_at": "2026-12-09 03:45:59"
+   },
+   "UEFA Europa League": {
+    "n": 36,
+    "n_never_rewritten": 0,
+    "xg": 0,
+    "possession_percentage": 0,
+    "possession_word": 0,
+    "first_created_at": "2026-12-10 20:31:10",
+    "last_created_at": "2026-12-11 01:36:23"
+   },
+   "UEFA Europa Conference League": {
+    "n": 27,
+    "n_never_rewritten": 0,
+    "xg": 0,
+    "possession_percentage": 0,
+    "possession_word": 6,
+    "first_created_at": "2026-12-10 17:22:45",
+    "last_created_at": "2026-12-18 00:38:28"
+   }
+  },
+  "reading": "75 UEFA briefs now exist after 2026-11-30 12:22:00 (66 on 2026-12-14); none mentions xG and none carries a possession percentage. The word possession appears in 6 of the 27 Conference League briefs (0 of 18 on 2026-12-14) and in none of the Champions League or Europa League briefs. The word is not part of any done condition, and this read selects no brief text, so the context of those 6 is not known. No action was taken on it."
+ },
+ "source_unchanged_since_the_fix": {
+  "compared": "src/legacy/field.js at HEAD 5e3281d9 against 9e60640 (the Task 2 deploy) and against a4623e94 (the 2026-12-14 read); 56 commits touched field.js since 9e60640. Method of 2026-12-14: git show <rev>:src/legacy/field.js, each function cut from its first line to the first newline-brace-newline after it (newline, ];, newline for FIELD_SOCCER_VOICE), each start occurring exactly once, compared byte for byte; scratch script in the scratchpad, no file written in a repository.",
+  "byte_identical_to_9e60640_and_to_a4623e94": [
+   "getFieldVoice (3186 B, sha256 prefix 6bd4a5bf9971)",
+   "isSoccerSportLabel (287 B, 215dd2e68f9b)",
+   "isNonSoccerFootballLabel (217 B, 579c11778e0d)",
+   "getQualityTarget (3427 B, bc75dcecdc56)",
+   "FIELD_SOCCER_VOICE (47451 B, 1a9831a7122d)"
+  ],
+  "changed": {
+   "fetchNightOwlFromClaude": "35445 B (5250205b9b38) at 9e60640 to 34535 B (31c4905f3428) at HEAD, in exactly the two commits of 2026-12-14's record, 4d568970 and b1332c63, both NBA/WNBA-only; it is byte-identical to a4623e94, so nothing has touched it since the 2026-12-14 read. The sha256 prefixes of all six equal the ones recorded on 2026-12-14."
+  },
+  "method_positive_control": "9e60640~1 against 9e60640: getFieldVoice and FIELD_SOCCER_VOICE read CHANGED and the other four identical, so the comparison can see a change (required: CHANGED on both, and it reads CHANGED on exactly those two).",
+  "probe": "node scripts/probe-night-owl-sport-label-branches.mjs at 5e3281d9: \"mismatches\": 0, wrongSport [], over 26 labels (College Football -> american-football, terms ok, unit ok, voice ok); exit 0; output kept in the scratchpad, so the script's optional outbox write (behind a flag) did not run and the tree stayed clean."
+ },
+ "re_armed": {
+  "re_armed": false,
+  "reason": "The done condition passed (n 8 >= 3, xG 0, clean sheet 0, stripped goal 0), so the weekly read has done its work. Step 8 of the prompt applies only when n < 3.",
+  "trigger": "trig_012tAW791WnG6YqenhkndfzQ is a one-shot: enabled false, ended_reason run_once_fired, last fired 2026-12-21T12:15:20Z. Nothing is armed from it.",
+  "next_read": null
+ }
+}
