@@ -1,7 +1,7 @@
 {
   "builder": "capture-bdb-full-frames",
   "mode": "full",
-  "generated": "2026-12-21T00:54:22+00:00",
+  "generated": "2026-12-22T03:30:12+00:00",
   "week": 2,
   "ceilingBytes": {
     "perFile": 12000000,
@@ -15,9 +15,10 @@
     "2022091802",
     "2022091803",
     "2022091804",
-    "2022091805"
+    "2022091805",
+    "2022091900"
   ],
-  "plays_in_plays_csv_for_these_games": 840,
+  "plays_in_plays_csv_for_these_games": 945,
   "header": [
     "gameId",
     "playId",
@@ -45,22 +46,28 @@
     "2022091802",
     "2022091803",
     "2022091804",
-    "2022091805"
+    "2022091805",
+    "2022091900"
   ],
   "tracking_rows_read": 6704339,
-  "rows_kept": 3102953,
+  "rows_kept": 3489721,
   "rows_malformed": 0,
-  "plays_with_tracking": 840,
-  "plays_emitted": 839,
-  "plays_excluded": 1,
-  "excluded_share": 0.0012,
+  "plays_with_tracking": 945,
+  "plays_emitted": 943,
+  "plays_excluded": 2,
+  "excluded_share": 0.0021,
   "excluded_reasons": {
-    "partial-missing-o": 1
+    "partial-missing-o": 2
   },
   "excluded_examples": [
     {
       "gameId": 2022091800,
       "playId": 2122,
+      "reason": "partial-missing-o"
+    },
+    {
+      "gameId": 2022091900,
+      "playId": 2022,
       "reason": "partial-missing-o"
     }
   ],
@@ -68,60 +75,60 @@
   "direction_conflicts": 0,
   "club_conflicts": 0,
   "entities_per_play": {
-    "23": 839
+    "23": 943
   },
   "frames_per_play": {
     "min": 31,
-    "median": 163,
+    "median": 162,
     "max": 489,
-    "total": 134779
+    "total": 151433
   },
-  "player_frames": 3099917,
+  "player_frames": 3482959,
   "frame_interval": {
     "median_ms": 100,
     "share_within_10ms": 1.0,
-    "steps": 133940
+    "steps": 150490
   },
   "time_unparsed_plays": 0,
   "na_by_entity_kind": {
-    "football:dir": 134864,
-    "football:o": 134864
+    "football:dir": 151649,
+    "football:o": 151649
   },
   "frameType_values": {
-    "BEFORE_SNAP": 2023425,
-    "SNAP": 19320,
-    "AFTER_SNAP": 1060208
+    "BEFORE_SNAP": 2286269,
+    "SNAP": 21735,
+    "AFTER_SNAP": 1181717
   },
   "event_values": {
-    "line_set": 19274,
-    "ball_snap": 19251,
-    "handoff": 6118,
-    "first_contact": 11776,
-    "tackle": 11431,
-    "pass_outcome_caught": 6831,
-    "pass_forward": 11293,
-    "pass_arrived": 9269,
-    "huddle_break_offense": 14513,
-    "play_action": 3450,
-    "pass_tipped": 207,
-    "pass_outcome_incomplete": 3749,
-    "fumble": 207,
-    "fumble_defense_recovered": 115,
-    "run": 943,
-    "out_of_bounds": 2185,
+    "line_set": 21689,
+    "man_in_motion": 6141,
+    "ball_snap": 21666,
+    "pass_forward": 12627,
+    "pass_arrived": 10281,
+    "pass_outcome_caught": 7636,
+    "tackle": 12995,
+    "huddle_break_offense": 16583,
+    "shift": 3772,
+    "handoff": 6969,
+    "first_contact": 13271,
+    "run": 1104,
+    "pass_outcome_incomplete": 4186,
+    "play_action": 4117,
+    "out_of_bounds": 2415,
+    "dropped_pass": 552,
+    "touchdown": 483,
+    "pass_tipped": 276,
+    "qb_sack": 713,
+    "pass_outcome_touchdown": 437,
+    "pass_outcome_interception": 207,
+    "fumble": 230,
+    "fumble_defense_recovered": 138,
+    "qb_slide": 184,
+    "play_submit": 207,
+    "qb_kneel": 276,
     "snap_direct": 69,
-    "qb_sack": 667,
-    "qb_slide": 161,
-    "play_submit": 184,
-    "dropped_pass": 506,
-    "pass_outcome_touchdown": 368,
-    "touchdown": 460,
     "huddle_start_offense": 46,
-    "qb_kneel": 253,
     "fumble_offense_recovered": 115,
-    "man_in_motion": 5451,
-    "shift": 3473,
-    "pass_outcome_interception": 184,
     "touchback": 23,
     "qb_strip_sack": 92,
     "safety": 23,
@@ -132,20 +139,20 @@
     "verdict": {
       "declared": {
         "left": {
-          "agree": 370726,
-          "of": 371069,
-          "rate": 0.9990756436134519
+          "agree": 419589,
+          "of": 419990,
+          "rate": 0.9990452153622705
         },
         "right": {
-          "agree": 355938,
-          "of": 356231,
-          "rate": 0.9991774999929821
+          "agree": 393637,
+          "of": 393979,
+          "rate": 0.9991319334279238
         }
       },
       "facing": {
-        "agree": 127609,
-        "of": 159038,
-        "rate": 0.8023805631358544
+        "agree": 141564,
+        "of": 177797,
+        "rate": 0.7962114096413325
       },
       "thresholds": {
         "declared": 0.9,
@@ -162,57 +169,57 @@
     "agreement": {
       "declared: 0 = +y, clockwise": {
         "left": {
-          "agree": 370726,
-          "of": 371069,
-          "rate": 0.9990756436134519
+          "agree": 419589,
+          "of": 419990,
+          "rate": 0.9990452153622705
         },
         "right": {
-          "agree": 355938,
-          "of": 356231,
-          "rate": 0.9991774999929821
+          "agree": 393637,
+          "of": 393979,
+          "rate": 0.9991319334279238
         }
       },
       "0 = +x, counter-clockwise": {
         "left": {
-          "agree": 34017,
-          "of": 371069,
-          "rate": 0.09167297726298883
+          "agree": 38439,
+          "of": 419990,
+          "rate": 0.09152360770494536
         },
         "right": {
-          "agree": 31314,
-          "of": 356231,
-          "rate": 0.08790363556231771
+          "agree": 34744,
+          "of": 393979,
+          "rate": 0.08818744146261603
         }
       },
       "0 = +x, clockwise": {
         "left": {
-          "agree": 10,
-          "of": 371069,
-          "rate": 2.6949165788573014e-05
+          "agree": 12,
+          "of": 419990,
+          "rate": 2.8572108859734754e-05
         },
         "right": {
-          "agree": 11,
-          "of": 356231,
-          "rate": 3.0878839853915015e-05
+          "agree": 12,
+          "of": 393979,
+          "rate": 3.045847621319918e-05
         }
       },
       "0 = -y, clockwise": {
         "left": {
           "agree": 1,
-          "of": 371069,
-          "rate": 2.6949165788573015e-06
+          "of": 419990,
+          "rate": 2.381009071644563e-06
         },
         "right": {
           "agree": 2,
-          "of": 356231,
-          "rate": 5.614334518893639e-06
+          "of": 393979,
+          "rate": 5.076412702199863e-06
         }
       },
       "declared, dir left unrotated": {
         "left": {
           "agree": 1,
-          "of": 371069,
-          "rate": 2.6949165788573015e-06
+          "of": 419990,
+          "rate": 2.381009071644563e-06
         },
         "right": {
           "agree": 0,
@@ -233,8 +240,8 @@
       "file": "bdb-full-frames-2022-w2-2022091500.json.gz",
       "plays": 126,
       "bytes_raw": 7874015,
-      "bytes_gz": 2355348,
-      "sha256_gz": "29db898d902eb377b71ab7b872e6276d093d3fa68bb10f8ae91afb34a8a5e376",
+      "bytes_gz": 2355347,
+      "sha256_gz": "63d95ad53a75bb8285a34b8906096c0d0b03e07f8c579c105657a1962285ff1a",
       "raw_bytes_by_field": {
         "x": 1181595,
         "y": 1219535,
@@ -255,8 +262,8 @@
       "file": "bdb-full-frames-2022-w2-2022091800.json.gz",
       "plays": 112,
       "bytes_raw": 6919511,
-      "bytes_gz": 2151404,
-      "sha256_gz": "3c76fbe6675b411a5e94239865318d6a22c5fc2f6a2cf777c2cbedfb7aa1effc",
+      "bytes_gz": 2151405,
+      "sha256_gz": "98ccaf114b340dc4afb6da268676b5480efc1879eff66e8a4d5f9e136334264c",
       "raw_bytes_by_field": {
         "x": 1028484,
         "y": 1052997,
@@ -278,7 +285,7 @@
       "plays": 124,
       "bytes_raw": 7999486,
       "bytes_gz": 2466386,
-      "sha256_gz": "62b8a081d395ebe822936d2ebbed2929951f8d575e472ba9e7f3e06757dd6fb8",
+      "sha256_gz": "25203c5a746e60bfa8685e8431381ac7a89b65f79a90038d6905bd546c893366",
       "raw_bytes_by_field": {
         "x": 1192796,
         "y": 1236565,
@@ -299,8 +306,8 @@
       "file": "bdb-full-frames-2022-w2-2022091802.json.gz",
       "plays": 127,
       "bytes_raw": 8157405,
-      "bytes_gz": 2426570,
-      "sha256_gz": "2c8416215dd4d05db8bbcd7afb5df68ff57ce08ddc40e2e03624034b83ea1218",
+      "bytes_gz": 2426573,
+      "sha256_gz": "cf254fd856d88f74ccaf4ba88fcbda3f81c09068bbbc8004b780082180bebed5",
       "raw_bytes_by_field": {
         "x": 1229517,
         "y": 1256732,
@@ -321,8 +328,8 @@
       "file": "bdb-full-frames-2022-w2-2022091803.json.gz",
       "plays": 101,
       "bytes_raw": 6294749,
-      "bytes_gz": 1944571,
-      "sha256_gz": "05695d07d1a69438dc216b0dee27d7b9548576130c4a9f6f40554f9db810377d",
+      "bytes_gz": 1944570,
+      "sha256_gz": "ca6c47673044e1fd02745bbd0ba837efc4e1201e4a09049325b4b635f1c94e01",
       "raw_bytes_by_field": {
         "x": 939629,
         "y": 966385,
@@ -343,8 +350,8 @@
       "file": "bdb-full-frames-2022-w2-2022091804.json.gz",
       "plays": 128,
       "bytes_raw": 8667400,
-      "bytes_gz": 2565151,
-      "sha256_gz": "317ec8d7317364072d4bcc37d6d12c54e03077ea4564cb2b67fa5a2c3063ebf3",
+      "bytes_gz": 2565153,
+      "sha256_gz": "e542e2dfba36945ee61e4069d120ba2ca80d4a94e4fac037973bc75a1d3415cb",
       "raw_bytes_by_field": {
         "x": 1298905,
         "y": 1342311,
@@ -365,8 +372,8 @@
       "file": "bdb-full-frames-2022-w2-2022091805.json.gz",
       "plays": 121,
       "bytes_raw": 8294020,
-      "bytes_gz": 2472790,
-      "sha256_gz": "9518d02365b628127115cc09f207715db6569b5a281c9e368408529a20db8579",
+      "bytes_gz": 2472792,
+      "sha256_gz": "749d4a9397f590a0b4f8bc5c63e68aa21b8e5b56b80cd41bd95b39e8ad151eb2",
       "raw_bytes_by_field": {
         "x": 1243308,
         "y": 1278070,
@@ -381,15 +388,37 @@
         "checksum_decoded": "6c25d851a6e9b855a977d152ca4e5fbd8b8a186db4a4ad7c1631813d454c574e",
         "matches": true
       }
+    },
+    {
+      "gameId": 2022091900,
+      "file": "bdb-full-frames-2022-w2-2022091900.json.gz",
+      "plays": 104,
+      "bytes_raw": 6716840,
+      "bytes_gz": 2059150,
+      "sha256_gz": "2a9b9c866834eb0203bd7f433707ea9277ac9284ad7b981fa6828dfe08d25466",
+      "raw_bytes_by_field": {
+        "x": 997026,
+        "y": 1029239,
+        "s": 1038800,
+        "a": 1097182,
+        "o": 1172587,
+        "d": 1314741
+      },
+      "readback": {
+        "plays": 104,
+        "checksum_built": "dc68e0b094acc3c83ffb3ccbfa22f6004a98b99b2e96a56d734c6e77d1fb44ed",
+        "checksum_decoded": "dc68e0b094acc3c83ffb3ccbfa22f6004a98b99b2e96a56d734c6e77d1fb44ed",
+        "matches": true
+      }
     }
   ],
   "artifact_total": {
-    "files": 7,
-    "plays": 839,
-    "bytes_raw": 54206586,
-    "bytes_gz": 16382220,
-    "plays_with_tracking": 840,
-    "plays_in_plays_csv_for_these_games": 840
+    "files": 8,
+    "plays": 943,
+    "bytes_raw": 60923426,
+    "bytes_gz": 18441376,
+    "plays_with_tracking": 945,
+    "plays_in_plays_csv_for_these_games": 945
   },
-  "elapsed_sec": 54.6
+  "elapsed_sec": 67.9
 }
