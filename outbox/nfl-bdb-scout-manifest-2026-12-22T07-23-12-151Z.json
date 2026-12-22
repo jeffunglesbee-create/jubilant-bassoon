@@ -1,0 +1,184 @@
+{
+  "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt=1",
+  "ts": "2026-12-22T07-23-12-151Z",
+  "droppedRows": [
+    "Top speed",
+    "Top separation",
+    "Route tree",
+    "Pass rush"
+  ],
+  "keptRows": [
+    "Tendencies",
+    "Time to throw"
+  ],
+  "speedRow": "Speed floor mph",
+  "relayNflGameCount": 0,
+  "relayNflDate": "2026-12-22",
+  "moduleBooted": true,
+  "swVersion": "2026-12-17b",
+  "statsSectionPresent": true,
+  "todayGamesBlockPresent": true,
+  "todayGameCount": 3,
+  "games": [
+    {
+      "header": "New England Patriots @ Kansas City Chiefs",
+      "scoutLabels": [
+        "QB CPOE",
+        "QB szn EPA",
+        "Start QB",
+        "Chiefs WR",
+        "Patriots WR",
+        "RB RYOE",
+        "Team EPA",
+        "Pass pro",
+        "Tendencies (2022)",
+        "Time to throw (2022)",
+        "Speed floor mph (2022)",
+        "Chiefs INJ",
+        "Patriots INJ"
+      ],
+      "rowCount": 13,
+      "isNFL": true,
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": true,
+          "label": "Tendencies (2022)",
+          "season": "2022"
+        },
+        "Time to throw": {
+          "present": true,
+          "label": "Time to throw (2022)",
+          "season": "2022"
+        }
+      },
+      "speed": {
+        "present": true,
+        "label": "Speed floor mph (2022)",
+        "season": "2022",
+        "value": "Chiefs P.Mahomes ≥19.3 · K.Walker III ≥22.1 · T.Kelce ≥18.9 | Patriots R.Stevenson ≥20.3 · R.Doubs ≥20.4 · H.Henry ≥18.1",
+        "entries": 6,
+        "floorMarked": 6
+      },
+      "contractHolds": true
+    },
+    {
+      "header": "Carolina Hurricanes @ Vegas Golden Knights",
+      "scoutLabels": [
+        "Possession",
+        "Special Tm",
+        "Faceoffs"
+      ],
+      "rowCount": 3,
+      "isNFL": false,
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": false,
+          "label": null,
+          "season": null
+        },
+        "Time to throw": {
+          "present": false,
+          "label": null,
+          "season": null
+        }
+      },
+      "speed": {
+        "present": false,
+        "label": null,
+        "season": null,
+        "value": null,
+        "entries": 0,
+        "floorMarked": 0
+      },
+      "contractHolds": false
+    },
+    {
+      "header": "Aston Villa @ Chelsea",
+      "scoutLabels": [
+        "Chelsea xG",
+        "Villa xG"
+      ],
+      "rowCount": 2,
+      "isNFL": false,
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": false,
+          "label": null,
+          "season": null
+        },
+        "Time to throw": {
+          "present": false,
+          "label": null,
+          "season": null
+        }
+      },
+      "speed": {
+        "present": false,
+        "label": null,
+        "season": null,
+        "value": null,
+        "entries": 0,
+        "floorMarked": 0
+      },
+      "contractHolds": false
+    }
+  ],
+  "nflGameCount": 1,
+  "nflGames": [
+    {
+      "header": "New England Patriots @ Kansas City Chiefs",
+      "rowCount": 13,
+      "scoutLabels": [
+        "QB CPOE",
+        "QB szn EPA",
+        "Start QB",
+        "Chiefs WR",
+        "Patriots WR",
+        "RB RYOE",
+        "Team EPA",
+        "Pass pro",
+        "Tendencies (2022)",
+        "Time to throw (2022)",
+        "Speed floor mph (2022)",
+        "Chiefs INJ",
+        "Patriots INJ"
+      ],
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": true,
+          "label": "Tendencies (2022)",
+          "season": "2022"
+        },
+        "Time to throw": {
+          "present": true,
+          "label": "Time to throw (2022)",
+          "season": "2022"
+        }
+      },
+      "speed": {
+        "present": true,
+        "label": "Speed floor mph (2022)",
+        "season": "2022",
+        "value": "Chiefs P.Mahomes ≥19.3 · K.Walker III ≥22.1 · T.Kelce ≥18.9 | Patriots R.Stevenson ≥20.3 · R.Doubs ≥20.4 · H.Henry ≥18.1",
+        "entries": 6,
+        "floorMarked": 6
+      },
+      "contractHolds": true
+    }
+  ],
+  "speedRowGames": 1,
+  "gamesHoldingContract": [
+    "New England Patriots @ Kansas City Chiefs"
+  ],
+  "nflRowCount": {
+    "min": 13,
+    "median": 13,
+    "max": 13
+  },
+  "contractHoldsOnEveryNFLGame": true,
+  "pageMissesRelayGames": false
+}
