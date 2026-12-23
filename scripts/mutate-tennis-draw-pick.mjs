@@ -157,7 +157,7 @@ const MUTATIONS = [
 let harnessDefects = 0, notCaught = 0, caught = 0;
 const control = runSmoke(original);
 const controlRed = redIds(control.out);
-const controlFailed = /(\d+) failed/.exec(control.out)?.[1];
+const controlFailed = /Results: \d+ passed, (\d+) failed/.exec(control.out)?.[1];
 console.log(`control (unmutated copy): smoke exit ${control.code}, ${controlFailed ?? '?'} failed`);
 if (control.code !== 0 || controlFailed !== '0') {
   console.error(`HARNESS DEFECT — the control run is not green, so no red below would mean anything. Red: ${controlRed.join(', ') || '(unparsed)'}`);
