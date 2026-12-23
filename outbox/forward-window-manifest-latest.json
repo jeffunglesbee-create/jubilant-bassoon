@@ -1,43 +1,25 @@
 {
   "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?pl-verify",
-  "runId": "51130390654",
-  "commit": "e2b01659c58c08a571d2dcf899160249edf8a660",
-  "timestamp": "2026-12-22T18:03:14.684Z",
+  "runId": "51400501783",
+  "commit": "ba1d7bd1bb6c635a514ddff921ec1951347b37fe",
+  "timestamp": "2026-12-23T17:58:51.304Z",
   "cacheAccepted": true,
   "testApi": "pl-verify",
   "schema": "2.1",
-  "for_date": "2026-12-22",
+  "for_date": "2026-12-23",
   "window_dates": [
-    "2026-12-22",
     "2026-12-23",
     "2026-12-24",
-    "2026-12-25"
+    "2026-12-25",
+    "2026-12-26"
   ],
   "games_found_by_date": {
-    "2026-12-22": 14,
-    "2026-12-23": 0,
+    "2026-12-23": 15,
     "2026-12-24": 0,
-    "2026-12-25": 0
+    "2026-12-25": 0,
+    "2026-12-26": 0
   },
   "days": [
-    {
-      "iso": "2026-12-23",
-      "windowHasDay": true,
-      "windowMlbCount": 0,
-      "windowBySport": {
-        "nhl": 0,
-        "nba": 0,
-        "mlb": 0,
-        "soccer": 0,
-        "wnba": 0
-      },
-      "navigated": true,
-      "cardCount": 0,
-      "sectionCount": 0,
-      "mlbEnrichMatched": 0,
-      "mlbEnrichAvailable": 0,
-      "error": null
-    },
     {
       "iso": "2026-12-24",
       "windowHasDay": true,
@@ -49,7 +31,7 @@
         "soccer": 0,
         "wnba": 0
       },
-      "navigated": false,
+      "navigated": true,
       "cardCount": 0,
       "sectionCount": 0,
       "mlbEnrichMatched": 0,
@@ -73,21 +55,39 @@
       "mlbEnrichMatched": 0,
       "mlbEnrichAvailable": 0,
       "error": null
+    },
+    {
+      "iso": "2026-12-26",
+      "windowHasDay": true,
+      "windowMlbCount": 0,
+      "windowBySport": {
+        "nhl": 0,
+        "nba": 0,
+        "mlb": 0,
+        "soccer": 0,
+        "wnba": 0
+      },
+      "navigated": false,
+      "cardCount": 0,
+      "sectionCount": 0,
+      "mlbEnrichMatched": 0,
+      "mlbEnrichAvailable": 0,
+      "error": null
     }
   ],
   "windowDaysReachingClient": 3,
   "windowMlbTotal": 0,
   "espnMlb": {
-    "asked_at": "2026-12-22T18:03:14.021Z",
+    "asked_at": "2026-12-23T17:58:50.623Z",
     "counts": {
-      "2026-12-23": 0,
       "2026-12-24": 0,
-      "2026-12-25": 0
+      "2026-12-25": 0,
+      "2026-12-26": 0
     },
     "listed": {
-      "2026-12-23": 0,
       "2026-12-24": 0,
-      "2026-12-25": 0
+      "2026-12-25": 0,
+      "2026-12-26": 0
     },
     "setAside": {},
     "errors": {}
@@ -102,7 +102,7 @@
   ],
   "mainFrameNavigations": [
     {
-      "at_ms": 213,
+      "at_ms": 212,
       "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev/?pl-verify"
     }
   ],
@@ -112,65 +112,65 @@
   "verdict": {
     "problems": [],
     "notes": [
-      "MLB enrichment NOT MEASURED: the window carries 0 MLB entries and ESPN lists 0 MLB games the generator carries on 2026-12-23, 2026-12-24, 2026-12-25, so the name match across ESPN and statsapi was not exercised"
+      "MLB enrichment NOT MEASURED: the window carries 0 MLB entries and ESPN lists 0 MLB games the generator carries on 2026-12-24, 2026-12-25, 2026-12-26, so the name match across ESPN and statsapi was not exercised"
     ],
     "mlb": {
       "state": "not-measured",
       "window_total": 0,
       "espn_counts": {
-        "2026-12-23": 0,
         "2026-12-24": 0,
-        "2026-12-25": 0
+        "2026-12-25": 0,
+        "2026-12-26": 0
       },
       "espn_set_aside": {},
       "unasked": []
     }
   },
   "relaySports": {
-    "asked_at": "2026-12-22T18:03:14.151Z",
+    "asked_at": "2026-12-23T17:58:50.740Z",
     "url": "https://field-relay-nba.jeffunglesbee.workers.dev/v2/games",
     "counts": {
       "nfl": {
-        "2026-12-23": 0,
         "2026-12-24": 1,
-        "2026-12-25": 3
+        "2026-12-25": 3,
+        "2026-12-26": 2
       },
       "cfb": {
         "2026-12-25": 0,
         "2026-12-24": 2,
-        "2026-12-23": 4
+        "2026-12-26": 5
       },
       "nba": {
-        "2026-12-23": 15,
+        "2026-12-26": 8,
         "2026-12-24": 0,
         "2026-12-25": 5
       },
       "nhl": {
-        "2026-12-23": 0,
-        "2026-12-24": 0,
-        "2026-12-25": 0
+        "2026-12-26": 11,
+        "2026-12-25": 0,
+        "2026-12-24": 0
       }
     },
     "sources": {
       "nfl": {
-        "2026-12-23": "espn-wc",
         "2026-12-24": "espn-wc",
-        "2026-12-25": "espn-wc"
+        "2026-12-25": "espn-wc",
+        "2026-12-26": "espn-wc"
       },
       "cfb": {
         "2026-12-25": "espn-wc",
         "2026-12-24": "espn-wc",
-        "2026-12-23": "espn-wc"
+        "2026-12-26": "espn-wc"
       },
       "nba": {
-        "2026-12-23": "espn-wc",
+        "2026-12-26": "espn-wc",
         "2026-12-24": "espn-wc",
         "2026-12-25": "espn-wc"
       },
       "nhl": {
-        "2026-12-23": "nhle",
-        "2026-12-24": "nhle",
-        "2026-12-25": "nhle"
+        "2026-12-26": "nhle",
+        "2026-12-25": "nhle",
+        "2026-12-24": "nhle"
       }
     },
     "errors": {
@@ -181,22 +181,6 @@
     }
   },
   "coverage": [
-    {
-      "iso": "2026-12-23",
-      "window": {
-        "nhl": 0,
-        "nba": 0,
-        "mlb": 0,
-        "soccer": 0,
-        "wnba": 0
-      },
-      "relay": {
-        "nfl": 0,
-        "cfb": 4,
-        "nba": 15,
-        "nhl": 0
-      }
-    },
     {
       "iso": "2026-12-24",
       "window": {
@@ -227,6 +211,22 @@
         "cfb": 0,
         "nba": 5,
         "nhl": 0
+      }
+    },
+    {
+      "iso": "2026-12-26",
+      "window": {
+        "nhl": 0,
+        "nba": 0,
+        "mlb": 0,
+        "soccer": 0,
+        "wnba": 0
+      },
+      "relay": {
+        "nfl": 2,
+        "cfb": 5,
+        "nba": 8,
+        "nhl": 11
       }
     }
   ]
