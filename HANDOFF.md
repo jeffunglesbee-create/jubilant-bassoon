@@ -1,5 +1,9 @@
 # FIELD HANDOFF
 
+## 2026-12-23 (ET) — the nfl.com, nba.com and nhl.com headline feeds are dead and removed; only MLB's is asked (owner: "Yes")
+
+`SW_VERSION` 2026-12-23a. Session doc: outbox/cc-session-2026-12-23-league-feeds-removed.md. Probe run 51324771461 read no feed at the three addresses with the relay's label or a browser's. **STAGED:** the deployed read (served `sw.js` version, no dead address in the served page, F03 passing on that version).
+
 ## 2026-12-21 (ET, part 7) — F10's loopback block is measured on one runner: on southcentralus job 157176451334 Chrome connected to 127.0.0.2:443 for api.github.com and denied it, 6 of 6 probe requests, while the runner's getent answered 127.0.0.2 and resolvectl answered 140.82.114.5; what answers and what listens are not established, so those two stay STAGED; the armed 12-26 read is done early and its task is deleted
 
 `SW_VERSION` unchanged (2026-12-17b). Session doc: outbox/cc-session-2026-12-21-f10-browser-record-probe.md (Part 10). Documents only: `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` part 20 (appended, Status unchanged), the session doc's Part 10 and this file. No served file, workflow, script or test changed, and nothing was dispatched; none of the paths `deploy-gate.yml` triggers on changed, so no deploy started. No new CC-CMD was filed (BUILD-ON-A).
