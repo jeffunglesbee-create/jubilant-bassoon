@@ -1,0 +1,71 @@
+US12839052
+Title: Key-based complex process monitoring
+Grant date: 2026-12-22
+Assignee: Cisco Technology, Inc.
+Inventors: Tom Thekkel Jose, Jaideep Padhye, Anna E. Min, John Solomon Jebamani Asirvatham, Ashwin Jayaprakash, Venkata Rama Rajesh Gudivada
+Source: ppubs
+PPUBS GUID: US-12839052-B2
+
+======================================================================
+CLAIMS
+======================================================================
+
+Claim 1 [independent]:
+A method, comprising: presenting, at a device and via a user interface, a first type of identifier that identifies a first sequence of transactional milestones performed by users of an online application; presenting, at the device and via the user interface, a second type of identifier, different from the first type of identifier, that identifies a second sequence of transactional milestones performed by the users of the online application; receiving, at the device and via the user interface, definition of a key transition associated with at least one transactional milestone in the first sequence of transactional milestones or the second sequence of transactional milestones that links the first type of identifier with the second type of identifier; and representing, by the device and using the key transition, performance of the first sequence of transactional milestones and the second sequence of transactional milestones by a particular user of the online application as a unified sequence.
+
+Claim 2 [dep on 1]:
+The method as in claim 1, wherein the first type of identifier is a device identifier or a session identifier associated with the particular user.
+
+Claim 3 [dep on 1]:
+The method as in claim 1, wherein the second type of identifier is a device identifier or a session identifier associated with the particular user.
+
+Claim 4 [dep on 1]:
+The method as in claim 1, wherein the at least one transactional milestone comprises a login event.
+
+Claim 5 [dep on 1]:
+The method as in claim 1, further comprising: generating, by the device, display data based on the unified sequence; and providing, by the device, the display data for display by the user interface.
+
+Claim 6 [dep on 5]:
+The method as in claim 5, wherein the display data comprises performance metrics associated with the online application.
+
+Claim 7 [dep on 1]:
+The method as in claim 1, wherein representing, using the key transition, the performance of the first sequence of transactional milestones and the second sequence of transactional milestones by the particular user of the online application as the unified sequence comprises: receiving, at the device, data captured by one or more agents indicative of the particular user performing the first sequence of transactional milestones and the second sequence of transactional milestones.
+
+Claim 8 [dep on 7]:
+The method as in claim 7, wherein the one or more agents instrument the online application to capture the data.
+
+Claim 9 [dep on 7]:
+The method as in claim 7, wherein the data is indicative of an amount of time associated with each transactional milestone in the unified sequence.
+
+Claim 10 [dep on 1]:
+The method as in claim 1, further comprising: configuring, by the device, a stream processor associated with the online application with the key transition to record when the users of the online application perform the unified sequence.
+
+Claim 11 [independent]:
+An apparatus, comprising: one or more network interfaces; a processor coupled to the one or more network interfaces and configured to execute one or more processes; and a memory configured to store a process that is executable by the processor, the process when executed configured to: present, via a user interface, a first type of identifier that identifies a first sequence of transactional milestones performed by users of an online application; present, via the user interface, a second type of identifier, different from the first type of identifier, that identifies a second sequence of transactional milestones performed by the users of the online application; receive, via the user interface, definition of a key transition associated with at least one transactional milestone in the first sequence of transactional milestones or the second sequence of transactional milestones that links the first type of identifier with the second type of identifier; and represent, using the key transition, performance of the first sequence of transactional milestones and the second sequence of transactional milestones by a particular user of the online application as a unified sequence.
+
+Claim 12 [dep on 11]:
+The apparatus as in claim 11, wherein the first type of identifier is a device identifier or a session identifier associated with the particular user.
+
+Claim 13 [dep on 11]:
+The apparatus as in claim 11, wherein the second type of identifier is a device identifier or a session identifier associated with the particular user.
+
+Claim 14 [dep on 11]:
+The apparatus as in claim 11, wherein the at least one transactional milestone comprises a login event.
+
+Claim 15 [dep on 11]:
+The apparatus as in claim 11, wherein the process when executed is further configured to: generate display data based on the unified sequence; and provide the display data for display by the user interface.
+
+Claim 16 [dep on 15]:
+The apparatus as in claim 15, wherein the display data comprises performance metrics associated with the online application.
+
+Claim 17 [dep on 11]:
+The apparatus as in claim 11, wherein the apparatus represents, using the key transition, the performance of the first sequence of transactional milestones and the second sequence of transactional milestones by the particular user of the online application as the unified sequence by: receiving data captured by one or more agents indicative of the particular user performing the first sequence of transactional milestones and the second sequence of transactional milestones.
+
+Claim 18 [dep on 17]:
+The apparatus as in claim 17, wherein the one or more agents instrument the online application to capture the data.
+
+Claim 19 [dep on 17]:
+The apparatus as in claim 17, wherein the data is indicative of an amount of time associated with each transactional milestone in the unified sequence.
+
+Claim 20 [independent]:
+A tangible, non-transitory, computer-readable medium storing program instructions that cause a device to execute a process comprising: presenting, at the device and via a user interface, a first type of identifier that identifies a first sequence of transactional milestones performed by users of an online application; presenting, at the device and via the user interface, a second type of identifier, different from the first type of identifier, that identifies a second sequence of transactional milestones performed by the users of the online application; receiving, at the device and via the user interface, definition of a key transition associated with at least one transactional milestone in the first sequence of transactional milestones or the second sequence of transactional milestones that links the first type of identifier with the second type of identifier; and representing, by the device and using the key transition, performance of the first sequence of transactional milestones and the second sequence of transactional milestones by a particular user of the online application as a unified sequence.

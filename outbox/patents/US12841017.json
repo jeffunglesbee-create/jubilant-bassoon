@@ -1,0 +1,135 @@
+{
+  "_ppubs_guid": "US-12841017-B2",
+  "_ppubs_type": "USPAT",
+  "_source": "ppubs",
+  "assignees": [
+    {
+      "assignee_organization": "Capital One Services, LLC"
+    }
+  ],
+  "claims": [
+    {
+      "claim_dependent": null,
+      "claim_sequence": 1,
+      "claim_text": "A computing device configured to proactively monitor application performance on a network to validate compliance during disaster recovery exercises, the computing device comprising: one or more processors; and memory storing instructions that, when executed by the one or more processors, cause the computing device to: collect first network data by monitoring first packet activity of one or more cloud network nodes that provide access to one or more applications; enrich the first network data by correlating the first packet activity of the one or more cloud network nodes with at least one of the one or more applications, wherein the enriched first network data indicates, for each application of the one or more applications: one or more packet transmissions corresponding to the application; and a directionality of packet traffic associated with the application;  perform a resiliency exercise by simulating unavailability of at least one of the one or more cloud network nodes; collect, during the simulated unavailability of the at least one of the one or more cloud network nodes, second network data by monitoring second packet activity of the one or more cloud network nodes that provide access to the one or more applications; determine, by comparing the enriched first network data and the second network data, whether at least one application of the one or more applications relied on the at least one of the one or more cloud network nodes during the simulated unavailability of the at least one of the one or more cloud network nodes; and output, based on whether the at least one application of the one or more applications relied on the at least one of the one or more cloud network nodes during the simulated unavailability of the at least one of the one or more cloud network nodes, an indication of whether the at least one application of the one or more applications was resilient to failure of the at least one of the one or more cloud network nodes."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 2,
+      "claim_text": "The computing device of claim 1, wherein the instructions, when executed by the one or more processors, further cause the computing device to: collect, during the simulated unavailability of the at least one of the one or more cloud network nodes, application performance data, wherein the instructions, when executed by the one or more processors, cause the computing device to output the indication of whether the at least one application of the one or more applications was resilient to failure of the at least one of the one or more cloud network nodes based on the application performance data."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 3,
+      "claim_text": "The computing device of claim 1, wherein the instructions, when executed by the one or more processors, further cause the computing device to enrich the first network data by causing the computing device to: add, to the first network data and for each application of the one or more applications, an indication of a percentage of traffic per region."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 4,
+      "claim_text": "The computing device of claim 1, wherein the instructions, when executed by the one or more processors, further cause the computing device to correlate the first packet activity of the one or more cloud network nodes with at least one of the one or more applications by causing the computing device to: correlate one or more network log times associated with the first packet activity with one or more of: real-time cloud configuration data; or inventory data."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 5,
+      "claim_text": "The computing device of claim 1, wherein the instructions, when executed by the one or more processors, further cause the computing device to simulate the unavailability of at least one of the one or more cloud network nodes by deactivating the at least one of the one or more cloud network nodes."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 6,
+      "claim_text": "The computing device of claim 1, wherein the instructions, when executed by the one or more processors, further cause the computing device to: output, in a user interface, a representation of the enriched first network data that indicates one or more associations between the one or more applications and the one or more cloud network nodes."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 7,
+      "claim_text": "The computing device of claim 1, wherein the instructions, when executed by the one or more processors, cause the computing device to determine whether the at least one application of the one or more applications relied on the at least one of the one or more cloud network nodes during the simulated unavailability of the at least one of the one or more cloud network nodes based on a determination that, during the simulated unavailability of the at least one of the one or more cloud network nodes, the at least one application transmitted packet traffic to the at least one of the one or more cloud network nodes."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 8,
+      "claim_text": "The computing device of claim 1, wherein the instructions, when executed by the one or more processors, further cause the computing device to enrich the first network data by discarding, from the first network data, data associated with monitoring of the one or more applications."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 9,
+      "claim_text": "A method for proactively monitoring application performance on a network to validate compliance during disaster recovery exercises, comprising: performing a resiliency exercise by simulating unavailability of at least one cloud network node that provide access to at least one application; collecting, during the simulated unavailability of the at least one cloud network node, network data by monitoring packet activity of the at least one cloud network node that provide access to one or more applications; enriching the network data by correlating the packet activity of the at least one cloud network node with at least one application, wherein the enriched network data indicates: one or more packet transmissions corresponding to the at least one application; and a directionality of packet traffic associated with the at least one application;  determining, based on the enriched network data, whether the at least one application relied on the at least one cloud network node during the simulated unavailability of the at least one cloud network node; and outputting, based on whether the at least one application relied on the at least one cloud network node during the simulated unavailability of the at least one cloud network node, an indication of whether the at least one application was resilient to failure of the at least one cloud network node."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 10,
+      "claim_text": "The method of claim 9, wherein determining whether the at least one application relied on the at least one cloud network node during the simulated unavailability of the at least one cloud network node comprises determining whether the enriched network data satisfy a threshold."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 11,
+      "claim_text": "The method of claim 9, further comprising: collecting, during the simulated unavailability of the at least one cloud network node, application performance data, wherein outputting the indication of whether the at least one application was resilient to failure of the at least one cloud network nodes is based on the application performance data."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 12,
+      "claim_text": "The method of claim 9, wherein enriching the network data comprises adding, to the network data and for the at least one application, an indication of a percentage of traffic per region."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 13,
+      "claim_text": "The method of claim 9, wherein correlating the packet activity of the at least one cloud network node with at least one application comprises correlating one or more network log times associated with the packet activity with one or more of: real-time cloud configuration data; or inventory data."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 14,
+      "claim_text": "The method of claim 9, wherein simulating the unavailability of at least one of the one or more cloud network nodes comprises deactivating the at least one of the one or more cloud network nodes."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 15,
+      "claim_text": "The method of claim 9, wherein determining whether the at least one application relied on the at least one cloud network node during the simulated unavailability of the at least one cloud network node is based on a determination that, during the simulated unavailability of the at least one cloud network node, the at least one application transmitted packet traffic to the at least one cloud network node."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 16,
+      "claim_text": "One or more non-transitory computer-readable media storing instructions that, when executed by one or more processors of a computing device, cause the computing device to: collect first network data by monitoring first packet activity of one or more cloud network nodes that provide access to one or more applications; enrich the first network data by correlating the first packet activity of the one or more cloud network nodes with at least one of the one or more applications, wherein the enriched first network data indicates, for each application of the one or more applications: one or more packet transmissions corresponding to the application; and a directionality of packet traffic associated with the application;  perform a resiliency exercise by simulating unavailability of at least one of the one or more cloud network nodes; collect, during the simulated unavailability of the at least one of the one or more cloud network nodes, second network data by monitoring second packet activity of the one or more cloud network nodes that provide access to the one or more applications; determine, by comparing the enriched first network data and the second network data, whether at least one application of the one or more applications relied on the at least one of the one or more cloud network nodes during the simulated unavailability of the at least one of the one or more cloud network nodes; and output, based on whether the at least one application of the one or more applications relied on the at least one of the one or more cloud network nodes during the simulated unavailability of the at least one of the one or more cloud network nodes, an indication of whether the at least one application of the one or more applications was resilient to failure of the at least one of the one or more cloud network nodes."
+    },
+    {
+      "claim_dependent": 16,
+      "claim_sequence": 17,
+      "claim_text": "The one or more non-transitory computer-readable media of claim 16, wherein the instructions, when executed by the one or more processors, further cause the computing device to enrich the first network data by causing the computing device to: add, to the first network data and for each application of the one or more applications, an indication of a percentage of traffic per region."
+    },
+    {
+      "claim_dependent": 16,
+      "claim_sequence": 18,
+      "claim_text": "The one or more non-transitory computer-readable media of claim 16, wherein the instructions, when executed by the one or more processors, further cause the computing device to correlate the first packet activity of the one or more cloud network nodes with at least one of the one or more applications by causing the computing device to: correlate one or more network log times associated with the first packet activity with one or more of: real-time cloud configuration data; or inventory data."
+    },
+    {
+      "claim_dependent": 16,
+      "claim_sequence": 19,
+      "claim_text": "The one or more non-transitory computer-readable media of claim 16, wherein the instructions, when executed by the one or more processors, further cause the computing device to simulate the unavailability of at least one of the one or more cloud network nodes by deactivating the at least one of the one or more cloud network nodes."
+    },
+    {
+      "claim_dependent": 16,
+      "claim_sequence": 20,
+      "claim_text": "The one or more non-transitory computer-readable media of claim 16, wherein the instructions, when executed by the one or more processors, cause the computing device to determine whether the at least one application of the one or more applications relied on the at least one of the one or more cloud network nodes during the simulated unavailability of the at least one of the one or more cloud network nodes based on a determination that, during the simulated unavailability of the at least one of the one or more cloud network nodes, the at least one application transmitted packet traffic to the at least one of the one or more cloud network nodes."
+    }
+  ],
+  "examiners": [
+    {
+      "examiner_name_first": "Kaylee J",
+      "examiner_name_last": "Huang"
+    }
+  ],
+  "inventors": [
+    {
+      "inventor_name_first": "Michael D.",
+      "inventor_name_last": "Barnard"
+    },
+    {
+      "inventor_name_first": "Radford",
+      "inventor_name_last": "Shiozaki"
+    },
+    {
+      "inventor_name_first": "Jae-Hyun",
+      "inventor_name_last": "Ha"
+    }
+  ],
+  "patent_date": "2026-12-22",
+  "patent_id": "12841017",
+  "patent_title": "Methods for validating compliance in disaster recovery exercises"
+}

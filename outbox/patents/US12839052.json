@@ -1,0 +1,147 @@
+{
+  "_ppubs_guid": "US-12839052-B2",
+  "_ppubs_type": "USPAT",
+  "_source": "ppubs",
+  "assignees": [
+    {
+      "assignee_organization": "Cisco Technology, Inc."
+    }
+  ],
+  "claims": [
+    {
+      "claim_dependent": null,
+      "claim_sequence": 1,
+      "claim_text": "A method, comprising: presenting, at a device and via a user interface, a first type of identifier that identifies a first sequence of transactional milestones performed by users of an online application; presenting, at the device and via the user interface, a second type of identifier, different from the first type of identifier, that identifies a second sequence of transactional milestones performed by the users of the online application; receiving, at the device and via the user interface, definition of a key transition associated with at least one transactional milestone in the first sequence of transactional milestones or the second sequence of transactional milestones that links the first type of identifier with the second type of identifier; and representing, by the device and using the key transition, performance of the first sequence of transactional milestones and the second sequence of transactional milestones by a particular user of the online application as a unified sequence."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 2,
+      "claim_text": "The method as in claim 1, wherein the first type of identifier is a device identifier or a session identifier associated with the particular user."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 3,
+      "claim_text": "The method as in claim 1, wherein the second type of identifier is a device identifier or a session identifier associated with the particular user."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 4,
+      "claim_text": "The method as in claim 1, wherein the at least one transactional milestone comprises a login event."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 5,
+      "claim_text": "The method as in claim 1, further comprising: generating, by the device, display data based on the unified sequence; and providing, by the device, the display data for display by the user interface."
+    },
+    {
+      "claim_dependent": 5,
+      "claim_sequence": 6,
+      "claim_text": "The method as in claim 5, wherein the display data comprises performance metrics associated with the online application."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 7,
+      "claim_text": "The method as in claim 1, wherein representing, using the key transition, the performance of the first sequence of transactional milestones and the second sequence of transactional milestones by the particular user of the online application as the unified sequence comprises: receiving, at the device, data captured by one or more agents indicative of the particular user performing the first sequence of transactional milestones and the second sequence of transactional milestones."
+    },
+    {
+      "claim_dependent": 7,
+      "claim_sequence": 8,
+      "claim_text": "The method as in claim 7, wherein the one or more agents instrument the online application to capture the data."
+    },
+    {
+      "claim_dependent": 7,
+      "claim_sequence": 9,
+      "claim_text": "The method as in claim 7, wherein the data is indicative of an amount of time associated with each transactional milestone in the unified sequence."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 10,
+      "claim_text": "The method as in claim 1, further comprising: configuring, by the device, a stream processor associated with the online application with the key transition to record when the users of the online application perform the unified sequence."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 11,
+      "claim_text": "An apparatus, comprising: one or more network interfaces; a processor coupled to the one or more network interfaces and configured to execute one or more processes; and a memory configured to store a process that is executable by the processor, the process when executed configured to: present, via a user interface, a first type of identifier that identifies a first sequence of transactional milestones performed by users of an online application; present, via the user interface, a second type of identifier, different from the first type of identifier, that identifies a second sequence of transactional milestones performed by the users of the online application; receive, via the user interface, definition of a key transition associated with at least one transactional milestone in the first sequence of transactional milestones or the second sequence of transactional milestones that links the first type of identifier with the second type of identifier; and represent, using the key transition, performance of the first sequence of transactional milestones and the second sequence of transactional milestones by a particular user of the online application as a unified sequence."
+    },
+    {
+      "claim_dependent": 11,
+      "claim_sequence": 12,
+      "claim_text": "The apparatus as in claim 11, wherein the first type of identifier is a device identifier or a session identifier associated with the particular user."
+    },
+    {
+      "claim_dependent": 11,
+      "claim_sequence": 13,
+      "claim_text": "The apparatus as in claim 11, wherein the second type of identifier is a device identifier or a session identifier associated with the particular user."
+    },
+    {
+      "claim_dependent": 11,
+      "claim_sequence": 14,
+      "claim_text": "The apparatus as in claim 11, wherein the at least one transactional milestone comprises a login event."
+    },
+    {
+      "claim_dependent": 11,
+      "claim_sequence": 15,
+      "claim_text": "The apparatus as in claim 11, wherein the process when executed is further configured to: generate display data based on the unified sequence; and provide the display data for display by the user interface."
+    },
+    {
+      "claim_dependent": 15,
+      "claim_sequence": 16,
+      "claim_text": "The apparatus as in claim 15, wherein the display data comprises performance metrics associated with the online application."
+    },
+    {
+      "claim_dependent": 11,
+      "claim_sequence": 17,
+      "claim_text": "The apparatus as in claim 11, wherein the apparatus represents, using the key transition, the performance of the first sequence of transactional milestones and the second sequence of transactional milestones by the particular user of the online application as the unified sequence by: receiving data captured by one or more agents indicative of the particular user performing the first sequence of transactional milestones and the second sequence of transactional milestones."
+    },
+    {
+      "claim_dependent": 17,
+      "claim_sequence": 18,
+      "claim_text": "The apparatus as in claim 17, wherein the one or more agents instrument the online application to capture the data."
+    },
+    {
+      "claim_dependent": 17,
+      "claim_sequence": 19,
+      "claim_text": "The apparatus as in claim 17, wherein the data is indicative of an amount of time associated with each transactional milestone in the unified sequence."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 20,
+      "claim_text": "A tangible, non-transitory, computer-readable medium storing program instructions that cause a device to execute a process comprising: presenting, at the device and via a user interface, a first type of identifier that identifies a first sequence of transactional milestones performed by users of an online application; presenting, at the device and via the user interface, a second type of identifier, different from the first type of identifier, that identifies a second sequence of transactional milestones performed by the users of the online application; receiving, at the device and via the user interface, definition of a key transition associated with at least one transactional milestone in the first sequence of transactional milestones or the second sequence of transactional milestones that links the first type of identifier with the second type of identifier; and representing, by the device and using the key transition, performance of the first sequence of transactional milestones and the second sequence of transactional milestones by a particular user of the online application as a unified sequence."
+    }
+  ],
+  "examiners": [
+    {
+      "examiner_name_first": "Isaac M",
+      "examiner_name_last": "Woo"
+    }
+  ],
+  "inventors": [
+    {
+      "inventor_name_first": "Tom Thekkel",
+      "inventor_name_last": "Jose"
+    },
+    {
+      "inventor_name_first": "Jaideep",
+      "inventor_name_last": "Padhye"
+    },
+    {
+      "inventor_name_first": "Anna E.",
+      "inventor_name_last": "Min"
+    },
+    {
+      "inventor_name_first": "John Solomon",
+      "inventor_name_last": "Jebamani Asirvatham"
+    },
+    {
+      "inventor_name_first": "Ashwin",
+      "inventor_name_last": "Jayaprakash"
+    },
+    {
+      "inventor_name_first": "Venkata Rama Rajesh",
+      "inventor_name_last": "Gudivada"
+    }
+  ],
+  "patent_date": "2026-12-22",
+  "patent_id": "12839052",
+  "patent_title": "Key-based complex process monitoring"
+}

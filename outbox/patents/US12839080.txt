@@ -1,0 +1,65 @@
+US12839080
+Title: Generation of hierarchical product parameters
+Grant date: 2026-12-22
+Assignee: DevRev, Inc.
+Inventors: Shlomi Vaknin
+Source: ppubs
+PPUBS GUID: US-12839080-B2
+
+======================================================================
+CLAIMS
+======================================================================
+
+Claim 1 [independent]:
+A system to transform product parameter seeds into a hierarchical product parameter in the hierarchy of operational factors for an offering operating in a unified platform, the system comprising: a processor to: extract data from a plurality of connected data sources, each connected data source from amongst the plurality of connected data sources being operated in connection with the unified platform; generate a plurality of product parameter seeds from the extracted data by converting the extracted data into a standard product parameter seed format, the standard product parameter seed format being a uniform format for one or more product parameter seeds of a product parameter seed type amongst the plurality of product parameter seeds, wherein the one or more product parameter seeds correspond to an isomorphic variation of a hierarchical product parameter; group the generated plurality of product parameter seeds into partition sets, each partition set comprising product parameter seeds associated with a specific object of the offering in the hierarchy of operational factors; merge the product parameter seeds in each partition set to form a merged product parameter seed, the merged product parameter seed being a single product parameter seed representing the specific object, wherein the merged product parameter seed maintains the standard product parameter seed format of the product parameter seeds in the partition set; transform the merged product parameter seed into the hierarchical product parameter in the hierarchy of operational factors, wherein the hierarchical product parameter is an operational factor associated with the offering within the hierarchy of operational factors; and update the hierarchical product parameter in a hierarchical product parameter map within the hierarchy of operational factors.
+
+Claim 2 [dep on 1]:
+The system of claim 1, wherein the unified platform comprises at least one of a developer-end ecosystem and a user-end ecosystem.
+
+Claim 3 [dep on 1]:
+The system of claim 1, wherein the hierarchy of operational factors is formed of: a capability representing functions performed by the offering; a feature as a sub-unit of the capability, the feature representing an item configurable to perform a capability; a microservice as a sub-unit of the feature, the microservice representing an executable piece of a programming file for performing the capability; and a sub-module as a sub-unit of the microservice, the sub-module representing a set of programming code integrable in the microservice, wherein the hierarchical product parameter comprises at least one of the capability, the feature, the microservice, and the sub-module.
+
+Claim 4 [dep on 1]:
+The system of claim 1, wherein the offering operating in the unified platform comprises at least one of a product and a service.
+
+Claim 5 [dep on 1]:
+The system of claim 1, wherein to generate the plurality of product parameter seeds, the processor is to: extract data from the plurality of connected data sources using data extractors specific to each type of source and convert the extracted data into the standard product parameter seed format; transfer the converted data to a data collector; store the converted data in the data collector; and generate the plurality of product parameter seeds from the stored data to automate construction of hierarchical product parameters in the hierarchy of operational factors for the offering.
+
+Claim 6 [dep on 1]:
+The system of claim 1, the system comprising: an identifier to identify product parameter seeds with similar attributes, similar characteristics of data fields, and similar service interfaces among the plurality of product parameter seeds; and a classifier to group identified product parameter seeds into the partition set.
+
+Claim 7 [dep on 1]:
+The system of claim 1, wherein to form the merged product parameter seed, the processor is to: verify data fields of each product parameter seed in the partition set; merge all product parameter seeds of the partition set to generate a single merged product parameter seed; determine a prime data value for each data field or group of inter-related data fields in the merged product parameter seed; and generate a merged product parameter seed with defined data fields.
+
+Claim 8 [dep on 1]:
+The system of claim 1, the system comprising: a storage module to store the hierarchical product parameter in the hierarchical product parameter map and store links between hierarchical product parameters in a link table.
+
+Claim 9 [independent]:
+A method for transforming product parameter seeds into a hierarchical product parameter in the hierarchy of operational factors for an offering operating in a unified platform, the method comprising: extracting data from a plurality of connected data sources, each connected data source from amongst the plurality of connected data sources being operated in connection with the unified platform; generating a plurality of product parameter seeds from the extracted data by converting the extracted data into a standard product parameter seed format, the standard product parameter seed format being a uniform format for one or more product parameter seeds of a product parameter seed type amongst the plurality of product parameter seeds, wherein the one or more product parameter seeds correspond to an isomorphic variation of a hierarchical product parameter; grouping the generated plurality of product parameter seeds into partition sets, each partition set comprising product parameter seeds associated with a specific object of the offering in the hierarchy of operational factors; merging the product parameter seeds in each partition set to form a merged product parameter seed, the merged product parameter seed being a single product parameter seed representing the specific object, wherein the merged product parameter seed maintains the standard product parameter seed format of the product parameter seeds in the partition set; transforming the merged product parameter seed into the hierarchical product parameter in the hierarchy of operational factors, wherein the hierarchical product parameter is an operational factor associated with the offering within the hierarchy of operational factors; and updating the hierarchical product parameter in a hierarchical product parameter map within the hierarchy of operational factors.
+
+Claim 10 [dep on 9]:
+The method of claim 9, wherein the unified platform comprises at least one of a developer-end ecosystem and a user-end ecosystem.
+
+Claim 11 [dep on 9]:
+The method of claim 9, wherein the hierarchy of operational factors is formed of: a capability representing functions performed by the offering; a feature as a sub-unit of the capability, the feature representing an item configurable to perform a capability; a microservice as a sub-unit of the feature, the microservice representing an executable piece of a programming file for performing the capability; and a sub-module as a sub-unit of the microservice, the sub-module representing a set of programming code integrable in the microservice, wherein the hierarchical product parameter comprises at least one of the capability, the feature, the microservice, and the sub-module.
+
+Claim 12 [dep on 9]:
+The method of claim 9, wherein to generate the plurality of product parameter seeds, the method comprising: extracting data from the plurality of connected data sources using data extractors specific to each type of source and convert the extracted data into the standard product parameter seed format; transferring the converted data to a data collector; storing the converted data in the data collector; and generating the plurality of product parameter seeds from the stored data to automate construction of hierarchical product parameters in the hierarchy of operational factors for the offering.
+
+Claim 13 [dep on 9]:
+The method of claim 9, the method comprising: identifying product parameter seeds with similar attributes, similar characteristics of data fields, and similar service interfaces among the plurality of product parameter seeds; and grouping identified product parameter seeds into the partition set.
+
+Claim 14 [dep on 9]:
+The method of claim 9, wherein to form the merged product parameter seed, the method comprising: verifying data fields of each product parameter seed in the partition set; merging all product parameter seeds of the partition set to generate a single merged product parameter seed; determining a prime data value for each data field or group of inter-related data fields in the merged product parameter seed; and generating a merged product parameter seed with defined data fields.
+
+Claim 15 [dep on 9]:
+The method of claim 9, the method comprising: storing the hierarchical product parameter in the hierarchical product parameter map and storing links between hierarchical product parameters in a link table.
+
+Claim 16 [independent]:
+A non-transitory computer-readable medium comprising instructions to transform product parameter seeds into a hierarchical product parameter in the hierarchy of operational factors for an offering operating in a unified platform, the instructions being executable by a processing resource to: extract data from a plurality of connected data sources, each connected data source from amongst the plurality of connected data sources being operated in connection with the unified platform; generate a plurality of product parameter seeds from the extracted data by converting the extracted data into a standard product parameter seed format, the standard product parameter seed format being a uniform format for one or more product parameter seeds of a product parameter seed type amongst the plurality of product parameter seeds, wherein the one or more product parameter seeds correspond to an isomorphic variation of a hierarchical product parameter; group the generated plurality of product parameter seeds into partition sets, each partition set comprising product parameter seeds associated with a specific object of the offering in the hierarchy of operational factors; merge the product parameter seeds in each partition set to form a merged product parameter seed, the merged product parameter seed being a single product parameter seed representing the specific object, wherein the merged product parameter seed maintains the standard product parameter seed format of the product parameter seeds in the partition set; transform the merged product parameter seed into the hierarchical product parameter in the hierarchy of operational factors, wherein the hierarchical product parameter is an operational factor associated with the offering within the hierarchy of operational factors; and update the hierarchical product parameter in a hierarchical product parameter map within the hierarchy of operational factors.
+
+Claim 17 [dep on 16]:
+The non-transitory computer-readable medium of claim 16, wherein to generate the plurality of product parameter seeds, the instructions are executed by the processing resource to: extract data from the plurality of connected data sources using data extractors specific to each type of source and convert the extracted data into the standard product parameter seed format; transfer the converted data to a data collector; store the converted data in the data collector; and generate the plurality of product parameter seeds from the stored data to automate construction of hierarchical product parameters in the hierarchy of operational factors for the offering.
+
+Claim 18 [dep on 16]:
+The non-transitory computer-readable medium of claim 16, wherein to form the merged product parameter seed, the instructions are executed by the processing resource to: verify data fields of each product parameter seed in the partition set; merge all product parameter seeds of the partition set to generate a single merged product parameter seed; determine a prime data value for each data field or group of inter-related data fields in the merged product parameter seed; and generate a merged product parameter seed with defined data fields.
