@@ -1,0 +1,727 @@
+{
+  "probed_at": "2026-12-23T10:55:31.733Z",
+  "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
+  "triggered_by": "schedule",
+  "window": {
+    "cron": "03:45Z US window",
+    "delay_minutes": 430,
+    "trigger": "schedule",
+    "et_hour": 5,
+    "today_likely_complete": false,
+    "step_back_days": 1,
+    "step_back_source": "scheduled-default-1",
+    "reads_complete_slate": true,
+    "zero_debriefs_is_evidence": true
+  },
+  "sw_version": "2026-12-17b",
+  "cards_seen": 0,
+  "odds_slot_present_in_dom": true,
+  "slots_hidden": 0,
+  "slots_visible": 6,
+  "states": {
+    "no_odds": {
+      "game": "nhl:2026020590",
+      "text": "(no movement line — buildOddsMovement returned null; 16 of 22 rendered debriefs)"
+    },
+    "opened_only": null,
+    "unchanged": {
+      "game": "espn:401874411",
+      "text": "Home moneyline -355 (78% implied), unchanged from open"
+    },
+    "moved": {
+      "game": "espn:401910169",
+      "text": "Home moneyline -112 → +102, 3.3 pts toward away"
+    }
+  },
+  "debriefs_total": 22,
+  "debriefs_with_movement_line": 6,
+  "debriefs_no_movement_line": 16,
+  "date_label": "Yesterday",
+  "stepped_back_days": 1,
+  "setup_overlay_dismissed": false,
+  "date_nav_error": null,
+  "slate_by_step": [
+    {
+      "step": 0,
+      "label": "Today",
+      "cards": 20
+    },
+    {
+      "step": 1,
+      "label": "Yesterday",
+      "cards": 22
+    }
+  ],
+  "slate_settle_series": [
+    {
+      "step": 1,
+      "label": "Yesterday",
+      "series": [
+        {
+          "at_s": 5,
+          "cards": 22
+        },
+        {
+          "at_s": 10,
+          "cards": 22
+        },
+        {
+          "at_s": 15,
+          "cards": 22
+        },
+        {
+          "at_s": 20,
+          "cards": 22
+        }
+      ]
+    }
+  ],
+  "slate_settle_series_step0": [
+    {
+      "at_s": 5,
+      "total": 20,
+      "since_nav_ms": 24134,
+      "by_sport": {
+        "College Football": 4,
+        "NBA": 15,
+        "Golf": 1
+      }
+    },
+    {
+      "at_s": 10,
+      "total": 20,
+      "since_nav_ms": 29139,
+      "by_sport": {
+        "College Football": 4,
+        "NBA": 15,
+        "Golf": 1
+      }
+    },
+    {
+      "at_s": 15,
+      "total": 20,
+      "since_nav_ms": 34142,
+      "by_sport": {
+        "College Football": 4,
+        "NBA": 15,
+        "Golf": 1
+      }
+    }
+  ],
+  "slate_by_sport": {
+    "College Football": 4,
+    "NBA": 15,
+    "Golf": 1
+  },
+  "slate_sections_present": [
+    "College Football",
+    "NBA",
+    "Golf"
+  ],
+  "slate_sections_present_date_label": "Today",
+  "slate_sections_at_model_read": [
+    "NBA",
+    "NHL",
+    "EFL League One",
+    "College Football",
+    "EFL Trophy"
+  ],
+  "slate_sections_at_model_read_date_label": "Yesterday",
+  "gap_compared_on": "Yesterday",
+  "gap_pre_step_census_was": "Today",
+  "slate_read_at_ms": 34142,
+  "slate_settled_at_s": 15,
+  "slate_settle_reached": true,
+  "slate_cards_date_label": "Yesterday",
+  "slate_cards_after_steps": 1,
+  "empty_note": null,
+  "main_state": null,
+  "page_errors": [],
+  "page_error_count": 0,
+  "date_nav_check": {
+    "label": "Mon, Dec 21",
+    "cards": 20,
+    "empty_note": null,
+    "loading_wraps": 0,
+    "loading_wrap_in_main": 0,
+    "main_children": [
+      "section#field-newspaper.field-newspaper",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section",
+      "div.sport-section"
+    ],
+    "lcp_anchor_anywhere": 0,
+    "lcp_anchor_in_main": 0,
+    "rejections": [],
+    "failure_kind": null,
+    "ok": true
+  },
+  "context_game_requests": [
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910169",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910170",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401910171",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020590",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020591",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020592",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020593",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020594",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020595",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020596",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020597",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020598",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020600",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/nhl%3A2026020599",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401880833",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401874411",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401874409",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401874410",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401936562",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401936573",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401936575",
+    "https://field-relay-nba.jeffunglesbee.workers.dev/context/game/espn%3A401936555"
+  ],
+  "context_id_forms": {
+    "espn_prefixed": 11,
+    "other": 11
+  },
+  "v2_games_requests": 64,
+  "v2_games_by_sport": {
+    "bundesliga": 3,
+    "nba": 2,
+    "nhl": 2,
+    "mlb": 2,
+    "wnba": 2,
+    "mls": 16,
+    "afl": 2,
+    "epl": 2,
+    "ucl": 2,
+    "europa": 2,
+    "conference": 2,
+    "uclqual": 2,
+    "europaqual": 2,
+    "conferencequal": 2,
+    "eflchamp": 2,
+    "eflone": 2,
+    "efltwo": 2,
+    "laliga": 2,
+    "seriea": 2,
+    "ligue1": 2,
+    "wc26": 2,
+    "nfl": 2,
+    "cfb": 2,
+    "facup": 1,
+    "eflcup": 1,
+    "efltrophy": 1
+  },
+  "v2_games_dates": {
+    "2026-12-23": 26,
+    "2026-12-22": 28,
+    "2026-12-21": 2,
+    "2026-12-20": 2,
+    "2026-12-19": 2,
+    "2026-12-18": 2,
+    "2026-12-17": 2
+  },
+  "espn_scores_by_sport": {
+    "cfb": 4,
+    "nba": 15,
+    "(no _sport)": 50
+  },
+  "slate_state": {
+    "renderLedger": {
+      "renders": 4,
+      "lastRenderAt": 1798023367037,
+      "lastPushAt": 1798023334268,
+      "lastPushSport": "nba",
+      "pushesSinceLastRender": 0
+    },
+    "allData": {
+      "sportsIsArray": true,
+      "sportsLength": 5,
+      "sportsLabels": [
+        "NBA",
+        "NHL",
+        "EFL League One",
+        "College Football",
+        "EFL Trophy"
+      ],
+      "sportsGameCounts": [
+        {
+          "label": "NBA",
+          "sport": "NBA",
+          "games": 3
+        },
+        {
+          "label": "NHL",
+          "sport": "NHL",
+          "games": 11
+        },
+        {
+          "label": "EFL League One",
+          "sport": "EFL League One",
+          "games": 1
+        },
+        {
+          "label": "College Football",
+          "sport": "College Football",
+          "games": 3
+        },
+        {
+          "label": "EFL Trophy",
+          "sport": "EFL Trophy",
+          "games": 4
+        }
+      ]
+    },
+    "v2SectionInjected": {
+      "cfb": true,
+      "nba": true
+    }
+  },
+  "render_after_last_push_ms": 32769,
+  "sections_model_not_in_dom": [],
+  "gap_split": {
+    "dropped": [],
+    "empty": [],
+    "unknown": []
+  },
+  "section_key_mismatches": [],
+  "gap_on_dom_key": [],
+  "gap_split_on_dom_key": {
+    "dropped": [],
+    "empty": [],
+    "unknown": []
+  },
+  "render_trace": {
+    "at": 1798023367078,
+    "outcome": "rendered",
+    "activeFilter": "all",
+    "myTeamsFilter": false,
+    "rivalsFilter": false,
+    "freeOnlyFilter": false,
+    "sportsIn": 5,
+    "visibleCount": 5,
+    "filteredCount": 5,
+    "modelSections": [
+      {
+        "sport": "NBA",
+        "label": "NBA",
+        "games": 3
+      },
+      {
+        "sport": "NHL",
+        "label": "NHL",
+        "games": 11
+      },
+      {
+        "sport": "EFL League One",
+        "label": "EFL League One",
+        "games": 1
+      },
+      {
+        "sport": "College Football",
+        "label": "College Football",
+        "games": 3
+      },
+      {
+        "sport": "EFL Trophy",
+        "label": "EFL Trophy",
+        "games": 4
+      }
+    ],
+    "sections": [
+      {
+        "sport": "NBA",
+        "label": "NBA",
+        "games": 3,
+        "emitted": true,
+        "chars": 9069
+      },
+      {
+        "sport": "NHL",
+        "label": "NHL",
+        "games": 11,
+        "emitted": true,
+        "chars": 31406
+      },
+      {
+        "sport": "EFL League One",
+        "label": "EFL League One",
+        "games": 1,
+        "emitted": true,
+        "chars": 3037
+      },
+      {
+        "sport": "College Football",
+        "label": "College Football",
+        "games": 3,
+        "emitted": true,
+        "chars": 8026
+      },
+      {
+        "sport": "EFL Trophy",
+        "label": "EFL Trophy",
+        "games": 4,
+        "emitted": true,
+        "chars": 9963
+      }
+    ]
+  },
+  "render_trace_age_ms": 18908,
+  "gap_verdicts": [],
+  "gap_verdict_census": {},
+  "field_errors": [
+    {
+      "fn": "scores:fetch-v2-games",
+      "err": "conference 2026-12-22: HTTP 502",
+      "ts": 1798023366019
+    },
+    {
+      "fn": "scores:find-espn-score-no-match",
+      "err": "no match found: Toledo Rockets @ Georgia Southern Eagles",
+      "ts": 1798023367070
+    }
+  ],
+  "field_error_count": 2,
+  "field_errors_by_fn": {
+    "scores:fetch-v2-games": 1,
+    "scores:find-espn-score-no-match": 1
+  },
+  "visible_samples": [
+    {
+      "id": "espn:401910169",
+      "label": "Toronto Raptors @ Washington Wizards",
+      "hidden": false,
+      "text": "Home moneyline -112 → +102, 3.3 pts toward away"
+    },
+    {
+      "id": "espn:401910170",
+      "label": "Detroit Pistons @ Oklahoma City Thunder",
+      "hidden": false,
+      "text": "Home moneyline -131 → +102, 7.2 pts toward away"
+    },
+    {
+      "id": "espn:401910171",
+      "label": "Dallas Mavericks @ Golden State Warriors",
+      "hidden": false,
+      "text": "Home moneyline -155 → +129, 17.1 pts toward away"
+    },
+    {
+      "id": "espn:401880833",
+      "label": "Leyton Orient @ Mansfield Town",
+      "hidden": false,
+      "text": "Home moneyline +105 → +100, 1.2 pts toward home"
+    },
+    {
+      "id": "espn:401874411",
+      "label": "Arizona State Sun Devils @ Washington Huskies",
+      "hidden": false,
+      "text": "Home moneyline -355 (78% implied), unchanged from open"
+    },
+    {
+      "id": "espn:401874409",
+      "label": "Delaware Blue Hens @ Miami (OH) RedHawks",
+      "hidden": false,
+      "text": "Home moneyline +114 (47% implied), unchanged from open"
+    }
+  ],
+  "error": null,
+  "slate_cards": 22,
+  "debrief_injected": 22,
+  "debrief_visible": 22,
+  "existing_odds_layers": 6,
+  "debrief_cards": [
+    {
+      "gameid": "espn:401910169",
+      "sport": "NBA",
+      "home": "Washington Wizards",
+      "away": "Toronto Raptors",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910170",
+      "sport": "NBA",
+      "home": "Oklahoma City Thunder",
+      "away": "Detroit Pistons",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401910171",
+      "sport": "NBA",
+      "home": "Golden State Warriors",
+      "away": "Dallas Mavericks",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020590",
+      "sport": "NHL",
+      "home": "Tampa Bay Lightning",
+      "away": "St. Louis Blues",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020591",
+      "sport": "NHL",
+      "home": "New York Islanders",
+      "away": "Boston Bruins",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020592",
+      "sport": "NHL",
+      "home": "New York Rangers",
+      "away": "New Jersey Devils",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020593",
+      "sport": "NHL",
+      "home": "Pittsburgh Penguins",
+      "away": "Buffalo Sabres",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020594",
+      "sport": "NHL",
+      "home": "Columbus Blue Jackets",
+      "away": "Montréal Canadiens",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020595",
+      "sport": "NHL",
+      "home": "Detroit Red Wings",
+      "away": "Toronto Maple Leafs",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020596",
+      "sport": "NHL",
+      "home": "Nashville Predators",
+      "away": "Winnipeg Jets",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020597",
+      "sport": "NHL",
+      "home": "Dallas Stars",
+      "away": "Calgary Flames",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020598",
+      "sport": "NHL",
+      "home": "Minnesota Wild",
+      "away": "Los Angeles Kings",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020600",
+      "sport": "NHL",
+      "home": "Anaheim Ducks",
+      "away": "Vegas Golden Knights",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "nhl:2026020599",
+      "sport": "NHL",
+      "home": "Seattle Kraken",
+      "away": "San Jose Sharks",
+      "layers": [
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401880833",
+      "sport": "EFL League One",
+      "home": "Mansfield Town",
+      "away": "Leyton Orient",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401874411",
+      "sport": "College Football",
+      "home": "Washington Huskies",
+      "away": "Arizona State Sun Devils",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401874409",
+      "sport": "College Football",
+      "home": "Miami (OH) RedHawks",
+      "away": "Delaware Blue Hens",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text",
+        "debrief-odds",
+        "debrief-odds__scenario",
+        "debrief-odds__line",
+        "debrief-odds-movement"
+      ]
+    },
+    {
+      "gameid": "espn:401874410",
+      "sport": "College Football",
+      "home": "Georgia Southern Eagles",
+      "away": "Toledo Rockets",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401936562",
+      "sport": "EFL Trophy",
+      "home": "Barnet",
+      "away": "Leicester City",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401936573",
+      "sport": "EFL Trophy",
+      "home": "Luton Town",
+      "away": "Crystal Palace U21",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401936575",
+      "sport": "EFL Trophy",
+      "home": "Notts County",
+      "away": "Blackpool",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    },
+    {
+      "gameid": "espn:401936555",
+      "sport": "EFL Trophy",
+      "home": "Wycombe Wanderers",
+      "away": "Arsenal U21",
+      "layers": [
+        "debrief-drama",
+        "debrief-drama__bar-track",
+        "debrief-drama__bar",
+        "debrief-drama__chips",
+        "debrief-prediction",
+        "debrief-prediction__text"
+      ]
+    }
+  ],
+  "odds_layer_present_in_dom": true
+}
