@@ -16,7 +16,7 @@ Owner, 2026-12-23: "Yes" to removing them and pushing to `main`, which deploys.
 - **Relay contract:** `GET /rss-proxy?url=<feed>`, unchanged.
 - **Client consumer:** `fetchLeagueRSS` (called by `fetchGameNotes` when a game has no other note).
 - **Checked locally:** `node smoke.js index.html` 1371 passed, 0 failed; the table's lookup gives a request for Baseball only.
-- **STAGED** (the deployed read). Blocked by: the deploy. Unblocked when: the deploy gate succeeds. Verify: the served `sw.js` reads `2026-12-23a`, the served page holds none of the three addresses, and F03 in the push's smoke run passes on that version.
+- **VERIFIED live:** Deploy gate run 51328863346 passed. Served `sw.js` and page read `2026-12-23a`; the served page (2,105,060 characters) holds none of the three addresses and the MLB one once. Smoke run 51328863338 passed, browser tests 32 pass, 0 fail, 10 skip (5 before): F14 and four drama-line tests had no card data to judge at 12:17 UTC. Desktop Safari audit run 51328863125 shows failure: its D1 job was never picked up by a macOS runner (no step ran); D3 and both Chrome sizes passed.
 
 ## Not done
 - Headlines for NFL, NBA and NHL from another source (ESPN's news list is one). Not decided.

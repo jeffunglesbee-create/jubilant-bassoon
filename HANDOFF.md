@@ -2,7 +2,7 @@
 
 ## 2026-12-23 (ET) — the nfl.com, nba.com and nhl.com headline feeds are dead and removed; only MLB's is asked (owner: "Yes")
 
-`SW_VERSION` 2026-12-23a. Session doc: outbox/cc-session-2026-12-23-league-feeds-removed.md. Probe run 51324771461 read no feed at the three addresses with the relay's label or a browser's. **STAGED:** the deployed read (served `sw.js` version, no dead address in the served page, F03 passing on that version).
+`SW_VERSION` 2026-12-23a. Session doc: outbox/cc-session-2026-12-23-league-feeds-removed.md. Probe run 51324771461 read no feed at the three addresses with the relay's label or a browser's. **VERIFIED live:** Deploy gate run 51328863346 passed. Served `sw.js` and page read `2026-12-23a`; the served page (2,105,060 characters) holds none of the three addresses and the MLB one once. Smoke run 51328863338 passed, browser tests 32 pass, 0 fail, 10 skip (5 before): F14 and four drama-line tests had no card data to judge at 12:17 UTC. Desktop Safari audit run 51328863125 shows failure: its D1 job was never picked up by a macOS runner (no step ran); D3 and both Chrome sizes passed.
 
 ## 2026-12-21 (ET, part 7) — F10's loopback block is measured on one runner: on southcentralus job 157176451334 Chrome connected to 127.0.0.2:443 for api.github.com and denied it, 6 of 6 probe requests, while the runner's getent answered 127.0.0.2 and resolvectl answered 140.82.114.5; what answers and what listens are not established, so those two stay STAGED; the armed 12-26 read is done early and its task is deleted
 
