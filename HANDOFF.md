@@ -1,5 +1,9 @@
 # FIELD HANDOFF
 
+## 2026-12-24 — the Story Portal's Game Intelligence block reads the box score and the newer game facts from `/v2/gio` (owner: "Yes to all, for all")
+
+`SW_VERSION` unchanged (2026-12-23a). Session doc: outbox/cc-session-2026-12-24-gio-steps456-client.md. Changed: `prototype.html` and its check, plus `CONTRACTS.md`. **Order:** the relay serves `competitors.*.statistics` before this page is deployed, or the page shows no box score. **Verified:** 50 of 50 rows, 42 of 42 breaks; `--live` against the deployed relay for two games in play, 8 of 8 rows each (the newer facts only). **Not verified:** the page as the site serves it.
+
 ## 2026-12-23 (ET, part 2) — the weekly Draw-tab harness read "U1 failed" in a smoke row label as a failed control and stopped three scheduled runs in a row; its control line now reads smoke's `Results:` line (owner: "Go with Claudes best recommendations")
 
 `SW_VERSION` unchanged (2026-12-23a). Session doc: outbox/cc-session-2026-12-23-weekly-harness-control-parse.md. Changed: `scripts/mutate-tennis-draw-pick.mjs`, one line (`0dc8214`); no page, relay or served file. **VERIFIED live:** `workflow_dispatch` run 51445417416 on main, success, `control (unmutated copy): smoke exit 0, 0 failed` and `ran 28 mutations, caught 28 of 28 (a neutral edit counts when smoke stays green); not caught 0; harness defects 0.`; the three failed scheduled runs were 48411522598, 49860407356 and 51353762965, which field-relay-nba's `silently-dead-crons` read as new decay (run 51412745937). **Still STAGED (Rule 74):** that watch judges scheduled runs only, so it stays red until the 2026-12-30 06:40Z run succeeds; field-relay-nba's dead-cron baseline admits the key until then. Verify: `gh api "repos/jeffunglesbee-create/jubilant-bassoon/actions/workflows/mutation-harnesses-weekly.yml/runs?event=schedule&per_page=1" --jq '.workflow_runs[0] | [.conclusion, .created_at] | @tsv'` prints `success` and a 2026-12-30 date.
