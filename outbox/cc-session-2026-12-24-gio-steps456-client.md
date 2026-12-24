@@ -12,3 +12,7 @@
 ## Verified
 
 `check-prototype-gio.mjs`: 50 of 50 rows, 42 of 42 breaks caught. `--live` against the deployed relay, 2026-12-24 about 01:11Z: NBA 401910172 at half time and college football 401874413 in the fourth quarter, 8 of 8 rows each. Not verified: the page as the site serves it (nothing is pushed or deployed).
+
+## Pushed and deployed (2026-12-24, owner "Yes")
+
+`main` `0934a510`, after the relay served the new field. `deploy-gate.yml` run 51512684361 succeeded at 04:54Z. The served `/prototype.html` is byte for byte the repository's (161,246 bytes, SHA-256 `e7ebfa06…0e6b`). Read on the live site: NBA 401910172 (final) showed status, period scores, records, venue, brief, series, injuries and the box score; college football 401874414 (fourth quarter) showed all eight curated figures by name, with the time it was read.

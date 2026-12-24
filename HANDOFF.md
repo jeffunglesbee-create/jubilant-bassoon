@@ -2,7 +2,7 @@
 
 ## 2026-12-24 — the Story Portal's Game Intelligence block reads the box score and the newer game facts from `/v2/gio` (owner: "Yes to all, for all")
 
-`SW_VERSION` unchanged (2026-12-23a). Session doc: outbox/cc-session-2026-12-24-gio-steps456-client.md. Changed: `prototype.html` and its check, plus `CONTRACTS.md`. **Order:** the relay serves `competitors.*.statistics` before this page is deployed, or the page shows no box score. **Verified:** 50 of 50 rows, 42 of 42 breaks; `--live` against the deployed relay for two games in play, 8 of 8 rows each (the newer facts only). **Not verified:** the page as the site serves it.
+`SW_VERSION` unchanged (2026-12-23a). Session doc: outbox/cc-session-2026-12-24-gio-steps456-client.md. Changed: `prototype.html` and its check, plus `CONTRACTS.md`. **Order:** the relay serves `competitors.*.statistics` before this page is deployed, or the page shows no box score. **Verified:** 50 of 50 rows, 42 of 42 breaks; `--live` against the deployed relay for two games in play, 8 of 8 rows each (the newer facts only). **Deployed** (run 51512684361) and read on the live site for two games.
 
 ## 2026-12-23 (ET, part 2) — the weekly Draw-tab harness read "U1 failed" in a smoke row label as a failed control and stopped three scheduled runs in a row; its control line now reads smoke's `Results:` line (owner: "Go with Claudes best recommendations")
 
