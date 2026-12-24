@@ -1806,6 +1806,54 @@
           const sideLabel = (c, fallback) => (c && (c.abbr || c.name)) || fallback;
           const awayLabel = escapeHtml(sideLabel(gio.competitors?.away, 'Away'));
           const homeLabel = escapeHtml(sideLabel(gio.competitors?.home, 'Home'));
+          // The game's own facts (CONTRACTS.md, "The scoreboard facts" and "The live facts"): shown as served, each row only when the object holds it. Status and situation are as of the one read this block makes.
+          const cAway = gio.competitors?.away || {};
+          const cHome = gio.competitors?.home || {};
+          const fact = (label, text) => `<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">${label}:</span> ${text}</div>`;
+          const occasion = [ctx.note, ctx.round].filter(Boolean).map(escapeHtml).join(' · ');
+          if (occasion) rows.push(`<div class="text-[#e8e8f4]">${occasion}</div>`);
+          const st = gio.status;
+          if (st?.detail && gio.state !== 'pre') {
+            const running = gio.state === 'live' && st.detail !== 'Halftime';
+            const parts = [st.detail];
+            if (running && st.period && /^\d{1,2}:\d{2}$|^\d{1,2}\.\d$/.test(st.clock || '')) parts.push(`Period ${st.period}`);
+            if (running && st.clock) parts.push(st.clock);
+            const readAt = gio.state === 'live' && gio.provenance?.assembledAt ? new Date(gio.provenance.assembledAt) : null;
+            const asOf = readAt && !Number.isNaN(readAt.getTime()) ? ` (as of ${readAt.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })} ET)` : '';
+            rows.push(fact('Status', escapeHtml(parts.join(' · ') + asOf)));
+          }
+          const periods = (c, label) => Array.isArray(c.linescores) && c.linescores.length ? `${label} ${escapeHtml(c.linescores.map(v => v ?? '—').join(' '))}` : '';
+          const byPeriod = [periods(cAway, awayLabel), periods(cHome, homeLabel)].filter(Boolean).join(' · ');
+          if (byPeriod) rows.push(fact('By period', byPeriod));
+          const sit = gio.situation;
+          if (sit) {
+            const now = [];
+            // at half time ESPN still sends the last down and distance
+            if (sit.downDistanceText && st?.detail !== 'Halftime') now.push(sit.downDistanceText);
+            if (Number.isInteger(sit.outs)) now.push(`${sit.outs} out`);
+            if (Number.isInteger(sit.balls) && Number.isInteger(sit.strikes)) now.push(`count ${sit.balls}-${sit.strikes}`);
+            const bases = [['1st', sit.onFirst], ['2nd', sit.onSecond], ['3rd', sit.onThird]].filter(([, on]) => on === true).map(([base]) => base);
+            if (bases.length) now.push(`on ${bases.join(', ')}`);
+            if (now.length) rows.push(fact('Now', escapeHtml(now.join(' · '))));
+            if (sit.lastPlay) rows.push(fact('Last play', escapeHtml(sit.lastPlay)));
+          }
+          // `teamAbbr` is the side the entry counts for, so an own goal is named "for" that side
+          const event = (e, tags) => `${[e.player, e.clock].filter(Boolean).join(' ')}${tags.filter(Boolean).length ? ` (${tags.filter(Boolean).join(', ')})` : ''}`;
+          const goals = (gio.scoring?.goals || []).map(e => event(e, e.ownGoal ? [`own goal, for ${e.teamAbbr || e.side}`] : [e.teamAbbr, e.penalty ? 'pen.' : null]));
+          const reds = (gio.scoring?.redCards || []).map(e => event(e, [e.teamAbbr]));
+          if (goals.length) rows.push(fact('Goals', escapeHtml(goals.join(' · '))));
+          if (reds.length) rows.push(fact('Red cards', escapeHtml(reds.join(' · '))));
+          const record = (c, label) => c.records?.total ? `${c.rank ? `#${escapeHtml(c.rank)} ` : ''}${label} ${escapeHtml(c.records.total)}${c.records.conference ? ` (${escapeHtml(c.records.conference)} Conf)` : ''}` : '';
+          const records = [record(cAway, awayLabel), record(cHome, homeLabel)].filter(Boolean).join(' · ');
+          if (records) rows.push(fact('Records', records));
+          const starter = (c, label) => {
+            const p = c.probable;
+            if (!p?.player) return '';
+            const line = [p.wins != null && p.losses != null ? `${p.wins}-${p.losses}` : null, p.era].filter(Boolean).join(', ');
+            return `${label} ${escapeHtml(p.player)}${line ? ` (${escapeHtml(line)})` : ''}`;
+          };
+          const probables = [starter(cAway, awayLabel), starter(cHome, homeLabel)].filter(Boolean).join(' · ');
+          if (probables) rows.push(fact('Probable', probables));
           if (venueStr) rows.push(`<div class="text-[#a8a8c0]"><span class="text-[#7e7ea0]">Venue:</span> ${escapeHtml(venueStr)}</div>`);
           if (ctx.brief) {
             const kind = ctx.briefType ? String(ctx.briefType).replace(/_/g, ' ') : null;
@@ -1910,21 +1958,6 @@
               const pc = sum.pickcenter[0];
               oddsBox.innerHTML += `<div class="font-semibold text-[#e8c97a]">Market Odds (${escapeHtml(pc.provider?.name || 'Consensus')})</div><div class="text-[#a8a8c0]">Line: ${escapeHtml(pc.details || 'N/A')} · O/U: ${escapeHtml(pc.overUnder ?? 'N/A')}</div>`;
               oddsBox.classList.remove('hidden');
-            }
-            const comps = sum.header?.competitions?.[0]?.competitors || [];
-            const awayComp = comps.find(c => c.homeAway === 'away') || comps[1];
-            const homeComp = comps.find(c => c.homeAway === 'home') || comps[0];
-            const fmtRec = (c) => {
-              if (!c) return '';
-              const tot = (c.record || []).find(r => r.type === 'total')?.summary;
-              const conf = (c.record || []).find(r => r.type === 'vsconf')?.summary;
-              const rk = c.rank ? `#${c.rank} ` : '';
-              return tot ? `${rk}${escapeHtml(c.team?.abbreviation || '')} ${escapeHtml(tot)}${conf ? ` (${escapeHtml(conf)} Conf)` : ''}` : '';
-            };
-            const recParts = [fmtRec(awayComp), fmtRec(homeComp)].filter(Boolean);
-            if (recParts.length) {
-              leadersBox.innerHTML += `<div class="text-xs text-[#a8a8c0]"><span class="font-semibold text-[#e8c97a]">Records:</span> ${recParts.join(' · ')}</div>`;
-              leadersBox.classList.remove('hidden');
             }
             if (Array.isArray(sum.leaders) && sum.leaders.length) {
               const lines = sum.leaders.slice(0, 2).map(tm => {
