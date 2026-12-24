@@ -1679,6 +1679,34 @@
 
     let _portalTriggerEl = null;
     let _portalOpenerKey = null;
+    // Which of the served team figures the Story Portal shows, per sport. The lists are field.gio.v1 `competitors.*.statistics` ({name, label, value}); a side with no figure for a row shows none.
+    const teamBoxRows = (sport, away, home) => {
+      const statMap = (list) => Object.fromEntries(list.map(s => [s.name, s.value]));
+      const aSt = statMap(away), hSt = statMap(home);
+      const both = (specs) => specs.filter(([, av, hv]) => av != null || hv != null);
+      if (sport === 'cbb') return both([
+        ['FG', aSt['fieldGoalsMade-fieldGoalsAttempted'] ? `${aSt['fieldGoalsMade-fieldGoalsAttempted']} (${aSt.fieldGoalPct || '—'}%)` : aSt.fieldGoalPct && `${aSt.fieldGoalPct}%`, hSt['fieldGoalsMade-fieldGoalsAttempted'] ? `${hSt['fieldGoalsMade-fieldGoalsAttempted']} (${hSt.fieldGoalPct || '—'}%)` : hSt.fieldGoalPct && `${hSt.fieldGoalPct}%`],
+        ['3PT', aSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted'] ? `${aSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted']} (${aSt.threePointFieldGoalPct || '—'}%)` : aSt.threePointFieldGoalPct && `${aSt.threePointFieldGoalPct}%`, hSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted'] ? `${hSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted']} (${hSt.threePointFieldGoalPct || '—'}%)` : hSt.threePointFieldGoalPct && `${hSt.threePointFieldGoalPct}%`],
+        ['FT', aSt['freeThrowsMade-freeThrowsAttempted'] ? `${aSt['freeThrowsMade-freeThrowsAttempted']} (${aSt.freeThrowPct || '—'}%)` : aSt.freeThrowPct && `${aSt.freeThrowPct}%`, hSt['freeThrowsMade-freeThrowsAttempted'] ? `${hSt['freeThrowsMade-freeThrowsAttempted']} (${hSt.freeThrowPct || '—'}%)` : hSt.freeThrowPct && `${hSt.freeThrowPct}%`],
+        ['Reb (Off)', aSt.totalRebounds != null ? `${aSt.totalRebounds}${aSt.offensiveRebounds != null ? ` (${aSt.offensiveRebounds})` : ''}` : null, hSt.totalRebounds != null ? `${hSt.totalRebounds}${hSt.offensiveRebounds != null ? ` (${hSt.offensiveRebounds})` : ''}` : null],
+        ['Ast / TO', (aSt.assists != null || aSt.turnovers != null) ? `${aSt.assists ?? '—'} / ${aSt.turnovers ?? '—'}` : null, (hSt.assists != null || hSt.turnovers != null) ? `${hSt.assists ?? '—'} / ${hSt.turnovers ?? '—'}` : null],
+        ['Stl / Blk', (aSt.steals != null || aSt.blocks != null) ? `${aSt.steals ?? '—'} / ${aSt.blocks ?? '—'}` : null, (hSt.steals != null || hSt.blocks != null) ? `${hSt.steals ?? '—'} / ${hSt.blocks ?? '—'}` : null],
+        ['Paint / FB', (aSt.pointsInPaint != null || aSt.fastBreakPoints != null) ? `${aSt.pointsInPaint ?? '—'} / ${aSt.fastBreakPoints ?? '—'}` : null, (hSt.pointsInPaint != null || hSt.fastBreakPoints != null) ? `${hSt.pointsInPaint ?? '—'} / ${hSt.fastBreakPoints ?? '—'}` : null],
+        ['Largest Lead', aSt.largestLead, hSt.largestLead]
+      ]);
+      if (sport === 'cfb') return both([
+        ['Total Yds', aSt.totalYards, hSt.totalYards],
+        ['Pass Yds', aSt.netPassingYards != null ? `${aSt.netPassingYards}${aSt.completionAttempts ? ` (${aSt.completionAttempts})` : ''}` : null, hSt.netPassingYards != null ? `${hSt.netPassingYards}${hSt.completionAttempts ? ` (${hSt.completionAttempts})` : ''}` : null],
+        ['Rush Yds', aSt.rushingYards != null ? `${aSt.rushingYards}${aSt.rushingAttempts ? ` (${aSt.rushingAttempts} car)` : ''}` : null, hSt.rushingYards != null ? `${hSt.rushingYards}${hSt.rushingAttempts ? ` (${hSt.rushingAttempts} car)` : ''}` : null],
+        ['1st Downs', aSt.firstDowns, hSt.firstDowns],
+        ['3rd Down', aSt.thirdDownEff, hSt.thirdDownEff],
+        ['Turnovers', aSt.turnovers, hSt.turnovers],
+        ['Penalties', aSt.totalPenaltiesYards, hSt.totalPenaltiesYards],
+        ['Possession', aSt.possessionTime, hSt.possessionTime]
+      ]);
+      return (away.length ? away : home).slice(0, 8).map(s => [s.label || s.name, aSt[s.name] ?? '—', hSt[s.name] ?? '—']);
+    };
+
     window.openStoryPortal = async (id) => {
       const g = state.games.find(x => x.id === id);
       if (!g) return;
@@ -1795,6 +1823,21 @@
               for (const p of Array.isArray(list) ? list : []) rows.push(`<div class="text-[#a8a8c0]">${label} · ${escapeHtml(p.name)}${p.status ? ` · ${escapeHtml(p.status)}` : ''}${p.reason ? ` · ${escapeHtml(p.reason)}` : ''}</div>`);
             }
           }
+          // Team figures (CONTRACTS.md, "Team figures"): the relay serves them only once the game is in play or completed. Which of them are shown is teamBoxRows' choice.
+          const awayStats = gio.competitors?.away?.statistics || null;
+          const homeStats = gio.competitors?.home?.statistics || null;
+          const box = awayStats || homeStats ? teamBoxRows(g.sport, awayStats || [], homeStats || []) : [];
+          if (box.length) {
+            rows.push(`<div class="font-semibold text-[#e8c97a] mt-1">Team Box Score</div>
+              <table class="w-full text-left text-xs tabular-nums mt-1">
+                <thead class="text-[#7e7ea0] border-b border-[var(--f-edge)]">
+                  <tr><th class="py-1">Stat</th><th class="py-1">${awayLabel}</th><th class="py-1">${homeLabel}</th></tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--f-edge)] text-[#a8a8c0]">
+                  ${box.map(([lbl, av, hv]) => `<tr><td class="py-1">${escapeHtml(lbl)}</td><td>${escapeHtml(av ?? '—')}</td><td>${escapeHtml(hv ?? '—')}</td></tr>`).join('')}
+                </tbody>
+              </table>`);
+          }
           const src = gio.provenance?.sources || {};
           rows.push(`<div class="text-[#7e7ea0] pt-1 border-t border-[var(--f-edge)]">GIO v1 · slate: ${escapeHtml(src.slate || 'unknown')} · context: ${escapeHtml(src.context || 'unknown')} · summary: ${escapeHtml(src.summary || 'unknown')}</div>`);
         } else {
@@ -1882,54 +1925,6 @@
             if (recParts.length) {
               leadersBox.innerHTML += `<div class="text-xs text-[#a8a8c0]"><span class="font-semibold text-[#e8c97a]">Records:</span> ${recParts.join(' · ')}</div>`;
               leadersBox.classList.remove('hidden');
-            }
-            const bt = sum.boxscore?.teams || [];
-            if (bt.length === 2) {
-              const awayTeam = bt.find(t => t.homeAway === 'away') || bt[0];
-              const homeTeam = bt.find(t => t.homeAway === 'home') || bt[1];
-              const statMap = (tm) => Object.fromEntries((tm?.statistics || []).map(s => [s.name, s.displayValue]));
-              const aSt = statMap(awayTeam), hSt = statMap(homeTeam);
-              let rows = [];
-              if (g.sport === 'cbb') {
-                const specs = [
-                  ['FG', aSt['fieldGoalsMade-fieldGoalsAttempted'] ? `${aSt['fieldGoalsMade-fieldGoalsAttempted']} (${aSt.fieldGoalPct || '—'}%)` : aSt.fieldGoalPct && `${aSt.fieldGoalPct}%`, hSt['fieldGoalsMade-fieldGoalsAttempted'] ? `${hSt['fieldGoalsMade-fieldGoalsAttempted']} (${hSt.fieldGoalPct || '—'}%)` : hSt.fieldGoalPct && `${hSt.fieldGoalPct}%`],
-                  ['3PT', aSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted'] ? `${aSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted']} (${aSt.threePointFieldGoalPct || '—'}%)` : aSt.threePointFieldGoalPct && `${aSt.threePointFieldGoalPct}%`, hSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted'] ? `${hSt['threePointFieldGoalsMade-threePointFieldGoalsAttempted']} (${hSt.threePointFieldGoalPct || '—'}%)` : hSt.threePointFieldGoalPct && `${hSt.threePointFieldGoalPct}%`],
-                  ['FT', aSt['freeThrowsMade-freeThrowsAttempted'] ? `${aSt['freeThrowsMade-freeThrowsAttempted']} (${aSt.freeThrowPct || '—'}%)` : aSt.freeThrowPct && `${aSt.freeThrowPct}%`, hSt['freeThrowsMade-freeThrowsAttempted'] ? `${hSt['freeThrowsMade-freeThrowsAttempted']} (${hSt.freeThrowPct || '—'}%)` : hSt.freeThrowPct && `${hSt.freeThrowPct}%`],
-                  ['Reb (Off)', aSt.totalRebounds != null ? `${aSt.totalRebounds}${aSt.offensiveRebounds != null ? ` (${aSt.offensiveRebounds})` : ''}` : null, hSt.totalRebounds != null ? `${hSt.totalRebounds}${hSt.offensiveRebounds != null ? ` (${hSt.offensiveRebounds})` : ''}` : null],
-                  ['Ast / TO', (aSt.assists != null || aSt.turnovers != null) ? `${aSt.assists ?? '—'} / ${aSt.turnovers ?? '—'}` : null, (hSt.assists != null || hSt.turnovers != null) ? `${hSt.assists ?? '—'} / ${hSt.turnovers ?? '—'}` : null],
-                  ['Stl / Blk', (aSt.steals != null || aSt.blocks != null) ? `${aSt.steals ?? '—'} / ${aSt.blocks ?? '—'}` : null, (hSt.steals != null || hSt.blocks != null) ? `${hSt.steals ?? '—'} / ${hSt.blocks ?? '—'}` : null],
-                  ['Paint / FB', (aSt.pointsInPaint != null || aSt.fastBreakPoints != null) ? `${aSt.pointsInPaint ?? '—'} / ${aSt.fastBreakPoints ?? '—'}` : null, (hSt.pointsInPaint != null || hSt.fastBreakPoints != null) ? `${hSt.pointsInPaint ?? '—'} / ${hSt.fastBreakPoints ?? '—'}` : null],
-                  ['Largest Lead', aSt.largestLead, hSt.largestLead]
-                ];
-                rows = specs.filter(([, av, hv]) => av != null || hv != null);
-              } else if (g.sport === 'cfb') {
-                const specs = [
-                  ['Total Yds', aSt.totalYards, hSt.totalYards],
-                  ['Pass Yds', aSt.netPassingYards != null ? `${aSt.netPassingYards}${aSt.completionAttempts ? ` (${aSt.completionAttempts})` : ''}` : null, hSt.netPassingYards != null ? `${hSt.netPassingYards}${hSt.completionAttempts ? ` (${hSt.completionAttempts})` : ''}` : null],
-                  ['Rush Yds', aSt.rushingYards != null ? `${aSt.rushingYards}${aSt.rushingAttempts ? ` (${aSt.rushingAttempts} car)` : ''}` : null, hSt.rushingYards != null ? `${hSt.rushingYards}${hSt.rushingAttempts ? ` (${hSt.rushingAttempts} car)` : ''}` : null],
-                  ['1st Downs', aSt.firstDowns, hSt.firstDowns],
-                  ['3rd Down', aSt.thirdDownEff, hSt.thirdDownEff],
-                  ['Turnovers', aSt.turnovers, hSt.turnovers],
-                  ['Penalties', aSt.totalPenaltiesYards, hSt.totalPenaltiesYards],
-                  ['Possession', aSt.possessionTime, hSt.possessionTime]
-                ];
-                rows = specs.filter(([, av, hv]) => av != null || hv != null);
-              } else {
-                rows = (awayTeam.statistics || []).slice(0, 8).map(s => [s.label || s.name, s.displayValue, hSt[s.name] ?? '—']);
-              }
-              if (rows.length) {
-                leadersBox.innerHTML += `
-                  <div class="font-semibold text-[#e8c97a] mt-1">Team Box Score</div>
-                  <table class="w-full text-left text-xs tabular-nums mt-1">
-                    <thead class="text-[#7e7ea0] border-b border-[var(--f-edge)]">
-                      <tr><th class="py-1">Stat</th><th class="py-1">${escapeHtml(awayTeam.team?.abbreviation || g.away?.abbr)}</th><th class="py-1">${escapeHtml(homeTeam.team?.abbreviation || g.home?.abbr)}</th></tr>
-                    </thead>
-                    <tbody class="divide-y divide-[var(--f-edge)] text-[#a8a8c0]">
-                      ${rows.map(([lbl, av, hv]) => `<tr><td class="py-1">${escapeHtml(lbl)}</td><td>${escapeHtml(av ?? '—')}</td><td>${escapeHtml(hv ?? '—')}</td></tr>`).join('')}
-                    </tbody>
-                  </table>`;
-                leadersBox.classList.remove('hidden');
-              }
             }
             if (Array.isArray(sum.leaders) && sum.leaders.length) {
               const lines = sum.leaders.slice(0, 2).map(tm => {
