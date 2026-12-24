@@ -1,17 +1,17 @@
 {
-  "ts": "2026-12-23T19:53:44.498Z",
+  "ts": "2026-12-24T03:10:39.181Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-12-23a",
   "triggered_by": "schedule",
   "relayReachable": true,
   "relayLiveMatches": 0,
-  "relayLiveMatchesAllTiers": 32,
+  "relayLiveMatchesAllTiers": 9,
   "tiersSeen": [
     "utr"
   ],
   "startedCards": 0,
-  "dayFeedCount": 28,
+  "dayFeedCount": 9,
   "dayFeedTruncated": false,
   "expectedTournaments": [],
   "pageLoaded": true,
@@ -25,6 +25,7 @@
   "consoleErrors": [
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()"
   ],
   "failedRequests": [
@@ -32,14 +33,14 @@
   ],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
-    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-23"
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-24"
   ],
   "renderedTournaments": [],
   "missingTournaments": null,
   "diagRan": true,
-  "feedLiveOutcome": "ok:4",
-  "feedByDateOutcome": "ok:28",
-  "rowsBeforeTier": 32,
+  "feedLiveOutcome": "ok:3",
+  "feedByDateOutcome": "ok:9",
+  "rowsBeforeTier": 9,
   "rowsAfterTier": 0,
   "sectionReturned": null,
   "sectionInAllData": false,
@@ -81,5 +82,5 @@
   ],
   "sampleCardText": null,
   "verdict": "NO PLAY",
-  "reason": "relay reports 32 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
+  "reason": "relay reports 9 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
 }
