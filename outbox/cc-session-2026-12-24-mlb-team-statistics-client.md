@@ -27,3 +27,7 @@ This replaces an earlier line here that put the relay first.
 
 - The page rows run in a real browser against a mocked relay.
 - Not read: a deployed baseball body (the relay change is not deployed) and any MLB game in play (off-season).
+
+## Deployed and read, 2026-12-25
+
+`deploy-gate.yml` run 51708585628, success; the served `/prototype.html` equals the committed file (163,017 bytes). Then the relay was deployed. On the public page, World Series Game 4 (401908045): 21 basic and 38 advanced figures, each equal to the relay's, advanced closed until tapped. `check-prototype-gio.mjs --live`: 8 of 8 rows. Desktop Safari audit run 51708580840 did not run: GitHub gave its macOS jobs no runner.
