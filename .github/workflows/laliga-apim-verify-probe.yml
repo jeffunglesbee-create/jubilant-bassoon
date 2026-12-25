@@ -28,7 +28,11 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm ci
+        # --ignore-scripts: the root `prepare` script runs `git config core.hooksPath scripts`, which installs scripts/pre-push in CI, and that hook
+        # refuses any push when no sibling field-relay-nba checkout exists. The Push result step below was refused by it (run 51853052371, the first
+        # run since the hook was added on 2026-12-08); CI runs the ratchet and the guards in their own workflows. Playwright's browsers are installed
+        # by the next step, not by a package script.
+        run: npm ci --ignore-scripts
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
