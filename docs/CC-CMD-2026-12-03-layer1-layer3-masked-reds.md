@@ -515,3 +515,14 @@ Nothing above is rewritten. Part 19's STAGED item (7) is unblocked by this read:
 10. **Removal.** Unchanged from part 19 item 9: the two steps and the script come out, in their own commit, once the cause is recorded and the owner has decided the F10 direction. The cause is recorded to the extent of items 6 and 7; the decision is not made.
 
 Session doc: `outbox/cc-session-2026-12-21-f10-browser-record-probe.md` (Part 10). The Status line at the top is unchanged.
+
+## Status addendum 2026-12-25 (BUILD-ON-A: added here, not filed again): F10 red on an eastus2 runner, same reading as part 20
+
+Nothing above is rewritten. Smoke run 51817437530 (push, head `0f862afd`), Playwright job 160199019380: F10 failed on the first try and the retry, 32 other tests passed. Read from its job log, 2026-12-25:
+
+- `Cloud: Azure`, `Region: eastus2`.
+- The error on the debug panel's request to `api.github.com` is the recorded one ("Permission was denied for this request to access the `loopback` address space").
+- `api.github.com -> 127.0.0.2`; `LISTEN 0 4096 127.0.0.2:443`.
+- The probe's six reads of `api.github.com` are all `BLOCKED-LNA` (`connect=127.0.0.2:443`); its six reads of `raw.githubusercontent.com` are `ALLOWED`.
+
+The regions recorded above for this failure are westus2 and southcentralus. Item 8 of part 20 (who answers `127.0.0.2`) stays unestablished. The pushed change did not touch the app's code: it was `CONTRACTS.md`, merged over commits already on `main`.
