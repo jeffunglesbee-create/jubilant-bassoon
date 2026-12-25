@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-08-02T05:19:31.183Z",
-  "confirmedKeyStillWorks": true,
-  "confirmedShapeStatus": 200,
+  "timestamp": "2026-12-25T23:58:08.382Z",
+  "confirmedKeyStillWorks": false,
+  "confirmedShapeStatus": 401,
   "sampleTeams": [],
   "nextDataKeyFound": true,
-  "subscriptionKeyInNextData": "06969d3c68ed97998b7e0f6b97e06766",
+  "subscriptionKeyInNextData": "f1327c3b8a63ebb4e420746b482ddde3",
   "realClasificacionRequestCaptured": true,
   "realClasificacionRequestHeaders": {
     "sec-ch-ua-platform": "\"Linux\"",
@@ -20,12 +20,12 @@
   },
   "allApimRequestsSeen": [
     {
-      "url": "https://apim.laliga.com/public-service/api/v1/digitalassets/clasificacion?contentLanguage=en&countryCode=GB&subscription-key=c13c3a8e2f6b46da9c5c425cf61fab3e",
+      "url": "https://apim.laliga.com/public-service/api/v1/digitalassets/clasificacion?contentLanguage=en&countryCode=GB&subscription-key=a6781bdf919c4264acafff29b78a8c37",
       "status": 200
     },
     {
       "url": "https://apim.laliga.com/public-service/api/v1/digitalassets/clasificacion?contentLanguage=en&countryCode=US",
-      "status": 200
+      "status": 401
     }
   ],
   "error": null
