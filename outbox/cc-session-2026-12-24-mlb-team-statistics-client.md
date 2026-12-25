@@ -15,7 +15,13 @@ Owner ruling, 2026-12-24: "Basics first, advanced metrics available but hidden a
 
 ## Order
 
-The relay serves baseball figures before this page is deployed. Against the deployed relay today a baseball game has `statistics: null`, so the page shows no table.
+This page goes out before the relay.
+
+- Against the relay as deployed today a baseball game has `statistics: null`, so the new page shows no table, as the old one does.
+- The page served today matches figures by name only (the last one wins) and shows the first eight. With the relay first it would show another figure's number. Applied to the test game: runs 3 reads 4, home runs 2 reads 0, walks 4 reads 1. This is the old code applied to the fixture, not a read of the site.
+- `prototype.html` is not a deploy-trigger path, so the page goes out by a `deploy-gate.yml` dispatch.
+
+This replaces an earlier line here that put the relay first.
 
 ## Verified and not
 
