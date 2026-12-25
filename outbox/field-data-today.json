@@ -1,14 +1,14 @@
 {
   "_meta": {
     "schema_version": "2.1",
-    "generated_at": "2026-12-24T15:00:43.610Z",
-    "for_date": "2026-12-24",
+    "generated_at": "2026-12-25T15:00:49.654Z",
+    "for_date": "2026-12-25",
     "source": "field-data workflow (automated)",
     "window_dates": [
-      "2026-12-24",
       "2026-12-25",
       "2026-12-26",
-      "2026-12-27"
+      "2026-12-27",
+      "2026-12-28"
     ],
     "windowed_sports": [
       "mlb",
@@ -27,20 +27,20 @@
       "nhl"
     ],
     "notes_for_dates": [
-      "2026-12-24"
+      "2026-12-25"
     ],
     "games_found": {
       "nhl": 0,
-      "nba": 0,
+      "nba": 5,
       "mlb": 0,
       "mls": 0,
       "wnba": 0
     },
     "games_found_by_date": {
-      "2026-12-24": 0,
-      "2026-12-25": 0,
+      "2026-12-25": 5,
       "2026-12-26": 0,
-      "2026-12-27": 0
+      "2026-12-27": 0,
+      "2026-12-28": 0
     },
     "ai_notes": true,
     "ai_backend": "gemini-3.1-flash-lite",
@@ -48,22 +48,97 @@
   },
   "schedules": {
     "nhl": [],
-    "nba": [],
+    "nba": [
+      {
+        "sport": "NBA",
+        "home": "New York Knicks",
+        "away": "San Antonio Spurs",
+        "start_time": "2026-12-25T17:00Z",
+        "venue": "Madison Square Garden",
+        "confirmed": true
+      },
+      {
+        "sport": "NBA",
+        "home": "Boston Celtics",
+        "away": "Miami Heat",
+        "start_time": "2026-12-25T19:30Z",
+        "venue": "TD Garden",
+        "confirmed": true
+      },
+      {
+        "sport": "NBA",
+        "home": "Los Angeles Lakers",
+        "away": "Philadelphia 76ers",
+        "start_time": "2026-12-25T22:00Z",
+        "venue": "crypto.com Arena",
+        "confirmed": true
+      },
+      {
+        "sport": "NBA",
+        "home": "Minnesota Timberwolves",
+        "away": "Oklahoma City Thunder",
+        "start_time": "2026-12-26T01:00Z",
+        "venue": "Target Center",
+        "confirmed": true
+      },
+      {
+        "sport": "NBA",
+        "home": "Golden State Warriors",
+        "away": "Denver Nuggets",
+        "start_time": "2026-12-26T03:30Z",
+        "venue": "Chase Center",
+        "confirmed": true
+      }
+    ],
     "mlb": [],
     "soccer": [],
     "wnba": []
   },
   "schedules_by_date": {
-    "2026-12-24": {
-      "nhl": [],
-      "nba": [],
-      "mlb": [],
-      "soccer": [],
-      "wnba": []
-    },
     "2026-12-25": {
       "nhl": [],
-      "nba": [],
+      "nba": [
+        {
+          "sport": "NBA",
+          "home": "New York Knicks",
+          "away": "San Antonio Spurs",
+          "start_time": "2026-12-25T17:00Z",
+          "venue": "Madison Square Garden",
+          "confirmed": true
+        },
+        {
+          "sport": "NBA",
+          "home": "Boston Celtics",
+          "away": "Miami Heat",
+          "start_time": "2026-12-25T19:30Z",
+          "venue": "TD Garden",
+          "confirmed": true
+        },
+        {
+          "sport": "NBA",
+          "home": "Los Angeles Lakers",
+          "away": "Philadelphia 76ers",
+          "start_time": "2026-12-25T22:00Z",
+          "venue": "crypto.com Arena",
+          "confirmed": true
+        },
+        {
+          "sport": "NBA",
+          "home": "Minnesota Timberwolves",
+          "away": "Oklahoma City Thunder",
+          "start_time": "2026-12-26T01:00Z",
+          "venue": "Target Center",
+          "confirmed": true
+        },
+        {
+          "sport": "NBA",
+          "home": "Golden State Warriors",
+          "away": "Denver Nuggets",
+          "start_time": "2026-12-26T03:30Z",
+          "venue": "Chase Center",
+          "confirmed": true
+        }
+      ],
       "mlb": [],
       "soccer": [],
       "wnba": []
@@ -76,6 +151,13 @@
       "wnba": []
     },
     "2026-12-27": {
+      "nhl": [],
+      "nba": [],
+      "mlb": [],
+      "soccer": [],
+      "wnba": []
+    },
+    "2026-12-28": {
       "nhl": [],
       "nba": [],
       "mlb": [],
