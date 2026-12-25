@@ -1,17 +1,17 @@
 {
-  "ts": "2026-12-25T03:08:37.324Z",
+  "ts": "2026-12-25T19:42:52.383Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
-  "sw": "2026-12-24a",
+  "sw": "2026-12-25a",
   "triggered_by": "schedule",
   "relayReachable": true,
   "relayLiveMatches": 0,
-  "relayLiveMatchesAllTiers": 16,
+  "relayLiveMatchesAllTiers": 12,
   "tiersSeen": [
     "utr"
   ],
   "startedCards": 0,
-  "dayFeedCount": 16,
+  "dayFeedCount": 12,
   "dayFeedTruncated": false,
   "expectedTournaments": [],
   "pageLoaded": true,
@@ -23,7 +23,6 @@
   "cardsMissingOpponent": [],
   "chips": [],
   "consoleErrors": [
-    "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()"
@@ -39,8 +38,8 @@
   "missingTournaments": null,
   "diagRan": true,
   "feedLiveOutcome": "empty",
-  "feedByDateOutcome": "ok:16",
-  "rowsBeforeTier": 16,
+  "feedByDateOutcome": "ok:12",
+  "rowsBeforeTier": 12,
   "rowsAfterTier": 0,
   "sectionReturned": null,
   "sectionInAllData": false,
@@ -55,25 +54,25 @@
   "tennisSectionParent": null,
   "tennisSectionHtmlLength": null,
   "sectionsInModel": [
-    "College Football",
     "Golf",
+    "NBA",
     "NFL"
   ],
   "sectionsInDom": [
-    "College Football",
     "Golf",
+    "NBA",
     "NFL"
   ],
   "tennisGamesInModel": 0,
   "tennisSectionAnatomy": null,
   "domSectionCardCounts": [
     {
-      "sport": "College Football",
-      "cards": 2
+      "sport": "NFL",
+      "cards": 3
     },
     {
-      "sport": "NFL",
-      "cards": 1
+      "sport": "NBA",
+      "cards": 5
     },
     {
       "sport": "Golf",
@@ -82,5 +81,5 @@
   ],
   "sampleCardText": null,
   "verdict": "NO PLAY",
-  "reason": "relay reports 16 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
+  "reason": "relay reports 12 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
 }
