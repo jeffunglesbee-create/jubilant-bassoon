@@ -1680,7 +1680,20 @@
     let _portalTriggerEl = null;
     let _portalOpenerKey = null;
     // Which of the served team figures the Story Portal shows, per sport. The lists are field.gio.v1 `competitors.*.statistics` ({name, label, value}); a side with no figure for a row shows none.
+    // Baseball's figures also carry {group, advanced}. A name repeats across groups (batting and pitching both have hits), so a row is read by group and name, under a row naming its group.
+    const groupedRows = (away, home, advanced) => {
+      const key = (s) => `${s.group}|${s.name}`;
+      const tier = (list) => list.filter(s => Boolean(s.advanced) === advanced);
+      const a = tier(away), h = tier(home);
+      const aSt = Object.fromEntries(a.map(s => [key(s), s.value])), hSt = Object.fromEntries(h.map(s => [key(s), s.value]));
+      const all = [...a, ...h.filter(s => !(key(s) in aSt))];
+      return [...new Set(all.map(s => s.group))].flatMap(group => [
+        [group.charAt(0).toUpperCase() + group.slice(1)],
+        ...all.filter(s => s.group === group).map(s => [s.label || s.name, aSt[key(s)] ?? '—', hSt[key(s)] ?? '—'])
+      ]);
+    };
     const teamBoxRows = (sport, away, home) => {
+      if ([...away, ...home].some(s => s.group)) return groupedRows(away, home, false);
       const statMap = (list) => Object.fromEntries(list.map(s => [s.name, s.value]));
       const aSt = statMap(away), hSt = statMap(home);
       const both = (specs) => specs.filter(([, av, hv]) => av != null || hv != null);
@@ -1875,16 +1888,23 @@
           const awayStats = gio.competitors?.away?.statistics || null;
           const homeStats = gio.competitors?.home?.statistics || null;
           const box = awayStats || homeStats ? teamBoxRows(g.sport, awayStats || [], homeStats || []) : [];
-          if (box.length) {
-            rows.push(`<div class="font-semibold text-[#e8c97a] mt-1">Team Box Score</div>
-              <table class="w-full text-left text-xs tabular-nums mt-1">
+          // a row of one cell names a group; the rest are a figure with each side's value
+          const boxTable = (lines) => `<table class="w-full text-left text-xs tabular-nums mt-1">
                 <thead class="text-[#7e7ea0] border-b border-[var(--f-edge)]">
                   <tr><th class="py-1">Stat</th><th class="py-1">${awayLabel}</th><th class="py-1">${homeLabel}</th></tr>
                 </thead>
                 <tbody class="divide-y divide-[var(--f-edge)] text-[#a8a8c0]">
-                  ${box.map(([lbl, av, hv]) => `<tr><td class="py-1">${escapeHtml(lbl)}</td><td>${escapeHtml(av ?? '—')}</td><td>${escapeHtml(hv ?? '—')}</td></tr>`).join('')}
+                  ${lines.map(([lbl, av, hv], i) => lines[i].length === 1
+                    ? `<tr><th colspan="3" class="py-1 pt-2 font-semibold text-[#7e7ea0]">${escapeHtml(lbl)}</th></tr>`
+                    : `<tr><td class="py-1">${escapeHtml(lbl)}</td><td>${escapeHtml(av ?? '—')}</td><td>${escapeHtml(hv ?? '—')}</td></tr>`).join('')}
                 </tbody>
-              </table>`);
+              </table>`;
+          if (box.length) rows.push(`<div class="font-semibold text-[#e8c97a] mt-1">Team Box Score</div>${boxTable(box)}`);
+          // Baseball's advanced figures: there, and closed until asked (owner 2026-12-24).
+          const grouped = [...(awayStats || []), ...(homeStats || [])].some(s => s.group);
+          const advanced = grouped ? groupedRows(awayStats || [], homeStats || [], true) : [];
+          if (advanced.length) {
+            rows.push(`<details class="mt-1"><summary class="cursor-pointer font-semibold text-[#7e7ea0]">Advanced figures (${advanced.filter(r => r.length === 3).length})</summary>${boxTable(advanced)}</details>`);
           }
           const src = gio.provenance?.sources || {};
           rows.push(`<div class="text-[#7e7ea0] pt-1 border-t border-[var(--f-edge)]">GIO v1 · slate: ${escapeHtml(src.slate || 'unknown')} · context: ${escapeHtml(src.context || 'unknown')} · summary: ${escapeHtml(src.summary || 'unknown')}</div>`);

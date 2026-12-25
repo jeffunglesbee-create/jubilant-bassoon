@@ -1,5 +1,9 @@
 # FIELD HANDOFF
 
+## 2026-12-24 — the prototype page reads baseball team figures: basic shown, advanced closed until asked (owner: "Basics first, advanced metrics available but hidden at first")
+
+`SW_VERSION` unchanged (2026-12-23a). Session doc: outbox/cc-session-2026-12-24-mlb-team-statistics-client.md. Changed: `prototype.html` and its check, `CONTRACTS.md`. **Order:** the relay serves the baseball figures before this page is deployed. No deployed baseball body has been read.
+
 ## 2026-12-24 — the Story Portal's Game Intelligence block reads the box score and the newer game facts from `/v2/gio` (owner: "Yes to all, for all")
 
 `SW_VERSION` unchanged (2026-12-23a). Session doc: outbox/cc-session-2026-12-24-gio-steps456-client.md. Changed: `prototype.html` and its check, plus `CONTRACTS.md`. **Order:** the relay serves `competitors.*.statistics` before this page is deployed, or the page shows no box score. **Verified:** 50 of 50 rows, 42 of 42 breaks; `--live` against the deployed relay for two games in play, 8 of 8 rows each (the newer facts only). **Deployed** (run 51512684361) and read on the live site for two games.

@@ -52,6 +52,12 @@ const FIG_NAMES = [['fieldGoalsMade-fieldGoalsAttempted', 'FG'], ['fieldGoalPct'
 const figures = (base) => FIG_NAMES.map(([name, label], i) => ({ name, label, value: String(base + i) }));
 const FIG_TEAMS = { away: { name: 'Portland Trail Blazers', abbr: 'POR', statistics: figures(10) }, home: { name: 'Utah Jazz', abbr: 'UTA', statistics: figures(30) } };
 
+// Baseball's figures, which come in groups with the advanced ones marked (CONTRACTS.md, "Team figures"). Made by the relay's code from a real final (the file says how). One SIMULATED edit: the home
+// side's batting runs are removed, so a row read by name alone would take pitching's in its place.
+const MLB = JSON.parse(fs.readFileSync(path.join(ROOT, 'outbox/fixture-gio-mlb-20261224.json'), 'utf8')).competitors;
+const MLB_VALUE = (side, group, name) => MLB[side].statistics.find(e => e.group === group && e.name === name).value;
+const BASEBALL = { away: { ...FIG_TEAMS.away, statistics: MLB.away.statistics }, home: { ...FIG_TEAMS.home, statistics: MLB.home.statistics.filter(e => !(e.group === 'batting' && e.name === 'runs')) } };
+
 // The game's own facts. `football` and `soccer` are bodies the deployed relay served on 2026-12-24; `odd` is SIMULATED from them (an own goal and a penalty, a ranked side, a probable starter, a baseball
 // situation) and `halftime` is SIMULATED (the football body at half time, with a down and distance left over).
 const SERVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'outbox/fixture-gio-served-20261224.json'), 'utf8'));
@@ -102,6 +108,7 @@ const SCENARIOS = {
   bsdOdd: { status: 200, body: bsdGio({ injuriesCount: { away: 2, home: 0 }, suspensionsCount: { away: 0, home: 0 }, unavailablePlayers: { away: [{ name: 'No Reason Given', status: 'injured', reason: null }, { name: 'Markup Reason', status: 'injured', reason: '<b>bold</b> & <i>x</i>' }], home: [] } }, { state: 'ok', source: 'bsd', lineupStatus: 'status-absent', beta: null }) },
   boxScore: { status: 200, body: gioBody({ competitors: FIG_TEAMS }) },
   boxOneSide: { status: 200, body: gioBody({ competitors: { away: { ...FIG_TEAMS.away, statistics: null }, home: FIG_TEAMS.home } }) },
+  boxBaseball: { status: 200, body: gioBody({ competitors: BASEBALL }) },
   factsFootball: { status: 200, body: SERVED.football },
   factsSoccer: { status: 200, body: SERVED.soccer },
   factsOdd: { status: 200, body: ODD },
@@ -145,6 +152,21 @@ function rowsFor(name, box, seen) {
     has('G31 builds no box score from ESPN\'s summary', (box.portal.match(/Team Box Score/g) || []).length === 1 && !box.portal.includes(POISON), box.portal);
     has('G34 college basketball keeps its combined rows', JSON.stringify(box.curated?.cbb) === JSON.stringify([['FG', '20-50 (40%)', null], ['Reb (Off)', '30 (9)', null]]), JSON.stringify(box.curated));
     has('G35 college football keeps its combined rows', JSON.stringify(box.curated?.cfb) === JSON.stringify([['Total Yds', '350', '299'], ['Pass Yds', '210 (18-30)', null]]), JSON.stringify(box.curated));
+  } else if (name === 'boxBaseball') {
+    const v = MLB_VALUE;
+    // the whole basic table, group by group, ending where the closed heading begins: anything more in it, or less, is red
+    const basic = ['Stat POR UTA'];
+    for (const group of ['batting', 'pitching', 'fielding']) {
+      basic.push(group.charAt(0).toUpperCase() + group.slice(1));
+      for (const e of MLB.away.statistics.filter(x => x.group === group && !x.advanced)) {
+        const h = BASEBALL.home.statistics.find(x => x.group === group && x.name === e.name);
+        basic.push(`${e.label || e.name} ${e.value} ${h ? h.value : '—'}`);
+      }
+    }
+    has('G50 baseball\'s basic table is the 21 basic figures under Batting, Pitching and Fielding, away column first; a figure one side lacks takes no other group\'s value',
+      basic.length === 25 && basic.includes(`Runs ${v('away', 'batting', 'runs')} —`) && t.includes(`Team Box Score ${basic.join(' ')} Advanced figures`), `wanted: ${basic.join(' ')}\n      got: ${t}`);
+    has('G51 the 38 advanced figures are there and closed, so none shows until asked', /Advanced figures \(38\)/.test(t) && !/Earned Run Average|Batting Average/.test(t) && box.advanced?.open === false, `${JSON.stringify(box.advanced)}; ${t}`);
+    has('G52 a tap on the heading shows them', box.advanced?.after?.includes(`Earned Run Average ${v('away', 'pitching', 'ERA')} ${v('home', 'pitching', 'ERA')}`) && box.advanced.after.includes('Batting Average'), JSON.stringify(box.advanced));
   } else if (name === 'boxOneSide') {
     has('G32 a side with no figures shows a dash, not the other side\'s', t.includes('FG — 30') && t.includes('Stat POR UTA'), t);
   } else if (name === 'factsFootball') {
@@ -222,6 +244,7 @@ async function runScenario(browser, pagePath, name, sc) {
     cbb: teamBoxRows('cbb', [{ name: 'fieldGoalsMade-fieldGoalsAttempted', label: 'FG', value: '20-50' }, { name: 'fieldGoalPct', label: 'x', value: '40' }, { name: 'totalRebounds', label: 'x', value: '30' }, { name: 'offensiveRebounds', label: 'x', value: '9' }], []),
     cfb: teamBoxRows('cfb', [{ name: 'netPassingYards', label: 'x', value: '210' }, { name: 'completionAttempts', label: 'x', value: '18-30' }, { name: 'totalYards', label: 'x', value: '350' }], [{ name: 'totalYards', label: 'x', value: '299' }]),
   } : null));
+  if (name === 'boxBaseball') box.advanced = await page.evaluate(() => { const d = document.querySelector('#portalGioBox details'); if (!d) return null; const open = d.open; d.querySelector('summary').click(); return { open, after: d.innerText.replace(/\s+/g, ' ').trim() }; });
   await ctx.close();
   const rows = rowsFor(name, box, seen);
   if (errors.length) rows.push({ id: 'G0 no page error', ok: false, detail: errors.join(' | ') });
@@ -344,6 +367,11 @@ const MUTATIONS = [
   { id: 'M40 the bases are not shown', find: 'if (bases.length) now.push', repl: 'if (false) now.push', red: ['G45'] },
   { id: 'M41 the round and note are not shown', find: 'if (occasion) rows.push', repl: 'if (false) rows.push', red: ['G36', 'G46'] },
   { id: 'M42 a records line is built from ESPN\'s summary again', find: 'if (Array.isArray(sum.leaders) && sum.leaders.length) {', repl: "leadersBox.innerHTML += 'Records: ' + (sum.header?.competitions?.[0]?.competitors?.[0]?.team?.abbreviation ?? ''); leadersBox.classList.remove('hidden'); if (Array.isArray(sum.leaders) && sum.leaders.length) {", red: ['G40'] },
+  { id: 'M43 baseball figures are read by name alone', find: 'const key = (s) => `${s.group}|${s.name}`;', repl: 'const key = (s) => s.name;', red: ['G50'] },
+  { id: 'M44 the advanced figures are drawn open', find: '<details class="mt-1"><summary', repl: '<details class="mt-1" open><summary', red: ['G51'] },
+  { id: 'M45 the advanced figures are mixed into the basic ones', find: 'const tier = (list) => list.filter(s => Boolean(s.advanced) === advanced);', repl: 'const tier = (list) => list;', red: ['G50', 'G51'] },
+  { id: 'M46 the advanced figures are not shown at all', find: 'if (advanced.length) {', repl: 'if (false) {', red: ['G51', 'G52'] },
+  { id: 'M47 baseball figures are not headed by group', find: "[group.charAt(0).toUpperCase() + group.slice(1)],", repl: '', red: ['G50'] },
   { id: 'M7 the sources line is not shown', find: "src.slate || 'unknown'", repl: "'ok'", red: ['G11'] },
 ];
 

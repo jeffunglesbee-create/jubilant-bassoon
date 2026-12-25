@@ -1,0 +1,839 @@
+{
+ "about": "Team figures of a baseball final (field.gio.v1 competitors.*.statistics, Brewers at Rays 2026-10-27, ESPN event 401908045). NOT a deployed body: the relay's own Worker (field-relay-nba 57635da61) run in Node on 2026-12-24 against ESPN's real documents.",
+ "competitors": {
+  "away": {
+   "statistics": [
+    {
+     "name": "atBats",
+     "label": "At Bats",
+     "value": "43",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "runs",
+     "label": "Runs",
+     "value": "3",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "hits",
+     "label": "Hits",
+     "value": "8",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "doubles",
+     "label": "Doubles",
+     "value": "2",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "triples",
+     "label": "Triples",
+     "value": "0",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "homeRuns",
+     "label": "Home Runs",
+     "value": "2",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "RBIs",
+     "label": "Runs Batted In",
+     "value": "3",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "walks",
+     "label": "Walks",
+     "value": "4",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "strikeouts",
+     "label": "Strikeouts",
+     "value": "11",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "stolenBases",
+     "label": "Stolen Bases",
+     "value": "1",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "runnersLeftOnBase",
+     "label": "Runners Left On Base",
+     "value": "10",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "innings",
+     "label": "Innings pitched",
+     "value": "11.0",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "hits",
+     "label": "Hits",
+     "value": "9",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "runs",
+     "label": "Runs",
+     "value": "4",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "earnedRuns",
+     "label": "Earned runs",
+     "value": "3",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "walks",
+     "label": "Walks",
+     "value": "1",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "strikeouts",
+     "label": "Strikeouts",
+     "value": "10",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "homeRuns",
+     "label": "Home Runs",
+     "value": "0",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "pitches",
+     "label": "Pitches",
+     "value": "162",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "strikes",
+     "label": "Strikes",
+     "value": "112",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "errors",
+     "label": "Errors",
+     "value": "2",
+     "group": "fielding",
+     "advanced": false
+    },
+    {
+     "name": "avg",
+     "label": "Batting Average",
+     "value": ".186",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "onBasePct",
+     "label": "On Base Percentage",
+     "value": ".255",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "slugAvg",
+     "label": "Slugging Percentage",
+     "value": ".372",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "OPS",
+     "label": "OBP Pct + SLG Pct",
+     "value": ".627",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "isolatedPower",
+     "label": "Isolated Power",
+     "value": ".186",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "secondaryAvg",
+     "label": "Secondary Average",
+     "value": ".279",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "totalBases",
+     "label": "Total Bases",
+     "value": "16",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "extraBaseHits",
+     "label": "Extra Base Hits",
+     "value": "4",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "plateAppearances",
+     "label": "Plate Appearances",
+     "value": "47",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "pitchesPerPlateAppearance",
+     "label": "Pitches Per Plate Appearance",
+     "value": "4.36",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "walkToStrikeoutRatio",
+     "label": "Walk To Strikeout Ratio",
+     "value": "0.36",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "hitByPitch",
+     "label": "Hit By Pitch",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "intentionalWalks",
+     "label": "Intentional Walks",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "sacFlies",
+     "label": "Sacrifice Flies",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "sacHits",
+     "label": "Sacrifice Hit",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "GIDPs",
+     "label": "Ground Into Double Play",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "caughtStealing",
+     "label": "Caught Stealing",
+     "value": "1",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "ERA",
+     "label": "Earned Run Average",
+     "value": "2.45",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "WHIP",
+     "label": "Walks Plus Hits Per Inning Pitched",
+     "value": "0.91",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "strikeoutsPerNineInnings",
+     "label": "Strikeouts Per 9 Innings",
+     "value": "8.2",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "strikeoutToWalkRatio",
+     "label": "Strikeout To Walk Ratio",
+     "value": "10.0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "opponentAvg",
+     "label": "Opponent Batting Average",
+     "value": ".214",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "opponentOnBasePct",
+     "label": "Opponent's On-base pct.",
+     "value": ".233",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "opponentSlugAvg",
+     "label": "Opponent's Slugging pct.",
+     "value": ".238",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "opponentOPS",
+     "label": "Opponent's OPB Pct + SLG Pct",
+     "value": ".471",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "battersFaced",
+     "label": "Batters Faced",
+     "value": "43",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "pitchesPerInning",
+     "label": "Pitches Per Inning",
+     "value": "14.7",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "inheritedRunners",
+     "label": "Inherited Runners",
+     "value": "2",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "inheritedRunnersScored",
+     "label": "Inherited Runners Scored",
+     "value": "2",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "wildPitches",
+     "label": "Wild Pitches",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "battersHit",
+     "label": "Batters Hit",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "holds",
+     "label": "Holds",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "saves",
+     "label": "Saves",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "blownSaves",
+     "label": "Blown Saves",
+     "value": "1",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "assists",
+     "label": "Assists",
+     "value": "18",
+     "group": "fielding",
+     "advanced": true
+    },
+    {
+     "name": "putouts",
+     "label": "Putouts",
+     "value": "33",
+     "group": "fielding",
+     "advanced": true
+    },
+    {
+     "name": "doublePlays",
+     "label": "Double Plays",
+     "value": "0",
+     "group": "fielding",
+     "advanced": true
+    },
+    {
+     "name": "passedBalls",
+     "label": "Passed Balls",
+     "value": "0",
+     "group": "fielding",
+     "advanced": true
+    }
+   ]
+  },
+  "home": {
+   "statistics": [
+    {
+     "name": "atBats",
+     "label": "At Bats",
+     "value": "42",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "runs",
+     "label": "Runs",
+     "value": "4",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "hits",
+     "label": "Hits",
+     "value": "9",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "doubles",
+     "label": "Doubles",
+     "value": "1",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "triples",
+     "label": "Triples",
+     "value": "0",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "homeRuns",
+     "label": "Home Runs",
+     "value": "0",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "RBIs",
+     "label": "Runs Batted In",
+     "value": "3",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "walks",
+     "label": "Walks",
+     "value": "1",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "strikeouts",
+     "label": "Strikeouts",
+     "value": "10",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "stolenBases",
+     "label": "Stolen Bases",
+     "value": "1",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "runnersLeftOnBase",
+     "label": "Runners Left On Base",
+     "value": "8",
+     "group": "batting",
+     "advanced": false
+    },
+    {
+     "name": "innings",
+     "label": "Innings pitched",
+     "value": "12.0",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "hits",
+     "label": "Hits",
+     "value": "8",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "runs",
+     "label": "Runs",
+     "value": "3",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "earnedRuns",
+     "label": "Earned runs",
+     "value": "3",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "walks",
+     "label": "Walks",
+     "value": "4",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "strikeouts",
+     "label": "Strikeouts",
+     "value": "11",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "homeRuns",
+     "label": "Home Runs",
+     "value": "2",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "pitches",
+     "label": "Pitches",
+     "value": "205",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "strikes",
+     "label": "Strikes",
+     "value": "128",
+     "group": "pitching",
+     "advanced": false
+    },
+    {
+     "name": "errors",
+     "label": "Errors",
+     "value": "1",
+     "group": "fielding",
+     "advanced": false
+    },
+    {
+     "name": "avg",
+     "label": "Batting Average",
+     "value": ".214",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "onBasePct",
+     "label": "On Base Percentage",
+     "value": ".233",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "slugAvg",
+     "label": "Slugging Percentage",
+     "value": ".238",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "OPS",
+     "label": "OBP Pct + SLG Pct",
+     "value": ".471",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "isolatedPower",
+     "label": "Isolated Power",
+     "value": ".024",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "secondaryAvg",
+     "label": "Secondary Average",
+     "value": ".048",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "totalBases",
+     "label": "Total Bases",
+     "value": "10",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "extraBaseHits",
+     "label": "Extra Base Hits",
+     "value": "1",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "plateAppearances",
+     "label": "Plate Appearances",
+     "value": "43",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "pitchesPerPlateAppearance",
+     "label": "Pitches Per Plate Appearance",
+     "value": "3.77",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "walkToStrikeoutRatio",
+     "label": "Walk To Strikeout Ratio",
+     "value": "0.10",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "hitByPitch",
+     "label": "Hit By Pitch",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "intentionalWalks",
+     "label": "Intentional Walks",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "sacFlies",
+     "label": "Sacrifice Flies",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "sacHits",
+     "label": "Sacrifice Hit",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "GIDPs",
+     "label": "Ground Into Double Play",
+     "value": "0",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "caughtStealing",
+     "label": "Caught Stealing",
+     "value": "1",
+     "group": "batting",
+     "advanced": true
+    },
+    {
+     "name": "ERA",
+     "label": "Earned Run Average",
+     "value": "2.25",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "WHIP",
+     "label": "Walks Plus Hits Per Inning Pitched",
+     "value": "1.00",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "strikeoutsPerNineInnings",
+     "label": "Strikeouts Per 9 Innings",
+     "value": "8.3",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "strikeoutToWalkRatio",
+     "label": "Strikeout To Walk Ratio",
+     "value": "2.8",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "opponentAvg",
+     "label": "Opponent Batting Average",
+     "value": ".186",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "opponentOnBasePct",
+     "label": "Opponent's On-base pct.",
+     "value": ".255",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "opponentSlugAvg",
+     "label": "Opponent's Slugging pct.",
+     "value": ".372",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "opponentOPS",
+     "label": "Opponent's OPB Pct + SLG Pct",
+     "value": ".627",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "battersFaced",
+     "label": "Batters Faced",
+     "value": "47",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "pitchesPerInning",
+     "label": "Pitches Per Inning",
+     "value": "17.1",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "inheritedRunners",
+     "label": "Inherited Runners",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "inheritedRunnersScored",
+     "label": "Inherited Runners Scored",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "wildPitches",
+     "label": "Wild Pitches",
+     "value": "1",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "battersHit",
+     "label": "Batters Hit",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "holds",
+     "label": "Holds",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "saves",
+     "label": "Saves",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "blownSaves",
+     "label": "Blown Saves",
+     "value": "0",
+     "group": "pitching",
+     "advanced": true
+    },
+    {
+     "name": "assists",
+     "label": "Assists",
+     "value": "9",
+     "group": "fielding",
+     "advanced": true
+    },
+    {
+     "name": "putouts",
+     "label": "Putouts",
+     "value": "36",
+     "group": "fielding",
+     "advanced": true
+    },
+    {
+     "name": "doublePlays",
+     "label": "Double Plays",
+     "value": "0",
+     "group": "fielding",
+     "advanced": true
+    },
+    {
+     "name": "passedBalls",
+     "label": "Passed Balls",
+     "value": "0",
+     "group": "fielding",
+     "advanced": true
+    }
+   ]
+  }
+ }
+}
