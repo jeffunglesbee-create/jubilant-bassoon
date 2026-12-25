@@ -74,6 +74,11 @@ const ODD = (() => {
 })();
 const HALFTIME = (() => { const g = clone(SERVED.football); g.status = { detail: 'Halftime', clock: '0:00', period: 2 }; g.situation = { downDistanceText: '2nd & 10', down: 2, distance: 10, isRedZone: false, lastPlay: 'End of Half.' }; return g; })();
 
+// Stat leaders (field.gio.v1 leaders[]). SIMULATED on the served football body: ESPN's display names as `label`, which that body was served before; one entry is left without.
+const LEADER_WORDS = { passingYards: 'Passing Yards', rushingYards: 'Rushing Yards', receivingYards: 'Receiving Yards' };
+const LEADERS_GAME = (() => { const g = clone(SERVED.football); g.leaders = g.leaders.map(l => ({ ...l, label: LEADER_WORDS[l.category] ?? null })); return g; })();
+const LEADERS_PRE = (() => { const g = clone(SERVED.football); g.state = 'pre'; g.leaders = [{ category: 'passingYards', label: 'Passing Yards', player: 'A <b>Bold</b> Name', teamAbbr: 'UTSA', displayValue: '2,100 YDS', window: 'season' }]; return g; })();
+
 const BSD_TEAMS = { away: { name: 'FC Dallas', abbr: 'DAL' }, home: { name: 'Charlotte FC', abbr: 'CLT' } };
 const BSD_CONFIRMED = {
   injuriesCount: { away: 1, home: 3 }, suspensionsCount: { away: 0, home: 1 },
@@ -113,6 +118,8 @@ const SCENARIOS = {
   factsSoccer: { status: 200, body: SERVED.soccer },
   factsOdd: { status: 200, body: ODD },
   factsHalftime: { status: 200, body: HALFTIME },
+  leadersGame: { status: 200, body: LEADERS_GAME },
+  leadersPre: { status: 200, body: LEADERS_PRE },
   bsdNone: { status: 200, body: bsdGio({ injuriesCount: null, suspensionsCount: null, unavailablePlayers: null }, { state: 'unavailable', source: null, bsd: 'lineups_unavailable' }) },
 };
 
@@ -123,6 +130,7 @@ function rowsFor(name, box, seen) {
   if (name === 'served') {
     has('G33 an object with no team figures shows no box score anywhere, the ESPN summary\'s included', !/Team Box Score/.test(box.portal), box.portal);
     has('G49 an object without these facts adds none of their rows', !/By period|Status:|Now:|Last play|Goals:|Red cards:|Probable|Records:/.test(t), t);
+    has('G53 an object with no leaders shows no leaders, the ESPN summary\'s included', !/Stat Leaders/.test(box.portal), box.portal);
     has('G1 asks /v2/gio with sport, slate date and espnEventId', seen.gio.length === 1 && /[?&]sport=nba(&|$)/.test(seen.gio[0]) && /[?&]event=401909896(&|$)/.test(seen.gio[0]) && new RegExp(`[?&]date=${seen.date}(&|$)`).test(seen.gio[0]), seen.gio.join(' | '));
     has('G2 shows the venue from the object', t.includes('Delta Center (Salt Lake City, UT) · Indoor'), t);
     has('G3 shows the brief and its type', t.includes(BRIEF) && /Brief · game brief/.test(t), t);
@@ -186,6 +194,15 @@ function rowsFor(name, box, seen) {
     has('G47 the last play is text, not markup', t.includes('Last play: Foul <b>ball</b>'), t);
   } else if (name === 'factsHalftime') {
     has('G48 at half time: no leftover down and distance, no period or clock', t.includes('Status: Halftime') && !/2nd & 10|Now:|Halftime · /.test(t), t);
+  } else if (name === 'leadersGame') {
+    const list = t.slice(t.indexOf('Stat Leaders'));
+    has('G54 the leaders are the object\'s, under the words for each', list.includes('Passing Yards: Evan Medders (3/3, 53 YDS)') && !list.includes('passingYards'), list);
+    has('G55 the away side is listed first', t.includes('Stat Leaders') && list.indexOf('UTSA:') > 0 && list.indexOf('UTSA:') < list.indexOf('AFA:'), list);
+    has('G56 the heading says the figures are this game\'s', /Stat Leaders · this game/.test(t), list);
+    has('G57 a leader sent with no label is shown under its category', list.includes('totalTackles: Korey Johnson (8)'), list);
+  } else if (name === 'leadersPre') {
+    has('G58 before the game the heading says season figures', /Stat Leaders · season/.test(t), t);
+    has('G59 a leader\'s name is text, not markup', t.includes('A <b>Bold</b> Name (2,100 YDS)'), t);
   } else if (name === 'noType') {
     has('G8 a brief with no type is shown as a brief, with no invented type', t.includes(BRIEF) && /Brief(?! ·)/.test(t) && !/Brief ·/.test(t), t);
     has('G9 no series and no injuries when the object has none', !/Series:/.test(t) && !/Listed Injuries/.test(t), t);
@@ -226,7 +243,7 @@ async function runScenario(browser, pagePath, name, sc) {
       }
       if (u.pathname === '/v2/gio') { seen.gio.push(u.search); return sc.raw != null ? route.fulfill({ status: sc.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: sc.raw }) : json(sc.status, sc.body); }
       if (u.pathname.startsWith('/context/game/')) return json(200, { ok: true, resolved: true, game: { note: POISON, crew: POISON, venue: POISON }, archive: { briefs: [{ brief_text: POISON }], gameBriefs: [{ brief_text: POISON, brief_type: 'poison' }] } });
-      if (u.pathname.startsWith('/espn-summary/')) return json(200, { gameInfo: { venue: { fullName: POISON, address: { city: POISON, state: 'XX' } } }, seasonseries: [{ summary: POISON }], injuries: [{ injuries: [{}, {}, {}, {}, {}, {}, {}] }], header: { competitions: [{ competitors: [{ homeAway: 'away', team: { abbreviation: POISON }, record: [{ type: 'total', summary: '1-1' }] }, { homeAway: 'home', team: { abbreviation: POISON }, record: [{ type: 'total', summary: '2-2' }] }] }] }, boxscore: { teams: [{ homeAway: 'away', team: { abbreviation: POISON }, statistics: [{ name: 'x', label: POISON, displayValue: POISON }] }, { homeAway: 'home', team: { abbreviation: POISON }, statistics: [{ name: 'x', label: POISON, displayValue: POISON }] }] } });
+      if (u.pathname.startsWith('/espn-summary/')) return json(200, { leaders: [{ team: { abbreviation: POISON }, leaders: [{ displayName: POISON, leaders: [{ athlete: { displayName: POISON }, displayValue: POISON }] }] }], gameInfo: { venue: { fullName: POISON, address: { city: POISON, state: 'XX' } } }, seasonseries: [{ summary: POISON }], injuries: [{ injuries: [{}, {}, {}, {}, {}, {}, {}] }], header: { competitions: [{ competitors: [{ homeAway: 'away', team: { abbreviation: POISON }, record: [{ type: 'total', summary: '1-1' }] }, { homeAway: 'home', team: { abbreviation: POISON }, record: [{ type: 'total', summary: '2-2' }] }] }] }, boxscore: { teams: [{ homeAway: 'away', team: { abbreviation: POISON }, statistics: [{ name: 'x', label: POISON, displayValue: POISON }] }, { homeAway: 'home', team: { abbreviation: POISON }, statistics: [{ name: 'x', label: POISON, displayValue: POISON }] }] } });
       return json(404, { ok: false });
     }
     return route.fulfill({ status: 200, contentType: url.endsWith('.js') || url.includes('tailwindcss') ? 'application/javascript' : 'text/plain', body: '' });
@@ -352,7 +369,7 @@ const MUTATIONS = [
   { id: 'M25 a side with no figure shows the other side\'s', find: "aSt[s.name] ?? '—', hSt[s.name]", repl: "aSt[s.name] ?? hSt[s.name] ?? '—', hSt[s.name]", red: ['G32'] },
   { id: 'M26 college basketball loses its choice of rows', find: "if (sport === 'cbb') return both([", repl: "if (sport === 'cbbx') return both([", red: ['G34'] },
   { id: 'M27 college football loses its choice of rows', find: "if (sport === 'cfb') return both([", repl: "if (sport === 'cfbx') return both([", red: ['G35'] },
-  { id: 'M28 a box score is built from ESPN\'s summary again', find: 'if (Array.isArray(sum.leaders) && sum.leaders.length) {', repl: "leadersBox.innerHTML += 'Team Box Score ' + (sum.boxscore?.teams?.[0]?.statistics?.[0]?.label ?? ''); leadersBox.classList.remove('hidden'); if (Array.isArray(sum.leaders) && sum.leaders.length) {", red: ['G31', 'G33'] },
+  { id: 'M28 a box score is built from ESPN\'s summary again', find: 'if (g.sport === \'cfb\' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {', repl: "leadersBox.innerHTML += 'Team Box Score ' + (sum.boxscore?.teams?.[0]?.statistics?.[0]?.label ?? ''); leadersBox.classList.remove('hidden'); if (g.sport === \'cfb\' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {", red: ['G31', 'G33'] },
   { id: 'M29 the status line is not shown', find: "if (st?.detail && gio.state !== 'pre') {", repl: 'if (false) {', red: ['G36', 'G42', 'G48'] },
   { id: 'M30 a finished game shows a period and clock', find: "const running = gio.state === 'live' && st.detail !== 'Halftime';", repl: 'const running = true;', red: ['G42', 'G48'] },
   { id: 'M31 the time it was read is not shown', find: "escapeHtml(parts.join(' · ') + asOf)", repl: "escapeHtml(parts.join(' · '))", red: ['G36'] },
@@ -366,12 +383,18 @@ const MUTATIONS = [
   { id: 'M39 the probable starter is not shown', find: 'if (probables) rows.push', repl: 'if (false) rows.push', red: ['G46'] },
   { id: 'M40 the bases are not shown', find: 'if (bases.length) now.push', repl: 'if (false) now.push', red: ['G45'] },
   { id: 'M41 the round and note are not shown', find: 'if (occasion) rows.push', repl: 'if (false) rows.push', red: ['G36', 'G46'] },
-  { id: 'M42 a records line is built from ESPN\'s summary again', find: 'if (Array.isArray(sum.leaders) && sum.leaders.length) {', repl: "leadersBox.innerHTML += 'Records: ' + (sum.header?.competitions?.[0]?.competitors?.[0]?.team?.abbreviation ?? ''); leadersBox.classList.remove('hidden'); if (Array.isArray(sum.leaders) && sum.leaders.length) {", red: ['G40'] },
+  { id: 'M42 a records line is built from ESPN\'s summary again', find: 'if (g.sport === \'cfb\' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {', repl: "leadersBox.innerHTML += 'Records: ' + (sum.header?.competitions?.[0]?.competitors?.[0]?.team?.abbreviation ?? ''); leadersBox.classList.remove('hidden'); if (g.sport === \'cfb\' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {", red: ['G40'] },
   { id: 'M43 baseball figures are read by name alone', find: 'const key = (s) => `${s.group}|${s.name}`;', repl: 'const key = (s) => s.name;', red: ['G50'] },
   { id: 'M44 the advanced figures are drawn open', find: '<details class="mt-1"><summary', repl: '<details class="mt-1" open><summary', red: ['G51'] },
   { id: 'M45 the advanced figures are mixed into the basic ones', find: 'const tier = (list) => list.filter(s => Boolean(s.advanced) === advanced);', repl: 'const tier = (list) => list;', red: ['G50', 'G51'] },
   { id: 'M46 the advanced figures are not shown at all', find: 'if (advanced.length) {', repl: 'if (false) {', red: ['G51', 'G52'] },
   { id: 'M47 baseball figures are not headed by group', find: "[group.charAt(0).toUpperCase() + group.slice(1)],", repl: '', red: ['G50'] },
+  { id: 'M48 a leader is named by the source\'s key', find: 'escapeHtml(l.label || l.category)', repl: 'escapeHtml(l.category)', red: ['G54'] },
+  { id: 'M49 a leader with no label is left nameless', find: 'escapeHtml(l.label || l.category)', repl: 'escapeHtml(l.label)', red: ['G57'] },
+  { id: 'M50 the home side\'s leaders come first', find: 'new Set([cAway.abbr, cHome.abbr,', repl: 'new Set([cHome.abbr, cAway.abbr,', red: ['G55'] },
+  { id: 'M51 season figures are headed as this game\'s', find: "season: ' · season',", repl: "season: ' · this game',", red: ['G58'] },
+  { id: 'M52 a leader\'s name is not escaped', find: 'escapeHtml(l.player)', repl: 'l.player', red: ['G59'] },
+  { id: 'M53 a leaders list is built from ESPN\'s summary again', find: 'if (g.sport === \'cfb\' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {', repl: "if (Array.isArray(sum.leaders) && sum.leaders.length) { leadersBox.innerHTML += 'Stat Leaders ' + sum.leaders[0].team?.abbreviation; leadersBox.classList.remove('hidden'); } if (g.sport === 'cfb' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {", red: ['G53'] },
   { id: 'M7 the sources line is not shown', find: "src.slate || 'unknown'", repl: "'ok'", red: ['G11'] },
 ];
 

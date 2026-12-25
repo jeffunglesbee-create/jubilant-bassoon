@@ -1884,6 +1884,17 @@
               for (const p of Array.isArray(list) ? list : []) rows.push(`<div class="text-[#a8a8c0]">${label} · ${escapeHtml(p.name)}${p.status ? ` · ${escapeHtml(p.status)}` : ''}${p.reason ? ` · ${escapeHtml(p.reason)}` : ''}</div>`);
             }
           }
+          // Stat leaders (CONTRACTS.md `leaders[]`), by side, under the words the source uses (`label`). `window` says whether the figures are the season's or this game's, so the heading says which.
+          const leaders = (Array.isArray(gio.leaders) ? gio.leaders : []).filter(l => l?.player);
+          if (leaders.length) {
+            const windows = [...new Set(leaders.map(l => l.window))];
+            const which = windows.length === 1 ? ({ season: ' · season', game: ' · this game' }[windows[0]] || '') : '';
+            const lines = [...new Set([cAway.abbr, cHome.abbr, ...leaders.map(l => l.teamAbbr)])].map(abbr => {
+              const cats = leaders.filter(l => l.teamAbbr === abbr).map(l => `${escapeHtml(l.label || l.category)}: ${escapeHtml(l.player)}${l.displayValue != null && l.displayValue !== '' ? ` (${escapeHtml(l.displayValue)})` : ''}`);
+              return cats.length ? `<div class="text-[#a8a8c0]">${abbr ? `<strong>${escapeHtml(abbr)}:</strong> ` : ''}${cats.join(' · ')}</div>` : '';
+            }).join('');
+            rows.push(`<div class="font-semibold text-[#e8c97a] mt-1">Stat Leaders${which}</div>${lines}`);
+          }
           // Team figures (CONTRACTS.md, "Team figures"): the relay serves them only once the game is in play or completed. Which of them are shown is teamBoxRows' choice.
           const awayStats = gio.competitors?.away?.statistics || null;
           const homeStats = gio.competitors?.home?.statistics || null;
@@ -1978,19 +1989,6 @@
               const pc = sum.pickcenter[0];
               oddsBox.innerHTML += `<div class="font-semibold text-[#e8c97a]">Market Odds (${escapeHtml(pc.provider?.name || 'Consensus')})</div><div class="text-[#a8a8c0]">Line: ${escapeHtml(pc.details || 'N/A')} · O/U: ${escapeHtml(pc.overUnder ?? 'N/A')}</div>`;
               oddsBox.classList.remove('hidden');
-            }
-            if (Array.isArray(sum.leaders) && sum.leaders.length) {
-              const lines = sum.leaders.slice(0, 2).map(tm => {
-                const cats = (tm.leaders || []).map(cat => {
-                  const top = cat.leaders?.[0];
-                  return top?.athlete?.displayName ? `${escapeHtml(cat.shortDisplayName || cat.displayName || cat.name)}: ${escapeHtml(top.athlete.displayName)} (${escapeHtml(top.displayValue)})` : '';
-                }).filter(Boolean);
-                return cats.length ? `<div><strong>${escapeHtml(tm.team?.abbreviation)}:</strong> ${cats.join(' · ')}</div>` : '';
-              }).filter(Boolean);
-              if (lines.length) {
-                leadersBox.innerHTML += `<div class="font-semibold text-[#e8c97a] mt-1">Stat Leaders</div>` + lines.join('');
-                leadersBox.classList.remove('hidden');
-              }
             }
             if (g.sport === 'cfb' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {
               const plays = sum.scoringPlays.slice(-8).map(sp => `
