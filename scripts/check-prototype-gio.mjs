@@ -68,6 +68,9 @@ const ODD = (() => {
   g.situation = { outs: 1, balls: 2, strikes: 1, onFirst: true, onSecond: false, onThird: true, lastPlay: 'Foul <b>ball</b>' };
   g.scoring = { goals: [{ player: 'A. Own', clock: "12'", ownGoal: true, penalty: false, side: 'home', teamAbbr: 'AYR' }, { player: null, clock: "30'", ownGoal: false, penalty: true, side: 'away', teamAbbr: 'MORT' }], redCards: [] };
   g.competitors.away.rank = 22;
+  g.scoring.yellowCards = [{ player: 'Y. One', clock: "9'", side: 'away', teamAbbr: 'MORT' }, { player: 'Y. <b>Two</b>', clock: "45'+2'", side: 'home', teamAbbr: 'AYR' }];
+  g.competitors.home.shootoutScore = 4;
+  g.competitors.away.shootoutScore = 0;
   g.competitors.home.probable = { player: 'P. One', wins: '9', losses: '4', era: '3.10' };
   g.context.round = 'Round of 16';
   return g;
@@ -129,7 +132,7 @@ function rowsFor(name, box, seen) {
   const has = (id, ok, detail) => r.push({ id, ok: Boolean(ok), detail });
   if (name === 'served') {
     has('G33 an object with no team figures shows no box score anywhere, the ESPN summary\'s included', !/Team Box Score/.test(box.portal), box.portal);
-    has('G49 an object without these facts adds none of their rows', !/By period|Status:|Now:|Last play|Goals:|Red cards:|Probable|Records:/.test(t), t);
+    has('G49 an object without these facts adds none of their rows', !/By period|Status:|Now:|Last play|Goals:|Red cards:|Yellow cards:|Penalties:|Probable|Records:/.test(t), t);
     has('G53 an object with no leaders shows no leaders, the ESPN summary\'s included', !/Stat Leaders/.test(box.portal), box.portal);
     has('G1 asks /v2/gio with sport, slate date and espnEventId', seen.gio.length === 1 && /[?&]sport=nba(&|$)/.test(seen.gio[0]) && /[?&]event=401909896(&|$)/.test(seen.gio[0]) && new RegExp(`[?&]date=${seen.date}(&|$)`).test(seen.gio[0]), seen.gio.join(' | '));
     has('G2 shows the venue from the object', t.includes('Delta Center (Salt Lake City, UT) · Indoor'), t);
@@ -187,11 +190,14 @@ function rowsFor(name, box, seen) {
     has('G41 shows goals and red cards, each with its team', t.includes("Goals: J. Murphy 83' (AYR)") && t.includes("Red cards: G. Gillespie 20' (MORT)"), t);
     has('G42 a finished game shows its status alone: no period, clock or time read', t.includes('Status: Full Time') && !/Status: Full Time ·|as of|Period/.test(t), t);
     has('G43 no period scores, situation or probable row when the object has none', !/By period|Now:|Last play|Probable/.test(t), t);
+    has('G60 no yellow-card or penalties row when the object has neither', !/Yellow cards|Penalties:/.test(t), t);
   } else if (name === 'factsOdd') {
     has('G44 an own goal says whom it counted for; a goal with no name is not given one; a penalty is marked', t.includes("Goals: A. Own 12' (own goal, for AYR) · 30' (MORT, pen.)") && !/Red cards/.test(t), t);
     has('G45 shows outs, the count and the bases occupied', t.includes('Now: 1 out · count 2-1 · on 1st, 3rd'), t);
     has('G46 shows the rank, the round and the probable starter', t.includes('#22 MORT 5-1-13') && t.includes('Round of 16') && t.includes('Probable: AYR P. One (9-4, 3.10)'), t);
     has('G47 the last play is text, not markup', t.includes('Last play: Foul <b>ball</b>'), t);
+    has('G61 shows yellow cards, each with its team, a name as text and not markup', t.includes("Yellow cards: Y. One 9' (MORT) · Y. <b>Two</b> 45'+2' (AYR)"), t);
+    has('G62 writes a shootout home side first, a zero included', t.includes('Penalties: AYR 4 · MORT 0'), t);
   } else if (name === 'factsHalftime') {
     has('G48 at half time: no leftover down and distance, no period or clock', t.includes('Status: Halftime') && !/2nd & 10|Now:|Halftime · /.test(t), t);
   } else if (name === 'leadersGame') {
@@ -369,6 +375,10 @@ const MUTATIONS = [
   { id: 'M25 a side with no figure shows the other side\'s', find: "aSt[s.name] ?? '—', hSt[s.name]", repl: "aSt[s.name] ?? hSt[s.name] ?? '—', hSt[s.name]", red: ['G32'] },
   { id: 'M26 college basketball loses its choice of rows', find: "if (sport === 'cbb') return both([", repl: "if (sport === 'cbbx') return both([", red: ['G34'] },
   { id: 'M27 college football loses its choice of rows', find: "if (sport === 'cfb') return both([", repl: "if (sport === 'cfbx') return both([", red: ['G35'] },
+  { id: 'M54 yellow cards are not shown', find: "if (yellows.length) rows.push", repl: 'if (false) rows.push', red: ['G61'] },
+  { id: 'M55 the shootout is not shown', find: 'if (Number.isInteger(cHome.shootoutScore)', repl: 'if (false && Number.isInteger(cHome.shootoutScore)', red: ['G62'] },
+  { id: 'M56 the shootout lists the away side first', find: "rows.push(fact('Penalties', `${homeLabel} ${cHome.shootoutScore} · ${awayLabel} ${cAway.shootoutScore}`));", repl: "rows.push(fact('Penalties', `${awayLabel} ${cAway.shootoutScore} · ${homeLabel} ${cHome.shootoutScore}`));", red: ['G62'] },
+  { id: 'M57 a match with no shootout gets a penalties row', find: 'if (Number.isInteger(cHome.shootoutScore) && Number.isInteger(cAway.shootoutScore)) rows.push', repl: 'rows.push', red: ['G49', 'G60'] },
   { id: 'M28 a box score is built from ESPN\'s summary again', find: 'if (g.sport === \'cfb\' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {', repl: "leadersBox.innerHTML += 'Team Box Score ' + (sum.boxscore?.teams?.[0]?.statistics?.[0]?.label ?? ''); leadersBox.classList.remove('hidden'); if (g.sport === \'cfb\' && Array.isArray(sum.scoringPlays) && sum.scoringPlays.length) {", red: ['G31', 'G33'] },
   { id: 'M29 the status line is not shown', find: "if (st?.detail && gio.state !== 'pre') {", repl: 'if (false) {', red: ['G36', 'G42', 'G48'] },
   { id: 'M30 a finished game shows a period and clock', find: "const running = gio.state === 'live' && st.detail !== 'Halftime';", repl: 'const running = true;', red: ['G42', 'G48'] },

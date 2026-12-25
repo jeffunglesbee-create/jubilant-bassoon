@@ -1856,6 +1856,10 @@
           const reds = (gio.scoring?.redCards || []).map(e => event(e, [e.teamAbbr]));
           if (goals.length) rows.push(fact('Goals', escapeHtml(goals.join(' · '))));
           if (reds.length) rows.push(fact('Red cards', escapeHtml(reds.join(' · '))));
+          const yellows = (gio.scoring?.yellowCards || []).map(e => event(e, [e.teamAbbr]));
+          if (yellows.length) rows.push(fact('Yellow cards', escapeHtml(yellows.join(' · '))));
+          // a shootout is football's tie-break, so the home side is written first
+          if (Number.isInteger(cHome.shootoutScore) && Number.isInteger(cAway.shootoutScore)) rows.push(fact('Penalties', `${homeLabel} ${cHome.shootoutScore} · ${awayLabel} ${cAway.shootoutScore}`));
           const record = (c, label) => c.records?.total ? `${c.rank ? `#${escapeHtml(c.rank)} ` : ''}${label} ${escapeHtml(c.records.total)}${c.records.conference ? ` (${escapeHtml(c.records.conference)} Conf)` : ''}` : '';
           const records = [record(cAway, awayLabel), record(cHome, homeLabel)].filter(Boolean).join(' · ');
           if (records) rows.push(fact('Records', records));
