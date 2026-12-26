@@ -1,5 +1,9 @@
 # FIELD HANDOFF
 
+## 2026-12-25 (ET) — the LaLiga probe workflow installs with `--ignore-scripts`, so its result commit is no longer refused by the pre-push hook (owner: "Yes, do both")
+
+`SW_VERSION` unchanged (2026-12-23a). Session doc: outbox/cc-session-2026-12-25-laliga-probe-install-step.md. Changed: `.github/workflows/laliga-apim-verify-probe.yml`, one flag and a comment (`b3d2836`); no page, relay or served file; no deploy. Cause: `prepare` installs `scripts/pre-push` on the runner and the hook refuses a push with no sibling relay checkout (run 51853052371 failed at "Push result" three times). **VERIFIED live:** `workflow_dispatch` run 51867398293 on main, every step success, log `b3d2836..13c37da  main -> main`; commit `13c37da` is on main and the result file's timestamp reads 2026-12-25T23:58:08Z. The result file holds the key the site uses and the relay's old one, as the probe was written to (fingerprints in the session doc). **Open question for the owner:** 33 other workflows that run `npm ci` and push have not run since the hook was added; one guard in `prepare` for CI would cover them (field-relay-nba `docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md`, Task 4).
+
 ## 2026-12-24 — the prototype page reads baseball team figures: basic shown, advanced closed until asked (owner: "Basics first, advanced metrics available but hidden at first")
 
 `SW_VERSION` unchanged (2026-12-23a). Session doc: outbox/cc-session-2026-12-24-mlb-team-statistics-client.md. Changed: `prototype.html` and its check, `CONTRACTS.md`. **Order:** this page is deployed before the relay serves baseball figures; the page served today would show wrong numbers for them (session doc, "Order"). Deployed and read on one final 2026-12-25 (session doc).
