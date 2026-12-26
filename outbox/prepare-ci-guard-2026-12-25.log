@@ -1,0 +1,161 @@
+prepare-ci-guard evidence, generated 2026-12-26T02:13:23Z, client checkout at 0474d66
+node v22.23.5, npm 10.9.9; old script read from fa49df4, new script from b6d5ca8 (the tree below)
+
+== A. scan source (scan.py), run in the client checkout
+# Which workflow jobs run npm's root `prepare` script and then commit or push in the same job.
+# Reads every .github/workflows/*.y*ml of the checkout in the current directory, parses it as YAML, looks at `run:` blocks only.
+import yaml, re, glob, os, sys
+NPM = re.compile(r'(?<![\w-])npm\s+(ci|install|i)\b([^\n;&|]*)')
+def kind(args):
+    if re.search(r'(^|\s)(-g|--global)(\s|$)', args): return 'global'
+    if '--ignore-scripts' in args: return 'ignore-scripts'
+    if re.search(r'\S', re.sub(r'--?[\w-]+(=\S+)?', '', args)): return 'package'   # a named package: root prepare does not run
+    return 'plain'                                                                  # npm ci, or a bare npm install: root prepare runs
+files = sorted(glob.glob('.github/workflows/*.yml') + glob.glob('.github/workflows/*.yaml'))
+errors = []; rows = []
+for f in files:
+    try: d = yaml.safe_load(open(f, encoding='utf-8')) or {}
+    except Exception as e: errors.append((os.path.basename(f), str(e)[:60])); continue
+    for jid, job in (d.get('jobs') or {}).items():
+        steps = job.get('steps') or []
+        first = {}                                  # kind -> index of the first install step of that kind
+        for i, s in enumerate(steps):
+            for m in NPM.finditer(s.get('run') or ''):
+                k = kind(m.group(2))
+                if k != 'global' and k not in first: first[k] = i
+        if not first: continue
+        pick = 'plain' if 'plain' in first else ('package' if 'package' in first else 'ignore-scripts')
+        later = ' '.join((s.get('run') or '') for s in steps[first[pick] + 1:])
+        if re.search(r'\bgit\s+(commit|push)\b', later):
+            rows.append((os.path.basename(f), jid, pick))
+print('workflow files parsed:', len(files) - len(errors), 'of', len(files), '| parse errors:', len(errors))
+print('jobs with an npm install step followed, in the same job, by git commit or git push:', len(rows))
+for k, why in (('plain', 'npm ci or a bare npm install: the root prepare script RUNS'),
+               ('package', 'npm install <named package>: the root prepare script does not run'),
+               ('ignore-scripts', 'installs with --ignore-scripts: the root prepare script does not run')):
+    sel = [r for r in rows if r[2] == k]
+    print(f'  {k:<15} {len(sel):>3} jobs   ({why})')
+    if k != 'package':
+        for r in sel: print(f'      {r[0]}  job {r[1]}')
+sys.exit(0 if not errors else 3)
+
+== A. scan output
+workflow files parsed: 154 of 154 | parse errors: 0
+jobs with an npm install step followed, in the same job, by git commit or git push: 53
+  plain             2 jobs   (npm ci or a bare npm install: the root prepare script RUNS)
+      bundesliga-bapi-verify-probe.yml  job verify
+      bundesliga-matchday-url-decisive.yml  job verify
+  package          47 jobs   (npm install <named package>: the root prepare script does not run)
+  ignore-scripts    4 jobs   (installs with --ignore-scripts: the root prepare script does not run)
+      engine-probes.yml  job probe
+      laliga-apim-verify-probe.yml  job verify
+      prototype-gio-check.yml  job live
+      viewport-all-probe.yml  job probe
+
+== A2. second instrument: files with a plain install line (grep, per FILE, so it over-counts: a file may install in one job and push in another)
+  adapter-visible-value.yml: plain install line, no commit or push in the file
+  bundesliga-bapi-verify-probe.yml: plain install line, and the file also commits or pushes
+  bundesliga-matchday-url-decisive.yml: plain install line, and the file also commits or pushes
+  client-live-invariant.yml: plain install line, no commit or push in the file
+  prototype-gio-check.yml: plain install line, and the file also commits or pushes
+  viewport-tests.yml: plain install line, no commit or push in the file
+
+== B. which npm commands run the root prepare script (npm 10.9.9, throwaway repo, old script)
+npm ci                                                         -> core.hooksPath='scripts'  rc=0
+npm install                                                    -> core.hooksPath='scripts'  rc=0
+npm install is-odd                                             -> core.hooksPath=''         rc=0
+npm install --no-save is-odd                                   -> core.hooksPath=''         rc=0
+npm install -g is-even --prefix /tmp/claude-0/s/724914360815/scratchpad/ev/npm-matrix-final/gprefix -> core.hooksPath=''         rc=0
+npm ci --ignore-scripts                                        -> core.hooksPath=''         rc=0
+npm install --ignore-scripts                                   -> core.hooksPath=''         rc=0
+
+== C. the guard on a copy of the real lockfile: one npm ci per arm (script source follows the output)
+M1_and    : [ -n "$CI" ] && git config core.hooksPath scripts
+M2_zflag  : [ -z "$CI" ] || git config core.hooksPath scripts
+M3_zand   : [ -z "$CI" ] && git config core.hooksPath scripts
+old      : git config core.hooksPath scripts
+new      : [ -n "$CI" ] || git config core.hooksPath scripts
+old script, CI=true                hooksPath/rc=scripts|0       expected defect got defect PASS
+new script, CI=true                hooksPath/rc=|0              expected clean  got clean  PASS
+new script, CI unset               hooksPath/rc=scripts|0       expected clean  got clean  PASS
+new script, CI empty               hooksPath/rc=scripts|0       expected clean  got clean  PASS
+mutant M1_and caught by the arms   CI=true:scripts|0 CI-unset:|1 expected YES    got YES    PASS
+mutant M2_zflag caught by the arms CI=true:scripts|0 CI-unset:|0 expected YES    got YES    PASS
+mutant M3_zand caught by the arms  CI=true:|1 CI-unset:scripts|0 expected YES    got YES    PASS
+arms as expected: 7 of 7
+arms script exit status: 0
+
+--- C. arms script source
+#!/bin/bash
+# Each arm runs `npm ci` in a fresh git repo holding a copy of the client's real lockfile and one variant of its real
+# package.json. old = git HEAD, new = working tree, mutants are made from new by replacement with the anchor asserted.
+CLIENT=/home/user/jubilant-bassoon
+SCR=/tmp/claude-0/s/724914360815/scratchpad/ev
+W=$SCR/prepare-guard-arms; rm -rf "$W"; mkdir -p "$W"
+git -C "$CLIENT" show fa49df4:package.json > "$W/old.json"
+cp "$CLIENT/package.json" "$W/new.json"
+node -e '
+const fs=require("fs"); const W=process.argv[1];
+const n=JSON.parse(fs.readFileSync(W+"/new.json","utf8")); const P=n.scripts.prepare;
+const count=(s,t)=>s.split(t).length-1;
+const muts={
+  M1_and:   s=>s.replace("||","&&"),                     // sign flip: installs only under CI
+  M2_zflag: s=>s.replace("-n","-z"),                     // test flip with ||: installs under CI, never locally
+  M3_zand:  s=>s.replace("-n","-z").replace("||","&&")   // -z with &&: the install FAILS under CI
+};
+for (const [k,f] of Object.entries(muts)) {
+  const anchors=k==="M1_and"?["||"]:k==="M2_zflag"?["-n"]:["-n","||"];
+  for (const a of anchors) if (count(P,a)!==1) { console.error("anchor not unique:",k,a); process.exit(9) }
+  const m=JSON.parse(JSON.stringify(n)); m.scripts.prepare=f(P);
+  if (m.scripts.prepare===P) { console.error("mutant not applied:",k); process.exit(9) }
+  fs.writeFileSync(W+"/"+k+".json", JSON.stringify(m,null,2));
+  console.log(k.padEnd(9),":",m.scripts.prepare);
+}
+console.log("old      :", JSON.parse(fs.readFileSync(W+"/old.json","utf8")).scripts.prepare);
+console.log("new      :", P);
+' "$W" || exit 9
+obs() { # variant mode -> "hooksPath|rc"
+  local var=$1 mode=$2 d="$W/$1.$2"; mkdir -p "$d"; cd "$d"; git init -q; git config user.email t@t; git config user.name t
+  cp "$W/$var.json" package.json; cp "$CLIENT/package-lock.json" package-lock.json
+  case $mode in unset) env -u CI npm ci --no-audit --no-fund --prefer-offline >npm.log 2>&1;; true) env CI=true npm ci --no-audit --no-fund --prefer-offline >npm.log 2>&1;; empty) env CI= npm ci --no-audit --no-fund --prefer-offline >npm.log 2>&1;; esac
+  local rc=$?; echo "$(git config --get core.hooksPath || true)|$rc"
+}
+ok_ci()    { [ "$1" = "|0" ]; }          # under CI: hooksPath unset, install succeeds
+ok_local() { [ "$1" = "scripts|0" ]; }   # CI unset: hooks installed, install succeeds
+pass=0; total=0
+chk() { total=$((total+1)); if [ "$2" = "$3" ]; then pass=$((pass+1)); r=PASS; else r=FAIL; fi; printf '%-34s %-28s expected %-6s got %-6s %s\n' "$1" "$4" "$2" "$3" "$r"; }
+R=$(obs old true);     chk "old script, CI=true" "defect" "$(ok_ci "$R" && echo clean || echo defect)" "hooksPath/rc=$R"
+N1=$(obs new true);    chk "new script, CI=true"  "clean"  "$(ok_ci "$N1" && echo clean || echo defect)" "hooksPath/rc=$N1"
+N2=$(obs new unset);   chk "new script, CI unset" "clean"  "$(ok_local "$N2" && echo clean || echo defect)" "hooksPath/rc=$N2"
+N3=$(obs new empty);   chk "new script, CI empty" "clean"  "$(ok_local "$N3" && echo clean || echo defect)" "hooksPath/rc=$N3"
+for m in M1_and M2_zflag M3_zand; do
+  a=$(obs $m true); b=$(obs $m unset)
+  caught=NO; { ok_ci "$a" && ok_local "$b"; } || caught=YES
+  chk "mutant $m caught by the arms" "YES" "$caught" "CI=true:$a CI-unset:$b"
+done
+echo "arms as expected: $pass of $total"
+[ $pass -eq $total ]
+== D. runner proof: client run 51881884952, bundesliga-matchday-url-decisive.yml on main at b6d5ca8 (dispatched 2026-12-26T02:08:40Z by me; the workflow is dispatch-only)
+run: event=workflow_dispatch head=b6d5ca86 status=completed conclusion=success started=2026-12-26T02:08:41Z updated=2026-12-26T02:10:11Z
+job verify (160402911499): success
+  step 4 Install dependencies: success
+  step 6 Run decisive matchday-URL comparison: success
+  step 7 Push result: success
+  step 8 Print result: success
+job log of the run, 50219 bytes; lines matching each hook marker (a hook that ran would print them):
+  pre-push: REFUSED          0
+  Syncing src/legacy         0
+  Smoke test (structural)    0
+  Branch + smoke             0
+  pre-commit                 0
+the Push result step's own output after the script (commit line):
+[main 0474d66] bundesliga-matchday-url-decisive result <skip directive>
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+the commit on main: 0474d66 Bundesliga-Matchday-URL-Decisive-Probe | bundesliga-matchday-url-decisive result <skip directive>
+  files:  outbox/bundesliga-matchday-url-decisive-result.json | 2 +-  1 file changed, 1 insertion(+), 1 deletion(-) 
+  is 0474d66 an ancestor of origin/main: yes; is b6d5ca8 an ancestor of 0474d66: yes
+
+== D2. the red this replaces: client run 51853052371 (laliga-apim-verify-probe.yml before b3d2836: a plain npm ci, then a push), job log read earlier
+  pre-push: REFUSED          3
+  Syncing src/legacy         1
+  Smoke test (structural)    1

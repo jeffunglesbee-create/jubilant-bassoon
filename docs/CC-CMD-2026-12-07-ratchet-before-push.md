@@ -184,3 +184,16 @@ Pure append. Nothing above is rewritten; the Status, Task 7's hold and every ear
 **Not built.** Task 7 is held ("go task 7"). When it is released, these two commands are candidates for the same treatment as the other cheap steps: each with a refusal line that names its CI step, and scenarios and variants in the harness that declare their red sets first. This entry changes nothing in `scripts/pre-push`.
 
 **Why it matters for a removal in particular.** Deleting an emitter is what orphans a rule, and nothing in the commit that deletes it says so. Only the stylesheet-versus-emitter check can see it.
+
+## Finding 2026-12-25 (evening ET): a runner that runs `npm ci` has the hooks, so "a push from a runner has no hook" was false for it; `prepare` now installs them only when `CI` is unset
+
+Pure append. Nothing above is rewritten; the Status and every earlier entry stand. BUILD-ON-A: this is the CC-CMD whose hooks they are, so the finding is added here and not filed again.
+
+**The premise, refuted by one command each (Rule 100).** The "Not to do" list says: "A push from a runner (the bots that commit `outbox/` files) has no hook and needs none".
+
+- *Does a runner have the hook?* Only when it runs `npm ci` or a bare `npm install`: both run `package.json`'s `prepare`, which set `core.hooksPath` to `scripts` (measured on npm 10.9.9, evidence log section B). Run 51853052371 (`laliga-apim-verify-probe.yml`, 2026-12-25): a plain `npm ci`, then `pre-push: REFUSED` three times and a lost result commit; its log also holds the pre-commit hook's banners. The 2026-12-04 case (CC-CMD `viewport-all-spec-never-runs`, item 5) was the pre-commit hook on a runner.
+- *How many jobs are exposed?* Counted per job over 154 workflow files (section A): 53 jobs install and then commit or push in the same job; 2 install plainly (`bundesliga-bapi-verify-probe.yml` and `bundesliga-matchday-url-decisive.yml`, dispatch-only, last run 2026-08-02), 47 install a named package (`prepare` does not run), 4 use `--ignore-scripts`. "47 run lifecycle scripts" in item 5 of the 2026-12-04 CC-CMD counted jobs without the flag, not jobs where `prepare` runs, and my "33 exposed" of 2026-12-25 repeated the error from a per-file text match.
+
+**Built (the owner's "Yes", the evening of 2026-12-25 ET).** `b6d5ca8`: `"prepare": "[ -n \"$CI\" ] || git config core.hooksPath scripts"`. The hooks, their refusals and Q1 (a) are untouched: a checkout where the hook is installed (a laptop, a cloud session) still refuses a push with no relay sibling. Only the install on a runner changed, which makes the "Not to do" line true of every runner. Proof: 7 of 7 local arms and run 51881884952 (sections C and D of `outbox/prepare-ci-guard-2026-12-25.log`); `outbox/cc-session-2026-12-25-prepare-ci-guard.md` names what is not proven.
+
+**Not built, and why nothing is deferred.** The four `--ignore-scripts` flags are now redundant. Removing them gains no behaviour and is its own change if the owner wants it. No Task is opened.

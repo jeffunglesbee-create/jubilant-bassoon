@@ -19,3 +19,7 @@ Owner, 2026-12-25: "Yes, do both", in answer to a question in the field-relay-nb
 
 ## Not done, and why
 - **33 other client workflows match both `npm ci|npm install` and `git push` and have not run since 2026-12-08.** With `prepare` unguarded each would fail at its own push when next run; nothing is claimed about them. One guard in `package.json`'s `prepare` for CI would cover all of them. It was not asked for and is the owner's call: it is recorded as a question in the relay CC-CMD, Task 4.
+
+## Correction (2026-12-26 UTC, same session)
+
+The bullet "33 other client workflows match both `npm ci|npm install` and `git push`" above says each would fail at its own push. Counted per job afterwards, only 2 run `prepare` before a commit or push, because `npm install <package>` does not run it. The guard the owner approved landed as `b6d5ca8`. See `outbox/cc-session-2026-12-25-prepare-ci-guard.md`. The bullet stays as written.
