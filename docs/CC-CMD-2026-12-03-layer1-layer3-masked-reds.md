@@ -526,3 +526,17 @@ Nothing above is rewritten. Smoke run 51817437530 (push, head `0f862afd`), Playw
 - The probe's six reads of `api.github.com` are all `BLOCKED-LNA` (`connect=127.0.0.2:443`); its six reads of `raw.githubusercontent.com` are `ALLOWED`.
 
 The regions recorded above for this failure are westus2 and southcentralus. Item 8 of part 20 (who answers `127.0.0.2`) stays unestablished. The pushed change did not touch the app's code: it was `CONTRACTS.md`, merged over commits already on `main`.
+
+## Status addendum 2026-12-26 (BUILD-ON-A: added here, not filed again): F10 red on a westus2 runner one push after a green one on a westus runner, same app code
+
+Nothing above is rewritten. Smoke run 51882822278 (push, head `f48cd3a`, a records commit: HANDOFF, a CC-CMD and `outbox/` files only), Playwright job 160408427041: F10 failed on the first try and the retry, 36 other tests passed. The push before it, `b6d5ca8` (`package.json` only), smoke run 51881810525, Playwright job 160405082324: 37 of 37 passed, started 02:14:59Z. Read from the two job logs, 2026-12-26:
+
+| | failed job | passing job |
+|---|---|---|
+| `Region:` | westus2 | westus |
+| `api.github.com ->` (the lookup the step prints) | 127.0.0.2 | 172.182.252.137 |
+| lines `LISTEN` on `127.0.0.2:443` | 2 | 0 |
+| browser's own record: lines naming `api.github.com` as `BLOCKED-LNA` | 6 | 0 |
+| browser's own record: lines naming `raw.githubusercontent.com` as `ALLOWED` | 6 | 6 |
+
+What it adds: a back-to-back pair on the same app code. No `deploy-gate.yml` run exists for either push or for anything between them (the workflow's run list for 2026-12-26 from 01:30Z has 0 runs, and the run lists for the two commits hold no deploy), and the two commits changed `package.json` and documents, so the live URL served the same page to both jobs and the difference between them is the runner. The failed job's lookup answered `127.0.0.2` and its debug-panel request to `api.github.com` was refused by the local-network check, as in part 20; the passing job's lookup answered 172.182.252.137, which is not a loopback address. The regions recorded for this failure are now westus2 (part 18, and again here), southcentralus (part 20) and eastus2 (the 2026-12-25 addendum). Item 8 of part 20 (who answers `127.0.0.2`) stays unestablished, and the F10 direction stays held for the owner. Nothing here touches F10, the diagnostic steps or `KNOWN_RESPONSES` (Rule 69).

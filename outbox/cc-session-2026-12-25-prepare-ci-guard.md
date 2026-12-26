@@ -47,6 +47,12 @@ Owner, 2026-12-26 01:17Z (the evening of 2026-12-25 ET): "Yes". The question was
 - Relay contract: none; the relay is untouched. Client consumer: `npm ci` and `npm install` on any machine. A runner (`CI` set) skips the hooks; a laptop or cloud session (`CI` unset) installs them.
 - VERIFIED: the local arms and the runner dispatch above. STAGED: nothing. Known mismatches: none open.
 
+## CI on the two pushes (read 2026-12-26, 02:20Z to 02:35Z)
+- **`b6d5ca8` (`package.json`, one line): 4 of 4 runs success.** Smoke Test + Live Verify 51881810525 (Playwright job 160405082324: 37 passed, `Region: westus`), Desktop Chrome Viewport Audit 51881810523, Desktop Safari Viewport Audit 51881810532 (run-level conclusion success; its jobs were not read), and my one dispatch, 51881884952.
+- **`f48cd3a` (records: HANDOFF, one CC-CMD, `outbox/`): FIELD Outbox to Drive 51882822266 success; Smoke Test + Live Verify 51882822278 failure.** The red job is "Browser runtime tests (Playwright)" (160408427041, `Region: westus2`): F10 failed on the first try and the retry, 36 other tests passed; the `Smoke test (static)`, `Smoke test (live)` and `Viewport geometric invariant tests (Layer 1)` jobs concluded success, and `Daily compliance check` and `Update FIELD current state in repo` were skipped. The cause is the recorded one, not this change: the debug panel's request to `api.github.com` was refused by the local-network check because the runner's lookup answered `127.0.0.2`; the browser's own record names `api.github.com` as BLOCKED-LNA in 6 lines and `raw.githubusercontent.com` as ALLOWED in 6. The passing job of `b6d5ca8` printed 0 of the first and 6 of the second, and its lookup answered a non-loopback address. No `deploy-gate.yml` run exists since 01:30Z, so both jobs loaded the same page.
+- **Recorded, not fixed.** The occurrence is added to `docs/CC-CMD-2026-12-03-layer1-layer3-masked-reds.md` (addendum of 2026-12-26) with the pass-and-fail comparison. The F10 direction stays the owner's, held since part 19 of that CC-CMD (Rule 69). I did not re-run the failed job: the signature matches the recorded occurrences, and the F10 direction is the owner's.
+- **Not read.** Nothing was read from the runs after 02:35Z; a later push to this repository starts another smoke run that can meet the same runner fault.
+
 ## Nothing deferred (Rule 87.4)
 Nothing is open from this change. The relay's `docs/CC-CMD-2026-12-25-laliga-apim-key-refused.md` keeps its time-gated done-condition items 2 and 3, each read by a check-in already set.
 
