@@ -4,7 +4,7 @@
   "description": "FIELD \u2014 Global Sports Intelligence",
   "private": true,
   "scripts": {
-    "prepare": "git config core.hooksPath scripts",
+    "prepare": "[ -n \"$CI\" ] || git config core.hooksPath scripts",
     "smoke": "node field_smoke.js",
     "smoke:ci": "node smoke.js index.html",
     "test": "node field_unit.js",
