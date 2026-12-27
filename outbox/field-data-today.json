@@ -1,14 +1,14 @@
 {
   "_meta": {
     "schema_version": "2.1",
-    "generated_at": "2026-12-26T14:23:22.319Z",
-    "for_date": "2026-12-26",
+    "generated_at": "2026-12-27T14:44:34.240Z",
+    "for_date": "2026-12-27",
     "source": "field-data workflow (automated)",
     "window_dates": [
-      "2026-12-26",
       "2026-12-27",
       "2026-12-28",
-      "2026-12-29"
+      "2026-12-29",
+      "2026-12-30"
     ],
     "windowed_sports": [
       "mlb",
@@ -27,20 +27,20 @@
       "nhl"
     ],
     "notes_for_dates": [
-      "2026-12-26"
+      "2026-12-27"
     ],
     "games_found": {
-      "nhl": 11,
-      "nba": 8,
+      "nhl": 7,
+      "nba": 12,
       "mlb": 0,
       "mls": 0,
       "wnba": 0
     },
     "games_found_by_date": {
-      "2026-12-26": 19,
-      "2026-12-27": 0,
+      "2026-12-27": 19,
       "2026-12-28": 0,
-      "2026-12-29": 0
+      "2026-12-29": 0,
+      "2026-12-30": 0
     },
     "ai_notes": true,
     "ai_backend": "gemini-3.1-flash-lite",
@@ -50,10 +50,10 @@
     "nhl": [
       {
         "sport": "NHL",
-        "home": "Florida Panthers",
-        "away": "Tampa Bay Lightning",
-        "start_time": "2026-12-26T23:00:00Z",
-        "venue": "Amerant Bank Arena",
+        "home": "Chicago Blackhawks",
+        "away": "Philadelphia Flyers",
+        "start_time": "2026-12-27T20:00:00Z",
+        "venue": "United Center",
         "seriesRecord": null,
         "isPlayoff": false,
         "round": null,
@@ -61,10 +61,10 @@
       },
       {
         "sport": "NHL",
-        "home": "Boston Bruins",
-        "away": "New York Islanders",
-        "start_time": "2026-12-27T00:00:00Z",
-        "venue": "TD Garden",
+        "home": "St. Louis Blues",
+        "away": "New York Rangers",
+        "start_time": "2026-12-27T22:00:00Z",
+        "venue": "Enterprise Center",
         "seriesRecord": null,
         "isPlayoff": false,
         "round": null,
@@ -72,10 +72,10 @@
       },
       {
         "sport": "NHL",
-        "home": "Buffalo Sabres",
-        "away": "New Jersey Devils",
-        "start_time": "2026-12-27T00:00:00Z",
-        "venue": "KeyBank Center",
+        "home": "Columbus Blue Jackets",
+        "away": "Edmonton Oilers",
+        "start_time": "2026-12-27T23:00:00Z",
+        "venue": "Nationwide Arena",
         "seriesRecord": null,
         "isPlayoff": false,
         "round": null,
@@ -84,8 +84,8 @@
       {
         "sport": "NHL",
         "home": "Montreal Canadiens",
-        "away": "Toronto Maple Leafs",
-        "start_time": "2026-12-27T00:00:00Z",
+        "away": "Dallas Stars",
+        "start_time": "2026-12-28T00:00:00Z",
         "venue": "Centre Bell",
         "seriesRecord": null,
         "isPlayoff": false,
@@ -94,10 +94,10 @@
       },
       {
         "sport": "NHL",
-        "home": "Carolina Hurricanes",
-        "away": "Pittsburgh Penguins",
-        "start_time": "2026-12-27T00:00:00Z",
-        "venue": "Lenovo Center",
+        "home": "New Jersey Devils",
+        "away": "Boston Bruins",
+        "start_time": "2026-12-28T00:00:00Z",
+        "venue": "Prudential Center",
         "seriesRecord": null,
         "isPlayoff": false,
         "round": null,
@@ -105,10 +105,10 @@
       },
       {
         "sport": "NHL",
-        "home": "Nashville Predators",
-        "away": "Detroit Red Wings",
-        "start_time": "2026-12-27T00:00:00Z",
-        "venue": "Bridgestone Arena",
+        "home": "New York Islanders",
+        "away": "Ottawa Senators",
+        "start_time": "2026-12-28T00:00:00Z",
+        "venue": "UBS Arena",
         "seriesRecord": null,
         "isPlayoff": false,
         "round": null,
@@ -116,54 +116,10 @@
       },
       {
         "sport": "NHL",
-        "home": "Minnesota Wild",
-        "away": "Winnipeg Jets",
-        "start_time": "2026-12-27T00:00:00Z",
-        "venue": "Grand Casino Arena",
-        "seriesRecord": null,
-        "isPlayoff": false,
-        "round": null,
-        "confirmed": true
-      },
-      {
-        "sport": "NHL",
-        "home": "Washington Capitals",
-        "away": "Columbus Blue Jackets",
-        "start_time": "2026-12-27T01:00:00Z",
-        "venue": "Capital One Arena",
-        "seriesRecord": null,
-        "isPlayoff": false,
-        "round": null,
-        "confirmed": true
-      },
-      {
-        "sport": "NHL",
-        "home": "Calgary Flames",
-        "away": "Vancouver Canucks",
-        "start_time": "2026-12-27T03:00:00Z",
-        "venue": "Scotiabank Saddledome",
-        "seriesRecord": null,
-        "isPlayoff": false,
-        "round": null,
-        "confirmed": true
-      },
-      {
-        "sport": "NHL",
-        "home": "Los Angeles Kings",
-        "away": "Utah Hockey Club",
-        "start_time": "2026-12-27T03:00:00Z",
-        "venue": "Crypto.com Arena",
-        "seriesRecord": null,
-        "isPlayoff": false,
-        "round": null,
-        "confirmed": true
-      },
-      {
-        "sport": "NHL",
-        "home": "San Jose Sharks",
-        "away": "Vegas Golden Knights",
-        "start_time": "2026-12-27T03:00:00Z",
-        "venue": "SAP Center at San Jose",
+        "home": "Anaheim Ducks",
+        "away": "Colorado Avalanche",
+        "start_time": "2026-12-28T01:00:00Z",
+        "venue": "Honda Center",
         "seriesRecord": null,
         "isPlayoff": false,
         "round": null,
@@ -173,66 +129,98 @@
     "nba": [
       {
         "sport": "NBA",
-        "home": "Washington Wizards",
-        "away": "Portland Trail Blazers",
-        "start_time": "2026-12-26T18:00Z",
-        "venue": "Capital One Arena",
+        "home": "Houston Rockets",
+        "away": "Oklahoma City Thunder",
+        "start_time": "2026-12-27T20:30Z",
+        "venue": "Toyota Center (Houston)",
         "confirmed": true
       },
       {
         "sport": "NBA",
-        "home": "Atlanta Hawks",
+        "home": "Cleveland Cavaliers",
+        "away": "Washington Wizards",
+        "start_time": "2026-12-27T23:00Z",
+        "venue": "Rocket Arena",
+        "confirmed": true
+      },
+      {
+        "sport": "NBA",
+        "home": "Miami Heat",
         "away": "Charlotte Hornets",
-        "start_time": "2026-12-26T20:30Z",
-        "venue": "State Farm Arena",
+        "start_time": "2026-12-27T23:00Z",
+        "venue": "Kaseya Center",
         "confirmed": true
       },
       {
         "sport": "NBA",
-        "home": "Utah Jazz",
-        "away": "Indiana Pacers",
-        "start_time": "2026-12-26T22:00Z",
-        "venue": "Delta Center",
-        "confirmed": true
-      },
-      {
-        "sport": "NBA",
-        "home": "Brooklyn Nets",
-        "away": "New Orleans Pelicans",
-        "start_time": "2026-12-26T23:00Z",
-        "venue": "Barclays Center",
+        "home": "New York Knicks",
+        "away": "Brooklyn Nets",
+        "start_time": "2026-12-27T23:00Z",
+        "venue": "Madison Square Garden",
         "confirmed": true
       },
       {
         "sport": "NBA",
         "home": "Orlando Magic",
-        "away": "Toronto Raptors",
-        "start_time": "2026-12-27T00:00Z",
+        "away": "Milwaukee Bucks",
+        "start_time": "2026-12-27T23:00Z",
         "venue": "Kia Center",
         "confirmed": true
       },
       {
         "sport": "NBA",
-        "home": "Chicago Bulls",
-        "away": "Detroit Pistons",
-        "start_time": "2026-12-27T01:00Z",
-        "venue": "United Center",
+        "home": "Sacramento Kings",
+        "away": "Utah Jazz",
+        "start_time": "2026-12-27T23:00Z",
+        "venue": "Golden 1 Center",
         "confirmed": true
       },
       {
         "sport": "NBA",
-        "home": "Dallas Mavericks",
-        "away": "Phoenix Suns",
-        "start_time": "2026-12-27T01:00Z",
-        "venue": "American Airlines Center",
+        "home": "Detroit Pistons",
+        "away": "Portland Trail Blazers",
+        "start_time": "2026-12-28T00:00Z",
+        "venue": "Little Caesars Arena",
+        "confirmed": true
+      },
+      {
+        "sport": "NBA",
+        "home": "San Antonio Spurs",
+        "away": "Atlanta Hawks",
+        "start_time": "2026-12-28T00:00Z",
+        "venue": "Frost Bank Center",
+        "confirmed": true
+      },
+      {
+        "sport": "NBA",
+        "home": "Denver Nuggets",
+        "away": "Indiana Pacers",
+        "start_time": "2026-12-28T01:00Z",
+        "venue": "Ball Arena",
+        "confirmed": true
+      },
+      {
+        "sport": "NBA",
+        "home": "Golden State Warriors",
+        "away": "Minnesota Timberwolves",
+        "start_time": "2026-12-28T01:30Z",
+        "venue": "Chase Center",
         "confirmed": true
       },
       {
         "sport": "NBA",
         "home": "LA Clippers",
-        "away": "Memphis Grizzlies",
-        "start_time": "2026-12-27T03:30Z",
+        "away": "Philadelphia 76ers",
+        "start_time": "2026-12-28T02:00Z",
         "venue": "Intuit Dome",
+        "confirmed": true
+      },
+      {
+        "sport": "NBA",
+        "home": "Los Angeles Lakers",
+        "away": "Memphis Grizzlies",
+        "start_time": "2026-12-28T02:00Z",
+        "venue": "crypto.com Arena",
         "confirmed": true
       }
     ],
@@ -241,14 +229,14 @@
     "wnba": []
   },
   "schedules_by_date": {
-    "2026-12-26": {
+    "2026-12-27": {
       "nhl": [
         {
           "sport": "NHL",
-          "home": "Florida Panthers",
-          "away": "Tampa Bay Lightning",
-          "start_time": "2026-12-26T23:00:00Z",
-          "venue": "Amerant Bank Arena",
+          "home": "Chicago Blackhawks",
+          "away": "Philadelphia Flyers",
+          "start_time": "2026-12-27T20:00:00Z",
+          "venue": "United Center",
           "seriesRecord": null,
           "isPlayoff": false,
           "round": null,
@@ -256,10 +244,10 @@
         },
         {
           "sport": "NHL",
-          "home": "Boston Bruins",
-          "away": "New York Islanders",
-          "start_time": "2026-12-27T00:00:00Z",
-          "venue": "TD Garden",
+          "home": "St. Louis Blues",
+          "away": "New York Rangers",
+          "start_time": "2026-12-27T22:00:00Z",
+          "venue": "Enterprise Center",
           "seriesRecord": null,
           "isPlayoff": false,
           "round": null,
@@ -267,10 +255,10 @@
         },
         {
           "sport": "NHL",
-          "home": "Buffalo Sabres",
-          "away": "New Jersey Devils",
-          "start_time": "2026-12-27T00:00:00Z",
-          "venue": "KeyBank Center",
+          "home": "Columbus Blue Jackets",
+          "away": "Edmonton Oilers",
+          "start_time": "2026-12-27T23:00:00Z",
+          "venue": "Nationwide Arena",
           "seriesRecord": null,
           "isPlayoff": false,
           "round": null,
@@ -279,8 +267,8 @@
         {
           "sport": "NHL",
           "home": "Montreal Canadiens",
-          "away": "Toronto Maple Leafs",
-          "start_time": "2026-12-27T00:00:00Z",
+          "away": "Dallas Stars",
+          "start_time": "2026-12-28T00:00:00Z",
           "venue": "Centre Bell",
           "seriesRecord": null,
           "isPlayoff": false,
@@ -289,10 +277,10 @@
         },
         {
           "sport": "NHL",
-          "home": "Carolina Hurricanes",
-          "away": "Pittsburgh Penguins",
-          "start_time": "2026-12-27T00:00:00Z",
-          "venue": "Lenovo Center",
+          "home": "New Jersey Devils",
+          "away": "Boston Bruins",
+          "start_time": "2026-12-28T00:00:00Z",
+          "venue": "Prudential Center",
           "seriesRecord": null,
           "isPlayoff": false,
           "round": null,
@@ -300,10 +288,10 @@
         },
         {
           "sport": "NHL",
-          "home": "Nashville Predators",
-          "away": "Detroit Red Wings",
-          "start_time": "2026-12-27T00:00:00Z",
-          "venue": "Bridgestone Arena",
+          "home": "New York Islanders",
+          "away": "Ottawa Senators",
+          "start_time": "2026-12-28T00:00:00Z",
+          "venue": "UBS Arena",
           "seriesRecord": null,
           "isPlayoff": false,
           "round": null,
@@ -311,54 +299,10 @@
         },
         {
           "sport": "NHL",
-          "home": "Minnesota Wild",
-          "away": "Winnipeg Jets",
-          "start_time": "2026-12-27T00:00:00Z",
-          "venue": "Grand Casino Arena",
-          "seriesRecord": null,
-          "isPlayoff": false,
-          "round": null,
-          "confirmed": true
-        },
-        {
-          "sport": "NHL",
-          "home": "Washington Capitals",
-          "away": "Columbus Blue Jackets",
-          "start_time": "2026-12-27T01:00:00Z",
-          "venue": "Capital One Arena",
-          "seriesRecord": null,
-          "isPlayoff": false,
-          "round": null,
-          "confirmed": true
-        },
-        {
-          "sport": "NHL",
-          "home": "Calgary Flames",
-          "away": "Vancouver Canucks",
-          "start_time": "2026-12-27T03:00:00Z",
-          "venue": "Scotiabank Saddledome",
-          "seriesRecord": null,
-          "isPlayoff": false,
-          "round": null,
-          "confirmed": true
-        },
-        {
-          "sport": "NHL",
-          "home": "Los Angeles Kings",
-          "away": "Utah Hockey Club",
-          "start_time": "2026-12-27T03:00:00Z",
-          "venue": "Crypto.com Arena",
-          "seriesRecord": null,
-          "isPlayoff": false,
-          "round": null,
-          "confirmed": true
-        },
-        {
-          "sport": "NHL",
-          "home": "San Jose Sharks",
-          "away": "Vegas Golden Knights",
-          "start_time": "2026-12-27T03:00:00Z",
-          "venue": "SAP Center at San Jose",
+          "home": "Anaheim Ducks",
+          "away": "Colorado Avalanche",
+          "start_time": "2026-12-28T01:00:00Z",
+          "venue": "Honda Center",
           "seriesRecord": null,
           "isPlayoff": false,
           "round": null,
@@ -368,76 +312,101 @@
       "nba": [
         {
           "sport": "NBA",
-          "home": "Washington Wizards",
-          "away": "Portland Trail Blazers",
-          "start_time": "2026-12-26T18:00Z",
-          "venue": "Capital One Arena",
+          "home": "Houston Rockets",
+          "away": "Oklahoma City Thunder",
+          "start_time": "2026-12-27T20:30Z",
+          "venue": "Toyota Center (Houston)",
           "confirmed": true
         },
         {
           "sport": "NBA",
-          "home": "Atlanta Hawks",
+          "home": "Cleveland Cavaliers",
+          "away": "Washington Wizards",
+          "start_time": "2026-12-27T23:00Z",
+          "venue": "Rocket Arena",
+          "confirmed": true
+        },
+        {
+          "sport": "NBA",
+          "home": "Miami Heat",
           "away": "Charlotte Hornets",
-          "start_time": "2026-12-26T20:30Z",
-          "venue": "State Farm Arena",
+          "start_time": "2026-12-27T23:00Z",
+          "venue": "Kaseya Center",
           "confirmed": true
         },
         {
           "sport": "NBA",
-          "home": "Utah Jazz",
-          "away": "Indiana Pacers",
-          "start_time": "2026-12-26T22:00Z",
-          "venue": "Delta Center",
-          "confirmed": true
-        },
-        {
-          "sport": "NBA",
-          "home": "Brooklyn Nets",
-          "away": "New Orleans Pelicans",
-          "start_time": "2026-12-26T23:00Z",
-          "venue": "Barclays Center",
+          "home": "New York Knicks",
+          "away": "Brooklyn Nets",
+          "start_time": "2026-12-27T23:00Z",
+          "venue": "Madison Square Garden",
           "confirmed": true
         },
         {
           "sport": "NBA",
           "home": "Orlando Magic",
-          "away": "Toronto Raptors",
-          "start_time": "2026-12-27T00:00Z",
+          "away": "Milwaukee Bucks",
+          "start_time": "2026-12-27T23:00Z",
           "venue": "Kia Center",
           "confirmed": true
         },
         {
           "sport": "NBA",
-          "home": "Chicago Bulls",
-          "away": "Detroit Pistons",
-          "start_time": "2026-12-27T01:00Z",
-          "venue": "United Center",
+          "home": "Sacramento Kings",
+          "away": "Utah Jazz",
+          "start_time": "2026-12-27T23:00Z",
+          "venue": "Golden 1 Center",
           "confirmed": true
         },
         {
           "sport": "NBA",
-          "home": "Dallas Mavericks",
-          "away": "Phoenix Suns",
-          "start_time": "2026-12-27T01:00Z",
-          "venue": "American Airlines Center",
+          "home": "Detroit Pistons",
+          "away": "Portland Trail Blazers",
+          "start_time": "2026-12-28T00:00Z",
+          "venue": "Little Caesars Arena",
+          "confirmed": true
+        },
+        {
+          "sport": "NBA",
+          "home": "San Antonio Spurs",
+          "away": "Atlanta Hawks",
+          "start_time": "2026-12-28T00:00Z",
+          "venue": "Frost Bank Center",
+          "confirmed": true
+        },
+        {
+          "sport": "NBA",
+          "home": "Denver Nuggets",
+          "away": "Indiana Pacers",
+          "start_time": "2026-12-28T01:00Z",
+          "venue": "Ball Arena",
+          "confirmed": true
+        },
+        {
+          "sport": "NBA",
+          "home": "Golden State Warriors",
+          "away": "Minnesota Timberwolves",
+          "start_time": "2026-12-28T01:30Z",
+          "venue": "Chase Center",
           "confirmed": true
         },
         {
           "sport": "NBA",
           "home": "LA Clippers",
-          "away": "Memphis Grizzlies",
-          "start_time": "2026-12-27T03:30Z",
+          "away": "Philadelphia 76ers",
+          "start_time": "2026-12-28T02:00Z",
           "venue": "Intuit Dome",
+          "confirmed": true
+        },
+        {
+          "sport": "NBA",
+          "home": "Los Angeles Lakers",
+          "away": "Memphis Grizzlies",
+          "start_time": "2026-12-28T02:00Z",
+          "venue": "crypto.com Arena",
           "confirmed": true
         }
       ],
-      "mlb": [],
-      "soccer": [],
-      "wnba": []
-    },
-    "2026-12-27": {
-      "nhl": [],
-      "nba": [],
       "mlb": [],
       "soccer": [],
       "wnba": []
@@ -450,6 +419,13 @@
       "wnba": []
     },
     "2026-12-29": {
+      "nhl": [],
+      "nba": [],
+      "mlb": [],
+      "soccer": [],
+      "wnba": []
+    },
+    "2026-12-30": {
       "nhl": [],
       "nba": [],
       "mlb": [],
