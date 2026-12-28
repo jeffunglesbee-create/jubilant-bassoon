@@ -8714,18 +8714,18 @@ assert('A745 — both Night Owl margin-unit chains give `goal` for every soccer 
 // record, and drama context only. Every sentence must include a specific number (final score, margin, series record ...)". For a soccer match with no series record that demands an
 // invented one: 104 of 444 soccer Night Owl briefs (2026-10-27..11-26) said "series record", "series matchup" or "aggregate series". Both are now conditional on owlNoSeriesRule,
 // and both prompts carry its rule. The real expressions are cut out of the source and run.
-assert('A746 — the Night Owl prompts bar series wording for a soccer match with no series record (closing rule and no-box-stats rule conditional, rule in both prompts)',
+assert('A746 — the Night Owl prompts bar series wording for a game that is not part of a series (closing rule and no-box-stats rule conditional, rule in both prompts)',
   (() => {
     const { owlNoSeriesRule } = require('./field_utils.js');
     const closing = /'- Explain what tactically swung the game\.' \+ [^\n]*' Plain prose\.'/.exec(html);
     if (!closing) return false;
     const runClosing = (rule) => new Function('_owlNoSeriesRule', 'return ' + closing[0])(rule);
     if (!/Series implication/.test(runClosing('')) || /Series implication/.test(runClosing('-rule'))) return false;           // present with no rule, gone with one
-    const nb = /_owlNoSeriesRule\s*\?\s*'(- No box stats available[^']*)'\s*:\s*'(- No box stats available[^']*)'/.exec(html);
-    if (!nb || /series record/i.test(nb[1]) || !/series record/i.test(nb[2])) return false;                                  // the soccer branch names none; the other keeps its text
-    if (!/const _owlNoSeriesRule = owlNoSeriesRule\(_sp, topGame\.seriesRecord\);/.test(html)) return false;
+    const nb = /_owlNoSeriesRule\s*\?\s*\(isSoccerSportLabel\(_sp\)\s*\?\s*'(- No box stats available[^']*)'\s*:\s*'(- No box stats available[^']*)'\)\s*:\s*'(- No box stats available[^']*)'/.exec(html);
+    if (!nb || /series record/i.test(nb[1]) || /series record/i.test(nb[2]) || !/series record/i.test(nb[3])) return false;         // no series, no record named; a series game keeps its text
+    if (!/const _owlNoSeriesRule = owlNoSeriesRule\(_sp, topGame\.seriesRecord, topGame\);/.test(html)) return false;
     if (!/'- Write only from the data above — never invent statistics, player tendencies, or context\.',\s*\n\s*_owlNoSeriesRule,/.test(html)) return false;   // the rule is in the fallback prompt
-    if (!/owlNoSeriesRule\(_owlQ_sp, game\.seriesRecord\),/.test(html)) return false;                                      // and in the queue prompt
+    if (!/owlNoSeriesRule\(_owlQ_sp, game\.seriesRecord, game\),/.test(html)) return false;                                      // and in the queue prompt
     const tbl = /const V2_SECTION_LABEL = \{([\s\S]*?)\n\};/.exec(html);
     const sl = /const SOCCER_LEAGUES = \[([\s\S]*?)\n\];/.exec(html);
     if (!tbl || !sl) return false;
@@ -8734,7 +8734,11 @@ assert('A746 — the Night Owl prompts bar series wording for a soccer match wit
     for (const m of sl[1].matchAll(/section:\s*'([^']+)'/g)) labels.add(m[1]);
     if (labels.size < 18) return false;
     for (const l of labels) if (!owlNoSeriesRule(l, '').length || owlNoSeriesRule(l, '2-1') !== '') return false;               // every soccer label: rule with no record, none with one
-    for (const l of [v2.nba, v2.wnba, v2.nfl, v2.nhl, v2.mlb, v2.afl]) if (owlNoSeriesRule(l, '') !== '') return false;           // no other sport changes
+    for (const l of [v2.nba, v2.wnba, v2.nfl, v2.nhl, v2.mlb, v2.afl]) if (!owlNoSeriesRule(l, '', { league: l }).length || owlNoSeriesRule(l, '2-1') !== '') return false;   // regular season: rule with no record, none with one
+    for (const l of [v2.nba, v2.wnba, v2.nhl, v2.mlb]) if (owlNoSeriesRule(l, '', { isPlayoff: true, league: l }) !== '') return false;          // a playoff series game keeps series wording
+    if (/series/i.test((/const FIELD_HOCKEY_VOICE = \[[\s\S]*?\n\]/.exec(html) || ['series'])[0])) return false;                              // the NHL voice every prompt carries
+    const style = /const FIELD_PROSE_STYLE=\[[\s\S]*?\n\]/.exec(html);
+    if (!style || /- STYLE: [^\n]*this series/i.test(style[0])) return false;                                                      // and no style example
     return true;
   })());
 
@@ -8763,12 +8767,12 @@ assert('A747 — the Night Owl soccer prompts no longer ask for or invite figure
     }
     if (!/Use: shots, save percentage/.test(termsOf(v2.nhl))) return false;                                                // the other sports' lists are left as they were
     // 2. the no-box-stats pair: the soccer branch asks for no number in every sentence, the other branch keeps its text
-    const nb = /_owlNoSeriesRule\s*\?\s*'(- No box stats available[^']*)'\s*:\s*'(- No box stats available[^']*)'/.exec(html);
+    const nb = /_owlNoSeriesRule\s*\?\s*\(isSoccerSportLabel\(_sp\)\s*\?\s*'(- No box stats available[^']*)'\s*:\s*'(- No box stats available[^']*)'\)\s*:\s*'(- No box stats available[^']*)'/.exec(html);
     if (!nb || /Every sentence must include a specific number/.test(nb[1]) || !/Cite a figure only where it is written above/.test(nb[1])) return false;
     if (!/Every sentence must include a specific number/.test(nb[2])) return false;
     // 3. the rule is in both prompts; in the fallback it follows the voice block and the quality coaching, which a soccer prompt that carries no figure leaves out
     if (!/getFieldVoice\(_sp\),\s*\n(?:\s*\/\/[^\n]*\n)*\s*owlSoccerNoFigures\(_sp, _owlStatCtx\) \? '' : getQualityTarget\(_sp\),\s*\n(?:\s*\/\/[^\n]*\n)*\s*owlSoccerNumbersRule\(_sp, _owlStatCtx\),/.test(html)) return false;
-    if (!/owlNoSeriesRule\(_owlQ_sp, game\.seriesRecord\),\s*\n\s*owlSoccerNumbersRule\(_owlQ_sp, entry\.statCtx\),/.test(html)) return false;
+    if (!/owlNoSeriesRule\(_owlQ_sp, game\.seriesRecord, game\),\s*\n\s*owlSoccerNumbersRule\(_owlQ_sp, entry\.statCtx\),/.test(html)) return false;
     // 4. the inline copies are the field_utils.js functions, byte for byte
     const utilsSrc = fs.readFileSync('./field_utils.js', 'utf8');
     for (const name of ['owlSoccerMissingFigures', 'owlSoccerNumbersRule', 'owlSoccerNoFigures']) {

@@ -50,7 +50,7 @@
 //   espnTeamMatch(espnName, field) Fuzzy match ESPN team name to FIELD name
 //   isSoccerSportLabel(sport)      A game's _sport / league label names a soccer competition (the Night Owl margin unit)
 //   isNonSoccerFootballLabel(sport) A label for a football code that is not soccer (College / NCAA / American / Canadian / Australian Football)
-//   owlNoSeriesRule(sport, rec)    The Night Owl rule that bars series wording for a soccer match with no series record
+//   owlNoSeriesRule(sport, rec, g) The Night Owl rule that bars series wording for a game that is not part of a series
 //   owlSoccerNumbersRule(sport, ctx) The Night Owl rule that bars xG / possession / shots / corners figures a soccer prompt does not carry
 //   owlSoccerNoFigures(sport, ctx)   True for a soccer prompt that carries none of the four (the Night Owl prompt then leaves out getQualityTarget's coaching for more numbers)
 //
@@ -429,21 +429,28 @@ function isSoccerSportLabel(sport){
 }
 
 /**
- * The Night Owl prompt rule for a soccer match that has no series record. A soccer league fixture or a cup tie is one match, and the prompt
- * carried two unconditional series instructions ("Series implication." as its last rule; with no box stats, "write from score, margin,
- * series record, and drama context only. Every sentence must include a specific number"), so the model invented a series record, a
- * "series matchup", an "aggregate series" and "2024 series record" (104 of 444 soccer briefs, 2026-10-27..11-26; docs/CC-CMD-2026-11-26-night-owl-soccer-margin-unit.md, Task 2).
- * Returns the rule text for a soccer sport whose seriesRecord is empty or "0-0", and '' for anything else (every other sport, and a soccer game
- * that really has a series record), so a caller can drop the series instructions exactly when this is non-empty.
+ * The Night Owl prompt rule for a game that is not part of a series. The prompt carried two unconditional series instructions ("Series
+ * implication." as its last rule; with no box stats, "write from score, margin, series record, and drama context only"), so the model
+ * invented series records for soccer matches (104 of 444 briefs, 2026-10-27..11-26; docs/CC-CMD-2026-11-26-night-owl-soccer-margin-unit.md,
+ * Task 2) and wrote "series" about regular-season games in other sports (owner, 2026-12-28: series wording only for playoff games).
+ * Returns '' for a game with a series record and for an NBA, WNBA, NHL or MLB playoff game (Game 1 has no record yet), so a caller drops the
+ * series instructions exactly when this is non-empty. A single-game playoff (NFL, college football) is not a series. Unreadable sport: ''.
  * @param {string} sport — a game's _sport or league label
  * @param {string} seriesRecord — the game's seriesRecord ("" when it has none)
+ * @param {{isPlayoff?: boolean, _section?: string, league?: string}} [game]
  * @returns {string}
  */
-function owlNoSeriesRule(sport, seriesRecord){
-  if(!isSoccerSportLabel(sport)) return '';
+function owlNoSeriesRule(sport, seriesRecord, game){
+  if(typeof sport !== 'string' || !sport.trim()) return '';
   const rec = typeof seriesRecord === 'string' ? seriesRecord.trim() : '';
   if(rec && rec !== '0-0') return '';
-  return '- This is a single match, not a series. Do NOT mention a series, a series record, a head-to-head or previous-meeting record, an aggregate, or earlier seasons unless that exact fact is written in the data above.';
+  if(isSoccerSportLabel(sport)) return '- This is a single match, not a series. Do NOT mention a series, a series record, a head-to-head or previous-meeting record, an aggregate, or earlier seasons unless that exact fact is written in the data above.';
+  // Game 1 of a playoff series has no record yet, so the flag or the label has to say it is one. Only these four sports play series.
+  const g = game || {};
+  const label = [sport, g._section, g.league].filter(x => typeof x === 'string').join(' ');
+  const playoff = g.isPlayoff === true || /\bplayoffs?\b|postseason|\bfinals\b|stanley cup final|world series|(division|championship|wild card) series|conference (final|semifinal)|\bG[1-7]\b/i.test(label);
+  if(playoff && /\b(nba|wnba|nhl|mlb)\b/i.test(label)) return '';
+  return '- This is not a playoff series game. Do NOT mention a series or a series record. Do NOT state a head-to-head, previous-meeting or earlier-season fact unless that exact fact is written in the data above.';
 }
 
 /**

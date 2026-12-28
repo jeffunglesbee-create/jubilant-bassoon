@@ -28030,7 +28030,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-25a';
+  const SW_VERSION = '2026-12-27a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -29350,14 +29350,20 @@ function isSoccerSportLabel(sport){
   return /\b(soccer|mls|epl|efl|ucl|uel|uecl|uefa|fifa|wc26|bundesliga|laliga|liga|ligue|premier league|serie [a-c]|fa cup|champions league|europa league|conference league)\b/.test(sport.toLowerCase());
 }
 
-// Inlined from field_utils.js (smoke A191); identical to it. The Night Owl rule that bars series wording for a soccer match with no series record: the
-// prompt carried two unconditional series instructions, so the model invented series records (docs/CC-CMD-2026-11-26-night-owl-soccer-margin-unit.md, Task 2).
-// '' for every other sport and for a soccer game that really has a series record.
-function owlNoSeriesRule(sport, seriesRecord){
-  if(!isSoccerSportLabel(sport)) return '';
+// Inlined from field_utils.js (smoke A191); identical to it. The Night Owl rule that bars series wording for any game that is not part of a series: the
+// prompt carried two unconditional series instructions, so the model invented series records (soccer first, docs/CC-CMD-2026-11-26-night-owl-soccer-margin-unit.md,
+// Task 2) and wrote "series" about regular-season games in other sports. '' for a game with a series record and for an NBA, WNBA, NHL or MLB playoff game.
+function owlNoSeriesRule(sport, seriesRecord, game){
+  if(typeof sport !== 'string' || !sport.trim()) return '';
   const rec = typeof seriesRecord === 'string' ? seriesRecord.trim() : '';
   if(rec && rec !== '0-0') return '';
-  return '- This is a single match, not a series. Do NOT mention a series, a series record, a head-to-head or previous-meeting record, an aggregate, or earlier seasons unless that exact fact is written in the data above.';
+  if(isSoccerSportLabel(sport)) return '- This is a single match, not a series. Do NOT mention a series, a series record, a head-to-head or previous-meeting record, an aggregate, or earlier seasons unless that exact fact is written in the data above.';
+  // Game 1 of a playoff series has no record yet, so the flag or the label has to say it is one. Only these four sports play series.
+  const g = game || {};
+  const label = [sport, g._section, g.league].filter(x => typeof x === 'string').join(' ');
+  const playoff = g.isPlayoff === true || /\bplayoffs?\b|postseason|\bfinals\b|stanley cup final|world series|(division|championship|wild card) series|conference (final|semifinal)|\bG[1-7]\b/i.test(label);
+  if(playoff && /\b(nba|wnba|nhl|mlb)\b/i.test(label)) return '';
+  return '- This is not a playoff series game. Do NOT mention a series or a series record. Do NOT state a head-to-head, previous-meeting or earlier-season fact unless that exact fact is written in the data above.';
 }
 
 // Inlined from field_utils.js (smoke A191); the three functions are identical to its. The Night Owl rule that bars xG / possession / shots / corners figures a soccer prompt does not carry:
@@ -29603,7 +29609,7 @@ function countSparingly(text) {
 
 const FIELD_PROSE_STYLE=[
   '- STYLE: specificity over metaphor. "48 minutes from their first Finals since 1999" not "looking to punch their ticket."',
-  '- STYLE: numbers over adjectives. "Brunson\'s 29.0 PPG this series" not "Brunson has been dominant."',
+  '- STYLE: numbers over adjectives. "Brunson scored ## points" not "Brunson has been dominant."',
   '- TIME-PERIOD ANCHORING: anchor a numeric statistic to its time period whenever ambiguity would exist — career vs current season, regular season vs postseason, single-game vs aggregate, etc. Acceptable qualifiers: "this postseason", "this series", "this season", "last 5 games", "career", "through 30 starts", "tonight", "in May". ELIDED constructions are acceptable when the period is unambiguous from context (e.g. a Finals brief saying "Wembanyama at 23.2 and 9" — the current series is obvious; or a tonight\'s-game brief saying "Brunson on 26 a night" — the aggregate context is established). The noun-anchor pattern remains preferred ("Jung Hoo Lee\'s 5-for-6 night" anchors via "night"). TEST: would a reader plausibly misread the period without the qualifier? If yes, anchor. If no, elide for rhythm. This rule was previously mandatory-on-every-number; loosening permits voice without producing redundant constructions like "Wembanyama\'s 23.2 PPG this postseason this Finals."',
   '- STYLE: active voice. "Wembanyama blocked 3 shots" not "3 shots were blocked."',
   '- STYLE: concrete over abstract. "Game 4 starts at 8pm on ESPN" not "the stage is set for a pivotal matchup."',
@@ -29822,7 +29828,7 @@ const FIELD_BASEBALL_VOICE = [
 const FIELD_HOCKEY_VOICE = [
   '- HOCKEY VOICE: Special teams efficiency is the tactical spine of hockey. PP% and PK% are the first facts to reach for.',
   '- HOCKEY VOICE: Zone time and shot totals tell the story of territorial control — cite them when available.',
-  '- HOCKEY VOICE: Named the goalie and their save percentage this series/game. Goaltending wins series.',
+  '- HOCKEY VOICE: Name the goalie and their save percentage in this game. Goaltending decides hockey games.',
   '- HOCKEY VOICE: Period-by-period momentum matters — note which team controlled which period if it shaped the game.',
   '- HOCKEY VOICE: Never say a team "controlled the game" — say "outshot them 38-13 and held the zone in P2".',
 ].join('\n');
@@ -44478,7 +44484,7 @@ async function saveEspnFinal(game, eData){
             '',
             'Rules: 80-100 words. Tactical. Not emotional. Lead with the turning point.',
             '- Write only from data above — never invent statistics or play-by-play.',
-            owlNoSeriesRule(_owlQ_sp, game.seriesRecord),
+            owlNoSeriesRule(_owlQ_sp, game.seriesRecord, game),
             owlSoccerNumbersRule(_owlQ_sp, entry.statCtx),
             '- CRITICAL — DO NOT FABRICATE SPECIFICS: no specific inning/quarter/at-bat details unless in stat context above.',
           ].filter(Boolean).join('\n');
@@ -45089,8 +45095,8 @@ Clinch type: ${_noChampCtx.clinchType}.${_noChampCtx.pathToFinals ? `
 Path to Finals: ${_noChampCtx.pathToFinals}` : ''}
 Write this Night Owl at the level the moment deserves. Do not undersell a championship.`
     : '';
-  // '' for every sport but soccer; for a soccer match with no series record, the rule that bars series wording AND the cue to drop the two series instructions below.
-  const _owlNoSeriesRule = owlNoSeriesRule(_sp, topGame.seriesRecord);
+  // '' for a game in a series; otherwise the rule that bars series wording AND the cue to drop the two series instructions below.
+  const _owlNoSeriesRule = owlNoSeriesRule(_sp, topGame.seriesRecord, topGame);
   const prompt=['Write a FIELD Night Owl recap.',
       '',
       'GAME DATA:',
@@ -45119,7 +45125,9 @@ Write this Night Owl at the level the moment deserves. Do not undersell a champi
       _owlStatCtx
         ? '- REQUIRED — CITE ALL STATS: every stat line provided above must be referenced by its specific figure in your recap. Do NOT copy the bracket labels ([MLB BOX], [SCORE NARRATIVE], etc.) into the prose — strip all brackets and just use the numbers. Do not omit stats. Lead the first sentence with the most specific number available — player name + figure (e.g. "Brunson 32 points" not "Brunson was strong").'
         : _owlNoSeriesRule
-          ? '- No box stats available — write from score, margin, and drama context only. Cite a figure only where it is written above; a sentence with no number is fine.'
+          ? (isSoccerSportLabel(_sp)
+            ? '- No box stats available — write from score, margin, and drama context only. Cite a figure only where it is written above; a sentence with no number is fine.'
+            : '- No box stats available — write from score, margin, and drama context only. Every sentence must include a specific number (final score, margin, or drama peak if meaningful).')
           : '- No box stats available — write from score, margin, series record, and drama context only. Every sentence must include a specific number (final score, margin, series record, or drama peak if meaningful).',
       _owlDramaPromptCtx?'- DRAMA CONTEXT (post-game amnesty — drama numbers MAY appear in prose): use tension/arc data to frame the narrative (thriller vs wire-to-wire vs late-bloomer). Paraphrase lead changes and comeback facts from SCORE NARRATIVE as natural prose. DO NOT copy bracket labels like [DRAMA TREND] or [SCORE NARRATIVE] literally into the text — use the facts they contain, not the tag names.':'',
       '- Write only from the data above — never invent statistics, player tendencies, or context.',

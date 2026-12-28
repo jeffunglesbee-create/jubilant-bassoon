@@ -964,8 +964,8 @@ test('isSoccerSportLabel: unreadable input is false, never a throw', () => {
 });
 
 // ── owlNoSeriesRule ──────────────────────────────
-// The Night Owl rule that bars series wording for a soccer match with no series record (docs/CC-CMD-2026-11-26-night-owl-soccer-margin-unit.md, Task 2).
-// Non-empty exactly for a soccer label whose seriesRecord is empty or "0-0"; empty for every other sport and for a soccer game that has a real record.
+// The Night Owl rule that bars series wording for a game that is not part of a series (docs/CC-CMD-2026-11-26-night-owl-soccer-margin-unit.md, Task 2;
+// widened to every sport on the owner's "Yes", 2026-12-28). Empty only for a game with a series record and for an NBA, WNBA, NHL or MLB playoff game.
 test('owlNoSeriesRule: every soccer label with no series record gets the rule, and the rule bars the series wording the briefs invented', () => {
   for (const l of SOCCER_LABELS) {
     const r = owlNoSeriesRule(l, '');
@@ -979,8 +979,31 @@ test('owlNoSeriesRule: "0-0", a blank record, null and undefined all mean no ser
 test('owlNoSeriesRule: a soccer game that really has a series record keeps its series wording (no rule)', () => {
   assert(owlNoSeriesRule('UEFA Champions League', '1-0') === '' && owlNoSeriesRule('FA Cup', '2-1') === '');
 });
-test('owlNoSeriesRule: no other sport gets the rule, with or without a series record', () => {
-  for (const l of NOT_SOCCER_LABELS) assert(owlNoSeriesRule(l, '') === '' && owlNoSeriesRule(l, '3-1') === '', `${l} must be unchanged`);
+test('owlNoSeriesRule: a regular-season game in any other sport gets the rule, which names series and head-to-head', () => {
+  for (const l of NOT_SOCCER_LABELS) {
+    const r = owlNoSeriesRule(l, '', { league: l });
+    assert(/not a playoff series game/.test(r) && /series record/.test(r) && /head-to-head/.test(r), `${l} should get the rule`);
+  }
+  assert(owlNoSeriesRule('nhl', '', undefined).length > 40, 'no game object is not a playoff game');
+});
+test('owlNoSeriesRule: any game with a series record keeps its series wording', () => {
+  for (const l of NOT_SOCCER_LABELS) assert(owlNoSeriesRule(l, '3-1', { league: l }) === '', `${l} has a record`);
+  assert(owlNoSeriesRule('NHL', 'Panthers lead 2-1') === '');
+});
+test('owlNoSeriesRule: Game 1 of a playoff series has no record yet and still keeps series wording', () => {
+  const games = [
+    ['nhl playoffs', {}], ['nba playoffs', {}], ['nhl', { league: 'NHL \u00b7 Playoffs \u00b7 R1 G1' }], ['nba', { league: 'NBA Finals' }],
+    ['nhl', { league: 'Stanley Cup Final G1' }], ['nhl', { _section: 'NHL Playoffs' }], ['baseball (mlb)', { isPlayoff: true }],
+    ['baseball (mlb)', { league: 'World Series' }], ['wnba', { league: 'WNBA Semifinals G1' }], ['nba', { league: 'NBA \u00b7 Conference Finals' }],
+  ];
+  for (const [sport, g] of games) assert(owlNoSeriesRule(sport, '', g) === '', `${sport} ${JSON.stringify(g)} is a series game`);
+});
+test('owlNoSeriesRule: a single-game playoff or final is not a series', () => {
+  const games = [
+    ['nfl', { league: 'NFL Playoffs \u00b7 Wild Card', isPlayoff: true }], ['college football', { league: 'College Football Playoff Semifinal' }],
+    ['australian football (afl)', { league: 'AFL 2026 \u2013 Finals' }], ['nba', { league: 'NBA Cup Final' }], ['nhl', { league: 'NHL \u00b7 Winter Classic' }],
+  ];
+  for (const [sport, g] of games) assert(owlNoSeriesRule(sport, '', g).length > 40, `${sport} ${JSON.stringify(g)} is a single game`);
 });
 test('owlNoSeriesRule: unreadable sport is no rule, never a throw', () => {
   for (const v of [null, undefined, '', 0, {}, []]) assert(owlNoSeriesRule(v, '') === '', String(v));
