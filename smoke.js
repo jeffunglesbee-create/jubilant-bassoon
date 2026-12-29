@@ -5126,7 +5126,7 @@ assert('A662 — Rule 76: no dead pgaData.event/tournament sub-object paths',
   'Rule 76: relay serves flat top-level fields (name, venue, status, round, eventId). No event/tournament sub-objects exist. All dead paths collapsed June 20 2026.');
 
 // ── A661 / CC-CMD-2026-06-19 Prompt 12C Golf archive hook ──
-assert('A661 — saveGolfRoundFinal + _isGolfRoundComplete + boot wire after injectPGALeaderboard',
+assert('A661 — saveGolfRoundFinal (drama only; the relay writes golf rows) + _isGolfRoundComplete + boot wire after injectPGALeaderboard',
   // Helpers defined.
   /function _isGolfRoundComplete\(pgaData\)/.test(html) &&
   /function saveGolfRoundFinal\(pgaData\)/.test(html) &&
@@ -5138,10 +5138,9 @@ assert('A661 — saveGolfRoundFinal + _isGolfRoundComplete + boot wire after inj
   // Dedup key format eventId + '_R' + round.
   /const dedup = eventId \+ '_R' \+ round;/.test(html) &&
   /if \(_golfRoundSaved\[dedup\]\) return;/.test(html) &&
-  // /archive/game post: sport='golf', league='PGA Tour', source_id 'golf_' + ...
-  /relayBase \+ '\/archive\/game'/.test(html) &&
-  /sport: 'golf', league: 'PGA Tour'/.test(html) &&
-  /source_id: 'golf_' \+ \(eventId \|\| today\)/.test(html) &&
+  // No /archive/game post from the app: the relay writes golf game rows (the route takes its secret).
+  !/relayBase \+ '\/archive\/game'/.test(html) &&
+  !/_saveGolfPlayoff/.test(html) &&
   // golfDrama composition matches the spec.
   /let golfDrama = 40;/.test(html) &&
   /if \(pack\?\.count >= 8\) golfDrama \+= 25;/.test(html) &&
@@ -5160,12 +5159,11 @@ assert('A661 — saveGolfRoundFinal + _isGolfRoundComplete + boot wire after inj
   // Boot wire: archive call lives inside the same setTimeout(...,300) block that
   // delays injectPGALeaderboard past scheduleRenderAll's debounce.
   /_isGolfRoundComplete\(d\)\) \{[\s\S]{0,80}?saveGolfRoundFinal\(d\)/.test(html) &&
-  // Both fetches are fire-and-forget with keepalive, and observable on failure
+  // The fetch is fire-and-forget with keepalive, and observable on failure
   // (2026-07-15 archive-path silent-catch fix: was .catch(() => {}), now
   // reports via captureFieldError so a real relay failure isn't invisible).
-  /keepalive: true,\s*\}\)\.catch\(e => captureFieldError\('archive:golf-game', e, false\)\);/.test(html) &&
   /keepalive: true,\s*\}\)\.catch\(e => captureFieldError\('archive:golf-drama', e, false\)\);/.test(html),
-  'CC-CMD-2026-06-19 Prompt 12C golf archive hook: golf doesn\'t flow through V2/GameDO/saveEspnFinal, so /archive/game and /archive/drama never see a golf round. saveGolfRoundFinal mirrors saveEspnFinal: it posts a game row with sport=golf, league="PGA Tour", source_id="golf_<eventId>", home=evName, away="R<round>", home_score=leader.toPar; and it posts a drama row built from golf-specific signals — pack density (+25 for ≥8 within 3 strokes, +15 for ≥5), cut-line stakes (+10 when projection or final mode is active), and leader margin (+15 for ≤1, +5 for ≤3, -10 for ≥4). Three-class arc (thriller ≥70, nail-biter ≥50, sleeper otherwise). _isGolfRoundComplete detects round-done either via a substring match on status (complete/official/final, case-insensitive) or via every top-60 leaderboard player having thru ≥ 18. _golfRoundSaved keyed by eventId+_R+round dedupes within a session; the relay must idempotently dedupe across sessions because loadPGASlate sessionStorage-caches the same payload for 10 min and re-fires on tab reload.');
+  'CC-CMD-2026-06-19 Prompt 12C golf archive hook: saveGolfRoundFinal posts the round\'s /archive/drama signal, and the app posts no /archive/game row (CC-CMD-2026-10-14-archive-game-unauthenticated-write: the relay writes them)');
 
 // ── A660 / CC-CMD-2026-06-19 Prompt 12B AFL V2 client wiring ──
 assert('A660 — afl key enabled in FIELD_V2_SOURCES so fetchV2AllScores polls AFL alongside other V2 sports',

@@ -13291,9 +13291,11 @@ function computeGolfDerivedMetrics(data) {
 }
 
 // ── Golf archive hook (CC-CMD-2026-06-19 / Prompt 12C) ────────────────────
-// Golf doesn't flow through V2/GameDO/saveEspnFinal, so the per-game
-// /archive/game + /archive/drama signals miss the entire sport. This pair
-// (detector + sender) mirrors saveEspnFinal for a round at completion.
+// Golf doesn't flow through V2/GameDO/saveEspnFinal, so the /archive/drama signal
+// misses the sport. This pair (detector + sender) sends it for a round at completion.
+// The golf GAME rows (rounds and playoffs) are written by the relay's journalism
+// cycle since 2026-12-29 (field-relay-nba src/golf-archive.js): POST /archive/game
+// takes the relay secret, which a browser cannot hold.
 // Dedup: in-memory per session keyed by "{eventId}_R{round}"; the relay
 // must idempotently dedupe across sessions.
 const _golfRoundSaved = {};
@@ -13312,82 +13314,18 @@ function _isGolfRoundComplete(pgaData) {
     return Number.isFinite(thru) && thru >= 18;
   });
 }
-function _saveGolfPlayoff(pgaData) {
-  const po = pgaData.playoff;
-  if (!po || po.complete !== true || !po.winner || !po.winner.name) return;
-  const eventId = pgaData.eventId || '';
-  const dedup = eventId + '_PO';
-  if (_golfRoundSaved[dedup]) return;
-  _golfRoundSaved[dedup] = true;
-  const relayBase = (typeof V2_RELAY_BASE !== 'undefined')
-    ? V2_RELAY_BASE : 'https://field-relay-nba.jeffunglesbee.workers.dev';
-  const today = (typeof TODAY_ISO !== 'undefined') ? TODAY_ISO : new Date().toISOString().slice(0,10);
-  const others = (Array.isArray(po.players) ? po.players : [])
-    .filter(p => p && p.athleteId !== po.winner.athleteId && p.name).map(p => p.name);
-  // The winner's playoff score to par when it is one number ("-1"); a playoff of
-  // several holes is joined by the relay ("E -1") and is not a single score.
-  const result = typeof po.winner.result === 'string' && /^[+-]?\d+$|^E$/.test(po.winner.result)
-    ? (po.winner.result === 'E' ? 0 : Number(po.winner.result)) : null;
-  fetch(relayBase + '/archive/game', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      sport: 'golf', league: 'PGA Tour', date: today,
-      home: pgaData.name || 'PGA Tour Event', away: 'PO',
-      home_score: result,
-      ...(typeof po.start === 'string' ? { start_time: po.start } : {}),
-      venue: pgaData.venue || '',
-      source_id: 'golf_' + (eventId || today),
-      note: others.length ? `${po.winner.name} won the playoff over ${others.join(', ')}` : `${po.winner.name} won the playoff`,
-    }),
-    keepalive: true,
-  }).catch(e => captureFieldError('archive:golf-playoff', e, false));
-}
 function saveGolfRoundFinal(pgaData) {
   if (!pgaData) return;
   const eventId = pgaData.eventId || '';
   const round = pgaData.round || '';
-  // A playoff is its own row, never a round (owner, 2026-11-24): the 2026-11-23 RSM
-  // playoff was archived as "R5" and round 4 had no row. The relay serves
-  // `playoff` {start, players, winner, complete} from ESPN's leaderboard and caps
-  // `round` at the tournament's regular rounds. Saved before the round's dedup
-  // return: round 4 can be saved as it ends, before the playoff is played.
-  // field-relay-nba docs/CC-CMD-2026-11-16-golf-tee-times.md.
-  _saveGolfPlayoff(pgaData);
   const dedup = eventId + '_R' + round;
   if (_golfRoundSaved[dedup]) return;
   _golfRoundSaved[dedup] = true;
 
-  const evName = pgaData.name || 'PGA Tour Event';
   const leader = pgaData.leaderboard?.[0];
-  const leaderNote = leader ? `${leader.name} ${leader.toPar}` : '';
-
-  // Archive game row
   const relayBase = (typeof V2_RELAY_BASE !== 'undefined')
     ? V2_RELAY_BASE : 'https://field-relay-nba.jeffunglesbee.workers.dev';
   const today = (typeof TODAY_ISO !== 'undefined') ? TODAY_ISO : new Date().toISOString().slice(0,10);
-
-  fetch(relayBase + '/archive/game', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      sport: 'golf', league: 'PGA Tour', date: today,
-      home: evName, away: 'R' + round,
-      home_score: leader?.toPar ?? null,
-      // The round's real first tee, UTC, from the relay (/v2/golf/enriched
-      // `roundStart`, the earliest teeTime of the round's competitors). Only a
-      // string from the relay is sent; ESPN's event `startDate` is a midnight
-      // placeholder it marks timeValid false and is never used here.
-      // field-relay-nba docs/CC-CMD-2026-11-16-golf-tee-times.md, Task 3.
-      // `roundStart` is the relay's read of the same round this row saves (`round`
-      // above is `pgaData.round`), so no second round check is needed here.
-      ...(typeof pgaData.roundStart === 'string' ? { start_time: pgaData.roundStart } : {}),
-      venue: pgaData.venue || '',
-      source_id: 'golf_' + (eventId || today),
-      note: leaderNote,
-    }),
-    keepalive: true,
-  }).catch(e => captureFieldError('archive:golf-game', e, false));
 
   // Drama from golf-specific signals
   const pack = (typeof computeGolfPackDensity === 'function') ? computeGolfPackDensity(pgaData) : null;
@@ -22990,7 +22928,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-27b';
+  const SW_VERSION = '2026-12-29a';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
