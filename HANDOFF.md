@@ -1,5 +1,9 @@
 # FIELD HANDOFF
 
+## 2026-12-29 — the served page stops posting golf rows; the relay writes them, because the archive write route now takes the relay secret
+
+`SW_VERSION` 2026-12-29a. Session doc: outbox/cc-session-2026-12-29-archive-write-lock.md.
+
 ## 2026-12-29 (ET) — the old relay shared secret is redacted from three documents, after its rotation
 
 `SW_VERSION` unchanged. Session doc: outbox/cc-session-2026-12-29-relay-secret-redaction.md. Both relay-secret entries in `docs/exposed-secrets.sha256` read 0.
