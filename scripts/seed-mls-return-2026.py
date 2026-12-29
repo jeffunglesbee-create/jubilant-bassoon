@@ -10,6 +10,7 @@ Audit artefact: outbox/mls-schedule-2026.json
 
 import json, os, sys, urllib.request, urllib.error, urllib.parse
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 RELAY     = os.environ.get("RELAY_URL", "https://field-relay-nba.jeffunglesbee.workers.dev").rstrip("/")
 D1_URL    = f"{RELAY}/d1/execute"
@@ -60,9 +61,26 @@ def fetch_schedule():
         page += 1
     return all_games
 
+def kickoff_of(g):
+    return g.get("planned_kickoff_time", g["start_date"])
+
+def kickoff_instant(kickoff):
+    t = datetime.fromisoformat(kickoff.replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+def eastern_date(kickoff):
+    """The archive's game day is the America/New_York day of the kickoff (relay fieldDayOfInstant).
+    The UTC day is one later for every evening match, which stored those matches twice."""
+    if "T" not in kickoff:
+        return kickoff[:10]
+    return kickoff_instant(kickoff).astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+
+def upcoming(games, now):
+    """A schedule seed adds matches still to be played. A played match already has its own row."""
+    return [g for g in games if kickoff_instant(kickoff_of(g)) > now]
+
 def game_to_row(g):
-    kickoff = g.get("planned_kickoff_time", g["start_date"])
-    date = kickoff[:10]
+    date = eastern_date(kickoff_of(g))
     h = g["home_team_three_letter_code"].lower()
     a = g["away_team_three_letter_code"].lower()
     return {
@@ -86,7 +104,8 @@ def main():
     print(f"Total: {len(games)}")
 
     print(f"\nInserting into D1 (INSERT OR IGNORE)...")
-    rows = [game_to_row(g) for g in games]
+    rows = [game_to_row(g) for g in upcoming(games, datetime.now(timezone.utc))]
+    print(f"Upcoming: {len(rows)} of {len(games)}")
     inserted = 0
     for i in range(0, len(rows), 5):
         batch = rows[i:i+5]

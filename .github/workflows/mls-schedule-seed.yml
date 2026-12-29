@@ -2,8 +2,8 @@ name: MLS Schedule Seed (stats-api.mlssoccer.com)
 
 on:
   workflow_dispatch:   # Manual trigger — re-seed as needed
-  schedule:
-    - cron: '0 10 * * 1'  # Weekly Monday 10am UTC — catches schedule changes
+  # No schedule (2026-12-29): the July to November season it seeds is over, and the weekly run
+  # put back duplicate rows that a cleanup had removed.
 
 permissions:
   contents: write
