@@ -16,7 +16,17 @@ function fail(name, detail) { results.push({ name, ok: false, detail }); console
 
 (async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-  const page = await browser.newPage();
+  // Nothing this run makes may reach the archive: the app stores every brief it generates, and the game injected
+  // below is synthetic. On 2026-12-29 a made-up brief for it was served on the public day list.
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  let archivePostsHeld = 0;
+  await context.route((url) => url.pathname.startsWith('/archive/'), (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    archivePostsHeld++;
+    return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '{"ok":true}' });
+  });
+  process.on('exit', () => console.log(`archive posts held back: ${archivePostsHeld}`));
+  const page = await context.newPage();
 
   // Suppress console noise from FIELD boot (SSE connect errors etc.)
   page.on('console', () => {});

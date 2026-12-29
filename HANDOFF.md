@@ -1,5 +1,9 @@
 # FIELD HANDOFF
 
+## 2026-12-29 — the post-deploy browser check holds its archive posts back; it had stored a brief for its synthetic game
+
+`SW_VERSION` unchanged. Session doc: outbox/cc-session-2026-12-29-pl-verify-test-brief.md.
+
 ## 2026-12-29 — the served page stops posting golf rows; the relay writes them, because the archive write route now takes the relay secret
 
 `SW_VERSION` 2026-12-29a. Session doc: outbox/cc-session-2026-12-29-archive-write-lock.md.
