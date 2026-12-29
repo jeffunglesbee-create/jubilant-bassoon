@@ -109,7 +109,8 @@ Claude's governance obligations are independent of user pace. If the user asks f
 ## Git
 - Claude Code uses GitHub's built-in authentication (no PAT needed)
 - For claude.ai chat sessions: PAT is stored in memory edits (not in repo)
-- Always commit with: `git config user.email "claude@field.dev"` and `git config user.name "FIELD CI"`
+- Always commit with: `git config user.email "noreply@anthropic.com"` and `git config user.name "Claude"`
+  Owner, 2026-12-29: GitHub showed commits signed as claude@field.dev as Unverified (no GitHub user has that address). This is for session commits; the commit steps inside workflows are unchanged.
 
 ## Banned Journalism Phrases
 Never generate content containing: "stunned", "shocked", "thriller", "instant classic", "for the ages", "must-watch", "can't-miss"

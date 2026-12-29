@@ -3155,7 +3155,7 @@ decisions have not been validated against the full project state.
 ### Identification
 
 Claude Code commits are identifiable by:
-- Author: `FIELD CI <claude@field.dev>` (configured in CLAUDE.md)
+- Author: `Claude <noreply@anthropic.com>` from 2026-12-29, `FIELD CI <claude@field.dev>` before that (configured in CLAUDE.md)
 - Commit messages: typically `feat(...)`, `fix(...)`, `refactor(...)` prefixes
 - Presence of corresponding `ci: update current state HASH` auto-commits
 - HANDOFF.md references with "Claude Code command given" or similar phrasing

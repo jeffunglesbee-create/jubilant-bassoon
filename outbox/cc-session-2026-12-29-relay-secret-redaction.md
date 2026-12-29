@@ -11,5 +11,5 @@ This stops a dead value spreading; the rotation is what ended the exposure. Git 
 served as a site file, so the deployed app may show the old copy until its next deploy (read from config, not fetched).
 
 Done condition, measured: both relay-secret entries read `at most 0 occurrence(s)`; `CONTRACTS.md` compares equal to the relay's; the
-commit hook passed smoke, units and lint. Commit: `409fee2f`.
+commit hook passed smoke, units and lint. Commit: `409f0fe4`. Session commits are now `Claude <noreply@anthropic.com>` (owner, 2026-12-29).
 
