@@ -540,3 +540,13 @@ Nothing above is rewritten. Smoke run 51882822278 (push, head `f48cd3a`, a recor
 | browser's own record: lines naming `raw.githubusercontent.com` as `ALLOWED` | 6 | 6 |
 
 What it adds: a back-to-back pair on the same app code. No `deploy-gate.yml` run exists for either push or for anything between them (the workflow's run list for 2026-12-26 from 01:30Z has 0 runs, and the run lists for the two commits hold no deploy), and the two commits changed `package.json` and documents, so the live URL served the same page to both jobs and the difference between them is the runner. The failed job's lookup answered `127.0.0.2` and its debug-panel request to `api.github.com` was refused by the local-network check, as in part 20; the passing job's lookup answered 172.182.252.137, which is not a loopback address. The regions recorded for this failure are now westus2 (part 18, and again here), southcentralus (part 20) and eastus2 (the 2026-12-25 addendum). Item 8 of part 20 (who answers `127.0.0.2`) stays unestablished, and the F10 direction stays held for the owner. Nothing here touches F10, the diagnostic steps or `KNOWN_RESPONSES` (Rule 69).
+
+## 2026-12-29: F10 no longer reaches GitHub (the owner's "Yes to all" to the six-hour plan, which named this)
+
+F10 now answers the debug panel's two GitHub reads itself and requires the panel to draw the stand-in run, so a runner whose Chrome
+refuses `api.github.com` cannot turn it red. This settles the decision this document held for the owner ("stub the GitHub request in F10,
+or account for it in the test's table"). The `github-allowance-spent` entry of `KNOWN_RESPONSES` is deleted: only F10 asked GitHub.
+Whether GitHub answers a runner is still read, without blocking, by the two browser-lookup steps of `smoke-and-verify.yml`.
+Local rig (scratch copy, bundle built, other hosts answered empty): the new line passes with the stand-in and fails without it.
+The cause of the refusal is still not known. Not yet read: an F10 run on a runner after the push.
+

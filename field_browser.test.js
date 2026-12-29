@@ -108,12 +108,6 @@ const KNOWN_RESPONSES = [
     why: 'The relay answers {"ok":false,"error":"team not found in rankings","tableSize":211} for a club outside its table: six clubs, 3 requests each, 2026-12-04. fetchTeamRank reads it as a definitive null (3ce42c40).' },
 
   // ── environment ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  // Only f10 (?debug=1) asks: the debug panel's fetchMCPStatus() sends no credentials. Accounted for ONLY when the same response says the allowance is spent; a 403 for any other
-  // reason (a secondary limit, a blocked repository) is not this entry and fails the test.
-  { id: 'github-allowance-spent', class: 'environment', status: 403, host: 'api.github.com', path: /^\/repos\/[^/]+\/[^/]+\/actions\/runs$/,
-    when: (r) => r.headers['x-ratelimit-remaining'] === '0',
-    why: 'GitHub allows 60 unauthenticated requests an hour per IP and answers an exhausted allowance with 403 or 429 and x-ratelimit-remaining 0 (docs.github.com, read 2026-12-04); a runner\'s IP is shared. Seen as 403 x3 in 3 of 3 f10 loads at 93f708ab and in none at 5e83744d. Evidence recorded 2026-12-04, run 47245634589: those three responses carry x-ratelimit-remaining 0 and x-ratelimit-used 60 of 60, and the body says API rate limit exceeded for the runner IP; the same request asked directly (no browser) answered 200 with remaining 17 in run 47244149848 and 403 in run 47245634589, so the allowance was spent between the two runs.' },
-
   // ── known-defect ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   { id: 'archive-upsets-no-route', class: 'known-defect', status: 404, host: RELAY_HOST, path: /^\/archive\/upsets$/, staleWhen: /^\/archive\/upsets$/, ref: 'docs/CC-CMD-2026-06-15-client-features-2.md',
     why: 'The relay has no /archive/upsets route (grep of src/index.js, 2026-12-04): it answers 404 "Archive endpoint not found", 3 requests over 3 of 3 loads. loadUpsets() asks it first, so its primary call never succeeds and only the fallback runs. Build the route or remove the call: the owner\'s decision.' },
@@ -501,9 +495,17 @@ test.describe('Structural — always blocking', () => {
 
   // F10 — ?debug=1 panel renders (existing test — kept). Console errors stay at zero (no filter, as before) except the browser's own URL-less line for a failed
   // request, which the responses below account for by URL (Task 5).
+  // The panel's two GitHub reads are answered here (owner, 2026-12-29: "Yes to all" to cutting this test off from that network). It failed again and again on runners
+  // whose Chrome refused api.github.com as a loopback address, with the app unchanged. Whether GitHub answers a runner is read by the two advisory browser-lookup
+  // steps of smoke-and-verify.yml, which make the same two requests.
   test('F10 — ?debug=1 panel renders without error; every non-2xx response is accounted for', async ({ page }) => {
     const errors = [];
     const responses = recordResponses(page);
+    const cors = { 'access-control-allow-origin': '*' };
+    await page.route('https://api.github.com/**', (route) => route.fulfill({ status: 200, headers: cors, contentType: 'application/json',
+      body: JSON.stringify({ workflow_runs: [{ name: 'F10 stand-in run', head_sha: 'f10f10f0000000', conclusion: 'success' }] }) }));
+    await page.route('https://raw.githubusercontent.com/**', (route) => route.fulfill({ status: 200, headers: cors, contentType: 'text/plain',
+      body: "assert('a');\nassert('b');\n" }));
     page.on('console', msg => {
       if (msg.type() === 'error' && !BROWSER_RESOURCE_LINE.test(msg.text())) errors.push(msg.text());
     });
@@ -514,6 +516,8 @@ test.describe('Structural — always blocking', () => {
 
     const visible = await page.locator('#fhp-overlay').isVisible();
     expect(visible, 'Debug panel should be visible at ?debug=1').toBe(true);
+    // The stand-in run's short commit reaches the panel only if the panel read both answers and drew them.
+    await expect(page.locator('#fhp-mcp-body'), 'The debug panel should show the CI run it read').toContainText('f10f10f', { timeout: 10000 });
     expect(errors, `Console errors at ?debug=1: ${errors.join('; ')}`).toHaveLength(0);
     assertResponsesAccounted(responses, WINDOW_MS);
   });
