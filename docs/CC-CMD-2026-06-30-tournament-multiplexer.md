@@ -118,7 +118,7 @@ from datetime import datetime, timezone
 RELAY      = os.environ.get("RELAY_URL", "https://field-relay-nba.jeffunglesbee.workers.dev").rstrip("/")
 ARCHIVE_URL = f"{RELAY}/archive/game"
 UA         = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
-RELAY_HDR  = {"X-FIELD-Relay": "field-relay-cron-2026", "Content-Type": "application/json", "User-Agent": UA}
+RELAY_HDR  = {"X-FIELD-Relay": "<RELAY_SHARED_SECRET redacted 2026-12-29 — see field-relay-nba docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>", "Content-Type": "application/json", "User-Agent": UA}
 
 MLS_API    = "https://stats-api.mlssoccer.com"
 REG_SEASON_COMP = "MLS-COM-000001"
@@ -311,14 +311,14 @@ python3 scripts/seed-mls-tournaments-2026.py
 
 # 2. Confirm rows landed in postseason_games
 curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/d1/execute" \
-  -H "X-FIELD-Relay: field-relay-cron-2026" -H "Content-Type: application/json" -H "User-Agent: Mozilla/5.0" \
+  -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see field-relay-nba docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" -H "Content-Type: application/json" -H "User-Agent: Mozilla/5.0" \
   -d '{"sql":"SELECT id, sport, round, home, away, date FROM postseason_games WHERE sport='"'"'MLS'"'"' ORDER BY date"}' \
   | python3 -m json.tool
 
 # 3. Confirm a TBC-vs-TBC match was correctly excluded (Final, before semis resolve)
 #    — expect zero MLS rows with home/away containing "TBC"
 curl -s "https://field-relay-nba.jeffunglesbee.workers.dev/d1/execute" \
-  -H "X-FIELD-Relay: field-relay-cron-2026" -H "Content-Type: application/json" -H "User-Agent: Mozilla/5.0" \
+  -H "X-FIELD-Relay: <RELAY_SHARED_SECRET redacted 2026-12-29 — see field-relay-nba docs/CC-CMD-2026-10-18-redact-shared-secret-prose.md>" -H "Content-Type: application/json" -H "User-Agent: Mozilla/5.0" \
   -d '{"sql":"SELECT COUNT(*) as c FROM postseason_games WHERE sport='"'"'MLS'"'"' AND (home LIKE '"'"'%TBC%'"'"' OR away LIKE '"'"'%TBC%'"'"')"}'
 
 # 4. Re-run the script a second time — confirm idempotent (synced count should
