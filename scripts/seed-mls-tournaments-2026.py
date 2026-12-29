@@ -35,6 +35,8 @@ SEASON_ID  = "MLS-SEA-0001KA"
 DATE_FROM  = "2026-01-01"
 DATE_TO    = "2026-12-31"   # generous catch-all; entity+type filters do the real narrowing
 
+FAILED_WRITES = []  # a refused or failed archive write turns the run red
+
 def api_get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "FIELD-Sports-Intelligence/1.0", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -129,6 +131,7 @@ def post_archive_game(game, comp, roster):
         return True
     except urllib.error.HTTPError as e:
         print(f"  FAILED {comp['competition_name']} {game['match_id']}: {e.code} {e.read().decode()[:150]}")
+        FAILED_WRITES.append(game['match_id'])
         return False
 
 def main():
@@ -159,11 +162,14 @@ def main():
         "date_range": f"{DATE_FROM} to {DATE_TO}",
         "competitions_checked": len(comps),
         "total_synced": total_synced,
+        "failed_writes": len(FAILED_WRITES),
         "by_competition": summary,
     }
     with open("outbox/mls-tournaments-2026.json", "w") as f:
         json.dump(audit, f, indent=2)
     print("Audit: outbox/mls-tournaments-2026.json")
+    if FAILED_WRITES:
+        sys.exit(f"{len(FAILED_WRITES)} archive write(s) failed")
 
 if __name__ == "__main__":
     main()
