@@ -1,0 +1,71 @@
+US12846655
+Title: Systems and methods for managing storage system monitoring data using parameter storage
+Grant date: 2026-12-29
+Assignee: NetApp, Inc.
+Inventors: Carlos Rolo
+Source: ppubs
+PPUBS GUID: US-12846655-B2
+
+======================================================================
+CLAIMS
+======================================================================
+
+Claim 1 [independent]:
+A storage system monitoring method, comprising: obtaining storage system monitoring data; generating a segment of the storage system monitoring data; determining time information, a compression technique, and a compression parameter set for the segment; determining whether a reconstructed segment generated using the compression technique and the compression parameter set satisfies an error condition based on a difference between values of the segment and values of the reconstructed segment; storing the time information, the compression parameter set, and an indication of the compression technique; receiving a query from a system, the query indicating a time interval; in response to the query, identifying the compression technique and the compression parameter set based on the time interval and the time information and performing at least one of: reconstructing at least a portion of the segment using the time information, the compression technique, and the compression parameter set; or providing the compression parameter set and the indication of the compression technique for reconstruction of the portion.
+
+Claim 2 [dep on 1]:
+The method of claim 1, wherein: the compression technique comprises a formula for approximating the segment that takes segment indices and the compression parameter set as parameters.
+
+Claim 3 [dep on 2]:
+The method of claim 2, wherein: the formula comprises a polynomial approximation formula.
+
+Claim 4 [dep on 1]:
+The method of claim 1, wherein: determining the compression technique and the compression parameter set comprises determining parameters for a compression formula and parameters for an inverse formula; and storing the time information, the compression parameter set, and the indication of the compression technique comprises storing the inverse formula parameters and an indication of the inverse formula.
+
+Claim 5 [dep on 4]:
+The method of claim 4, wherein: the compression formula comprises a frequency domain transform or audio encoding.
+
+Claim 6 [dep on 1]:
+The method of claim 1, wherein: the time information specifies a mapping from segment index to time.
+
+Claim 7 [dep on 1]:
+The method of claim 1, wherein: generating the segment of the storage system monitoring data comprises: segmenting the storage system monitoring data based on at least one of segment size, number of data points, or segment duration; segmenting the storage system monitoring data based on at least one of statistics of the storage system monitoring data, a frequency domain representation of the storage system monitoring data, or a wavelet domain representation of the storage system monitoring data; or applying the storage system monitoring data to at least one machine learning model trained to segment the storage system monitoring data.
+
+Claim 8 [dep on 1]:
+The method of claim 1, wherein: the error condition is satisfied upon determining that an error value is less than a threshold value.
+
+Claim 9 [dep on 1]:
+The method of claim 1, wherein: the method further comprises: determining anomalous values in the reconstructed segment; and storing reconstruction values corresponding to the anomalous values; and  wherein the portion is reconstructed using the reconstruction values in place of the anomalous values.
+
+Claim 10 [dep on 1]:
+The method of claim 1, wherein: the storage system monitoring data includes CPU I/O wait time, CPU Guest Usage, CPU usage, System Status, number of connected clients, network usage, memory usage, disk usage, read latency, write latency, or operating system load.
+
+Claim 11 [independent]:
+A monitoring system, comprising: at least one processor; and at least one non-transitory, computer-readable medium containing instructions that, when executed by the at least one processor of the monitoring system, cause the monitoring system to perform operations comprising: obtaining storage system monitoring data including multiple channels; generating a segment of the storage system monitoring data; determining time information, a compression technique, a compression parameter set for the segment, and a set of reconstruction values for the segment, wherein a reconstructed segment generated using the compression technique, the compression parameter set, and the set of reconstruction values satisfies an error condition based on a difference between values of the segment and values of the reconstructed segment; storing the time information, the compression parameter set, the set of reconstruction values, and an indication of the compression technique; receiving a user query from a user system, the user query indicating a time interval; in response to the user query, identifying the compression technique and the compression parameter set based on the time interval and the time information and performing at least one of: reconstructing and providing at least a portion of the segment using the time information, the compression technique, the compression parameter set, and the set of reconstruction values; or providing the compression parameter set, the set of reconstruction values, and the indication of the compression technique for reconstruction of the portion.
+
+Claim 12 [dep on 11]:
+The system of claim 11, wherein: the compression technique comprises a formula for approximating the segment that takes segment indices and the compression parameter set as parameters; or determining the compression technique and the compression parameter set comprises determining parameters for a compression formula and parameters for an inverse formula and storing the compression parameter set and the indication of the compression technique comprises storing the inverse formula parameters, an indication of the inverse formula.
+
+Claim 13 [dep on 11]:
+The system of claim 11, wherein: the time information specifies a mapping from segment index to time.
+
+Claim 14 [dep on 11]:
+The system of claim 11, wherein: generating the segment of the storage system monitoring data comprises: segmenting the storage system monitoring data based on at least one of segment size, number of data points, or segment duration; segmenting the storage system monitoring data based on at least one of statistics of at least one of the multiple channels, a frequency domain representation of the at least one of the multiple channels, or a wavelet domain representation of the at least one of the multiple channels; or applying the at least one of the multiple channels to at least one machine learning model rained to segment the storage system monitoring data.
+
+Claim 15 [dep on 11]:
+The system of claim 11, wherein: the segment includes at least two of the multiple channels; and the segment is generated based on values of only one of the multiple channels.
+
+Claim 16 [dep on 11]:
+The system of claim 11, wherein: the operations further comprise updating the segment before determining the time information, the compression technique, the compression parameter set for the segment, and the set of reconstruction values for the segment, updating the segment comprising replacing one of the multiple channels with a corresponding updated channel, the updated channel being a function of the multiple channels.
+
+Claim 17 [dep on 11]:
+The system of claim 11, wherein: the multiple channels include a table metric channel, a message metric channel, a streaming metric channel, a compaction metric channel, a commit log metric channel, a storage metric channel, a hint metric channel, an index metric channel, a buffer pool metric channel, a client management metric channel, a batch metric channel, or a virtual machine metric channel.
+
+Claim 18 [independent]:
+A non-transitory, computer-readable medium containing instructions that, when executed by at least one processor of a monitoring system, cause the monitoring system to perform operations comprising: obtaining storage system monitoring data including multiple channels; generating a segment of the storage system monitoring data; determining time information that specifies a mapping from segment index to time, a compression technique, a compression parameter set for the segment, and a set of reconstruction values for the segment, wherein a reconstructed segment generated using the compression technique, the compression parameter set, and the set of reconstruction values satisfies an error condition based on a difference between values of the segment and values of the reconstructed segment; storing the time information, the compression parameter set, the set of reconstruction values, and an indication of the compression technique; receiving a user query from a user system, the user query indicating a time interval; in response to the user query, identifying the compression technique and the compression parameter set based on the time interval and the time information and performing at least one of: reconstructing and providing at least a portion of the segment using the time information, the compression technique, the compression parameter set, and the set of reconstruction values; or providing the compression parameter set, the set of reconstruction values, and the indication of the compression technique for reconstruction of the portion.
+
+Claim 19 [dep on 18]:
+The non-transitory, computer-readable medium of claim 18, wherein: the compression technique comprises a formula for approximating the segment that takes segment indices and the compression parameter set as parameters; or determining the compression technique and the compression parameter set comprises determining parameters for a compression formula and parameters for an inverse formula and storing the compression parameter set and the indication of the compression technique comprises storing the inverse formula parameters, an indication of the inverse formula.
+
+Claim 20 [dep on 18]:
+The non-transitory, computer-readable medium of claim 18, wherein: generating the segment of the storage system monitoring data comprises: segmenting the storage system monitoring data based on at least one of segment size, number of data points, or segment duration; segmenting the storage system monitoring data based on at least one of statistics of at least one of the multiple channels, a frequency domain representation of the at least one of the multiple channels, or a wavelet domain representation of the at least one of the multiple channels; or applying the at least one of the multiple channels to at least one machine learning model trained to segment the storage system monitoring data.

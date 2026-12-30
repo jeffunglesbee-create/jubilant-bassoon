@@ -1,0 +1,122 @@
+{
+  "_ppubs_guid": "US-12847260-B2",
+  "_ppubs_type": "USPAT",
+  "_source": "ppubs",
+  "assignees": [
+    {
+      "assignee_organization": "STATS LLC"
+    }
+  ],
+  "claims": [
+    {
+      "claim_dependent": null,
+      "claim_sequence": 1,
+      "claim_text": "A method performed by a computing system comprising one or more processors, comprising: receiving a broadcast feed corresponding to a game; deriving a tracking data feed from the broadcast feed of the game, the tracking data feed being derived from a sequence of frames of the broadcast feed by extracting position information of one or more players and one or more objects from the sequence of frames and mapping the extracted position information to x,y coordinates on a two-dimensional playing surface to obtain x,y coordinates of the one or more players and x,y coordinates of the one or more objects; monitoring the tracking data feed to automatically detect a first event to occur within the game, wherein the first event is detected based on the x,y coordinates of the one or more players and the x,y coordinates of the one or more objects meeting a tracking data criteria for the first event; based on the monitoring, predicting that each of the first event and a second event is likely to occur within the game based on the x,y coordinates of the one or more players and the x,y coordinates of the one or more objects; presenting, in a portal the predictions of the first event and the second event; based on the monitoring, determining that the first event has occurred within the game; based on the determining, generating a graphic associated with the first event, wherein the graphic comprises insights related to the first event as determined based on the x,y coordinates of the one or more players and the x,y coordinates of the one or more objects meeting the tracking data criteria for the first event, wherein the graphic is a generated image or video of the player corresponding to the insights; generating a non-fungible token corresponding to the first event, wherein the non-fungible token is linked to the graphic; and broadcasting the non-fungible token to a blockchain."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 2,
+      "claim_text": "The method of claim 1, further comprising: receiving real-time or near real-time bids for the non-fungible token to be generated for the first event to be detected in the game; and identifying a winning user of a plurality of users based on the real-time or near real-time bids."
+    },
+    {
+      "claim_dependent": 2,
+      "claim_sequence": 3,
+      "claim_text": "The method of claim 2, further comprising: storing the non-fungible token in a wallet associated with the computing system."
+    },
+    {
+      "claim_dependent": 3,
+      "claim_sequence": 4,
+      "claim_text": "The method of claim 3, further comprising: transferring the non-fungible token from the wallet associated with the computing system to a second wallet associated with the winning user."
+    },
+    {
+      "claim_dependent": 4,
+      "claim_sequence": 5,
+      "claim_text": "The method of claim 4, further comprising: writing a transfer of the non-fungible token from the wallet associated with the computing system to the second wallet associated with the winning user to the blockchain."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 6,
+      "claim_text": "The method of claim 1, further comprising: generating an artificial intelligence driven prediction based on the tracking data feed."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 7,
+      "claim_text": "A non-transitory computer readable medium comprising one or more sequences of instructions, which, when executed by one or more processors, cause a computing system to perform operations comprising: receiving a broadcast feed corresponding to a game; deriving a tracking data feed from the broadcast feed of the game, the tracking data feed being derived from a sequence of frames of the broadcast feed by extracting position information of one or more players and one or more objects from the sequence of frames and mapping the extracted position information to x,y coordinates on a two-dimensional playing surface to obtain x,y coordinates of the one or more players and x,y coordinates of the one or more objects; monitoring the tracking data feed to automatically detect a first event to occur within the game, wherein the first event is detected based on the x,y coordinates of the one or more players and the x,y coordinates of the one or more objects meeting a tracking data criteria for the first event; based on the monitoring, predicting that each of the first event and a second event is likely to occur within the game based on the x,y coordinates of the one or more players and the x,y coordinates of the one or more objects; presenting, in a portal the predictions of the first event and the second event; based on the monitoring, determining that the first event has occurred within the game; based on the determining, generating a graphic associated with the first event, wherein the graphic comprises insights related to the first event as determined based on the x,y coordinates of the one or more players and the x,y coordinates of the one or more objects meeting the tracking data criteria for the first event, wherein the graphic is a generated image or video of the player corresponding to the insights; generating a non-fungible token corresponding to the first event, wherein the non-fungible token is linked to the graphic; and broadcasting the non-fungible token to a blockchain."
+    },
+    {
+      "claim_dependent": 7,
+      "claim_sequence": 8,
+      "claim_text": "The non-transitory computer readable medium of claim 7, further comprising: receiving real-time or near real-time bids for the non-fungible token to be generated for the first event to be detected in the game; and identifying a winning user of a plurality of users based on the real-time or near real-time bids."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 9,
+      "claim_text": "The non-transitory computer readable medium of claim 8, further comprising: storing the non-fungible token in a wallet associated with the computing system."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 10,
+      "claim_text": "The non-transitory computer readable medium of claim 9, further comprising: transferring the non-fungible token from the wallet associated with the computing system to a second wallet associated with the winning user."
+    },
+    {
+      "claim_dependent": 10,
+      "claim_sequence": 11,
+      "claim_text": "The non-transitory computer readable medium of claim 10, further comprising: writing a transfer of the non-fungible token from the wallet associated with the computing system to the second wallet associated with the winning user to the blockchain."
+    },
+    {
+      "claim_dependent": 7,
+      "claim_sequence": 12,
+      "claim_text": "The non-transitory computer readable medium of claim 7, wherein predicting that each of the first event and the second event is likely to occur within the game is an artificial intelligence driven prediction."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 13,
+      "claim_text": "A system comprising: a processor; and a memory having programming instructions stored thereon, which, when executed by the processor, causes the system to perform operations comprising: receiving a broadcast feed corresponding to a game; deriving a tracking data feed from the broadcast feed of the game, the tracking data feed being derived from a sequence of frames of the broadcast feed by extracting position information of one or more players and one or more objects from the sequence of frames and mapping the extracted position information to x,y coordinates on a two-dimensional playing surface to obtain x,y coordinates of the one or more players and x,y coordinates of the one or more objects; monitoring the tracking data feed to automatically detect a first event to occur within the game, wherein the first event is detected based on the x,y coordinates of the one or more players and the x,y coordinates of the one or more objects meeting a tracking data criteria for the first event; based on the monitoring, predicting that each of the first event and a second event is likely to occur within the game based on the x,y coordinates of the one or more players and the x,y coordinates of the one or more objects; presenting, in a portal, the predictions of the first event and the second event; based on the monitoring, determining that the first event has occurred within the game; based on the determining, generating a graphic associated with the first event, wherein the graphic comprises insights related to the first event as determined based on the x,y coordinates of the one or more players and the x,y coordinates of the one or more objects meeting the tracking data criteria for the first event, wherein the graphic is a generated image or video of the player corresponding to the insights; generating a non-fungible token corresponding to the first event, wherein the non-fungible token is linked to the graphic; and broadcasting the non-fungible token to a blockchain, writing a transfer of the non-fungible token from the wallet associated with the system to the second wallet associated with the winning user to the blockchain."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 14,
+      "claim_text": "The method of claim 1, wherein the insights include a text description of the first event."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 15,
+      "claim_text": "The method of claim 1, wherein the prediction that each of the first event and the second event is likely to occur within the game is further based on a time left in the game."
+    }
+  ],
+  "examiners": [
+    {
+      "examiner_name_first": "Matthew S",
+      "examiner_name_last": "Gart"
+    }
+  ],
+  "inventors": [
+    {
+      "inventor_name_first": "Christian",
+      "inventor_name_last": "Marko"
+    },
+    {
+      "inventor_name_first": "Matjaz",
+      "inventor_name_last": "Ales"
+    },
+    {
+      "inventor_name_first": "Lukas",
+      "inventor_name_last": "Marek"
+    },
+    {
+      "inventor_name_first": "Shaun",
+      "inventor_name_last": "McMurray"
+    },
+    {
+      "inventor_name_first": "Vadim",
+      "inventor_name_last": "Torosyan"
+    },
+    {
+      "inventor_name_first": "Markus",
+      "inventor_name_last": "Klausmann"
+    }
+  ],
+  "patent_date": "2026-12-29",
+  "patent_id": "12847260",
+  "patent_title": "System and method for real-time minting and enrichment of sports data"
+}

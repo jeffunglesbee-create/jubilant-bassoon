@@ -1,0 +1,135 @@
+{
+  "_ppubs_guid": "US-12847514-B2",
+  "_ppubs_type": "USPAT",
+  "_source": "ppubs",
+  "assignees": [
+    {
+      "assignee_organization": "STATS LLC"
+    }
+  ],
+  "claims": [
+    {
+      "claim_dependent": null,
+      "claim_sequence": 1,
+      "claim_text": "A computer-implemented method for generating a video stream highlight, the computer-implemented method comprising: receiving, by one or more processors, a highlight request and one or more user parameters from a user device corresponding to a user; in response to receiving the highlight request, analyzing, by the one or more processors, a video feed based on the one or more user parameters to identify one or more highlights, wherein the analyzing includes: generating, by the one or more processors, a set of excitement levels for one or more events within each of the one or more highlights; assigning, by the one or more processors, a highlight length for each of the one or more highlights based on the set of excitement levels for the one or more events within each of the one or more highlights; identifying, by the one or more processors, text data included in the one or more highlights; extracting, by the one or more processors, the identified text data and a corresponding text location associated with the identified text data from the one or more highlights; and generating, by the one or more processors, metadata associated with the one or more highlights based on the identified text data and the text location associated with the identified text; and  storing, by the one or more processors, the one or more highlights and the generated metadata on the user device."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 2,
+      "claim_text": "The computer-implemented method of claim 1, the computer-implemented method further comprising: determining, by the one or more processors, one or more additional user parameters, wherein the determining is based on observed user behavior or one or more observed actions."
+    },
+    {
+      "claim_dependent": 2,
+      "claim_sequence": 3,
+      "claim_text": "The computer-implemented method of claim 2, wherein the observed user behavior or the one or more observed actions include one or more website visitation patterns, one or more television watching patterns, one or more music listening patterns, one or more online purchases, one or more previous highlight identification parameters, one or more previous highlights, or metadata viewed by the user."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 4,
+      "claim_text": "The computer-implemented method of claim 1, wherein the one or more user parameters include an event, a game, a team, an available time amount, or requested metadata."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 5,
+      "claim_text": "The computer-implemented method of claim 1, wherein the analyzing the video feed based on the one or more user parameters to identify the one or more highlights includes: extracting, by the one or more processors, metadata corresponding to the one or more highlights."
+    },
+    {
+      "claim_dependent": 5,
+      "claim_sequence": 6,
+      "claim_text": "The computer-implemented method of claim 5, the computer-implemented method further comprising: compiling, by the one or more processors, a subset of the one or more highlights and the corresponding extracted metadata into a highlight show."
+    },
+    {
+      "claim_dependent": 6,
+      "claim_sequence": 7,
+      "claim_text": "The computer-implemented method of claim 6, the computer-implemented method further comprising: outputting, by the one or more processors, the highlight show to a display of the user device."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 8,
+      "claim_text": "A non-transitory computer-readable medium comprising one or more sequences of instructions, which, when executed by one or more processors, causes a computing system to perform operations comprising: receiving, by the computing system, a highlight request and one or more user parameters from a user device corresponding to a user; in response to receiving the highlight request, analyzing, by the computing system, a video feed based on the one or more user parameters to identify one or more highlights, wherein the analyzing includes: generating, by the computing system, a set of excitement levels for one or more events within each of the one or more highlights; and assigning, by the computing system, a highlight length for each of the one or more highlights based on the set of excitement levels for the one or more events within each of the one or more highlights; identifying, by the one or more processors, text data included in the one or more highlights; extracting, by the one or more processors, the identified text data and a corresponding text location associated with the identified text data from the one or more highlights; and generating, by the one or more processors, metadata associated with the one or more highlights based on the identified text data and the text location associated with the identified text; and  storing, by the computing system, the one or more highlights on the user device."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 9,
+      "claim_text": "The non-transitory computer-readable medium of claim 8, the operations further comprising: determining, by the computing system, one or more additional user parameters, wherein the determining is based on observed user behavior or one or more observed actions."
+    },
+    {
+      "claim_dependent": 9,
+      "claim_sequence": 10,
+      "claim_text": "The non-transitory computer-readable medium of claim 9, wherein the observed user behavior or the one or more observed actions include one or more website visitation patterns, one or more television watching patterns, one or more music listening patterns, one or more online purchases, one or more previous highlight identification parameters, one or more previous highlights, or metadata viewed by the user."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 11,
+      "claim_text": "The non-transitory computer-readable medium of claim 8, wherein the one or more user parameters include an event, a game, a team, an available time amount, or requested metadata."
+    },
+    {
+      "claim_dependent": 8,
+      "claim_sequence": 12,
+      "claim_text": "The non-transitory computer-readable medium of claim 8, wherein the analyzing the video feed based on the one or more user parameters to identify the one or more highlights includes: extracting, by the computing system, metadata corresponding to the one or more highlights."
+    },
+    {
+      "claim_dependent": 12,
+      "claim_sequence": 13,
+      "claim_text": "The non-transitory computer-readable medium of claim 12, the operations further comprising: compiling, by the computing system, a subset of the one or more highlights and the corresponding extracted metadata into a highlight show."
+    },
+    {
+      "claim_dependent": 13,
+      "claim_sequence": 14,
+      "claim_text": "The non-transitory computer-readable medium of claim 13, the operations further comprising: outputting, by the computing system, the highlight show to a display of the user device."
+    },
+    {
+      "claim_dependent": null,
+      "claim_sequence": 15,
+      "claim_text": "A computer system for generating a video stream highlight, comprising: a processor; and a memory having programming instructions stored thereon, which, when executed by the processor, causes the system to perform operations comprising: receiving a highlight request and one or more user parameters from a user device corresponding to a user; in response to receiving the highlight request, analyzing a video feed based on the one or more user parameters to identify one or more highlights, wherein the analyzing includes: generating a set of excitement levels for one or more events within each of the one or more highlights; and assigning a highlight length for each of the one or more highlights based on the set of excitement levels for the one or more events within each of the one or more highlights; identifying, by the one or more processors, text data included in the one or more highlights; extracting, by the one or more processors, the identified text data and a corresponding text location associated with the identified text data from the one or more highlights; and generating, by the one or more processors, metadata associated with the one or more highlights based on the identified text data and the text location associated with the identified text; and  storing the one or more highlights on the user device."
+    },
+    {
+      "claim_dependent": 15,
+      "claim_sequence": 16,
+      "claim_text": "The computer system of claim 15, the operations further comprising: determining one or more additional user parameters, wherein the determining is based on observed user behavior or one or more observed actions."
+    },
+    {
+      "claim_dependent": 16,
+      "claim_sequence": 17,
+      "claim_text": "The computer system of claim 16, wherein the observed user behavior or the one or more observed actions include one or more website visitation patterns, one or more television watching patterns, one or more music listening patterns, one or more online purchases, one or more previous highlight identification parameters, one or more previous highlights, or metadata viewed by the user."
+    },
+    {
+      "claim_dependent": 15,
+      "claim_sequence": 18,
+      "claim_text": "The computer system of claim 15, wherein the one or more user parameters include an event, a game, a team, an available time amount, or requested metadata."
+    },
+    {
+      "claim_dependent": 15,
+      "claim_sequence": 19,
+      "claim_text": "The computer system of claim 15, wherein the analyzing the video feed based on the one or more user parameters to identify the one or more highlights includes: extracting metadata corresponding to the one or more highlights."
+    },
+    {
+      "claim_dependent": 19,
+      "claim_sequence": 20,
+      "claim_text": "The computer system of claim 19, the operations further comprising: compiling a subset of the one or more highlights and the corresponding extracted metadata into a highlight show."
+    }
+  ],
+  "examiners": [
+    {
+      "examiner_name_first": "Trang U",
+      "examiner_name_last": "Tran"
+    }
+  ],
+  "inventors": [
+    {
+      "inventor_name_first": "Mihailo",
+      "inventor_name_last": "Stojancic"
+    },
+    {
+      "inventor_name_first": "Warren",
+      "inventor_name_last": "Packard"
+    },
+    {
+      "inventor_name_first": "Dennis",
+      "inventor_name_last": "Kanygin"
+    }
+  ],
+  "patent_date": "2026-12-29",
+  "patent_id": "12847514",
+  "patent_title": "Video processing for embedded information card localization and content extraction"
+}
