@@ -36,6 +36,7 @@ const {
   scheduleForDate,
   espnEventIdOf,
   shapeNBAEspnBox,
+  finalResult,
 } = require('./field_utils.js');
 
 let pass = 0, fail = 0;
@@ -1081,6 +1082,23 @@ test('isNonSoccerFootballLabel: the qualifier alone is not enough, the word "foo
 });
 test('isNonSoccerFootballLabel: unreadable input is false, never a throw', () => {
   for (const v of [null, undefined, '', 0, 7, {}, [], ['College Football']]) assert(isNonSoccerFootballLabel(v) === false, String(v));
+});
+
+// ── finalResult ───────────────────────────────────────────
+test('finalResult: a level score has no winner and no loser', () => {
+  const r = finalResult('Arsenal', 'Chelsea', 1, 1);
+  assertEqual(r.level, true); assertEqual(r.winner, ''); assertEqual(r.loser, ''); assertEqual(r.score, '1\u20131');
+});
+test('finalResult: the winner is read from the score, whichever side is listed first', () => {
+  const away = finalResult('Arsenal', 'Chelsea', 0, 2);
+  assertEqual(away.winner, 'Chelsea'); assertEqual(away.loser, 'Arsenal'); assertEqual(away.score, '2\u20130'); assertEqual(away.level, false);
+  const home = finalResult('Arsenal', 'Chelsea', 3, 1);
+  assertEqual(home.winner, 'Arsenal'); assertEqual(home.loser, 'Chelsea'); assertEqual(home.score, '3\u20131');
+});
+test('finalResult: scores stored as text compare as numbers; a missing score is never a win', () => {
+  assertEqual(finalResult('A', 'B', '9', '10').winner, 'B');
+  assertEqual(finalResult('A', 'B', undefined, undefined).level, true);
+  assertEqual(finalResult(undefined, 'B', 2, 1).winner, '');
 });
 
 // ── Summary ────────────────────────────────────────────────────────────────

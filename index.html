@@ -25361,6 +25361,17 @@ function buildSafeScoreWrap(game, score, sportClass, sitHTML, opts) {
     `</div>`;
 }
 
+// Inlined from field_utils.js (smoke A191); identical to it.
+// Who won a finished game, read from its two totals. A level score has no winner: the Night Owl write-ups named the home side then, and, for soccer (where
+// the home side is listed first), on an away win too, because the listing was read as the winner. Numbers only: no sport list, nothing guessed.
+function finalResult(home, away, homeScore, awayScore){
+  const h = Number(homeScore) || 0, a = Number(awayScore) || 0;
+  const level = h === a;
+  if (level) return { level, winner: '', loser: '', score: h + '\u2013' + a };
+  const homeWon = h > a;
+  return { level, winner: (homeWon ? home : away) || '', loser: (homeWon ? away : home) || '', score: Math.max(h, a) + '\u2013' + Math.min(h, a) };
+}
+
 function computeGameNarrative(game, espnScore, sportClass){
   const sc=sportClass||classifySport(game,espnScore);
   const state=espnScore?.state||'pre';
@@ -26301,6 +26312,7 @@ function renderNewspaper(bundle) {
     ? getWhatYouMissed(bundle.completed_games) : [];
   if (missed.length) {
     const lines = missed.map(g => {
+      if (finalResult(g.home, g.away, g.homeScore, g.awayScore).level) return `<li>${g.home} and ${g.away} finished level (${g.homeScore}-${g.awayScore})</li>`;
       const winner = (g.homeScore > g.awayScore) ? g.home : g.away;
       const loser  = (g.homeScore > g.awayScore) ? g.away : g.home;
       const fact = g.wasUpset       ? `upset ${loser}`
@@ -27968,7 +27980,7 @@ let _pwaPrompt = null;
   // Assertion 28 in smoke verifies this constant is present
   // Rule 23: suffix increments per deploy within a day (a → b → c); new day resets to 'a'.
   // July 12 ended at 'u'. July 13 starts here.
-  const SW_VERSION = '2026-12-29a';
+  const SW_VERSION = '2026-12-29b';
   window.SW_VERSION = SW_VERSION; // expose globally for health panel + debugging
 
   // Service Worker — registered from /sw.js for full origin scope (Cloudflare Pages HTTPS)
@@ -44404,7 +44416,8 @@ async function saveEspnFinal(game, eData){
           // fetchNightOwlFromClaude when it runs as fallback, but queue gives us
           // a head start using the stat snapshot already in entry.statCtx.
           const _owlQ_sp = (game._sport || game.league || '').toLowerCase();
-          const _owlQ_winner = (eData.awayScore||0) > (eData.homeScore||0) ? game.away : game.home;
+          const _owlQ_res = finalResult(game.home, game.away, eData.homeScore, eData.awayScore);
+          const _owlQ_winner = _owlQ_res.winner;
           const _owlQ_margin = _owlFinalMargin;
           const _owlQ_unit = (_owlQ_sp.includes('baseball')||_owlQ_sp.includes('mlb')) ? 'run'
             : (_owlQ_sp.includes('hockey')||_owlQ_sp.includes('nhl')||_owlQ_sp.includes('soccer')||isSoccerSportLabel(_owlQ_sp)) ? 'goal'
@@ -44414,8 +44427,10 @@ async function saveEspnFinal(game, eData){
             '',
             'GAME DATA:',
             `Game: ${game.away||'?'} @ ${game.home||'?'}`,
-            `Final: ${eData.awayScore}–${eData.homeScore} (${_owlQ_winner} wins)`,
-            `MARGIN: ${_owlQ_margin}-${_owlQ_unit}${_owlQ_margin===1?'':'s'} (winner ${_owlQ_winner})`,
+            `Final: ${eData.awayScore}–${eData.homeScore} (${_owlQ_res.level ? 'level, neither side won' : _owlQ_winner + ' wins'})`,
+            _owlQ_res.level
+              ? 'RESULT: the score finished level. Do not name a winner.'
+              : `MARGIN: ${_owlQ_margin}-${_owlQ_unit}${_owlQ_margin===1?'':'s'} (winner ${_owlQ_winner})`,
             game.seriesRecord ? 'Series: ' + game.seriesRecord : '',
             game.matchupNote ? 'Matchup: ' + game.matchupNote : '',
             entry.statCtx || '',
@@ -44572,11 +44587,10 @@ function hydrateEspnScoresFromFinals() {
   } catch(e) { captureFieldError('scores:hydrate-espn-from-finals', e, true); }
 }
 function buildNightOwlStatic(f){
-  // Story Engine — winner-first via computeGameNarrative
-  const _sc=classifySport(f,null);
-  const _synth={state:'post',homeScore:f.homeScore||0,awayScore:f.awayScore||0,homeName:f.home||''};
-  const _n=computeGameNarrative(f,_synth,_sc);
-  let line=_n.leaderName+' defeated '+_n.trailerName+' '+_n.scoreline+'.';
+  // Winner from the two totals (finalResult); a level score names none.
+  const _r=finalResult(f.home,f.away,f.homeScore,f.awayScore);
+  let line=_r.level?(f.home||'')+' and '+(f.away||'')+' finished level, '+_r.score+'.'
+                   :_r.winner+' defeated '+_r.loser+' '+_r.score+'.';
   if(f.seriesRecord) line+=' Series: '+f.seriesRecord+'.';
   // CC-CMD-2026-06-15 Task 3: championship context. For Stanley Cup / NBA
   // Finals / World Series / Super Bowl clinching games, append the trophy
@@ -44611,6 +44625,8 @@ async function fetchNightOwlFromClaude(topGame){
   const _sp = (topGame._sport || '').toLowerCase();
   const _xiNote = (_isTiedScore && (_sp.includes('baseball')||_sp.includes('mlb')))
     ? ' (went to extra innings — one team scored the winning run after the 9th)' : '';
+  // any other sport: a level score is a result with no winner
+  const _isDraw = _isTiedScore && !(_sp.includes('baseball')||_sp.includes('mlb'));
   const score = _awayS+'\u2013'+_homeS;
   // PF-3: compute margin server-side and pass explicitly so the LLM never
   // has to do arithmetic. Picks the correct unit per sport.
@@ -44629,7 +44645,9 @@ async function fetchNightOwlFromClaude(topGame){
     if (b === 0) return `${g}-goal margin`;
     return `${g}-goal-${b}-behind margin (${_marginN} points)`;
   })() : null;
-  const _marginLine = _isAFLsport
+  const _marginLine = _isDraw
+    ? 'RESULT: the score finished level. Neither side won; do not name a winner.'
+    : _isAFLsport
     ? `MARGIN: ${_aflMarginStr} (winner ${winner})`
     : _isTiedScore && (_sp.includes('baseball')||_sp.includes('mlb'))
     ? `MARGIN: one-${_marginUnit} (extra innings — winning ${_marginUnit} scored after the 9th)`
@@ -45039,7 +45057,7 @@ Write this Night Owl at the level the moment deserves. Do not undersell a champi
       '',
       'GAME DATA:',
       'Game: '+topGame.away+' @ '+topGame.home+(topGame.venue?' · '+topGame.venue:''),
-      'Final: '+score+' ('+winner+' wins)'+_xiNote,
+      'Final: '+score+(_isDraw?' (level, neither side won)':' ('+winner+' wins)')+_xiNote,
       _marginLine,
       _terms,
       topGame.seriesRecord?'Series: '+topGame.seriesRecord:'',
@@ -45926,7 +45944,7 @@ function buildScoreNarrativeContext(gameId, homeLabel, awayLabel, sport) {
     // a loser-led "early advantage" narrative. Fires when there were 0 lead
     // changes AND the loser never led by ≥2. Pairs with winnerMaxLead so
     // briefs frame a never-trailed blowout correctly.
-    if (winnerMaxLead >= 2 && leadChanges === 0 && loserMaxLead === 0) {
+    if (finalH !== finalA && winnerMaxLead >= 2 && leadChanges === 0 && loserMaxLead === 0) {
       parts.push(`wire-to-wire (${finalLoser} never led)`);
     }
 
@@ -46769,12 +46787,10 @@ async function renderNightOwlRecap(){
   const _owlSwV=window.SW_VERSION||'0';
   const cacheKey='field_nightowl_v'+_owlSwV+'_'+topGame.id; // versioned: busts on deploy
   const cached=sessionStorage.getItem(cacheKey);
-  // Story Engine — winner-first scoreLabel
-  const _owlSc=classifySport(topGame,null);
-  const _owlSynth={state:'post',homeScore:topGame.homeScore||0,awayScore:topGame.awayScore||0,homeName:topGame.home||''};
-  const _owlN=computeGameNarrative(topGame,_owlSynth,_owlSc);
-  const winner=_owlN.leaderName;
-  const scoreLabel=_owlN.scoreline;
+  // Winner-first headline from the two totals; a level score shows the home side first and names no winner.
+  const _owlRes=finalResult(topGame.home,topGame.away,topGame.homeScore,topGame.awayScore);
+  const winner=_owlRes.level?topGame.home:_owlRes.winner;
+  const scoreLabel=_owlRes.score;
   _nightOwlRendered=true;
   _nightOwlGameId=topGame.id;
   try { sessionStorage.setItem('field_owl_drama_' + topGame.id, String(topGame.dramaPeak||0)); } catch(_) {}
@@ -46797,7 +46813,7 @@ async function renderNightOwlRecap(){
       return new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:tz2}).toUpperCase();
     } catch(e_){ return ''; }
   })();
-  const _owlLoser = (topGame.homeScore||0)>=(topGame.awayScore||0) ? topGame.away : topGame.home;
+  const _owlLoser = _owlRes.loser;
   const _owlMargin = Math.abs((topGame.homeScore||0)-(topGame.awayScore||0));
   const _owlSustained = (typeof getDramaSustained==='function') ? getDramaSustained(topGame.id||topGame._id||'', 65, 60*60*1000) : 0;
   const _owlDramaCtx = _owlSustained >= 10 ? _owlSustained.toFixed(0)+' min of high drama'
@@ -46823,7 +46839,7 @@ async function renderNightOwlRecap(){
         +'<div class="night-owl-game">'
           +'<span class="night-owl-winner">'+winner+'</span>'
           +'<span class="night-owl-score-big">'+scoreLabel+'</span>'
-          +(_owlLoser ? '<span style="font-size:.72rem;color:var(--smoke)">def '+_owlLoser+'</span>' : '')
+          +(_owlRes.level ? '<span style="font-size:.72rem;color:var(--smoke)">level with '+(topGame.away||'')+'</span>' : _owlLoser ? '<span style="font-size:.72rem;color:var(--smoke)">def '+_owlLoser+'</span>' : '')
         +'</div>'
         +(metaHTML ? '<div class="night-owl-meta">'+metaHTML+'</div>' : '')
         +(sparkSVG ? sparkSVG : '')
@@ -46965,7 +46981,6 @@ async function renderNightOwlRecap(){
   for (const game of secondaryFinals) {
     const secCacheKey = 'field_nox_secondary_' + (game.id||game._id||'');
     const secCached   = sessionStorage.getItem(secCacheKey);
-    const winner = (game.homeScore||0) >= (game.awayScore||0) ? game.home : game.away;
     const winScore = Math.max(game.homeScore||0, game.awayScore||0);
     const loseScore = Math.min(game.homeScore||0, game.awayScore||0);
 
@@ -47014,11 +47029,11 @@ async function renderNightOwlRecap(){
           ? 'Sport: Football (soccer). Score in GOALS. Extra period = extra time (NOT overtime).'
           : sp.includes('wnba') ? 'Sport: WNBA Basketball. Score in POINTS.'
           : 'Sport: Basketball. Score in POINTS.';
-        const w = (g.homeScore||0)>=(g.awayScore||0)?g.home:g.away;
+        const _res = finalResult(g.home, g.away, g.homeScore, g.awayScore);
         const sc = (g.awayScore||0)+'–'+(g.homeScore||0);
         const prompt = [
           'Write a 2-sentence FIELD recap capsule.',
-          `${g.away||'?'} @ ${g.home||'?'}. Final: ${sc} (${w} wins).`,
+          `${g.away||'?'} @ ${g.home||'?'}. Final: ${sc} (${_res.level?'level, neither side won':_res.winner+' wins'}).`,
           _terms,
           g.seriesRecord ? 'Series: '+g.seriesRecord : '',
           'Rules: exactly 2 sentences. Lead with what decided it. No filler.',
@@ -47062,14 +47077,11 @@ function renderLastNight(){
   bar.className = 'last-night-bar';
 
   const results = finals.slice(0,6).map(f => {
-    // Story Engine — winner-first for Last Night bar
-    const _lnSc=classifySport(f,null);
-    const _lnSynth={state:'post',homeScore:f.homeScore||0,awayScore:f.awayScore||0,homeName:f.home||''};
-    const _lnN=computeGameNarrative(f,_lnSynth,_lnSc);
-    const winner=_lnN.leaderName, loser=_lnN.trailerName;
-    const ws=_lnN.leaderDisplay, ls=_lnN.trailerDisplay;
+    // Winner first from the two totals; a level score names none.
+    const _r=finalResult(f.home,f.away,f.homeScore,f.awayScore);
     const ctx = f.seriesRecord ? `<span class="ln-ctx">(${f.seriesRecord})</span>` : '';
-    return `<span class="ln-result"><strong>${winner}</strong> def ${loser} ${ws}–${ls} ${ctx}</span>`;
+    if(_r.level) return `<span class="ln-result">${f.home||''} ${_r.score} ${f.away||''} ${ctx}</span>`;
+    return `<span class="ln-result"><strong>${_r.winner}</strong> def ${_r.loser} ${_r.score} ${ctx}</span>`;
   }).join('');
 
   bar.innerHTML = `<div class="last-night-inner">

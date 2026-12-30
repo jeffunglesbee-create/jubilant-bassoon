@@ -1,5 +1,9 @@
 # FIELD HANDOFF
 
+## 2026-12-29 (ET) — write-ups no longer name a winner on a level score, and soccer away wins are no longer written as home wins (owner: "All please")
+
+`SW_VERSION` 2026-12-29b. Session doc: outbox/cc-session-2026-12-29-draw-writeups.md. The 157 stored night write-ups are not rewritten.
+
 ## 2026-12-29 — the post-deploy browser check holds its archive posts back; it had stored a brief for its synthetic game
 
 `SW_VERSION` unchanged. Session doc: outbox/cc-session-2026-12-29-pl-verify-test-brief.md.

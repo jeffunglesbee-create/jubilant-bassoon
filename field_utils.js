@@ -423,6 +423,16 @@ function espnListsBroadcast(comp, name){
  * @param {string} sport — a game's _sport or league label, any case
  * @returns {boolean}
  */
+// Who won a finished game, read from its two totals. A level score has no winner: the Night Owl write-ups named the home side then, and, for soccer (where
+// the home side is listed first), on an away win too, because the listing was read as the winner. Numbers only: no sport list, nothing guessed.
+function finalResult(home, away, homeScore, awayScore){
+  const h = Number(homeScore) || 0, a = Number(awayScore) || 0;
+  const level = h === a;
+  if (level) return { level, winner: '', loser: '', score: h + '\u2013' + a };
+  const homeWon = h > a;
+  return { level, winner: (homeWon ? home : away) || '', loser: (homeWon ? away : home) || '', score: Math.max(h, a) + '\u2013' + Math.min(h, a) };
+}
+
 function isSoccerSportLabel(sport){
   if(typeof sport !== 'string') return false;
   return /\b(soccer|mls|epl|efl|ucl|uel|uecl|uefa|fifa|wc26|bundesliga|laliga|liga|ligue|premier league|serie [a-c]|fa cup|champions league|europa league|conference league)\b/.test(sport.toLowerCase());
@@ -1135,7 +1145,7 @@ if (typeof module !== 'undefined' && module.exports) {
     wxAlert, wxDescription, wxIcon, wxWindDir, wxBadge,
     toImpliedNum, dramaTier, isAmnestyState, scheduleForDate, fieldTodayIso,
     trimToCompleteSentence, stripJsonFences, extractJsonBlock,
-    espnTeamMatch, espnListsBroadcast, isSoccerSportLabel, isNonSoccerFootballLabel, owlNoSeriesRule, owlSoccerNumbersRule, owlSoccerNoFigures,
+    espnTeamMatch, espnListsBroadcast, finalResult, isSoccerSportLabel, isNonSoccerFootballLabel, owlNoSeriesRule, owlSoccerNumbersRule, owlSoccerNoFigures,
     // WC Permutations Engine
     computeGroupScenarios,
     wcSortByTiebreakers,

@@ -256,6 +256,11 @@ jobs:
           node --experimental-strip-types --no-warnings scripts/check-debrief-cache-revalidates.mjs
           node --experimental-strip-types --no-warnings scripts/check-debrief-cache-revalidates.mjs --mutate
 
+      # The owner, 2026-12-30: a drawn match was written up as a home win (157 stored night write-ups), and in soccer an
+      # away win too in the fixed-text recap and Last Night bar. Runs field.js's own functions; 9 mutations, each red.
+      - name: No write-up names a winner on a level score
+        run: node scripts/check-draw-writeups.mjs --mutate
+
       - name: The odds scenario never claims an outcome without a score
         run: |
           node --experimental-strip-types --no-warnings scripts/check-odds-story-scenario.mjs
