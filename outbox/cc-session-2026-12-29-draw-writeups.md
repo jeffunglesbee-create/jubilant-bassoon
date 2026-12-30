@@ -16,6 +16,8 @@ Baseball level scores keep their own branch (it names the home side), since a ba
 ## Verified
 - `scripts/check-draw-writeups.mjs --mutate`: 20 of 20 pass, 9 of 9 mutations caught; on the old source 4 of 20 pass. Added to `deploy-gate.yml`.
 - `smoke.js` 1371 of 1371, `field_unit.js` 146 of 146, `field_smoke.js` green. `SW_VERSION` 2026-12-29b.
+- After the push: deploy gate run 52664721567 passed, including its assertion that the live site serves `SW_VERSION` 2026-12-29b; Smoke Test + Live Verify run
+  52664721588 passed (02:52Z, 2026-12-30).
 - Not verified here: a served page showing a real drawn match after the deploy.
 
 ## Not changed
