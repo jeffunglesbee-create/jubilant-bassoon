@@ -1,0 +1,82 @@
+{
+  "_ppubs_guid": "US-12846761-B2",
+  "_ppubs_type": "USPAT",
+  "_source": "ppubs",
+  "assignees": [
+    {
+      "assignee_organization": "Dynatrace LLC"
+    }
+  ],
+  "claims": [
+    {
+      "claim_dependent": null,
+      "claim_sequence": 1,
+      "claim_text": "A computer-implemented method for joining tables in a database system, comprising: a) receiving, by a computer processor, a request to join three or more tables according to a join query, where the join query specifies a set of join operations and each join operation joins two tables with each other; b) generating, by the computer processor, a probabilistic data structure for each table specified in the set of join operations, where the probabilistic data structure is partitioned into a plurality of registers and configuration parameters for the probabilistic data structure includes a first recording parameter, base, that controls recording of data into the probabilistic data structure and a second recording parameter, rate, such that changing value of the first recording parameter and changing the number of registers sets a maximum number of distinct data elements that can be represented by the probabilistic data structure; c) for each join operation in the set of join operations, calculating, by the computer processor, a cardinality estimate of table resulting from a particular join operation using the probabilistic data structures for the tables to be joined; d) selecting, by the computer processor, a join operation in the set of join operations, where the selected join operation has the lowest cardinality estimate amongst the join operations in the set of join operations; e) performing, by the computer processor, the selected join operation to form a new table and generating a probabilistic data structure for the new table; f) removing, by the computer processor, the selected join operation from the set of join operations; g) replacing, by the computer processor, the tables to be joined by the selected join operation with the new table; and h) repeating, by the computer processor, steps c) to g) until the set of join operations comprises a single join operation, thereby joining tables in the join query."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 2,
+      "claim_text": "The method of claim 1 wherein the probabilistic data structure is updated in accordance with the first recording parameter and the second recording parameter, rate."
+    },
+    {
+      "claim_dependent": 2,
+      "claim_sequence": 3,
+      "claim_text": "The method of claim 2 wherein the value of the first recording parameter is greater than one and less than two."
+    },
+    {
+      "claim_dependent": 3,
+      "claim_sequence": 4,
+      "claim_text": "The method of claim 3 wherein the value of the first recording parameter is greater than one and less than 1.1."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 5,
+      "claim_text": "The method of claim 1 wherein calculating a cardinality estimate of table resulting from a particular join operation includes merging the probabilistic data structure for each table specified by the particular join operation."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 6,
+      "claim_text": "The method of claim 1 further comprises calculating a cardinality estimate using inclusion-exclusion principle."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 7,
+      "claim_text": "The method of claim 1 wherein performing the selected join operation includes one of a hash join or a sort merge join."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 8,
+      "claim_text": "The method of claim 1 wherein the set of join operations involves multiple columns of a table and further comprises generating a probabilistic data structure for each column of the table specified in the set of join operations."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 9,
+      "claim_text": "The method of claim 1 wherein the probabilistic data structure is SetSketch data structure."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 10,
+      "claim_text": "The method of claim 1 further comprises joining tables in the join query according to the order for joining tables."
+    },
+    {
+      "claim_dependent": 1,
+      "claim_sequence": 11,
+      "claim_text": "The method of claim 1 wherein each of the plurality of registers has a width of 16 bits."
+    }
+  ],
+  "examiners": [
+    {
+      "examiner_name_first": "Dawaune A",
+      "examiner_name_last": "Conyers"
+    }
+  ],
+  "inventors": [
+    {
+      "inventor_name_first": "Roland",
+      "inventor_name_last": "Kretschmer"
+    }
+  ],
+  "patent_date": "2026-12-29",
+  "patent_id": "12846761",
+  "patent_title": "Join order optimization using setsketch"
+}

@@ -1,17 +1,17 @@
 {
-  "ts": "2026-12-30T20:39:47.856Z",
+  "ts": "2026-12-31T03:39:21.394Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-12-29b",
   "triggered_by": "schedule",
   "relayReachable": true,
   "relayLiveMatches": 0,
-  "relayLiveMatchesAllTiers": 93,
+  "relayLiveMatchesAllTiers": 134,
   "tiersSeen": [
     "utr"
   ],
   "startedCards": 0,
-  "dayFeedCount": 91,
+  "dayFeedCount": 130,
   "dayFeedTruncated": false,
   "expectedTournaments": [],
   "pageLoaded": true,
@@ -26,14 +26,6 @@
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()"
   ],
   "failedRequests": [
@@ -41,14 +33,14 @@
   ],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
-    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-30"
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-31"
   ],
   "renderedTournaments": [],
   "missingTournaments": null,
   "diagRan": true,
-  "feedLiveOutcome": "ok:9",
-  "feedByDateOutcome": "ok:91",
-  "rowsBeforeTier": 93,
+  "feedLiveOutcome": "ok:10",
+  "feedByDateOutcome": "ok:130",
+  "rowsBeforeTier": 134,
   "rowsAfterTier": 0,
   "sectionReturned": null,
   "sectionInAllData": false,
@@ -102,5 +94,5 @@
   ],
   "sampleCardText": null,
   "verdict": "NO PLAY",
-  "reason": "relay reports 93 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
+  "reason": "relay reports 134 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
 }
