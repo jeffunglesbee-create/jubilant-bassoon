@@ -1,17 +1,17 @@
 {
-  "ts": "2026-12-31T03:39:21.394Z",
+  "ts": "2026-12-31T20:51:56.153Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-12-29b",
   "triggered_by": "schedule",
   "relayReachable": true,
   "relayLiveMatches": 0,
-  "relayLiveMatchesAllTiers": 134,
+  "relayLiveMatchesAllTiers": 112,
   "tiersSeen": [
     "utr"
   ],
   "startedCards": 0,
-  "dayFeedCount": 130,
+  "dayFeedCount": 112,
   "dayFeedTruncated": false,
   "expectedTournaments": [],
   "pageLoaded": true,
@@ -25,12 +25,9 @@
   "consoleErrors": [
     "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()"
   ],
-  "failedRequests": [
-    "GET https://field-relay-nba.jeffunglesbee.workers.dev/nba-stats/leaguedashplayerclutch?LeagueID=00&Season=2025-26&SeasonType=Playoffs&PerMode=PerGame&MeasureType=Ba — net::ERR_ABORTED"
-  ],
+  "failedRequests": [],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-31"
@@ -38,9 +35,9 @@
   "renderedTournaments": [],
   "missingTournaments": null,
   "diagRan": true,
-  "feedLiveOutcome": "ok:10",
-  "feedByDateOutcome": "ok:130",
-  "rowsBeforeTier": 134,
+  "feedLiveOutcome": "ok:9",
+  "feedByDateOutcome": "ok:112",
+  "rowsBeforeTier": 112,
   "rowsAfterTier": 0,
   "sectionReturned": null,
   "sectionInAllData": false,
@@ -58,34 +55,34 @@
     "College Football",
     "Golf",
     "NBA",
-    "NHL",
-    "Premier League"
+    "NFL",
+    "NHL"
   ],
   "sectionsInDom": [
     "College Football",
     "Golf",
     "NBA",
-    "NHL",
-    "Premier League"
+    "NFL",
+    "NHL"
   ],
   "tennisGamesInModel": 0,
   "tennisSectionAnatomy": null,
   "domSectionCardCounts": [
     {
       "sport": "College Football",
-      "cards": 3
+      "cards": 4
+    },
+    {
+      "sport": "NFL",
+      "cards": 1
     },
     {
       "sport": "NHL",
-      "cards": 5
+      "cards": 8
     },
     {
       "sport": "NBA",
-      "cards": 6
-    },
-    {
-      "sport": "Premier League",
-      "cards": 7
+      "cards": 9
     },
     {
       "sport": "Golf",
@@ -94,5 +91,5 @@
   ],
   "sampleCardText": null,
   "verdict": "NO PLAY",
-  "reason": "relay reports 134 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
+  "reason": "relay reports 112 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
 }
