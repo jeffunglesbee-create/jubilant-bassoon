@@ -1,0 +1,185 @@
+{
+  "url": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt=1",
+  "ts": "2027-01-01T07-49-42-924Z",
+  "droppedRows": [
+    "Top speed",
+    "Top separation",
+    "Route tree",
+    "Pass rush"
+  ],
+  "keptRows": [
+    "Tendencies",
+    "Time to throw"
+  ],
+  "speedRow": "Speed floor mph",
+  "relayNflGameCount": 0,
+  "relayNflDate": "2027-01-01",
+  "moduleBooted": true,
+  "swVersion": "2026-12-29b",
+  "statsSectionPresent": true,
+  "todayGamesBlockPresent": true,
+  "todayGameCount": 3,
+  "games": [
+    {
+      "header": "Baltimore Ravens @ Cincinnati Bengals",
+      "scoutLabels": [
+        "QB CPOE",
+        "QB szn EPA",
+        "Start QB",
+        "Bengals WR",
+        "Ravens WR",
+        "RB RYOE",
+        "Team EPA",
+        "Pass pro",
+        "Tendencies (2022)",
+        "Time to throw (2022)",
+        "Speed floor mph (2022)",
+        "Bengals INJ",
+        "Ravens INJ"
+      ],
+      "rowCount": 13,
+      "isNFL": true,
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": true,
+          "label": "Tendencies (2022)",
+          "season": "2022"
+        },
+        "Time to throw": {
+          "present": true,
+          "label": "Time to throw (2022)",
+          "season": "2022"
+        }
+      },
+      "speed": {
+        "present": true,
+        "label": "Speed floor mph (2022)",
+        "season": "2022",
+        "value": "Bengals J.Burrow ≥18.2 · Ja'Marr Chase ≥20.1 · M.Gesicki ≥18.0 | Ravens J.Brissett ≥18.8 · D.Henry ≥20.6 · M.Andrews ≥19.4",
+        "entries": 6,
+        "floorMarked": 6
+      },
+      "contractHolds": true
+    },
+    {
+      "header": "Pittsburgh Penguins @ Ottawa Senators",
+      "scoutLabels": [
+        "Possession",
+        "Special Tm",
+        "Faceoffs"
+      ],
+      "rowCount": 3,
+      "isNFL": false,
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": false,
+          "label": null,
+          "season": null
+        },
+        "Time to throw": {
+          "present": false,
+          "label": null,
+          "season": null
+        }
+      },
+      "speed": {
+        "present": false,
+        "label": null,
+        "season": null,
+        "value": null,
+        "entries": 0,
+        "floorMarked": 0
+      },
+      "contractHolds": false
+    },
+    {
+      "header": "Montréal Canadiens @ Tampa Bay Lightning",
+      "scoutLabels": [
+        "Possession",
+        "Special Tm",
+        "Faceoffs"
+      ],
+      "rowCount": 3,
+      "isNFL": false,
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": false,
+          "label": null,
+          "season": null
+        },
+        "Time to throw": {
+          "present": false,
+          "label": null,
+          "season": null
+        }
+      },
+      "speed": {
+        "present": false,
+        "label": null,
+        "season": null,
+        "value": null,
+        "entries": 0,
+        "floorMarked": 0
+      },
+      "contractHolds": false
+    }
+  ],
+  "nflGameCount": 1,
+  "nflGames": [
+    {
+      "header": "Baltimore Ravens @ Cincinnati Bengals",
+      "rowCount": 13,
+      "scoutLabels": [
+        "QB CPOE",
+        "QB szn EPA",
+        "Start QB",
+        "Bengals WR",
+        "Ravens WR",
+        "RB RYOE",
+        "Team EPA",
+        "Pass pro",
+        "Tendencies (2022)",
+        "Time to throw (2022)",
+        "Speed floor mph (2022)",
+        "Bengals INJ",
+        "Ravens INJ"
+      ],
+      "droppedPresent": [],
+      "kept": {
+        "Tendencies": {
+          "present": true,
+          "label": "Tendencies (2022)",
+          "season": "2022"
+        },
+        "Time to throw": {
+          "present": true,
+          "label": "Time to throw (2022)",
+          "season": "2022"
+        }
+      },
+      "speed": {
+        "present": true,
+        "label": "Speed floor mph (2022)",
+        "season": "2022",
+        "value": "Bengals J.Burrow ≥18.2 · Ja'Marr Chase ≥20.1 · M.Gesicki ≥18.0 | Ravens J.Brissett ≥18.8 · D.Henry ≥20.6 · M.Andrews ≥19.4",
+        "entries": 6,
+        "floorMarked": 6
+      },
+      "contractHolds": true
+    }
+  ],
+  "speedRowGames": 1,
+  "gamesHoldingContract": [
+    "Baltimore Ravens @ Cincinnati Bengals"
+  ],
+  "nflRowCount": {
+    "min": 13,
+    "median": 13,
+    "max": 13
+  },
+  "contractHoldsOnEveryNFLGame": true,
+  "pageMissesRelayGames": false
+}
