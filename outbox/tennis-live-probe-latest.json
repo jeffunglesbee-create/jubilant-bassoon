@@ -1,29 +1,31 @@
 {
-  "ts": "2027-01-01T03:45:32.599Z",
+  "ts": "2027-01-01T21:15:24.135Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-12-29b",
   "triggered_by": "schedule",
   "relayReachable": true,
-  "relayLiveMatches": 20,
-  "relayLiveMatchesAllTiers": 76,
+  "relayLiveMatches": 26,
+  "relayLiveMatchesAllTiers": 77,
   "tiersSeen": [
     "other",
     "utr",
+    "wta_250",
     "wta_500"
   ],
-  "startedCards": 11,
-  "dayFeedCount": 76,
+  "startedCards": 16,
+  "dayFeedCount": 77,
   "dayFeedTruncated": false,
   "expectedTournaments": [
+    "Auckland",
     "Brisbane",
     "United Cup"
   ],
   "pageLoaded": true,
   "tennisSectionPresent": true,
-  "tennisCardCount": 20,
-  "cardsWithSetScore": 11,
-  "cardsWithOpponent": 20,
+  "tennisCardCount": 26,
+  "cardsWithSetScore": 16,
+  "cardsWithOpponent": 26,
   "cardsMissingScore": [],
   "cardsMissingOpponent": [],
   "chips": [
@@ -53,7 +55,7 @@
     },
     {
       "home": "D. Prižmić v A. Shevchenko",
-      "chip": "4-6 6-3 0-1 · 0-0 ●"
+      "chip": "4-6 6-3 6-4"
     },
     {
       "home": "Croatia v Kazakhstan",
@@ -61,35 +63,35 @@
     },
     {
       "home": "A. Sobolieva v N. Noha Akugue",
-      "chip": "6-7(7) 1-3 · 30-40 ●"
+      "chip": "6-7(7) 2-6"
     },
     {
       "home": "S. Zhang v S. Hunter",
-      "chip": "6-3 4-2 · 15-15 ○"
+      "chip": "6-3 6-3"
     },
     {
       "home": "T. Kokkinis v L. Bronzetti",
-      "chip": "4-5 · 40-30 ○"
-    },
-    {
-      "home": "D. Vekić v Y. Putintseva",
-      "chip": "(no chip)"
+      "chip": "4-6 1-6"
     },
     {
       "home": "I. Wan v E. Yaneva",
-      "chip": "0-0 · 15-15 ○"
+      "chip": "1-6 6-7(4)"
     },
     {
       "home": "J. Teichmann v K. Kawa",
-      "chip": "(no chip)"
+      "chip": "6-4 6-4"
     },
     {
       "home": "M. Timofeeva v T. Kostović",
-      "chip": "(no chip)"
+      "chip": "7-6(6) 7-6(4)"
+    },
+    {
+      "home": "D. Vekić v Y. Putintseva",
+      "chip": "5-7 3-6"
     },
     {
       "home": "M. Chwalińska v B. Bencic",
-      "chip": "(no chip)"
+      "chip": "7-5 6-1"
     },
     {
       "home": "Poland v Switzerland",
@@ -97,6 +99,30 @@
     },
     {
       "home": "H. Hurkacz v J. Kym",
+      "chip": "6-7(5) 6-1 4-6"
+    },
+    {
+      "home": "A. Friedsam v A. Siskova",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "G. Maristany v E. Tse",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "M. Stoiana v E. Gorgodze",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "E. Mandlik v V. Erjavec",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "I. Burillo v M. Hontama",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "J. Grabher v Y. Ku ",
       "chip": "(no chip)"
     },
     {
@@ -109,6 +135,16 @@
     }
   ],
   "consoleErrors": [
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 502 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
+    "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()"
   ],
   "failedRequests": [],
@@ -117,42 +153,49 @@
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2027-01-01"
   ],
   "renderedTournaments": [
+    "Auckland",
     "Brisbane",
     "United Cup"
   ],
   "missingTournaments": [],
   "diagRan": true,
-  "feedLiveOutcome": "ok:8",
-  "feedByDateOutcome": "ok:76",
-  "rowsBeforeTier": 76,
-  "rowsAfterTier": 20,
-  "sectionReturned": 20,
+  "feedLiveOutcome": "ok:1",
+  "feedByDateOutcome": "ok:77",
+  "rowsBeforeTier": 77,
+  "rowsAfterTier": 26,
+  "sectionReturned": 26,
   "sectionInAllData": true,
   "producerThrew": null,
   "renderPipeline": {
     "absent": false,
     "scheduled": 2,
-    "structuralRenders": 1,
+    "structuralRenders": 2,
     "skippedStructuralRenders": 0
   },
   "tennisSectionCount": 1,
   "tennisSectionParent": "main#main.main",
-  "tennisSectionHtmlLength": 99467,
+  "tennisSectionHtmlLength": 119422,
   "sectionsInModel": [
     "College Football",
+    "EFL Championship",
+    "EFL League One",
+    "EFL League Two",
     "NBA",
-    "NFL",
     "NHL",
+    "Premier League",
     "Tennis"
   ],
   "sectionsInDom": [
     "College Football",
+    "EFL Championship",
+    "EFL League One",
+    "EFL League Two",
     "NBA",
-    "NFL",
     "NHL",
+    "Premier League",
     "Tennis"
   ],
-  "tennisGamesInModel": 20,
+  "tennisGamesInModel": 26,
   "tennisSectionAnatomy": {
     "tag": "div",
     "className": "sport-section",
@@ -162,31 +205,43 @@
       "div.section-head",
       "div.games-list"
     ],
-    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">20 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-late\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"A. Sasnovich v M. Inglis\" data-away=\"\" data-start"
+    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">26 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-late\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"A. Sasnovich v M. Inglis\" data-away=\"\" data-start"
   },
   "domSectionCardCounts": [
     {
-      "sport": "Tennis",
-      "cards": 20
-    },
-    {
       "sport": "College Football",
-      "cards": 4
-    },
-    {
-      "sport": "NFL",
-      "cards": 1
+      "cards": 3
     },
     {
       "sport": "NHL",
-      "cards": 8
+      "cards": 5
     },
     {
       "sport": "NBA",
+      "cards": 6
+    },
+    {
+      "sport": "Premier League",
+      "cards": 1
+    },
+    {
+      "sport": "EFL Championship",
+      "cards": 12
+    },
+    {
+      "sport": "EFL League One",
       "cards": 9
+    },
+    {
+      "sport": "EFL League Two",
+      "cards": 10
+    },
+    {
+      "sport": "Tennis",
+      "cards": 26
     }
   ],
   "sampleCardText": "📌★ A. Sasnovich v M. Inglis6-1 6-3 Brisbane · Qualification Round 1 · hard + Multiview Brisbane $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 7:00 PM Tennis ChannelTV loginCable/sat",
   "verdict": "PASS",
-  "reason": "relay 20 live, page 20 card(s), 11 of 11 STARTED with a set score (9 not yet under way, correctly chipless), 20 with an opponent; tournaments proven on the page: Brisbane, United Cup"
+  "reason": "relay 26 live, page 26 card(s), 16 of 16 STARTED with a set score (10 not yet under way, correctly chipless), 26 with an opponent; tournaments proven on the page: Auckland, Brisbane, United Cup"
 }
