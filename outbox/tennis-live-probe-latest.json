@@ -1,73 +1,174 @@
 {
-  "ts": "2026-12-31T20:51:56.153Z",
+  "ts": "2027-01-01T03:45:32.599Z",
   "fieldUrl": "https://jubilant-bassoon.jeffunglesbee.workers.dev?wpt",
   "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
   "sw": "2026-12-29b",
   "triggered_by": "schedule",
   "relayReachable": true,
-  "relayLiveMatches": 0,
-  "relayLiveMatchesAllTiers": 112,
+  "relayLiveMatches": 20,
+  "relayLiveMatchesAllTiers": 76,
   "tiersSeen": [
-    "utr"
+    "other",
+    "utr",
+    "wta_500"
   ],
-  "startedCards": 0,
-  "dayFeedCount": 112,
+  "startedCards": 11,
+  "dayFeedCount": 76,
   "dayFeedTruncated": false,
-  "expectedTournaments": [],
+  "expectedTournaments": [
+    "Brisbane",
+    "United Cup"
+  ],
   "pageLoaded": true,
-  "tennisSectionPresent": false,
-  "tennisCardCount": 0,
-  "cardsWithSetScore": 0,
-  "cardsWithOpponent": 0,
+  "tennisSectionPresent": true,
+  "tennisCardCount": 20,
+  "cardsWithSetScore": 11,
+  "cardsWithOpponent": 20,
   "cardsMissingScore": [],
   "cardsMissingOpponent": [],
-  "chips": [],
+  "chips": [
+    {
+      "home": "A. Sasnovich v M. Inglis",
+      "chip": "6-1 6-3"
+    },
+    {
+      "home": "A. Zakharova v I. Begu",
+      "chip": "4-6 4-6"
+    },
+    {
+      "home": "J. Burrage v K. Day",
+      "chip": "7-6(8) 2-6 2-6"
+    },
+    {
+      "home": "L. Cabrera v K. Liutova",
+      "chip": "7-5 6-1"
+    },
+    {
+      "home": "O. Oliynykova v O. Gadecki",
+      "chip": "2-6 0-6"
+    },
+    {
+      "home": "P. Kudermetova v R. Šramková",
+      "chip": "3-6 6-7(3)"
+    },
+    {
+      "home": "D. Prižmić v A. Shevchenko",
+      "chip": "4-6 6-3 0-1 · 0-0 ●"
+    },
+    {
+      "home": "Croatia v Kazakhstan",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "A. Sobolieva v N. Noha Akugue",
+      "chip": "6-7(7) 1-3 · 30-40 ●"
+    },
+    {
+      "home": "S. Zhang v S. Hunter",
+      "chip": "6-3 4-2 · 15-15 ○"
+    },
+    {
+      "home": "T. Kokkinis v L. Bronzetti",
+      "chip": "4-5 · 40-30 ○"
+    },
+    {
+      "home": "D. Vekić v Y. Putintseva",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "I. Wan v E. Yaneva",
+      "chip": "0-0 · 15-15 ○"
+    },
+    {
+      "home": "J. Teichmann v K. Kawa",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "M. Timofeeva v T. Kostović",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "M. Chwalińska v B. Bencic",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "Poland v Switzerland",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "H. Hurkacz v J. Kym",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "D. Parry v E. Raducanu",
+      "chip": "(no chip)"
+    },
+    {
+      "home": "France v Great Britain",
+      "chip": "(no chip)"
+    }
+  ],
   "consoleErrors": [
-    "error: Failed to load resource: the server responded with a status of 404 ()",
-    "error: Failed to load resource: the server responded with a status of 404 ()",
     "error: Failed to load resource: the server responded with a status of 404 ()"
   ],
   "failedRequests": [],
   "relayCallsFromPage": [
     "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/live",
-    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2026-12-31"
+    "200 https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/matches/by-date?date=2027-01-01"
   ],
-  "renderedTournaments": [],
-  "missingTournaments": null,
+  "renderedTournaments": [
+    "Brisbane",
+    "United Cup"
+  ],
+  "missingTournaments": [],
   "diagRan": true,
-  "feedLiveOutcome": "ok:9",
-  "feedByDateOutcome": "ok:112",
-  "rowsBeforeTier": 112,
-  "rowsAfterTier": 0,
-  "sectionReturned": null,
-  "sectionInAllData": false,
+  "feedLiveOutcome": "ok:8",
+  "feedByDateOutcome": "ok:76",
+  "rowsBeforeTier": 76,
+  "rowsAfterTier": 20,
+  "sectionReturned": 20,
+  "sectionInAllData": true,
   "producerThrew": null,
   "renderPipeline": {
     "absent": false,
     "scheduled": 2,
-    "structuralRenders": 2,
+    "structuralRenders": 1,
     "skippedStructuralRenders": 0
   },
-  "tennisSectionCount": 0,
-  "tennisSectionParent": null,
-  "tennisSectionHtmlLength": null,
+  "tennisSectionCount": 1,
+  "tennisSectionParent": "main#main.main",
+  "tennisSectionHtmlLength": 99467,
   "sectionsInModel": [
     "College Football",
-    "Golf",
     "NBA",
     "NFL",
-    "NHL"
+    "NHL",
+    "Tennis"
   ],
   "sectionsInDom": [
     "College Football",
-    "Golf",
     "NBA",
     "NFL",
-    "NHL"
+    "NHL",
+    "Tennis"
   ],
-  "tennisGamesInModel": 0,
-  "tennisSectionAnatomy": null,
+  "tennisGamesInModel": 20,
+  "tennisSectionAnatomy": {
+    "tag": "div",
+    "className": "sport-section",
+    "id": "(none)",
+    "heading": "(no heading)",
+    "childTags": [
+      "div.section-head",
+      "div.games-list"
+    ],
+    "htmlHead": "\n      <div class=\"section-head\" style=\"border-left:3px solid var(--sport-tennis);padding-left:.75rem\">\n        <span class=\"s-name\">Tennis</span>\n        <span class=\"s-count\">20 matches</span>\n      </div>\n      <div class=\"games-list\"><div class=\"game-card card-tier-compact upcoming circadian-late\" data-gameid=\"g1\" data-sport=\"Tennis\" data-home=\"A. Sasnovich v M. Inglis\" data-away=\"\" data-start"
+  },
   "domSectionCardCounts": [
+    {
+      "sport": "Tennis",
+      "cards": 20
+    },
     {
       "sport": "College Football",
       "cards": 4
@@ -83,13 +184,9 @@
     {
       "sport": "NBA",
       "cards": 9
-    },
-    {
-      "sport": "Golf",
-      "cards": 1
     }
   ],
-  "sampleCardText": null,
-  "verdict": "NO PLAY",
-  "reason": "relay reports 112 live match(es) but 0 in a tier FIELD shows (utr) — nothing to render, nothing proven"
+  "sampleCardText": "📌★ A. Sasnovich v M. Inglis6-1 6-3 Brisbane · Qualification Round 1 · hard + Multiview Brisbane $11.99ESPN+: $11.99/month. Streams select games not on ESPN linear. tap for intel › 7:00 PM Tennis ChannelTV loginCable/sat",
+  "verdict": "PASS",
+  "reason": "relay 20 live, page 20 card(s), 11 of 11 STARTED with a set score (9 not yet under way, correctly chipless), 20 with an opponent; tournaments proven on the page: Brisbane, United Cup"
 }
