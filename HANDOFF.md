@@ -1,5 +1,9 @@
 # FIELD HANDOFF
 
+## 2027-01-02 (UTC) — the banned-provider guard reaches a named repository by its directory (the laboratory's new copy of `scripts/check-no-bdl.mjs`)
+
+`SW_VERSION` unchanged. Session doc: outbox/cc-session-2027-01-02-guard-scratch-repos.md. Self-test 46 of 46, guard PASS with 0 hits. No served file changed.
+
 ## 2026-12-29 (ET) — write-ups no longer name a winner on a level score, and soccer away wins are no longer written as home wins (owner: "All please")
 
 `SW_VERSION` 2026-12-29b. Session doc: outbox/cc-session-2026-12-29-draw-writeups.md. The 157 stored night write-ups are not rewritten.
